@@ -1,5 +1,5 @@
 {
-  "mode": "embedded",
+  "mode": "http",
   "path": "runtime/vector/chromadb",
   "host": "127.0.0.1",
   "port": 8000,

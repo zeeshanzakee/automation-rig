@@ -2,5 +2,5 @@
   "id": "rig-build",
   "name": "Automation Rig Build",
   "type": "rig_development",
-  "port": 8001
+  "port": 9001
 }
