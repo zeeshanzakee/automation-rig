@@ -1,0 +1,32 @@
+{
+  "items": [
+    {
+      "id": "REQ-001",
+      "title": "Deterministic-first request and workspace provisioning"
+    },
+    {
+      "id": "REQ-002",
+      "title": "Declarative agent, skill and tool execution"
+    },
+    {
+      "id": "REQ-003",
+      "title": "Provider-independent AI gateway and central usage accounting"
+    },
+    {
+      "id": "REQ-004",
+      "title": "Independent SSE dashboards and central monitoring"
+    },
+    {
+      "id": "REQ-005",
+      "title": "ChromaDB semantic retrieval with scoped collections"
+    },
+    {
+      "id": "REQ-006",
+      "title": "Weekly cross-project knowledge review and improvement backlog"
+    },
+    {
+      "id": "REQ-007",
+      "title": "Isolated Rig builds and controlled promotion"
+    }
+  ]
+}

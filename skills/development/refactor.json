@@ -1,0 +1,12 @@
+{
+  "id": "development.refactor",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "hybrid",
+  "proposed_tool_sequence": [
+    "code.analyse_ast",
+    "code.transform",
+    "ai.execute_coding_task"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "common.validate_contract",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "schema.load",
+    "schema.validate"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "quality.assess_security",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "quality.scan_secrets",
+    "quality.scan_dependencies",
+    "quality.scan_source"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

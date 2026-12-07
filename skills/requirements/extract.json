@@ -1,0 +1,12 @@
+{
+  "id": "requirements.extract",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "hybrid",
+  "proposed_tool_sequence": [
+    "requirements.parse",
+    "knowledge.search",
+    "ai.interpret"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

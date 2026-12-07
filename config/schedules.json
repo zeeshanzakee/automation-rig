@@ -1,0 +1,10 @@
+{
+  "weekly_review": {
+    "day": "sunday",
+    "time": "09:00",
+    "timezone": "Australia/Melbourne",
+    "catch_up": true,
+    "auto_implement": false,
+    "status": "planned"
+  }
+}

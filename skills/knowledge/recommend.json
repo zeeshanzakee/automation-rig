@@ -1,0 +1,12 @@
+{
+  "id": "knowledge.recommend",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "hybrid",
+  "proposed_tool_sequence": [
+    "metrics.estimate_benefit",
+    "knowledge.match_capabilities",
+    "ai.generate_structured"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

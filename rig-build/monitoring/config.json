@@ -1,0 +1,5 @@
+{
+  "scope": "rig-build",
+  "port": 8001,
+  "template_version": "0.1.0"
+}

@@ -1,0 +1,8 @@
+{
+  "heartbeat_seconds": 15,
+  "event_retention_days": 90,
+  "usage_retention_days": 365,
+  "diagnostic_retention_days": 30,
+  "replay_days": 7,
+  "bind": "127.0.0.1"
+}

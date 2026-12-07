@@ -1,0 +1,11 @@
+{
+  "id": "delivery.assess_progress",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "delivery.calculate_progress",
+    "delivery.find_blockers"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

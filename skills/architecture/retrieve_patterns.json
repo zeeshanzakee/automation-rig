@@ -1,0 +1,11 @@
+{
+  "id": "architecture.retrieve_patterns",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "embedding",
+  "proposed_tool_sequence": [
+    "knowledge.search",
+    "vector.search"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

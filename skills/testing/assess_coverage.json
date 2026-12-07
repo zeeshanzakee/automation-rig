@@ -1,0 +1,11 @@
+{
+  "id": "testing.assess_coverage",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "testing.calculate_coverage",
+    "evidence.find"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

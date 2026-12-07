@@ -1,0 +1,11 @@
+{
+  "id": "testing.generate",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "hybrid",
+  "proposed_tool_sequence": [
+    "testing.render_template",
+    "ai.execute_coding_task"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

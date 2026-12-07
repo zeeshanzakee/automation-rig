@@ -1,0 +1,16 @@
+{
+  "id": "quality",
+  "name": "Solomon",
+  "version": "1.0.0",
+  "purpose": "quality ownership",
+  "skills": [
+    "quality.assess_code",
+    "quality.assess_security",
+    "quality.assess_compliance",
+    "quality.validate_traceability",
+    "quality.review_changes",
+    "quality.evaluate_gate"
+  ],
+  "scope": "assigned_workspace",
+  "status": "planned"
+}

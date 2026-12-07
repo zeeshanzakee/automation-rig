@@ -1,0 +1,12 @@
+{
+  "id": "architecture.validate",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "architecture.check_constraints",
+    "schema.validate_references",
+    "architecture.check_dependencies"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

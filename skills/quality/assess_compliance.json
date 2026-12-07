@@ -1,0 +1,12 @@
+{
+  "id": "quality.assess_compliance",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "hybrid",
+  "proposed_tool_sequence": [
+    "quality.check_policies",
+    "architecture.check_constraints",
+    "ai.interpret"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

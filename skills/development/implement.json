@@ -1,0 +1,13 @@
+{
+  "id": "development.implement",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "hybrid",
+  "proposed_tool_sequence": [
+    "code.match_transformation",
+    "code.transform",
+    "ai.execute_coding_task",
+    "git.diff"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

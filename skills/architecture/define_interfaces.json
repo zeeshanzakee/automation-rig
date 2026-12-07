@@ -1,0 +1,12 @@
+{
+  "id": "architecture.define_interfaces",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "hybrid",
+  "proposed_tool_sequence": [
+    "architecture.generate_interface",
+    "ai.generate_structured",
+    "schema.validate"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

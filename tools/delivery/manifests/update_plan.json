@@ -1,0 +1,7 @@
+{
+  "id": "delivery.update_plan",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "deterministic",
+  "entrypoint": null
+}

@@ -1,0 +1,150 @@
+{
+  "items": [
+    {
+      "id": "RIG-0001",
+      "title": "Foundation hardening",
+      "status": "ready",
+      "release": "0.1",
+      "description": "Validate registry schemas, permissions and tool contracts; activate only tested tools.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Validate registry schemas, permissions and tool contracts; activate only tested tools.",
+        "Automated tests pass; evidence recorded; no unapproved AI invocation."
+      ]
+    },
+    {
+      "id": "RIG-0002",
+      "title": "Chroma integration validation",
+      "status": "ready",
+      "release": "0.1",
+      "description": "Run embedded and HTTP integration tests with local embedding model; test isolation and stale deletion.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Run embedded and HTTP integration tests with local embedding model; test isolation and stale deletion.",
+        "Automated tests pass; evidence recorded; no unapproved AI invocation."
+      ]
+    },
+    {
+      "id": "RIG-0003",
+      "title": "Monitoring foundation hardening",
+      "status": "ready",
+      "release": "0.1",
+      "description": "Add watchdog, durable scoped projections, replay retention and browser tests.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Add watchdog, durable scoped projections, replay retention and browser tests.",
+        "Automated tests pass; evidence recorded; no unapproved AI invocation."
+      ]
+    },
+    {
+      "id": "RIG-0004",
+      "title": "Requirements and backlog lifecycle",
+      "status": "ready",
+      "release": "0.1",
+      "description": "Implement validated CRUD, atomic concurrency checks, history and traceability.",
+      "dependencies": [],
+      "acceptance_criteria": [
+        "Implement validated CRUD, atomic concurrency checks, history and traceability.",
+        "Automated tests pass; evidence recorded; no unapproved AI invocation."
+      ]
+    },
+    {
+      "id": "RIG-0005",
+      "title": "Workflow execution",
+      "status": "proposed",
+      "release": "0.2",
+      "description": "Implement explicit step bindings, permissions, checkpoints and recovery.",
+      "dependencies": [
+        "RIG-0004"
+      ],
+      "acceptance_criteria": [
+        "Implement explicit step bindings, permissions, checkpoints and recovery.",
+        "Automated tests pass; evidence recorded; no unapproved AI invocation."
+      ]
+    },
+    {
+      "id": "RIG-0006",
+      "title": "Git worktree isolation",
+      "status": "proposed",
+      "release": "0.2",
+      "description": "Implement scoped worktree creation and independent repository validation.",
+      "dependencies": [
+        "RIG-0005"
+      ],
+      "acceptance_criteria": [
+        "Implement scoped worktree creation and independent repository validation.",
+        "Automated tests pass; evidence recorded; no unapproved AI invocation."
+      ]
+    },
+    {
+      "id": "RIG-0007",
+      "title": "Testing and quality",
+      "status": "proposed",
+      "release": "0.2",
+      "description": "Implement test profiles and mandatory deterministic gates.",
+      "dependencies": [
+        "RIG-0006"
+      ],
+      "acceptance_criteria": [
+        "Implement test profiles and mandatory deterministic gates.",
+        "Automated tests pass; evidence recorded; no unapproved AI invocation."
+      ]
+    },
+    {
+      "id": "RIG-0008",
+      "title": "Provider gateway",
+      "status": "proposed",
+      "release": "0.3",
+      "description": "Implement three AI tools and verify Claude, Copilot and Codex adapters, budgets and usage attribution.",
+      "dependencies": [
+        "RIG-0007"
+      ],
+      "acceptance_criteria": [
+        "Implement three AI tools and verify Claude, Copilot and Codex adapters, budgets and usage attribution.",
+        "Automated tests pass; evidence recorded; no unapproved AI invocation."
+      ]
+    },
+    {
+      "id": "RIG-0009",
+      "title": "Full dashboards",
+      "status": "proposed",
+      "release": "0.4",
+      "description": "Implement all approved views, central token drilldown, health and KPI projections.",
+      "dependencies": [
+        "RIG-0008"
+      ],
+      "acceptance_criteria": [
+        "Implement all approved views, central token drilldown, health and KPI projections.",
+        "Automated tests pass; evidence recorded; no unapproved AI invocation."
+      ]
+    },
+    {
+      "id": "RIG-0010",
+      "title": "Weekly KM",
+      "status": "proposed",
+      "release": "0.5",
+      "description": "Implement catch-up scheduler, cross-project analysis, deduplicated backlog recommendations and baselines.",
+      "dependencies": [
+        "RIG-0009"
+      ],
+      "acceptance_criteria": [
+        "Implement catch-up scheduler, cross-project analysis, deduplicated backlog recommendations and baselines.",
+        "Automated tests pass; evidence recorded; no unapproved AI invocation."
+      ]
+    },
+    {
+      "id": "RIG-0011",
+      "title": "Promotion and rollback",
+      "status": "proposed",
+      "release": "0.5",
+      "description": "Require approval, regression evidence and reversible migrations.",
+      "dependencies": [
+        "RIG-0010"
+      ],
+      "acceptance_criteria": [
+        "Require approval, regression evidence and reversible migrations.",
+        "Automated tests pass; evidence recorded; no unapproved AI invocation."
+      ]
+    }
+  ]
+}

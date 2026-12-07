@@ -1,0 +1,11 @@
+{
+  "id": "common.compare_artefacts",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "core.hash",
+    "core.compare"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

@@ -1,0 +1,11 @@
+{
+  "id": "delivery.validate_traceability",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "schema.validate_references",
+    "evidence.verify"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

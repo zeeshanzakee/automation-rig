@@ -1,0 +1,14 @@
+{
+  "id": "common.retrieve_context",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "hybrid",
+  "proposed_tool_sequence": [
+    "core.resolve_references",
+    "filesystem.read",
+    "knowledge.search",
+    "vector.search",
+    "ai.interpret"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

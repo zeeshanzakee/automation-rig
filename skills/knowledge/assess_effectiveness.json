@@ -1,0 +1,11 @@
+{
+  "id": "knowledge.assess_effectiveness",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "metrics.compare_baselines",
+    "metrics.evaluate_target"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

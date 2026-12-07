@@ -1,0 +1,12 @@
+{
+  "id": "release.promote",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "release.verify_approval",
+    "release.snapshot",
+    "release.activate"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

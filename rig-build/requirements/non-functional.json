@@ -1,0 +1,20 @@
+{
+  "items": [
+    {
+      "id": "NFR-001",
+      "title": "Contract validation and reproducible processing"
+    },
+    {
+      "id": "NFR-002",
+      "title": "Workspace isolation and least privilege"
+    },
+    {
+      "id": "NFR-003",
+      "title": "Recovery, observability and evidence-based quality"
+    },
+    {
+      "id": "NFR-004",
+      "title": "Minimum AI consumption and complexity"
+    }
+  ]
+}

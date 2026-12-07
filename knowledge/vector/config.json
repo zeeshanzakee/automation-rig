@@ -1,0 +1,7 @@
+{
+  "mode": "embedded",
+  "path": "runtime/vector/chromadb",
+  "host": "127.0.0.1",
+  "port": 8000,
+  "embedding": "chroma_default_local"
+}

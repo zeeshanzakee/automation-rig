@@ -1,0 +1,17 @@
+{
+  "default": null,
+  "providers": {
+    "claude": {
+      "enabled": false,
+      "status": "planned"
+    },
+    "copilot": {
+      "enabled": false,
+      "status": "planned"
+    },
+    "codex": {
+      "enabled": false,
+      "status": "planned"
+    }
+  }
+}

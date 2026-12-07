@@ -1,0 +1,7 @@
+{
+  "id": "delivery.build_dependency_graph",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "deterministic",
+  "entrypoint": null
+}

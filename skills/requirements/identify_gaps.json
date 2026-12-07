@@ -1,0 +1,11 @@
+{
+  "id": "requirements.identify_gaps",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "hybrid",
+  "proposed_tool_sequence": [
+    "requirements.check_gaps",
+    "ai.interpret"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

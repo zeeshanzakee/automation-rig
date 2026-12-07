@@ -1,0 +1,12 @@
+{
+  "id": "intake.interpret",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "hybrid",
+  "proposed_tool_sequence": [
+    "request.match_rules",
+    "ai.interpret",
+    "schema.validate"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

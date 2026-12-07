@@ -1,0 +1,16 @@
+{
+  "id": "delivery",
+  "name": "David",
+  "version": "1.0.0",
+  "purpose": "delivery ownership",
+  "skills": [
+    "delivery.decompose",
+    "delivery.manage_backlog",
+    "delivery.manage_plan",
+    "delivery.resolve_dependencies",
+    "delivery.assess_progress",
+    "delivery.validate_traceability"
+  ],
+  "scope": "assigned_workspace",
+  "status": "planned"
+}

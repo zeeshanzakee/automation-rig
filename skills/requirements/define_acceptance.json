@@ -1,0 +1,11 @@
+{
+  "id": "requirements.define_acceptance",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "hybrid",
+  "proposed_tool_sequence": [
+    "requirements.match_criteria",
+    "ai.generate_structured"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

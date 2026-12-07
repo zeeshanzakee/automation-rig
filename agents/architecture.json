@@ -1,0 +1,16 @@
+{
+  "id": "architecture",
+  "name": "Aharon",
+  "version": "1.0.0",
+  "purpose": "architecture ownership",
+  "skills": [
+    "architecture.assess",
+    "architecture.retrieve_patterns",
+    "architecture.design",
+    "architecture.define_interfaces",
+    "architecture.manage_decisions",
+    "architecture.validate"
+  ],
+  "scope": "assigned_workspace",
+  "status": "planned"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "development.scaffold",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "workspace.render_template",
+    "filesystem.mkdir",
+    "filesystem.atomic_write"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

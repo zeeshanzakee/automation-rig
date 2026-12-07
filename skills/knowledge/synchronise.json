@@ -1,0 +1,13 @@
+{
+  "id": "knowledge.synchronise",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "embedding",
+  "proposed_tool_sequence": [
+    "core.hash",
+    "vector.chunk",
+    "vector.embed",
+    "vector.upsert"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

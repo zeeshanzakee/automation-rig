@@ -1,0 +1,12 @@
+{
+  "id": "intake.resolve_target",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "hybrid",
+  "proposed_tool_sequence": [
+    "workspace.discover",
+    "workspace.resolve",
+    "ai.interpret"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

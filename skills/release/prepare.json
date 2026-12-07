@@ -1,0 +1,12 @@
+{
+  "id": "release.prepare",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "release.calculate_version",
+    "release.build_manifest",
+    "documentation.render"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

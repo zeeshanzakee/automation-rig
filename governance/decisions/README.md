@@ -1,0 +1,52 @@
+# Approved structural decisions
+
+- SD-001: Declarative JSON agents
+- SD-002: Declarative skills composed of tools
+- SD-003: Python tools with manifests
+- SD-004: Deterministic JSON workflows
+- SD-005: Versioned JSON Schema
+- SD-006: Filesystem plus SQLite
+- SD-007: Independent project repositories
+- SD-008: Isolated Git worktrees for Rig development
+- SD-009: Independent workspace-local dashboards plus central operations
+- SD-010: Central AI gateway with adapters
+- SD-011: Structured knowledge plus ChromaDB from Day 1
+- SD-012: Runtime component discovery
+- SD-013: Human-editable JSON backlogs and atomic writes
+- SD-014: Modular local Python application
+- SD-015: Incremental bootstrap releases
+- SD-016: Rig Build workspace at rig-build/
+- SD-017: Versioned dashboard templates with conflict-aware upgrades
+- SD-018: Authoritative backlog at rig-build/backlog.json
+- SD-019: Local embeddings preferred
+- SD-020: Separate project collections and approved shared knowledge
+- SD-021: Embedded or HTTP ChromaDB
+- SD-022: Tools grouped by capability
+- SD-023: Python functions and JSON manifests
+- SD-024: D/X/E/A tool classifications
+- SD-025: Three AI tools
+- SD-026: Controlled external process runner
+- SD-027: Registry from validated manifests
+- SD-028: Automatic tool telemetry
+- SD-029: Capability permissions
+- SD-030: Related functions may share modules
+- SD-031: ChromaDB not authoritative
+- SD-032: Transformations grow from reuse evidence
+- SD-033: Standard libraries first
+- SD-034: Declared side effects and safe recovery
+- SD-035: Consistent invocation policy
+- SD-036: Three independent dashboard types
+- SD-037: Standard central event contract and hierarchy
+- SD-038: Persistent ledger and rebuildable projections
+- SD-039: SSE snapshot watermark replay reconnect
+- SD-040: Filesystem watchers and reconciliation
+- SD-041: Central AI usage analytics
+- SD-042: Workspace requirements and delivery intelligence
+- SD-043: Local scoped projections
+- SD-044: Read-only initial dashboards
+- SD-045: Deterministic KPIs
+- SD-046: Weekly KM and effectiveness views
+- SD-047: Central ChromaDB monitoring
+- SD-048: Retention and archival configuration
+- SD-049: Localhost default
+- SD-050: Transactional event outbox

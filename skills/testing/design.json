@@ -1,0 +1,11 @@
+{
+  "id": "testing.design",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "hybrid",
+  "proposed_tool_sequence": [
+    "testing.match_patterns",
+    "ai.generate_structured"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

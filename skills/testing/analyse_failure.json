@@ -1,0 +1,13 @@
+{
+  "id": "testing.analyse_failure",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "hybrid",
+  "proposed_tool_sequence": [
+    "testing.classify_failure",
+    "knowledge.search",
+    "vector.search",
+    "ai.interpret"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

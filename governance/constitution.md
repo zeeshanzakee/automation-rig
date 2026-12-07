@@ -1,0 +1,72 @@
+# Automation Rig Constitution v1.0
+
+Approved baseline; changes require user authorisation.
+
+- **PRN-001** — Deterministic-first processing
+- **PRN-002** — Lightweight agent and skill definitions
+- **PRN-003** — Contract-driven communication
+- **PRN-004** — Deterministic request classification and workspace provisioning
+- **PRN-005** — Runtime-driven monitoring
+- **PRN-006** — Centralised token accounting; no workspace token views
+- **PRN-007** — Centralised observability
+- **PRN-008** — Editable project and Rig backlogs
+- **PRN-009** — Provider independence
+- **PRN-010** — Deterministic orchestration
+- **PRN-011** — Stateless agents
+- **PRN-012** — Persistent execution state
+- **PRN-013** — Resumable execution
+- **PRN-014** — Idempotency
+- **PRN-015** — Controlled concurrency
+- **PRN-016** — Central AI gateway
+- **PRN-017** — Minimum necessary context
+- **PRN-018** — Capability-based model selection
+- **PRN-019** — Validated structured AI outputs
+- **PRN-020** — Controlled AI consumption
+- **PRN-021** — Reuse before regeneration
+- **PRN-022** — AI invocation justification
+- **PRN-023** — Single source of truth
+- **PRN-024** — Version-controlled contracts
+- **PRN-025** — Independent testability
+- **PRN-026** — Mandatory quality gates
+- **PRN-027** — End-to-end traceability
+- **PRN-028** — Evidence-based completion
+- **PRN-029** — Reversibility
+- **PRN-030** — Self-development isolation
+- **PRN-031** — Constitutional protection
+- **PRN-032** — Human intervention
+- **PRN-033** — Risk-based approvals
+- **PRN-034** — Project isolation
+- **PRN-035** — Secrets protection
+- **PRN-036** — Extensibility by registration
+- **PRN-037** — Minimum viable complexity
+- **PRN-038** — Weekly knowledge management
+- **PRN-039** — Cross-project learning with scope controls
+- **PRN-040** — Progressive determinism
+- **PRN-041** — Consolidated improvement backlog
+- **PRN-042** — SSE event-driven monitoring
+- **PRN-043** — Python-first implementation
+- **PRN-044** — Claude, Copilot and Codex compatibility
+- **PRN-045** — Evidence-driven optimisation
+- **PRN-046** — Validated knowledge reuse
+- **PRN-047** — Improvement effectiveness validation
+- **PRN-048** — Provider capability awareness
+- **PRN-049** — Normalised telemetry
+- **PRN-050** — Independent workspace-local dashboards from versioned templates
+- **PRN-051** — Catch-up scheduling
+- **PRN-052** — Optimisation without regression
+- **PRN-053** — ChromaDB available from Day 1
+- **PRN-054** — Exact retrieval before semantic retrieval
+- **PRN-055** — Rebuildable traceable vector indexes
+- **PRN-056** — Local embeddings preferred
+- **PRN-057** — Project knowledge isolation
+- **PRN-058** — Preserve dashboard customisations
+- **PRN-059** — Rig Build first-class project and isolated worktrees
+- **PRN-060** — Dashboard availability independent of execution
+- **PRN-061** — Independent project requirements and delivery management
+- **PRN-062** — Common delivery contracts and reusable tools
+- **PRN-063** — Declarative agents, not autonomous orchestration
+- **PRN-064** — New agents only for distinct responsibilities
+- **PRN-065** — No bypass of registered capabilities or policies
+- **PRN-066** — Explicit artefact ownership
+- **PRN-067** — Independent implementation and assurance
+- **PRN-068** — Minimum necessary workflow path

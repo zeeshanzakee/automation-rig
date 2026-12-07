@@ -1,0 +1,11 @@
+{
+  "id": "common.publish_evidence",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "evidence.register",
+    "evidence.link"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

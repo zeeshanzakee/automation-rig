@@ -1,0 +1,17 @@
+{
+  "id": "development",
+  "name": "Idris",
+  "version": "1.0.0",
+  "purpose": "development ownership",
+  "skills": [
+    "development.analyse",
+    "development.scaffold",
+    "development.implement",
+    "development.fix",
+    "development.refactor",
+    "development.manage_dependencies",
+    "development.prepare_changeset"
+  ],
+  "scope": "assigned_workspace",
+  "status": "planned"
+}

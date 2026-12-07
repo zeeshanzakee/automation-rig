@@ -1,0 +1,16 @@
+{
+  "id": "requirements",
+  "name": "Mary",
+  "version": "1.0.0",
+  "purpose": "requirements ownership",
+  "skills": [
+    "requirements.extract",
+    "requirements.manage",
+    "requirements.define_acceptance",
+    "requirements.assess_impact",
+    "requirements.identify_gaps",
+    "requirements.validate"
+  ],
+  "scope": "assigned_workspace",
+  "status": "planned"
+}

@@ -1,0 +1,17 @@
+{
+  "id": "knowledge",
+  "name": "Khwarizmi",
+  "version": "1.0.0",
+  "purpose": "knowledge ownership",
+  "skills": [
+    "knowledge.aggregate",
+    "knowledge.detect_patterns",
+    "knowledge.capture",
+    "knowledge.synchronise",
+    "knowledge.deduplicate",
+    "knowledge.recommend",
+    "knowledge.assess_effectiveness"
+  ],
+  "scope": "rig_wide",
+  "status": "planned"
+}

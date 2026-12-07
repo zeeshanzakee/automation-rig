@@ -1,0 +1,12 @@
+{
+  "id": "release.package",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "release.build",
+    "release.package",
+    "core.hash"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

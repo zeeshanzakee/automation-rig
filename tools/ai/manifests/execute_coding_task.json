@@ -1,0 +1,7 @@
+{
+  "id": "ai.execute_coding_task",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "ai_assisted",
+  "entrypoint": null
+}

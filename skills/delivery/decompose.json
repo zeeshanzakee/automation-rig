@@ -1,0 +1,12 @@
+{
+  "id": "delivery.decompose",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "hybrid",
+  "proposed_tool_sequence": [
+    "delivery.match_work_patterns",
+    "ai.generate_structured",
+    "delivery.create_items"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "development.manage_dependencies",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "code.update_dependency",
+    "process.execute",
+    "code.validate_dependencies"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

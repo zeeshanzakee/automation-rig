@@ -1,0 +1,15 @@
+{
+  "id": "release",
+  "name": "Moshe",
+  "version": "1.0.0",
+  "purpose": "release ownership",
+  "skills": [
+    "release.prepare",
+    "release.package",
+    "release.promote",
+    "release.verify",
+    "release.rollback"
+  ],
+  "scope": "assigned_workspace",
+  "status": "planned"
+}

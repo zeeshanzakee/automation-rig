@@ -1,0 +1,5 @@
+# Architecture baseline v1.0
+Python modular monolith; workflows orchestrate, agents own, skills compose, tools execute. JSON schemas govern communication. Filesystem authoritative for engineering artefacts, SQLite for state and transactional outbox, JSONL for central event and usage ledgers, ChromaDB for rebuildable semantic retrieval. All dashboards independently launchable, read-only, SSE, localhost. Central-only token and cost data; project-local allowlisted projections. No direct provider calls outside gateway. Use isolated Git worktrees and approval before Rig promotion. Weekly Khwarizmi reviews all permitted evidence, sends deduplicated recommendations to David for rig-build/backlog.json, measures comparable outcomes. No autonomous constitutional changes.
+
+## Implementation boundary
+Foundation commands are trusted bootstrap operations, not a general registered workflow runner. All catalogue entries are planned until executable bindings, contracts, permissions and tests exist. Do not mark planned features operational. Local vector configuration and provider entitlements require verification. No credentials committed.

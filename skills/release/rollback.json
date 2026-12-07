@@ -1,0 +1,12 @@
+{
+  "id": "release.rollback",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "release.resolve_previous",
+    "release.restore",
+    "release.run_health_checks"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

@@ -1,0 +1,16 @@
+{
+  "id": "testing",
+  "name": "Noah",
+  "version": "1.0.0",
+  "purpose": "testing ownership",
+  "skills": [
+    "testing.design",
+    "testing.generate",
+    "testing.execute",
+    "testing.analyse_failure",
+    "testing.assess_coverage",
+    "testing.report"
+  ],
+  "scope": "assigned_workspace",
+  "status": "planned"
+}

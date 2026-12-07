@@ -1,0 +1,12 @@
+{
+  "id": "requirements.assess_impact",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "hybrid",
+  "proposed_tool_sequence": [
+    "requirements.diff",
+    "evidence.find",
+    "ai.interpret"
+  ],
+  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+}

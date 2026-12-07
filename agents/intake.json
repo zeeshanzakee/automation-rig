@@ -1,0 +1,15 @@
+{
+  "id": "intake",
+  "name": "Adam",
+  "version": "1.0.0",
+  "purpose": "intake ownership",
+  "skills": [
+    "intake.parse",
+    "intake.interpret",
+    "intake.classify",
+    "intake.resolve_target",
+    "intake.validate"
+  ],
+  "scope": "rig_wide",
+  "status": "planned"
+}
