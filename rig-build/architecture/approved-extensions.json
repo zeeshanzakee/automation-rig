@@ -1,0 +1,130 @@
+{
+  "items": [
+    {
+      "id": "SD-051",
+      "title": "Mandatory deterministic environment preflight",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-052",
+      "title": "Explicit interpreter resolution",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-053",
+      "title": "Unit and integration test classification",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-054",
+      "title": "Machine-readable external test evidence",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-055",
+      "title": "Environment capability detection before dispatch",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-056",
+      "title": "Existing valid worktree reuse",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-057",
+      "title": "Compatible versioned development environments",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-058",
+      "title": "Invalidate stale test evidence",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-059",
+      "title": "Defects as first-class backlog work items",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-060",
+      "title": "Independent severity, priority and disposition",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-061",
+      "title": "Auditable human risk acceptance",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-062",
+      "title": "Deferred defects remain open and traceable",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-063",
+      "title": "David owns Git planning and merge sequencing",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-064",
+      "title": "Idris owns authorised technical Git operations",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-065",
+      "title": "Provider-independent branch naming",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-066",
+      "title": "Independent pre- and post-integration quality gates",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-067",
+      "title": "Registered deterministic Git tools",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-068",
+      "title": "Prioritise minimum self-development",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-069",
+      "title": "Separate self-development and self-improvement",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-070",
+      "title": "Bounded autonomous execution with human intervention",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    },
+    {
+      "id": "SD-071",
+      "title": "Git and defect lifecycle observability",
+      "status": "approved",
+      "source": "Human consolidated architecture extension approval EXT-001–007"
+    }
+  ]
+}

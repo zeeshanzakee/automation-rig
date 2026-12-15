@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/workspace-resolve-output.v1.schema.json",
+  "title": "Workspace target resolution output",
+  "type": "object",
+  "properties": {
+    "status": {"enum": ["resolved", "ambiguous", "not_found", "denied", "rejected"]},
+    "workspace": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "type": {"type": "string"}},
+          "required": ["id", "name", "type"],
+          "additionalProperties": false
+        },
+        {"type": "null"}
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"code": {"type": "string"}, "path": {"type": "string"}},
+        "required": ["code", "path"],
+        "additionalProperties": false
+      }
+    },
+    "error": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "properties": {"code": {"type": "string"}},
+          "required": ["code"],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "required": ["status", "workspace", "issues", "error"],
+  "additionalProperties": false
+}

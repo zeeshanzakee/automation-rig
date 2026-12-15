@@ -3,5 +3,18 @@
   "version": "1.0.0",
   "status": "planned",
   "execution_type": "deterministic",
-  "entrypoint": null
+  "entrypoint": null,
+  "permissions": [
+    "workspace.configure",
+    "workspace.read",
+    "filesystem.discover",
+    "network.local"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "local_socket",
+      "reversibility": "reversible"
+    }
+  ],
+  "recovery": "reversible"
 }

@@ -1,0 +1,1334 @@
+{
+  "source": "original bootstrap archive, not current live worktree; candidate declarations require review; no grants or activation",
+  "items": [
+    {
+      "tool_id": "ai.execute_coding_task",
+      "namespace": "ai",
+      "original_execution_type": "ai_assisted",
+      "candidate_required_permissions": [
+        "ai.execute_coding",
+        "ai.invoke",
+        "filesystem.read",
+        "filesystem.write",
+        "filesystem.create",
+        "network.external",
+        "telemetry.publish",
+        "approval.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Narrow SELF implementation mapping authorised by the human operator on 2026-12-09: exact candidate worktree read/write/create, provider endpoint invocation, central usage event publication and approval record lookup. The runtime resolver derives exact paths, provider/model, API paths, task budget and approval-store scope. This is not a runtime grant or activation. No process.execute permission is needed because the adapter uses HTTPS through the gateway and does not run shell commands."
+    },
+    {
+      "tool_id": "ai.generate_structured",
+      "namespace": "ai",
+      "original_execution_type": "ai_assisted",
+      "candidate_required_permissions": [
+        "ai.invoke"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "ai.interpret",
+      "namespace": "ai",
+      "original_execution_type": "ai_assisted",
+      "candidate_required_permissions": [
+        "ai.invoke"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "architecture.check_constraints",
+      "namespace": "architecture",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "architecture.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "architecture.check_dependencies",
+      "namespace": "architecture",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "architecture.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "architecture.generate_interface",
+      "namespace": "architecture",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "architecture.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "architecture.inventory",
+      "namespace": "architecture",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "architecture.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "architecture.match_template",
+      "namespace": "architecture",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "architecture.read",
+        "knowledge.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "architecture.render",
+      "namespace": "architecture",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "architecture.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "architecture.update_decision",
+      "namespace": "architecture",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "architecture.write"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "code.analyse_ast",
+      "namespace": "code",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "code.analyse_dependencies",
+      "namespace": "code",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "code.inventory",
+      "namespace": "code",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.discover",
+        "filesystem.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "code.match_fix",
+      "namespace": "code",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "knowledge.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "code.match_transformation",
+      "namespace": "code",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "knowledge.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "code.transform",
+      "namespace": "code",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read",
+        "filesystem.write"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "code.update_dependency",
+      "namespace": "code",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read",
+        "filesystem.write"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "code.validate_dependencies",
+      "namespace": "code",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "core.compare",
+      "namespace": "core",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "core.deduplicate",
+      "namespace": "core",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "core.evaluate_rules",
+      "namespace": "core",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "core.generate_id",
+      "namespace": "core",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "core.hash",
+      "namespace": "core",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "core.merge",
+      "namespace": "core",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "core.resolve_references",
+      "namespace": "core",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "core.timestamp",
+      "namespace": "core",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "delivery.apply_change",
+      "namespace": "delivery",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "backlog.write",
+        "backlog.transition"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "delivery.build_dependency_graph",
+      "namespace": "delivery",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "backlog.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "delivery.calculate_progress",
+      "namespace": "delivery",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "backlog.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "delivery.calculate_schedule",
+      "namespace": "delivery",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "backlog.read",
+        "delivery.plan"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "delivery.create_items",
+      "namespace": "delivery",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "backlog.write"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "delivery.detect_cycles",
+      "namespace": "delivery",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "backlog.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "delivery.find_blockers",
+      "namespace": "delivery",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "backlog.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "delivery.load_backlog",
+      "namespace": "delivery",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "backlog.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "delivery.match_work_patterns",
+      "namespace": "delivery",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "knowledge.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "delivery.update_plan",
+      "namespace": "delivery",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "delivery.plan"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "documentation.render",
+      "namespace": "documentation",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "evidence.find",
+      "namespace": "evidence",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "evidence.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "evidence.link",
+      "namespace": "evidence",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "evidence.write"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "evidence.register",
+      "namespace": "evidence",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "evidence.write"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "evidence.verify",
+      "namespace": "evidence",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "evidence.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "filesystem.apply_patch",
+      "namespace": "filesystem",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read",
+        "filesystem.write"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "filesystem.atomic_write",
+      "namespace": "filesystem",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.write",
+        "filesystem.create"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "filesystem.copy",
+      "namespace": "filesystem",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read",
+        "filesystem.create",
+        "filesystem.write"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "filesystem.delete",
+      "namespace": "filesystem",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.delete"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "filesystem.discover",
+      "namespace": "filesystem",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.discover"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "filesystem.metadata",
+      "namespace": "filesystem",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "filesystem.mkdir",
+      "namespace": "filesystem",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.create"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "filesystem.move",
+      "namespace": "filesystem",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read",
+        "filesystem.create",
+        "filesystem.write",
+        "filesystem.delete"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "filesystem.read",
+      "namespace": "filesystem",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "git.branch",
+      "namespace": "git",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "git.branch",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "git.commit",
+      "namespace": "git",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "git.commit",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "git.diff",
+      "namespace": "git",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "git.read",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "git.history",
+      "namespace": "git",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "git.read",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "git.init",
+      "namespace": "git",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "workspace.provision",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "git.merge",
+      "namespace": "git",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "git.merge",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "git.restore",
+      "namespace": "git",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "git.revert",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "git.status",
+      "namespace": "git",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "git.read",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "git.tag",
+      "namespace": "git",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "git.tag",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "git.worktree",
+      "namespace": "git",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "git.worktree",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "knowledge.extract",
+      "namespace": "knowledge",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "knowledge.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "knowledge.get",
+      "namespace": "knowledge",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "knowledge.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "knowledge.match_capabilities",
+      "namespace": "knowledge",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "knowledge.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "knowledge.search",
+      "namespace": "knowledge",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "knowledge.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "knowledge.store",
+      "namespace": "knowledge",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "knowledge.write"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "metrics.aggregate",
+      "namespace": "metrics",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "telemetry.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "metrics.calculate_efficiency",
+      "namespace": "metrics",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "telemetry.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "metrics.compare_baselines",
+      "namespace": "metrics",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "telemetry.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "metrics.detect_anomalies",
+      "namespace": "metrics",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "telemetry.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "metrics.detect_repetition",
+      "namespace": "metrics",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "telemetry.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "metrics.estimate_benefit",
+      "namespace": "metrics",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "telemetry.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "metrics.evaluate_target",
+      "namespace": "metrics",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "telemetry.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "metrics.read_events",
+      "namespace": "metrics",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "telemetry.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "process.execute",
+      "namespace": "process",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "quality.analyse_risk",
+      "namespace": "quality",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "quality.assess"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "quality.check_policies",
+      "namespace": "quality",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "quality.assess",
+        "governance.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "quality.evaluate_rules",
+      "namespace": "quality",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "quality.assess"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "quality.run_lint",
+      "namespace": "quality",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "quality.assess",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "quality.run_static_analysis",
+      "namespace": "quality",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "quality.assess",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "quality.scan_dependencies",
+      "namespace": "quality",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "quality.assess",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "quality.scan_secrets",
+      "namespace": "quality",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "quality.assess",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "quality.scan_source",
+      "namespace": "quality",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "quality.assess",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "release.activate",
+      "namespace": "release",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "release.promote"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "release.build",
+      "namespace": "release",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "release.prepare",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "release.build_manifest",
+      "namespace": "release",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "release.prepare"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "release.calculate_version",
+      "namespace": "release",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "release.prepare"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "release.package",
+      "namespace": "release",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "release.prepare"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "release.resolve_previous",
+      "namespace": "release",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "release.rollback"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "release.restore",
+      "namespace": "release",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "release.rollback"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "release.run_health_checks",
+      "namespace": "release",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "release.prepare"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "release.snapshot",
+      "namespace": "release",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "release.prepare"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "release.verify_approval",
+      "namespace": "release",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "approval.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "request.check_completeness",
+      "namespace": "request",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "request.classify",
+      "namespace": "request",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "request.match_rules",
+      "namespace": "request",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "request.parse",
+      "namespace": "request",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "requirements.apply_change",
+      "namespace": "requirements",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "requirements.write",
+        "requirements.transition"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "requirements.check_gaps",
+      "namespace": "requirements",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "requirements.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "requirements.diff",
+      "namespace": "requirements",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "requirements.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "requirements.load",
+      "namespace": "requirements",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "requirements.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "requirements.match_criteria",
+      "namespace": "requirements",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "requirements.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "requirements.parse",
+      "namespace": "requirements",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "requirements.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "schema.load",
+      "namespace": "schema",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "schema.migrate",
+      "namespace": "schema",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read",
+        "filesystem.write"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "schema.validate",
+      "namespace": "schema",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "schema.validate_references",
+      "namespace": "schema",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "testing.build_report",
+      "namespace": "testing",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "testing.record"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "testing.calculate_coverage",
+      "namespace": "testing",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "testing.record",
+        "evidence.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "testing.classify_failure",
+      "namespace": "testing",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "evidence.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "testing.discover",
+      "namespace": "testing",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.discover"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "testing.match_patterns",
+      "namespace": "testing",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "knowledge.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "testing.parse_results",
+      "namespace": "testing",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "evidence.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "testing.render_template",
+      "namespace": "testing",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "testing.run",
+      "namespace": "testing",
+      "original_execution_type": "external",
+      "candidate_required_permissions": [
+        "testing.execute",
+        "process.execute"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "vector.chunk",
+      "namespace": "vector",
+      "original_execution_type": "embedding",
+      "candidate_required_permissions": [],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "vector.create_collection",
+      "namespace": "vector",
+      "original_execution_type": "embedding",
+      "candidate_required_permissions": [
+        "vector.write"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "vector.delete",
+      "namespace": "vector",
+      "original_execution_type": "embedding",
+      "candidate_required_permissions": [
+        "vector.delete"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "vector.embed",
+      "namespace": "vector",
+      "original_execution_type": "embedding",
+      "candidate_required_permissions": [
+        "vector.index"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "vector.find_similar",
+      "namespace": "vector",
+      "original_execution_type": "embedding",
+      "candidate_required_permissions": [
+        "vector.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "vector.health",
+      "namespace": "vector",
+      "original_execution_type": "embedding",
+      "candidate_required_permissions": [
+        "vector.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "vector.initialise",
+      "namespace": "vector",
+      "original_execution_type": "embedding",
+      "candidate_required_permissions": [
+        "vector.write"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "vector.rebuild",
+      "namespace": "vector",
+      "original_execution_type": "embedding",
+      "candidate_required_permissions": [
+        "vector.index",
+        "vector.delete"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "vector.search",
+      "namespace": "vector",
+      "original_execution_type": "embedding",
+      "candidate_required_permissions": [
+        "vector.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "vector.upsert",
+      "namespace": "vector",
+      "original_execution_type": "embedding",
+      "candidate_required_permissions": [
+        "vector.write",
+        "vector.index"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "workspace.allocate_port",
+      "namespace": "workspace",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "workspace.configure"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "workspace.discover",
+      "namespace": "workspace",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "workspace.read",
+        "filesystem.discover"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "workspace.provision",
+      "namespace": "workspace",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "workspace.provision"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "workspace.render_template",
+      "namespace": "workspace",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "filesystem.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "workspace.resolve",
+      "namespace": "workspace",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "workspace.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "workspace.upgrade_template",
+      "namespace": "workspace",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "workspace.configure",
+        "filesystem.write"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    },
+    {
+      "tool_id": "workspace.validate",
+      "namespace": "workspace",
+      "original_execution_type": "deterministic",
+      "candidate_required_permissions": [
+        "workspace.read"
+      ],
+      "status": "candidate_review_required",
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+    }
+  ]
+}

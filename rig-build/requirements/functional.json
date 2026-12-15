@@ -2,31 +2,1821 @@
   "items": [
     {
       "id": "REQ-001",
-      "title": "Deterministic-first request and workspace provisioning"
+      "title": "Deterministic-first request and workspace provisioning",
+      "backlog_refs": [
+        "RIG-0004.1",
+        "RIG-0004.2",
+        "RIG-0004.3",
+        "RIG-0004.4",
+        "RIG-0004.6",
+        "RIG-0004.7",
+        "RIG-0005.8",
+        "RIG-0005.9",
+        "RIG-0005.10",
+        "RIG-0005.11",
+        "RIG-0005.12",
+        "RIG-0012.1",
+        "RIG-0005.14",
+        "RIG-0005.15",
+        "RIG-0005.16",
+        "RIG-0005.17",
+        "RIG-0005.18",
+        "RIG-0005.19",
+        "RIG-0005.20",
+        "RIG-0005.22"
+      ],
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0004.1",
+        "AC-RIG-0004.2",
+        "AC-RIG-0004.3",
+        "AC-RIG-0004.4",
+        "AC-RIG-0004.6",
+        "AC-RIG-0004.7",
+        "AC-RIG-0005.10",
+        "AC-RIG-0005.11",
+        "AC-RIG-0005.12",
+        "AC-RIG-0005.14",
+        "AC-RIG-0005.15",
+        "AC-RIG-0005.16",
+        "AC-RIG-0005.17",
+        "AC-RIG-0005.18",
+        "AC-RIG-0005.19",
+        "AC-RIG-0005.8",
+        "AC-RIG-0005.9",
+        "AC-RIG-0012.1",
+        "AC-RIG-0005.22"
+      ]
     },
     {
       "id": "REQ-002",
-      "title": "Declarative agent, skill and tool execution"
+      "title": "Declarative agent, skill and tool execution",
+      "backlog_refs": [
+        "RIG-0001.1",
+        "RIG-0001.3",
+        "RIG-0001.4",
+        "RIG-0001.5",
+        "RIG-0001.11",
+        "RIG-0001.12",
+        "RIG-0001.13",
+        "RIG-0001.16",
+        "RIG-0001.17",
+        "RIG-0001.20",
+        "RIG-0001.21",
+        "RIG-0001.22",
+        "RIG-0001.23",
+        "RIG-0001.24",
+        "RIG-0001.25",
+        "RIG-0001.26",
+        "RIG-0001.27",
+        "RIG-0001.28",
+        "RIG-0001.29",
+        "RIG-0001.30",
+        "RIG-0001.31",
+        "RIG-0001.32",
+        "RIG-0001.33",
+        "RIG-0001.34",
+        "RIG-0001.35",
+        "RIG-0001.36",
+        "RIG-0001.37",
+        "RIG-0001.38",
+        "RIG-0001.39",
+        "RIG-0001.40",
+        "RIG-0004.5",
+        "RIG-0005.1",
+        "RIG-0005.2",
+        "RIG-0005.3",
+        "RIG-0005.4",
+        "RIG-0005.5",
+        "RIG-0005.6",
+        "RIG-0005.7",
+        "RIG-0020.1",
+        "RIG-0004.8",
+        "RIG-0001.41",
+        "RIG-0005.21",
+        "RIG-0024.5"
+      ],
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.1",
+        "AC-RIG-0001.11",
+        "AC-RIG-0001.12",
+        "AC-RIG-0001.13",
+        "AC-RIG-0001.16",
+        "AC-RIG-0001.17",
+        "AC-RIG-0001.20",
+        "AC-RIG-0001.21",
+        "AC-RIG-0001.22",
+        "AC-RIG-0001.23",
+        "AC-RIG-0001.24",
+        "AC-RIG-0001.25",
+        "AC-RIG-0001.26",
+        "AC-RIG-0001.27",
+        "AC-RIG-0001.28",
+        "AC-RIG-0001.29",
+        "AC-RIG-0001.3",
+        "AC-RIG-0001.30",
+        "AC-RIG-0001.31",
+        "AC-RIG-0001.32",
+        "AC-RIG-0001.33",
+        "AC-RIG-0001.34",
+        "AC-RIG-0001.35",
+        "AC-RIG-0001.36",
+        "AC-RIG-0001.37",
+        "AC-RIG-0001.38",
+        "AC-RIG-0001.39",
+        "AC-RIG-0001.4",
+        "AC-RIG-0001.40",
+        "AC-RIG-0001.5",
+        "AC-RIG-0004.5",
+        "AC-RIG-0004.8",
+        "AC-RIG-0005.1",
+        "AC-RIG-0005.2",
+        "AC-RIG-0005.3",
+        "AC-RIG-0005.4",
+        "AC-RIG-0005.5",
+        "AC-RIG-0005.6",
+        "AC-RIG-0005.7",
+        "AC-RIG-0020.1",
+        "AC-RIG-0005.21"
+      ]
     },
     {
       "id": "REQ-003",
-      "title": "Provider-independent AI gateway and central usage accounting"
+      "title": "Provider-independent AI gateway and central usage accounting",
+      "backlog_refs": [
+        "RIG-0008.1",
+        "RIG-0008.2",
+        "RIG-0008.3",
+        "RIG-0008.4",
+        "RIG-0008.5",
+        "RIG-0008.6",
+        "RIG-0008.7",
+        "RIG-0008.8",
+        "RIG-0024.5",
+        "RIG-0008.12"
+      ],
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0008.1",
+        "AC-RIG-0008.2",
+        "AC-RIG-0008.3",
+        "AC-RIG-0008.4",
+        "AC-RIG-0008.5",
+        "AC-RIG-0008.6",
+        "AC-RIG-0008.7",
+        "AC-RIG-0008.8",
+        "AC-RIG-0008.12"
+      ]
     },
     {
       "id": "REQ-004",
-      "title": "Independent SSE dashboards and central monitoring"
+      "title": "Independent SSE dashboards and central monitoring",
+      "backlog_refs": [
+        "RIG-0003.1",
+        "RIG-0003.2",
+        "RIG-0003.3",
+        "RIG-0003.4",
+        "RIG-0009.1",
+        "RIG-0009.2",
+        "RIG-0009.3",
+        "RIG-0009.4",
+        "RIG-0009.5",
+        "RIG-0009.6",
+        "RIG-0022.1"
+      ],
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0003.1",
+        "AC-RIG-0003.2",
+        "AC-RIG-0003.3",
+        "AC-RIG-0003.4",
+        "AC-RIG-0009.1",
+        "AC-RIG-0009.2",
+        "AC-RIG-0009.3",
+        "AC-RIG-0009.4",
+        "AC-RIG-0009.5",
+        "AC-RIG-0009.6",
+        "AC-RIG-0022.1"
+      ]
     },
     {
       "id": "REQ-005",
-      "title": "ChromaDB semantic retrieval with scoped collections"
+      "title": "ChromaDB semantic retrieval with scoped collections",
+      "backlog_refs": [
+        "RIG-0002.1",
+        "RIG-0002.2",
+        "RIG-0002.3",
+        "RIG-0002.4",
+        "RIG-0002.5",
+        "RIG-0002.6"
+      ],
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0002.1",
+        "AC-RIG-0002.2",
+        "AC-RIG-0002.3",
+        "AC-RIG-0002.4",
+        "AC-RIG-0002.5",
+        "AC-RIG-0002.6"
+      ]
     },
     {
       "id": "REQ-006",
-      "title": "Weekly cross-project knowledge review and improvement backlog"
+      "title": "Weekly cross-project knowledge review and improvement backlog",
+      "backlog_refs": [
+        "RIG-0010.1",
+        "RIG-0010.2",
+        "RIG-0023.1"
+      ],
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0010.1",
+        "AC-RIG-0010.2",
+        "AC-RIG-0023.1"
+      ]
     },
     {
       "id": "REQ-007",
-      "title": "Isolated Rig builds and controlled promotion"
+      "title": "Isolated Rig builds and controlled promotion",
+      "backlog_refs": [
+        "RIG-0001.6",
+        "RIG-0001.7",
+        "RIG-0001.8",
+        "RIG-0001.9",
+        "RIG-0001.14",
+        "RIG-0001.15",
+        "RIG-0001.18",
+        "RIG-0001.19",
+        "RIG-0005.13",
+        "RIG-0006.1",
+        "RIG-0006.2",
+        "RIG-0007.1",
+        "RIG-0007.2",
+        "RIG-0007.3",
+        "RIG-0007.4",
+        "RIG-0007.5",
+        "RIG-0001.10",
+        "RIG-0011.1",
+        "RIG-0011.2",
+        "RIG-0021.1",
+        "RIG-0021.2",
+        "RIG-0012.2",
+        "RIG-0013.1",
+        "RIG-0014.1",
+        "RIG-0016.1",
+        "RIG-0016.2",
+        "RIG-0017.1",
+        "RIG-0017.2",
+        "RIG-0020.2",
+        "RIG-0020.3",
+        "RIG-0020.4",
+        "RIG-0008.9",
+        "RIG-0007.11",
+        "RIG-0007.12",
+        "RIG-0011.3",
+        "RIG-0017.3",
+        "RIG-0006.3",
+        "RIG-0016.3",
+        "RIG-0004.12",
+        "RIG-0008.13",
+        "RIG-0020.5"
+      ],
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.10",
+        "AC-RIG-0001.14",
+        "AC-RIG-0001.15",
+        "AC-RIG-0001.18",
+        "AC-RIG-0001.19",
+        "AC-RIG-0001.6",
+        "AC-RIG-0001.7",
+        "AC-RIG-0001.8",
+        "AC-RIG-0001.9",
+        "AC-RIG-0005.13",
+        "AC-RIG-0006.1",
+        "AC-RIG-0006.2",
+        "AC-RIG-0006.3",
+        "AC-RIG-0007.1",
+        "AC-RIG-0007.11",
+        "AC-RIG-0007.12",
+        "AC-RIG-0007.2",
+        "AC-RIG-0007.3",
+        "AC-RIG-0007.4",
+        "AC-RIG-0007.5",
+        "AC-RIG-0008.9",
+        "AC-RIG-0011.1",
+        "AC-RIG-0011.2",
+        "AC-RIG-0011.3",
+        "AC-RIG-0012.2",
+        "AC-RIG-0013.1",
+        "AC-RIG-0014.1",
+        "AC-RIG-0016.1",
+        "AC-RIG-0016.2",
+        "AC-RIG-0016.3",
+        "AC-RIG-0017.1",
+        "AC-RIG-0017.2",
+        "AC-RIG-0017.3",
+        "AC-RIG-0020.2",
+        "AC-RIG-0020.3",
+        "AC-RIG-0020.4",
+        "AC-RIG-0021.1",
+        "AC-RIG-0021.2",
+        "AC-RIG-0004.12",
+        "AC-RIG-0008.13",
+        "AC-RIG-0020.5"
+      ]
+    },
+    {
+      "id": "REQ-008",
+      "title": "Manifest registry validation",
+      "description": "Validate versioned agent, skill and tool manifests and references without importing executable code.",
+      "parent_requirement_id": "REQ-002",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-002",
+        "SD-005",
+        "SD-027"
+      ],
+      "epic_ref": "EP-0001",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.1"
+      ],
+      "backlog_refs": [
+        "RIG-0001.1",
+        "RIG-0001.42"
+      ]
+    },
+    {
+      "id": "REQ-009",
+      "title": "Permission vocabulary and contracts",
+      "description": "Define one authoritative resource.action vocabulary and versioned scoped grant and invocation contracts.",
+      "parent_requirement_id": "REQ-002",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-029"
+      ],
+      "epic_ref": "EP-0001",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.11",
+        "AC-RIG-0001.3",
+        "AC-RIG-0001.41",
+        "AC-RIG-0001.43",
+        "AC-RIG-0001.44",
+        "AC-RIG-0024.4",
+        "AC-RIG-0001.45",
+        "AC-RIG-0001.47"
+      ],
+      "backlog_refs": [
+        "RIG-0001.3",
+        "RIG-0001.11",
+        "RIG-0001.41",
+        "RIG-0001.43",
+        "RIG-0001.44",
+        "RIG-0024.4",
+        "RIG-0001.45",
+        "RIG-0001.46",
+        "RIG-0001.47"
+      ]
+    },
+    {
+      "id": "REQ-010",
+      "title": "Default-deny permission evaluator",
+      "description": "Evaluate intersection of agent, workflow, workspace and policy grants with independent approval checks.",
+      "parent_requirement_id": "REQ-002",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-029",
+        "SD-035"
+      ],
+      "epic_ref": "EP-0001",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.12",
+        "AC-RIG-0001.13",
+        "AC-RIG-0001.41",
+        "AC-RIG-0001.43",
+        "AC-RIG-0001.47"
+      ],
+      "backlog_refs": [
+        "RIG-0001.12",
+        "RIG-0001.13",
+        "RIG-0001.41",
+        "RIG-0001.43",
+        "RIG-0024.4",
+        "RIG-0001.46",
+        "RIG-0001.47"
+      ]
+    },
+    {
+      "id": "REQ-011",
+      "title": "Resource scope validation",
+      "description": "Validate canonical filesystem paths, Git repository and branch scopes, executable and endpoint restrictions.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-029",
+        "SD-034",
+        "SD-035"
+      ],
+      "epic_ref": "EP-0001",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.14",
+        "AC-RIG-0001.15",
+        "AC-RIG-0001.44"
+      ],
+      "backlog_refs": [
+        "RIG-0001.14",
+        "RIG-0001.15",
+        "RIG-0001.44",
+        "RIG-0024.4"
+      ]
+    },
+    {
+      "id": "REQ-012",
+      "title": "Registered tool dispatch",
+      "description": "Resolve trusted version-pinned bindings, input and output schemas and declared side effects; enforce permission evaluator on every entrypoint.",
+      "parent_requirement_id": "REQ-002",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-003",
+        "SD-023",
+        "SD-027",
+        "SD-028",
+        "SD-034",
+        "SD-035"
+      ],
+      "epic_ref": "EP-0001",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.16",
+        "AC-RIG-0001.17",
+        "AC-RIG-0001.21",
+        "AC-RIG-0001.22",
+        "AC-RIG-0001.23",
+        "AC-RIG-0001.24",
+        "AC-RIG-0001.25",
+        "AC-RIG-0001.26",
+        "AC-RIG-0001.27",
+        "AC-RIG-0001.28",
+        "AC-RIG-0001.29",
+        "AC-RIG-0001.30",
+        "AC-RIG-0001.31",
+        "AC-RIG-0001.32",
+        "AC-RIG-0001.33",
+        "AC-RIG-0001.34",
+        "AC-RIG-0001.35",
+        "AC-RIG-0001.36",
+        "AC-RIG-0001.37",
+        "AC-RIG-0001.38",
+        "AC-RIG-0001.39",
+        "AC-RIG-0001.4",
+        "AC-RIG-0001.40",
+        "AC-RIG-0001.5",
+        "AC-RIG-0001.44"
+      ],
+      "backlog_refs": [
+        "RIG-0001.4",
+        "RIG-0001.5",
+        "RIG-0001.16",
+        "RIG-0001.17",
+        "RIG-0001.21",
+        "RIG-0001.22",
+        "RIG-0001.23",
+        "RIG-0001.24",
+        "RIG-0001.25",
+        "RIG-0001.26",
+        "RIG-0001.27",
+        "RIG-0001.28",
+        "RIG-0001.29",
+        "RIG-0001.30",
+        "RIG-0001.31",
+        "RIG-0001.32",
+        "RIG-0001.33",
+        "RIG-0001.34",
+        "RIG-0001.35",
+        "RIG-0001.36",
+        "RIG-0001.37",
+        "RIG-0001.38",
+        "RIG-0001.39",
+        "RIG-0001.40",
+        "RIG-0001.42",
+        "RIG-0001.44"
+      ]
+    },
+    {
+      "id": "REQ-013",
+      "title": "Interpreter resolution",
+      "description": "Resolve explicit interpreter, workspace venv, current interpreter in precedence order without launching it.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-052"
+      ],
+      "epic_ref": "EP-0001",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.18",
+        "AC-RIG-0001.6"
+      ],
+      "backlog_refs": [
+        "RIG-0001.6",
+        "RIG-0001.18"
+      ]
+    },
+    {
+      "id": "REQ-014",
+      "title": "Dependency preflight",
+      "description": "Check selected interpreter, dependency versions and required executables per task.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-051",
+        "SD-052",
+        "SD-055"
+      ],
+      "epic_ref": "EP-0001",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.7"
+      ],
+      "backlog_refs": [
+        "RIG-0001.7"
+      ]
+    },
+    {
+      "id": "REQ-015",
+      "title": "Environment capability checks",
+      "description": "Check workspace, Git metadata, local socket, configured services and provider capabilities using bounded non-destructive probes.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-051",
+        "SD-055",
+        "SD-056",
+        "SD-057"
+      ],
+      "epic_ref": "EP-0001",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.19",
+        "AC-RIG-0001.8",
+        "AC-RIG-0001.9"
+      ],
+      "backlog_refs": [
+        "RIG-0001.8",
+        "RIG-0001.9",
+        "RIG-0001.19"
+      ]
+    },
+    {
+      "id": "REQ-016",
+      "title": "Source fingerprint",
+      "description": "Hash relevant tracked and non-ignored untracked source, tests and configuration with stable ordering, exclusions and deletion handling.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-054",
+        "SD-058"
+      ],
+      "epic_ref": "EP-0007",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0007.1"
+      ],
+      "backlog_refs": [
+        "RIG-0007.1",
+        "RIG-0007.6"
+      ]
+    },
+    {
+      "id": "REQ-017",
+      "title": "Test evidence contract",
+      "description": "Record pre/post fingerprint, interpreter, dependency fingerprint, command, environment, principal, timestamps, exit code and JUnit results.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-054",
+        "SD-058"
+      ],
+      "epic_ref": "EP-0007",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.10",
+        "AC-RIG-0007.2",
+        "AC-RIG-0007.6",
+        "AC-RIG-0007.13",
+        "AC-RIG-0007.15",
+        "AC-RIG-0004.43"
+      ],
+      "backlog_refs": [
+        "RIG-0007.2",
+        "RIG-0001.10",
+        "RIG-0007.6",
+        "RIG-0007.7",
+        "RIG-0007.8",
+        "RIG-0007.13",
+        "RIG-0007.15",
+        "RIG-0004.43"
+      ]
+    },
+    {
+      "id": "REQ-018",
+      "title": "Test classification",
+      "description": "Register unit and integration markers; isolate unit tests from real sockets and external services.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-053"
+      ],
+      "epic_ref": "EP-0007",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0007.3"
+      ],
+      "backlog_refs": [
+        "RIG-0007.3",
+        "RIG-0007.8",
+        "RIG-0007.9"
+      ]
+    },
+    {
+      "id": "REQ-019",
+      "title": "Chroma configuration and connectivity",
+      "description": "Support existing HTTP server and embedded mode, with explicit endpoint and client capability evidence.",
+      "parent_requirement_id": "REQ-005",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-011",
+        "SD-021",
+        "SD-047"
+      ],
+      "epic_ref": "EP-0002",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0002.1",
+        "AC-RIG-0002.2",
+        "AC-RIG-0002.7"
+      ],
+      "backlog_refs": [
+        "RIG-0002.1",
+        "RIG-0002.2",
+        "RIG-0002.7"
+      ]
+    },
+    {
+      "id": "REQ-020",
+      "title": "Collection isolation and local embeddings",
+      "description": "Implement project-scoped collections and configurable local embedding pipeline.",
+      "parent_requirement_id": "REQ-005",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-019",
+        "SD-020",
+        "SD-031"
+      ],
+      "epic_ref": "EP-0002",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0002.3",
+        "AC-RIG-0002.4"
+      ],
+      "backlog_refs": [
+        "RIG-0002.3",
+        "RIG-0002.4"
+      ]
+    },
+    {
+      "id": "REQ-021",
+      "title": "Incremental knowledge indexing",
+      "description": "Index changed records by source hash, delete stale records, support rebuild and exact retrieval before vector search.",
+      "parent_requirement_id": "REQ-005",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-011",
+        "SD-019",
+        "SD-020",
+        "SD-031"
+      ],
+      "epic_ref": "EP-0002",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0002.5",
+        "AC-RIG-0002.6"
+      ],
+      "backlog_refs": [
+        "RIG-0002.5",
+        "RIG-0002.6"
+      ]
+    },
+    {
+      "id": "REQ-022",
+      "title": "Requirements lifecycle",
+      "description": "Validated atomic requirements updates and version history, with approval and verification distinct.",
+      "parent_requirement_id": "REQ-001",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-005",
+        "SD-013",
+        "SD-042"
+      ],
+      "epic_ref": "EP-0004",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0004.1",
+        "AC-RIG-0004.2"
+      ],
+      "backlog_refs": [
+        "RIG-0004.1",
+        "RIG-0004.2"
+      ]
+    },
+    {
+      "id": "REQ-023",
+      "title": "Backlog lifecycle",
+      "description": "Implement validated atomic backlog updates, stable IDs, status transitions and dependency integrity.",
+      "parent_requirement_id": "REQ-001",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-013",
+        "SD-018",
+        "SD-042"
+      ],
+      "epic_ref": "EP-0004",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0004.3",
+        "AC-RIG-0004.4",
+        "AC-RIG-0004.43"
+      ],
+      "backlog_refs": [
+        "RIG-0004.3",
+        "RIG-0004.4",
+        "RIG-0004.43"
+      ]
+    },
+    {
+      "id": "REQ-024",
+      "title": "Deterministic task selection",
+      "description": "Select highest priority eligible approved leaf item with satisfied dependencies and stable tie-break.",
+      "parent_requirement_id": "REQ-002",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-004",
+        "SD-013",
+        "SD-068",
+        "SD-070"
+      ],
+      "epic_ref": "EP-0004",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0004.5",
+        "AC-RIG-0004.8",
+        "AC-RIG-0004.11"
+      ],
+      "backlog_refs": [
+        "RIG-0004.5",
+        "RIG-0004.8",
+        "RIG-0004.11"
+      ]
+    },
+    {
+      "id": "REQ-025",
+      "title": "Traceability projection",
+      "description": "Link requirements, acceptance criteria, tasks, tests and evidence via stable IDs.",
+      "parent_requirement_id": "REQ-001",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-042",
+        "SD-045"
+      ],
+      "epic_ref": "EP-0004",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0004.6",
+        "AC-RIG-0004.13",
+        "AC-RIG-0004.43"
+      ],
+      "backlog_refs": [
+        "RIG-0004.6",
+        "RIG-0004.13",
+        "RIG-0004.43"
+      ]
+    },
+    {
+      "id": "REQ-026",
+      "title": "Persistent execution state",
+      "description": "Persist request, execution, step state, checkpoints and idempotency keys in SQLite.",
+      "parent_requirement_id": "REQ-002",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-006",
+        "SD-035"
+      ],
+      "epic_ref": "EP-0005",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.1",
+        "AC-RIG-0024.3"
+      ],
+      "backlog_refs": [
+        "RIG-0005.1",
+        "RIG-0005.20",
+        "RIG-0024.3",
+        "RIG-0024.7",
+        "RIG-0024.8",
+        "RIG-0024.9",
+        "RIG-0024.10"
+      ]
+    },
+    {
+      "id": "REQ-027",
+      "title": "Transactional event outbox",
+      "description": "Commit state and pending event together; deliver to JSONL ledger with stable IDs and sequence.",
+      "parent_requirement_id": "REQ-004",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-037",
+        "SD-038",
+        "SD-050"
+      ],
+      "epic_ref": "EP-0003",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0003.1"
+      ],
+      "backlog_refs": [
+        "RIG-0003.1"
+      ]
+    },
+    {
+      "id": "REQ-028",
+      "title": "Snapshot and SSE replay",
+      "description": "Serve scoped snapshot watermark and persisted replay with reconnect, heartbeat and bounded buffers.",
+      "parent_requirement_id": "REQ-004",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-039"
+      ],
+      "epic_ref": "EP-0003",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0003.2"
+      ],
+      "backlog_refs": [
+        "RIG-0003.2"
+      ]
+    },
+    {
+      "id": "REQ-029",
+      "title": "Manual edit detection",
+      "description": "Watch relevant files with periodic reconciliation and schema validation.",
+      "parent_requirement_id": "REQ-004",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-040"
+      ],
+      "epic_ref": "EP-0003",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0003.3"
+      ],
+      "backlog_refs": [
+        "RIG-0003.3"
+      ]
+    },
+    {
+      "id": "REQ-030",
+      "title": "Dashboard scope enforcement",
+      "description": "Keep central-only token data out of workspace APIs, SSE and local projections.",
+      "parent_requirement_id": "REQ-004",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-009",
+        "SD-036",
+        "SD-043",
+        "SD-049"
+      ],
+      "epic_ref": "EP-0003",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0003.4"
+      ],
+      "backlog_refs": [
+        "RIG-0003.4"
+      ]
+    },
+    {
+      "id": "REQ-031",
+      "title": "Human approval lifecycle",
+      "description": "Record authorised principal, scope, rationale, expiry and referenced action with durable pause/resume.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-029",
+        "SD-061",
+        "SD-070"
+      ],
+      "epic_ref": "EP-0021",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0021.1",
+        "AC-RIG-0021.2",
+        "AC-RIG-0001.43",
+        "AC-RIG-0001.47"
+      ],
+      "backlog_refs": [
+        "RIG-0021.1",
+        "RIG-0021.2",
+        "RIG-0001.43",
+        "RIG-0024.4",
+        "RIG-0001.46",
+        "RIG-0001.47"
+      ]
+    },
+    {
+      "id": "REQ-032",
+      "title": "Defect backlog contract",
+      "description": "Represent defects as first-class backlog items with severity, priority, impact, reproduction, disposition and evidence.",
+      "parent_requirement_id": "REQ-001",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-059",
+        "SD-060"
+      ],
+      "epic_ref": "EP-0012",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0012.1"
+      ],
+      "backlog_refs": [
+        "RIG-0012.1"
+      ]
+    },
+    {
+      "id": "REQ-033",
+      "title": "Defect risk acceptance",
+      "description": "Support blocking, fix-now, investigation and human-approved deferral with review trigger and scope.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-061",
+        "SD-062"
+      ],
+      "epic_ref": "EP-0013",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0013.1"
+      ],
+      "backlog_refs": [
+        "RIG-0013.1"
+      ]
+    },
+    {
+      "id": "REQ-034",
+      "title": "Defect verification and reopening",
+      "description": "Link remediation changeset and independent retest before closure.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-062"
+      ],
+      "epic_ref": "EP-0012",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0012.2"
+      ],
+      "backlog_refs": [
+        "RIG-0012.2"
+      ]
+    },
+    {
+      "id": "REQ-035",
+      "title": "Branch allocation and baseline plan",
+      "description": "Resolve backlog-to-branch mapping and dependency-aware integration target.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-063",
+        "SD-065"
+      ],
+      "epic_ref": "EP-0014",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0014.1"
+      ],
+      "backlog_refs": [
+        "RIG-0014.1"
+      ]
+    },
+    {
+      "id": "REQ-036",
+      "title": "Worktree creation and reuse",
+      "description": "Validate Git metadata access, canonical repository identity and isolated worktree before provisioning.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-008",
+        "SD-056",
+        "SD-067"
+      ],
+      "epic_ref": "EP-0006",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0006.1",
+        "AC-RIG-0006.2"
+      ],
+      "backlog_refs": [
+        "RIG-0006.1",
+        "RIG-0006.2"
+      ]
+    },
+    {
+      "id": "REQ-037",
+      "title": "Scoped staging and commits",
+      "description": "Stage explicit authorised files and commit changes linked to backlog item.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-064",
+        "SD-067"
+      ],
+      "epic_ref": "EP-0016",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0016.1",
+        "AC-RIG-0016.2"
+      ],
+      "backlog_refs": [
+        "RIG-0016.1",
+        "RIG-0016.2"
+      ]
+    },
+    {
+      "id": "REQ-038",
+      "title": "Merge conflict detection and recovery",
+      "description": "Detect conflicts and abort safely; route semantic conflicts to bounded implementation.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-064",
+        "SD-067"
+      ],
+      "epic_ref": "EP-0017",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0017.1"
+      ],
+      "backlog_refs": [
+        "RIG-0017.1"
+      ]
+    },
+    {
+      "id": "REQ-039",
+      "title": "Independent quality gate",
+      "description": "Evaluate mandatory schema, tests, security, traceability and permission checks using current evidence.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-026",
+        "SD-066"
+      ],
+      "epic_ref": "EP-0007",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0007.4",
+        "AC-RIG-0007.14"
+      ],
+      "backlog_refs": [
+        "RIG-0007.4",
+        "RIG-0007.7",
+        "RIG-0007.9",
+        "RIG-0007.14"
+      ]
+    },
+    {
+      "id": "REQ-040",
+      "title": "Controlled candidate merge",
+      "description": "Merge verified source into authorised isolated integration branch after David sequencing and Solomon gate.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-063",
+        "SD-064",
+        "SD-066",
+        "SD-067"
+      ],
+      "epic_ref": "EP-0017",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0017.2"
+      ],
+      "backlog_refs": [
+        "RIG-0017.2"
+      ]
+    },
+    {
+      "id": "REQ-041",
+      "title": "Minimum provider gateway",
+      "description": "Provide bounded provider-neutral coding invocation with reason, scope, contract, timeout, retry and usage recording.",
+      "parent_requirement_id": "REQ-003",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-010",
+        "SD-025",
+        "SD-041",
+        "SD-070"
+      ],
+      "epic_ref": "EP-0008",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0008.1",
+        "AC-RIG-0008.2",
+        "AC-RIG-0005.22"
+      ],
+      "backlog_refs": [
+        "RIG-0008.1",
+        "RIG-0008.2",
+        "RIG-0005.22"
+      ]
+    },
+    {
+      "id": "REQ-042",
+      "title": "First real provider adapter",
+      "description": "Discover authorised local provider and execute one bounded coding task through gateway.",
+      "parent_requirement_id": "REQ-003",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-010",
+        "SD-025",
+        "SD-055",
+        "SD-070"
+      ],
+      "epic_ref": "EP-0008",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0008.11",
+        "AC-RIG-0008.3",
+        "AC-RIG-0008.12"
+      ],
+      "backlog_refs": [
+        "RIG-0008.11",
+        "RIG-0008.3",
+        "RIG-0008.12"
+      ]
+    },
+    {
+      "id": "REQ-043",
+      "title": "Minimum deterministic workflow dispatch",
+      "description": "Run explicit ordered steps with required skills, tools, checkpoints and conditional branches.",
+      "parent_requirement_id": "REQ-002",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-004",
+        "SD-035",
+        "SD-068"
+      ],
+      "epic_ref": "EP-0005",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.2",
+        "AC-RIG-0005.3",
+        "AC-RIG-0005.21",
+        "AC-RIG-0005.23"
+      ],
+      "backlog_refs": [
+        "RIG-0005.2",
+        "RIG-0005.3",
+        "RIG-0005.21",
+        "RIG-0024.3",
+        "RIG-0005.23",
+        "RIG-0024.7",
+        "RIG-0024.8",
+        "RIG-0024.9",
+        "RIG-0024.10"
+      ]
+    },
+    {
+      "id": "REQ-044",
+      "title": "Self-development planning CLI",
+      "description": "Plan next eligible Rig item with dependency, permission, budget and workspace checks without mutation.",
+      "parent_requirement_id": "REQ-002",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-068",
+        "SD-070"
+      ],
+      "epic_ref": "EP-0020",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0020.1",
+        "AC-RIG-0004.11"
+      ],
+      "backlog_refs": [
+        "RIG-0020.1",
+        "RIG-0004.11"
+      ]
+    },
+    {
+      "id": "REQ-045",
+      "title": "Bounded self-development execution",
+      "description": "Execute one approved real item through preflight, worktree, implementation, evidence, gates, defect disposition and candidate integration.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-068",
+        "SD-069",
+        "SD-070"
+      ],
+      "epic_ref": "EP-0020",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0006.3",
+        "AC-RIG-0007.11",
+        "AC-RIG-0007.12",
+        "AC-RIG-0008.9",
+        "AC-RIG-0011.3",
+        "AC-RIG-0016.3",
+        "AC-RIG-0017.3",
+        "AC-RIG-0020.2",
+        "AC-RIG-0020.3",
+        "AC-RIG-0017.4",
+        "AC-RIG-0008.13",
+        "AC-RIG-0011.21",
+        "AC-RIG-0020.5"
+      ],
+      "backlog_refs": [
+        "RIG-0020.2",
+        "RIG-0020.3",
+        "RIG-0008.9",
+        "RIG-0007.11",
+        "RIG-0007.12",
+        "RIG-0011.3",
+        "RIG-0017.3",
+        "RIG-0006.3",
+        "RIG-0016.3",
+        "RIG-0017.4",
+        "RIG-0008.13",
+        "RIG-0011.21",
+        "RIG-0020.5"
+      ]
+    },
+    {
+      "id": "REQ-046",
+      "title": "Resume and cancel execution",
+      "description": "Resume from safe checkpoint and cancel bounded processes without repeating completed side effects.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-006",
+        "SD-070"
+      ],
+      "epic_ref": "EP-0020",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0020.4",
+        "AC-RIG-0020.5"
+      ],
+      "backlog_refs": [
+        "RIG-0020.4",
+        "RIG-0020.5"
+      ]
+    },
+    {
+      "id": "REQ-047",
+      "title": "Candidate promotion and rollback readiness",
+      "description": "Prepare validated candidate, stable baseline snapshot and rollback plan; require explicit applicable approval before promotion.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-008",
+        "SD-066"
+      ],
+      "epic_ref": "EP-0011",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0011.1"
+      ],
+      "backlog_refs": [
+        "RIG-0011.1"
+      ]
+    },
+    {
+      "id": "REQ-048",
+      "title": "Workflow and agent lifecycle expansion",
+      "description": "Expand registered new-project, enhancement, defect and maintenance workflows with controlled concurrency and recovery.",
+      "parent_requirement_id": "REQ-002",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-001",
+        "SD-002",
+        "SD-004",
+        "SD-012",
+        "SD-035"
+      ],
+      "epic_ref": "EP-0005",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.4",
+        "AC-RIG-0005.5",
+        "AC-RIG-0005.21",
+        "AC-RIG-0024.5"
+      ],
+      "backlog_refs": [
+        "RIG-0005.4",
+        "RIG-0005.5",
+        "RIG-0005.21",
+        "RIG-0024.5",
+        "RIG-0024.3"
+      ]
+    },
+    {
+      "id": "REQ-049",
+      "title": "Deterministic engineering tools",
+      "description": "Implement reusable architecture templates, source transformations, scaffolding and contract-aware test generation.",
+      "parent_requirement_id": "REQ-002",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-030",
+        "SD-032",
+        "SD-033"
+      ],
+      "epic_ref": "EP-0005",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.6",
+        "AC-RIG-0005.7"
+      ],
+      "backlog_refs": [
+        "RIG-0005.6",
+        "RIG-0005.7"
+      ]
+    },
+    {
+      "id": "REQ-050",
+      "title": "Expanded quality tooling",
+      "description": "Integrate lint, static analysis, secret and dependency scans, coverage and architecture compliance.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-035",
+        "SD-066"
+      ],
+      "epic_ref": "EP-0007",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0007.5"
+      ],
+      "backlog_refs": [
+        "RIG-0007.5",
+        "RIG-0024.3",
+        "RIG-0024.4",
+        "RIG-0024.7",
+        "RIG-0024.8",
+        "RIG-0024.9",
+        "RIG-0024.10"
+      ]
+    },
+    {
+      "id": "REQ-051",
+      "title": "Multi-provider adapters",
+      "description": "Implement verified Claude, Copilot and Codex adapters and capability discovery.",
+      "parent_requirement_id": "REQ-003",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-010",
+        "SD-025"
+      ],
+      "epic_ref": "EP-0008",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0008.4",
+        "AC-RIG-0008.5"
+      ],
+      "backlog_refs": [
+        "RIG-0008.4",
+        "RIG-0008.5",
+        "RIG-0024.5"
+      ]
+    },
+    {
+      "id": "REQ-052",
+      "title": "Central usage accounting",
+      "description": "Capture unique invocation attribution, reported token components, cost provenance, currency and billing type.",
+      "parent_requirement_id": "REQ-003",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-041"
+      ],
+      "epic_ref": "EP-0008",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0008.6",
+        "AC-RIG-0008.14"
+      ],
+      "backlog_refs": [
+        "RIG-0008.6",
+        "RIG-0024.6",
+        "RIG-0008.14"
+      ]
+    },
+    {
+      "id": "REQ-053",
+      "title": "Capability-based model routing",
+      "description": "Choose cheapest suitable authorised provider/model using capability, budget and escalation policy.",
+      "parent_requirement_id": "REQ-003",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-010",
+        "SD-041",
+        "SD-070"
+      ],
+      "epic_ref": "EP-0008",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0008.7"
+      ],
+      "backlog_refs": [
+        "RIG-0008.7",
+        "RIG-0024.6"
+      ]
+    },
+    {
+      "id": "REQ-054",
+      "title": "Central operations dashboard",
+      "description": "Implement portfolio, executions, agent/skill/tool analytics, AI daily drill-down, health, knowledge and optimisation views.",
+      "parent_requirement_id": "REQ-004",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-036",
+        "SD-041",
+        "SD-045"
+      ],
+      "epic_ref": "EP-0009",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0009.1",
+        "AC-RIG-0009.2"
+      ],
+      "backlog_refs": [
+        "RIG-0009.1",
+        "RIG-0009.2",
+        "RIG-0024.2",
+        "RIG-0024.11"
+      ]
+    },
+    {
+      "id": "REQ-055",
+      "title": "Independent workspace delivery dashboards",
+      "description": "Implement requirements, architecture, backlog, roadmap, test, quality, release and execution views per project and Rig Build.",
+      "parent_requirement_id": "REQ-004",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-009",
+        "SD-042",
+        "SD-043"
+      ],
+      "epic_ref": "EP-0009",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0009.3",
+        "AC-RIG-0009.4"
+      ],
+      "backlog_refs": [
+        "RIG-0009.3",
+        "RIG-0009.4",
+        "RIG-0024.2",
+        "RIG-0024.11"
+      ]
+    },
+    {
+      "id": "REQ-056",
+      "title": "Defect and Git dashboard views",
+      "description": "Expose defect ageing, severity, disposition, approvals, branches, worktrees, conflicts and integration history.",
+      "parent_requirement_id": "REQ-004",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-071"
+      ],
+      "epic_ref": "EP-0022",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0022.1"
+      ],
+      "backlog_refs": [
+        "RIG-0022.1"
+      ]
+    },
+    {
+      "id": "REQ-057",
+      "title": "Deterministic KPI and template upgrades",
+      "description": "Calculate deterministic versus non-generative rates, quality, progress and reuse; version dashboard templates.",
+      "parent_requirement_id": "REQ-004",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-017",
+        "SD-045"
+      ],
+      "epic_ref": "EP-0009",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0009.5",
+        "AC-RIG-0009.6",
+        "AC-RIG-0024.2"
+      ],
+      "backlog_refs": [
+        "RIG-0009.5",
+        "RIG-0009.6",
+        "RIG-0024.2",
+        "RIG-0024.1",
+        "RIG-0024.6",
+        "RIG-0024.11"
+      ]
+    },
+    {
+      "id": "REQ-058",
+      "title": "Weekly review scheduling",
+      "description": "Schedule weekly knowledge review with catch-up and idempotent period identity.",
+      "parent_requirement_id": "REQ-006",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-046"
+      ],
+      "epic_ref": "EP-0010",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0010.1"
+      ],
+      "backlog_refs": [
+        "RIG-0010.1"
+      ]
+    },
+    {
+      "id": "REQ-059",
+      "title": "Knowledge review and recommendations",
+      "description": "Aggregate execution evidence, reusable patterns, inefficiencies and recurring defects; deduplicate recommendations.",
+      "parent_requirement_id": "REQ-006",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-046",
+        "SD-069"
+      ],
+      "epic_ref": "EP-0010",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0010.2"
+      ],
+      "backlog_refs": [
+        "RIG-0010.2"
+      ]
+    },
+    {
+      "id": "REQ-060",
+      "title": "Improvement effectiveness",
+      "description": "Compare measured comparable before/after outcomes including quality, token use, branch lifetime and rework.",
+      "parent_requirement_id": "REQ-006",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-046",
+        "SD-069",
+        "SD-071"
+      ],
+      "epic_ref": "EP-0023",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0023.1",
+        "AC-RIG-0024.6"
+      ],
+      "backlog_refs": [
+        "RIG-0023.1",
+        "RIG-0024.6",
+        "RIG-0024.11"
+      ]
+    },
+    {
+      "id": "REQ-061",
+      "title": "Release lifecycle and reversible migrations",
+      "description": "Package versioned candidate, verify approval, snapshot, health check, promote and rollback with compatible migrations.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-008",
+        "SD-066"
+      ],
+      "epic_ref": "EP-0011",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0011.2"
+      ],
+      "backlog_refs": [
+        "RIG-0011.2"
+      ]
+    },
+    {
+      "id": "REQ-062",
+      "title": "Structured request intake and routing",
+      "description": "Structured request intake and routing",
+      "parent_requirement_id": "REQ-001",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-001",
+        "SD-002",
+        "SD-004",
+        "SD-068"
+      ],
+      "epic_ref": "EP-0005",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.10",
+        "AC-RIG-0005.11",
+        "AC-RIG-0005.14",
+        "AC-RIG-0005.15",
+        "AC-RIG-0005.16",
+        "AC-RIG-0005.17",
+        "AC-RIG-0005.18",
+        "AC-RIG-0005.19",
+        "AC-RIG-0005.8",
+        "AC-RIG-0005.9",
+        "AC-RIG-0005.20",
+        "AC-RIG-0005.22"
+      ],
+      "backlog_refs": [
+        "RIG-0005.8",
+        "RIG-0005.9",
+        "RIG-0005.10",
+        "RIG-0005.11",
+        "RIG-0005.14",
+        "RIG-0005.15",
+        "RIG-0005.16",
+        "RIG-0005.17",
+        "RIG-0005.18",
+        "RIG-0005.19",
+        "RIG-0005.20",
+        "RIG-0005.22"
+      ]
+    },
+    {
+      "id": "REQ-063",
+      "title": "Controlled process execution",
+      "description": "Controlled process execution",
+      "parent_requirement_id": "REQ-002",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-026",
+        "SD-029",
+        "SD-035"
+      ],
+      "epic_ref": "EP-0001",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.20"
+      ],
+      "backlog_refs": [
+        "RIG-0001.20"
+      ]
+    },
+    {
+      "id": "REQ-064",
+      "title": "Planning integrity and readiness",
+      "description": "Planning integrity and readiness",
+      "parent_requirement_id": "REQ-001",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-005",
+        "SD-013",
+        "SD-042",
+        "SD-068"
+      ],
+      "epic_ref": "EP-0004",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0004.7",
+        "AC-RIG-0004.11",
+        "AC-RIG-0024.1",
+        "AC-RIG-0004.14",
+        "AC-RIG-0004.15",
+        "AC-RIG-0004.16"
+      ],
+      "backlog_refs": [
+        "RIG-0004.7",
+        "RIG-0004.9",
+        "RIG-0004.10",
+        "RIG-0004.11",
+        "RIG-0024.1",
+        "RIG-0004.14",
+        "RIG-0004.15",
+        "RIG-0004.16"
+      ]
+    },
+    {
+      "id": "REQ-065",
+      "title": "Deterministic project creation workflow",
+      "description": "Deterministic project creation workflow",
+      "parent_requirement_id": "REQ-001",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-004",
+        "SD-007",
+        "SD-009"
+      ],
+      "epic_ref": "EP-0005",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.12"
+      ],
+      "backlog_refs": [
+        "RIG-0005.12"
+      ]
+    },
+    {
+      "id": "REQ-066",
+      "title": "Structured AI gateway tools",
+      "description": "Structured AI gateway tools",
+      "parent_requirement_id": "REQ-003",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-010",
+        "SD-025"
+      ],
+      "epic_ref": "EP-0008",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0008.8"
+      ],
+      "backlog_refs": [
+        "RIG-0008.8"
+      ]
+    },
+    {
+      "id": "REQ-067",
+      "title": "Operational controls",
+      "description": "Operational controls",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-044",
+        "SD-070"
+      ],
+      "epic_ref": "EP-0005",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.13"
+      ],
+      "backlog_refs": [
+        "RIG-0005.13"
+      ]
+    },
+    {
+      "id": "REQ-068",
+      "title": "Deterministic executive and operational communication modes",
+      "description": "Render executive, operational, technical and audit reports deterministically from the same authoritative structured execution result. Keep prompts and secrets out of reports.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-004",
+        "SD-005",
+        "SD-037",
+        "SD-041",
+        "SD-070"
+      ],
+      "epic_ref": "EP-0004",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0004.12"
+      ],
+      "backlog_refs": [
+        "RIG-0004.12"
+      ]
+    },
+    {
+      "id": "REQ-069",
+      "title": "Governed continuous self-development",
+      "description": "Continue finite approved execution across successive eligible stories with deterministic registered planning, governed readiness, actual engineering and independent assurance, native lifecycle reconciliation and durable resume/stop. Preserve permissions, approvals, budgets, provider policy, stable isolation and historical acceptance.",
+      "parent_requirement_id": "REQ-007",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-068",
+        "SD-070",
+        "SD-072"
+      ],
+      "epic_ref": "EP-0020",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0020.5"
+      ],
+      "backlog_refs": [
+        "RIG-0020.5"
+      ]
     }
   ]
 }

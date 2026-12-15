@@ -1,3 +1,49 @@
 {
-  "items": []
+  "items": [
+    {
+      "id": "CON-001",
+      "title": "Preserve 68 constitutional principles",
+      "design_status": "approved"
+    },
+    {
+      "id": "CON-002",
+      "title": "Default deny and explicit scope; OS sandbox remains authoritative",
+      "design_status": "approved"
+    },
+    {
+      "id": "CON-003",
+      "title": "Python-first and versioned contracts",
+      "design_status": "approved"
+    },
+    {
+      "id": "CON-004",
+      "title": "No central token or cost data in workspace dashboards",
+      "design_status": "approved"
+    },
+    {
+      "id": "CON-005",
+      "title": "No stable promotion without applicable approval",
+      "design_status": "approved"
+    },
+    {
+      "id": "CON-006",
+      "title": "Do not activate unimplemented components",
+      "design_status": "approved"
+    },
+    {
+      "id": "CON-007",
+      "title": "One ready leaf at a time until bounded orchestrator is operational",
+      "design_status": "approved"
+    },
+    {
+      "id": "CON-008",
+      "title": "Use isolated Git worktrees",
+      "design_status": "approved"
+    },
+    {
+      "id": "CON-009",
+      "title": "No unrestricted shell or unapproved network access",
+      "design_status": "approved"
+    }
+  ]
 }

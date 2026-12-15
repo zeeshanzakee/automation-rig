@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/git-stage-input.v1.schema.json",
+  "title": "Exact scoped Git stage request",
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workspace_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "repository_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expected_repository_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expected_branch": {
+      "type": "string",
+      "minLength": 1
+    },
+    "allowed_paths": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "workspace_id",
+    "workspace_root",
+    "repository_path",
+    "expected_repository_id",
+    "expected_branch",
+    "allowed_paths"
+  ],
+  "additionalProperties": false
+}

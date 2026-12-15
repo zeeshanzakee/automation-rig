@@ -50,3 +50,31 @@
 - SD-048: Retention and archival configuration
 - SD-049: Localhost default
 - SD-050: Transactional event outbox
+
+## Approved extensions (EXT-001–007)
+
+- SD-051: Mandatory deterministic environment preflight
+- SD-052: Explicit interpreter resolution
+- SD-053: Unit and integration test classification
+- SD-054: Machine-readable external test evidence
+- SD-055: Environment capability detection before dispatch
+- SD-056: Existing valid worktree reuse
+- SD-057: Compatible versioned development environments
+- SD-058: Invalidate stale test evidence
+- SD-059: Defects as first-class backlog work items
+- SD-060: Independent severity, priority and disposition
+- SD-061: Auditable human risk acceptance
+- SD-062: Deferred defects remain open and traceable
+- SD-063: David owns Git planning and merge sequencing
+- SD-064: Idris owns authorised technical Git operations
+- SD-065: Provider-independent branch naming
+- SD-066: Independent pre- and post-integration quality gates
+- SD-067: Registered deterministic Git tools
+- SD-068: Prioritise minimum self-development
+- SD-069: Separate self-development and self-improvement
+- SD-070: Bounded autonomous execution with human intervention
+- SD-071: Git and defect lifecycle observability
+- SD-072: Ordinary implementation dependency satisfaction is exactly authoritative lifecycle status `verified`; verified historical acceptance persists across unrelated source or repository fingerprint changes. Planning, delivery and milestone readiness must not read or refresh historical test evidence or execute tests to evaluate dependencies. Known relevant defects, material acceptance changes, mandatory task-specific gates and operational permissions remain separate checks. Exact source/configuration/execution fingerprints, trusted provenance, strict JUnit outcomes, independent assurance and current build health remain mandatory at implementation acceptance, execution, integration and release gates. One trusted comprehensive regression on the exact current source can establish integrated automated assurance without rewriting individual task evidence; missing mandatory coverage, failed or inapplicable evidence and pending manual, external or independent gates still block the affected work. Material changes to an authenticated independent-review scope require reassessment.
+- SD-073: For MS-0.1.1-SELF, the approved ChromaDB deployment is the existing HTTP server at 127.0.0.1:8000 with the installed chromadb-client distribution. Reuse the service and data; verify heartbeat and isolated HTTP collection behavior. Embedded compatibility remains a planned capability under RIG-0002.7 for MS-0.2 and is not claimed verified.
+
+SD-029 refinement: approved capability.action vocabulary in `rig-build/architecture/permission-vocabulary.json`. Design approval is not an operational grant.

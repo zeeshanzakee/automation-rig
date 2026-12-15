@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "id": "OBS-001",
+      "title": "Virtual-environment symlink dereference",
+      "classification": "suspected_product_defect",
+      "source": "uploaded engine/preflight.py and tests/test_preflight.py",
+      "status": "requires_reproduction",
+      "backlog_ref": "RIG-0001.18",
+      "risk_acceptance": null
+    },
+    {
+      "id": "OBS-002",
+      "title": "Starlette TestClient httpx warning",
+      "classification": "maintenance_finding",
+      "status": "backlog_recorded",
+      "risk_acceptance": null,
+      "backlog_ref": "RIG-0007.9"
+    },
+    {
+      "id": "OBS-003",
+      "title": "Codex Git metadata write restriction",
+      "classification": "environment_constraint",
+      "status": "reported",
+      "backlog_ref": "RIG-0001.8"
+    },
+    {
+      "id": "OBS-004",
+      "title": "Codex socket binding and local HTTP restriction",
+      "classification": "environment_constraint",
+      "status": "reported",
+      "backlog_ref": "RIG-0001.9"
+    },
+    {
+      "id": "OBS-005",
+      "title": "Earlier human regression evidence predates 14-test suite",
+      "classification": "evidence_gap",
+      "status": "resolved_by_operational_acceptance_and_current_regression_evidence",
+      "backlog_ref": "RIG-0001.10",
+      "evidence_ref": "rig-build/builds/MS-0.1.1-ADAM/evidence/operational-acceptance.json"
+    }
+  ]
+}

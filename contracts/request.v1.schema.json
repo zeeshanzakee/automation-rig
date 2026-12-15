@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/request.v1.schema.json",
+  "title": "Automation Rig structured intake request and response",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "properties": {
+        "request_id": {"type": "string", "minLength": 1},
+        "intent": {
+          "type": "string",
+          "enum": ["new_project", "enhancement", "defect", "rig_build", "rig_defect", "requirements_update", "backlog_update", "assessment", "maintenance"]
+        },
+        "workspace_id": {"type": "string", "minLength": 1},
+        "backlog_id": {"type": "string", "minLength": 1},
+        "constraints": {"type": "object"}
+      },
+      "required": ["request_id", "intent", "workspace_id"],
+      "additionalProperties": false
+    },
+    "issue": {
+      "type": "object",
+      "properties": {
+        "code": {"type": "string", "minLength": 1},
+        "path": {"type": "string"}
+      },
+      "required": ["code", "path"],
+      "additionalProperties": false
+    },
+    "response": {
+      "type": "object",
+      "properties": {
+        "request_id": {"type": ["string", "null"]},
+        "status": {"enum": ["accepted", "rejected", "needs_clarification"]},
+        "intent": {"type": ["string", "null"]},
+        "workspace_id": {"type": ["string", "null"]},
+        "backlog_id": {"type": "string", "minLength": 1},
+        "issues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {"type": "string", "minLength": 1},
+              "path": {"type": "string"}
+            },
+            "required": ["code", "path"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["request_id", "status", "intent", "workspace_id", "issues"],
+      "additionalProperties": false
+    }
+  }
+}

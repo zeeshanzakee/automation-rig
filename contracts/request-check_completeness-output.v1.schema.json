@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/request-check_completeness-output.v1.schema.json",
+  "title": "Request completeness output",
+  "type": "object",
+  "properties": {
+    "status": {"enum": ["complete", "incomplete", "rejected"]},
+    "valid": {"type": "boolean"},
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"code": {"type": "string"}, "path": {"type": "string"}},
+        "required": ["code", "path"],
+        "additionalProperties": false
+      }
+    },
+    "error": {"type": ["object", "null"]}
+  },
+  "required": ["status", "valid", "issues", "error"],
+  "additionalProperties": false
+}

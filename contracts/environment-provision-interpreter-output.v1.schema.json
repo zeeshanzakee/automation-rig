@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/environment-provision-interpreter-output.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "status": {
+      "enum": [
+        "created",
+        "reused",
+        "blocked",
+        "denied"
+      ]
+    },
+    "reason_code": {
+      "type": "string"
+    },
+    "interpreter_path": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "reason_code"
+  ],
+  "additionalProperties": false
+}

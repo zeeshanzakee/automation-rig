@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/git-merge-input.v1.schema.json",
+  "title": "Authorised isolated candidate merge input",
+  "type": "object",
+  "$defs": {
+    "sha": {"type": "string", "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"},
+    "path": {"type": "string", "minLength": 1}
+  },
+  "properties": {
+    "workspace_id": {"const": "rig-build"},
+    "workspace_root": {"$ref": "#/$defs/path"},
+    "repository_path": {"$ref": "#/$defs/path"},
+    "approved_worktree_root": {"$ref": "#/$defs/path"},
+    "target_path": {"$ref": "#/$defs/path"},
+    "expected_repository_id": {"$ref": "#/$defs/path"},
+    "expected_target_branch": {"type": "string", "minLength": 1},
+    "expected_target_sha": {"$ref": "#/$defs/sha"},
+    "source_sha": {"$ref": "#/$defs/sha"},
+    "gate_evidence": {
+      "type": "object",
+      "properties": {
+        "task_id": {"type": "string", "pattern": "^RIG-[0-9]+(?:\\.[0-9]+)*$"},
+        "status": {"const": "passed"},
+        "source_sha": {"$ref": "#/$defs/sha"},
+        "target_sha": {"$ref": "#/$defs/sha"},
+        "evidence_ref": {"type": "string", "minLength": 1},
+        "source_root": {"type": "string", "minLength": 1},
+        "test_evidence_ref": {"type": "string", "minLength": 1},
+        "agent_id": {"const": "quality"},
+        "skill_id": {"const": "quality.evaluate_gate"}
+      },
+      "required": ["task_id", "status", "source_sha", "target_sha", "evidence_ref", "agent_id", "skill_id"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["workspace_id", "workspace_root", "repository_path", "approved_worktree_root", "target_path", "expected_repository_id", "expected_target_branch", "expected_target_sha", "source_sha", "gate_evidence"],
+  "additionalProperties": false
+}

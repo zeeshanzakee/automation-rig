@@ -1,3 +1,139 @@
 {
-  "items": []
+  "items": [
+    {
+      "id": "REL-0.1",
+      "title": "Operational Foundation",
+      "version": "0.1",
+      "milestone_refs": [
+        "MS-0.1",
+        "MS-0.1-REG",
+        "MS-0.1-EVID",
+        "MS-0.1-PLAN"
+      ],
+      "status": "planned",
+      "promotion": "Separate applicable approval, verified candidate, rollback readiness"
+    },
+    {
+      "id": "REL-0.1.1",
+      "title": "Minimum Self-Development",
+      "version": "0.1.1",
+      "milestone_refs": [
+        "MS-0.1.1",
+        "MS-0.1.1-ADAM",
+        "MS-0.1.1-GIT",
+        "MS-0.1.1-SELF",
+        "MS-0.1.1-ASSURE"
+      ],
+      "status": "planned",
+      "promotion": "Separate applicable approval, verified candidate, rollback readiness",
+      "post_closure_work_refs": [
+        "RIG-0011.21"
+      ],
+      "post_closure_rule": "Complete canonical engineering closure first; then perform release candidate assurance and manifest preparation; promotion separately authorised. Work in this list is not part of the manifest tool’s engineering closure."
+    },
+    {
+      "id": "REL-0.2",
+      "title": "Autonomous Engineering",
+      "version": "0.2",
+      "milestone_refs": [
+        "MS-0.2",
+        "MS-0.2-REQ",
+        "MS-0.2-PLAN",
+        "MS-0.2-QUAL",
+        "MS-0.2-REL",
+        "MS-0.2-RUN"
+      ],
+      "status": "planned",
+      "promotion": "Separate applicable approval, verified candidate, rollback readiness",
+      "planning_note": "SDLC assessment proposals are non-authoritative until individually approved; mandatory controls and promotion gates unchanged."
+    },
+    {
+      "id": "REL-0.3",
+      "title": "Provider-independent AI",
+      "version": "0.3",
+      "milestone_refs": [
+        "MS-0.3"
+      ],
+      "status": "planned",
+      "promotion": "Separate applicable approval, verified candidate, rollback readiness",
+      "planning_note": "SDLC assessment proposals are non-authoritative until individually approved; mandatory controls and promotion gates unchanged."
+    },
+    {
+      "id": "REL-0.4",
+      "title": "Delivery Intelligence",
+      "version": "0.4",
+      "milestone_refs": [
+        "MS-0.4"
+      ],
+      "status": "planned",
+      "promotion": "Separate applicable approval, verified candidate, rollback readiness",
+      "planning_note": "SDLC assessment proposals are non-authoritative until individually approved; mandatory controls and promotion gates unchanged."
+    },
+    {
+      "id": "REL-0.5",
+      "title": "Continuous Self-Improvement",
+      "version": "0.5",
+      "milestone_refs": [
+        "MS-0.5"
+      ],
+      "status": "planned",
+      "promotion": "Separate applicable approval, verified candidate, rollback readiness",
+      "planning_note": "SDLC assessment proposals are non-authoritative until individually approved; mandatory controls and promotion gates unchanged."
+    },
+    {
+      "id": "REL-0.6",
+      "title": "Deterministic Engine Excellence",
+      "version": "0.6",
+      "milestone_refs": [
+        "MS-0.6"
+      ],
+      "status": "proposed",
+      "promotion": "Separate applicable approval, verified candidate, rollback readiness",
+      "planning_note": "Proposed future release theme; not an approved commitment."
+    },
+    {
+      "id": "REL-0.7",
+      "title": "Enterprise Runtime and Security",
+      "version": "0.7",
+      "milestone_refs": [
+        "MS-0.7"
+      ],
+      "status": "proposed",
+      "promotion": "Separate applicable approval, verified candidate, rollback readiness",
+      "planning_note": "Proposed future release theme; not an approved commitment."
+    },
+    {
+      "id": "REL-0.8",
+      "title": "Interoperability and Extensibility",
+      "version": "0.8",
+      "milestone_refs": [
+        "MS-0.8"
+      ],
+      "status": "proposed",
+      "promotion": "Separate applicable approval, verified candidate, rollback readiness",
+      "planning_note": "Proposed future release theme; not an approved commitment."
+    },
+    {
+      "id": "REL-0.9",
+      "title": "Performance and Engineering Assurance",
+      "version": "0.9",
+      "milestone_refs": [
+        "MS-0.9"
+      ],
+      "status": "proposed",
+      "promotion": "Separate applicable approval, verified candidate, rollback readiness",
+      "planning_note": "Proposed future release theme; not an approved commitment."
+    },
+    {
+      "id": "REL-1.0",
+      "title": "Enterprise-Ready Engineering Platform",
+      "version": "1.0",
+      "milestone_refs": [
+        "MS-1.0"
+      ],
+      "status": "proposed",
+      "promotion": "Separate applicable approval, verified candidate, rollback readiness",
+      "planning_note": "Proposed future release theme; not an approved commitment."
+    }
+  ]
 }

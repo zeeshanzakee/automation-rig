@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/development-environment.v1.schema.json",
+  "title": "Automation Rig registered development environments",
+  "type": "object",
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "environments": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/environment"}
+    }
+  },
+  "required": ["schema_version", "environments"],
+  "additionalProperties": false,
+  "$defs": {
+    "environment": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]*$"},
+        "purpose": {"enum": ["runtime", "experimental"]},
+        "path": {"type": "string", "minLength": 1},
+        "interpreter": {"type": "string", "minLength": 1},
+        "python_version": {"type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$"},
+        "dependency_fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      },
+      "required": ["id", "purpose", "path", "interpreter", "python_version", "dependency_fingerprint"],
+      "additionalProperties": false
+    }
+  }
+}

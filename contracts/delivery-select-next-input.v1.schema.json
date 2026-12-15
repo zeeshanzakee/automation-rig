@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/delivery-select-next-input.v1.schema.json",
+  "title": "David read-only milestone planning input",
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "const": "rig-build"
+    },
+    "milestone_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"
+    },
+    "source_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidate_task_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 1000,
+      "items": {
+        "type": "string",
+        "pattern": "^RIG-[0-9]{4}\\.[0-9]+$"
+      }
+    }
+  },
+  "required": [
+    "workspace_id",
+    "milestone_id"
+  ],
+  "additionalProperties": false
+}

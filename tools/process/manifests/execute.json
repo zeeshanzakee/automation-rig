@@ -1,7 +1,20 @@
 {
   "id": "process.execute",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "external",
-  "entrypoint": null
+  "entrypoint": "engine.runtime:operate",
+  "permissions": [
+    "process.execute",
+    "process.cancel",
+    "monitoring.read",
+    "approval.read"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "execution_state",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
 }

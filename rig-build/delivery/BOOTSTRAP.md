@@ -1,0 +1,11 @@
+# Bootstrap operating mode
+
+Adam (agents/intake.json) is planned in the supplied snapshot. Codex is the temporary implementation executor, not the operational Adam agent. Do not claim an Adam invocation until MS-0.1.1-ADAM has passed real tests.
+
+1. Import and validate the planning baseline; retain the existing isolated codex/rig-0001 worktree.
+2. Reconcile current source, dependencies and evidence for RIG-0001.3. Before implementation, verify approved requirements and architecture, satisfied dependencies, required permissions and approvals, task-required environment capabilities, current prerequisite evidence, and passing applicable baseline tests. Do not require unrelated infrastructure capabilities or all integration tests before implementation. Preserve the actual outcome of every test. A confirmed environmental restriction blocks readiness only when the restricted capability is required by the task or a mandatory prerequisite; otherwise record it as environmentally blocked and retain its integration verification for the applicable gate. Set only the leaf ready if DoR passes. Do not mark a parent ready.
+3. Ask Codex to implement that exact leaf, following AGENTS.md. One leaf per invocation. No new architecture interpretation. No tool activation until binding, permission, contract and tests exist.
+4. Continue dependency-eligible leaves until the Adam planning checkpoint is operational. David remains responsible for selection; Adam owns intake. Do not let Adam orchestrate or merge.
+5. A future real `rig build plan --next` and `rig build run --next` will be implemented by the linked backlog; these are not available in the snapshot.
+
+A confirmed environmental restriction is recorded with the actual failure and restricted capability; never report it as passed. A product defect can be deferred only under explicit applicable human acceptance. Implementation verification requires passing task-specific acceptance tests and applicable regression tests with source-fingerprinted evidence; mandatory integration tests must pass before their applicable integration or release gate. Do not promote the active Rig with unresolved mandatory quality gates. Approval of EXT-001–007 is design approval, not a release approval or runtime permission grant.

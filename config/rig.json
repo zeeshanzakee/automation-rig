@@ -1,5 +1,6 @@
 {
   "version": "0.1.0",
   "timezone": "Australia/Melbourne",
-  "dashboard_port": 9000
+  "dashboard_port": 9000,
+  "dashboard_port_range": [9000, 9100]
 }

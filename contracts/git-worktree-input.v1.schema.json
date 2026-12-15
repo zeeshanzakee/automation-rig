@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/git-worktree-input.v1.schema.json",
+  "title": "Scoped Git worktree request",
+  "type": "object",
+  "properties": {
+    "workspace_id": {"type": "string", "minLength": 1},
+    "workspace_type": {"type": "string", "minLength": 1},
+    "backlog_id": {"type": "string", "minLength": 1},
+    "workspace_root": {"type": "string", "minLength": 1},
+    "repository_path": {"type": "string", "minLength": 1},
+    "worktree_root": {"type": "string", "minLength": 1},
+    "target_path": {"type": "string", "minLength": 1},
+    "baseline_sha": {"type": "string", "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"},
+    "existing_mapping": {
+      "type": "object",
+      "properties": {
+        "workspace_id": {"type": "string"},
+        "workspace_type": {"type": "string"},
+        "backlog_id": {"type": "string"},
+        "repository_id": {"type": "string"},
+        "target_path": {"type": "string"},
+        "branch": {"type": "string"},
+        "baseline_sha": {"type": "string"}
+      },
+      "required": ["workspace_id", "workspace_type", "backlog_id", "repository_id", "target_path", "branch", "baseline_sha"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["workspace_id", "workspace_type", "backlog_id", "workspace_root", "repository_path", "worktree_root", "target_path", "baseline_sha"],
+  "additionalProperties": false
+}

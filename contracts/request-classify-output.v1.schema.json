@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/request-classify-output.v1.schema.json",
+  "title": "Structured request classifier output",
+  "type": "object",
+  "properties": {
+    "status": {"enum": ["routed", "rejected"]},
+    "route_id": {"type": ["string", "null"]},
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"code": {"type": "string"}, "path": {"type": "string"}},
+        "required": ["code", "path"],
+        "additionalProperties": false
+      }
+    },
+    "error": {"type": ["object", "null"]}
+  },
+  "required": ["status", "route_id", "issues", "error"],
+  "additionalProperties": false
+}

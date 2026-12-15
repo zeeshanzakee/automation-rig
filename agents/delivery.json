@@ -9,8 +9,27 @@
     "delivery.manage_plan",
     "delivery.resolve_dependencies",
     "delivery.assess_progress",
-    "delivery.validate_traceability"
+    "delivery.validate_traceability",
+    "delivery.plan_self",
+    "delivery.prepare_worktree",
+    "delivery.refine_readiness",
+    "delivery.reconcile_story",
+    "delivery.plan_source",
+    "delivery.plan_session",
+    "delivery.activate_story",
+    "delivery.prepare_interpreter",
+    "delivery.refine_source"
   ],
   "scope": "assigned_workspace",
-  "status": "planned"
+  "status": "active",
+  "active_skills": [
+    "delivery.manage_backlog",
+    "delivery.plan_self",
+    "delivery.prepare_worktree",
+    "delivery.plan_session",
+    "delivery.refine_source",
+    "delivery.activate_story",
+    "delivery.prepare_interpreter",
+    "delivery.reconcile_story"
+  ]
 }

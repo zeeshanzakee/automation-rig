@@ -1,0 +1,1165 @@
+{
+  "items": [
+    {
+      "id": "PER-001",
+      "title": "Unknown permissions rejected",
+      "backlog_refs": [
+        "RIG-0001.3"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.3"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "satisfied_by_existing_applicable_trusted_evidence",
+        "scope": "Existing automated component contract; does not establish operational host/provider/showcase acceptance",
+        "source_applicability": "Referenced component source hashes unchanged from endorsed721snapshot; original task acceptance remains verified",
+        "component_files": [
+          "engine/permissions.py",
+          "engine/registry.py"
+        ],
+        "actual_test_nodes": [
+          "tests.test_permissions::test_unknown_permission_is_rejected_by_grant_contract"
+        ],
+        "junit_ref": "rig-build/builds/ASSURE/evidence/comprehensive-milestone-lifecycle.xml",
+        "regression_approval_ref": "regression:93dd2e751edc6aef536ac6321fc0647b14ebbca0a0ec160474462eba5d67e54e",
+        "origin": "Operator binding instructions section7; accepted component contracts and operator-endorsed actual721regression. No historical tests rerun."
+      }
+    },
+    {
+      "id": "PER-002",
+      "title": "Missing grants denied",
+      "backlog_refs": [
+        "RIG-0001.12"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.12"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "satisfied_by_existing_applicable_trusted_evidence",
+        "scope": "Existing automated component contract; does not establish operational host/provider/showcase acceptance",
+        "source_applicability": "Referenced component source hashes unchanged from endorsed721snapshot; original task acceptance remains verified",
+        "component_files": [
+          "engine/permissions.py"
+        ],
+        "actual_test_nodes": [
+          "tests.test_permissions::test_missing_grant_layer_is_denied"
+        ],
+        "junit_ref": "rig-build/builds/ASSURE/evidence/comprehensive-milestone-lifecycle.xml",
+        "regression_approval_ref": "regression:93dd2e751edc6aef536ac6321fc0647b14ebbca0a0ec160474462eba5d67e54e",
+        "origin": "Operator binding instructions section7; accepted component contracts and operator-endorsed actual721regression. No historical tests rerun."
+      }
+    },
+    {
+      "id": "PER-003",
+      "title": "Explicit denials override grants",
+      "backlog_refs": [
+        "RIG-0001.12"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.12"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "satisfied_by_existing_applicable_trusted_evidence",
+        "scope": "Existing automated component contract; does not establish operational host/provider/showcase acceptance",
+        "source_applicability": "Referenced component source hashes unchanged from endorsed721snapshot; original task acceptance remains verified",
+        "component_files": [
+          "engine/permissions.py"
+        ],
+        "actual_test_nodes": [
+          "tests.test_permissions::test_matching_deny_at_any_layer_overrides_allows"
+        ],
+        "junit_ref": "rig-build/builds/ASSURE/evidence/comprehensive-milestone-lifecycle.xml",
+        "regression_approval_ref": "regression:93dd2e751edc6aef536ac6321fc0647b14ebbca0a0ec160474462eba5d67e54e",
+        "origin": "Operator binding instructions section7; accepted component contracts and operator-endorsed actual721regression. No historical tests rerun."
+      }
+    },
+    {
+      "id": "PER-004",
+      "title": "Resource scope enforced",
+      "backlog_refs": [
+        "RIG-0001.14",
+        "RIG-0001.15"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.14",
+        "AC-RIG-0001.15"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "satisfied_by_existing_applicable_trusted_evidence",
+        "scope": "Existing automated component contract; does not establish operational host/provider/showcase acceptance",
+        "source_applicability": "Referenced component source hashes unchanged from endorsed721snapshot; original task acceptance remains verified",
+        "component_files": [
+          "engine/permissions.py"
+        ],
+        "actual_test_nodes": [
+          "tests.test_permissions::test_filesystem_scope_rejects_parent_traversal",
+          "tests.test_permissions::test_filesystem_scope_rejects_unrelated_workspace"
+        ],
+        "junit_ref": "rig-build/builds/ASSURE/evidence/comprehensive-milestone-lifecycle.xml",
+        "regression_approval_ref": "regression:93dd2e751edc6aef536ac6321fc0647b14ebbca0a0ec160474462eba5d67e54e",
+        "origin": "Operator binding instructions section7; accepted component contracts and operator-endorsed actual721regression. No historical tests rerun."
+      }
+    },
+    {
+      "id": "PER-005",
+      "title": "Required permission checked before execution",
+      "backlog_refs": [
+        "RIG-0001.16"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.16"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "dependent_on_remaining_SELF_tasks",
+        "blocking_task_refs": [
+          "RIG-0005.12",
+          "RIG-0008.3",
+          "RIG-0008.9",
+          "RIG-0008.12",
+          "RIG-0008.13"
+        ],
+        "scope": "Complete and independently accept the new provisioning/coding bindings or selected-task workflow, including denied/inactive/approval/reconciliation paths as applicable",
+        "status_rationale": "Existing component proofs retained; no full new-path acceptance inferred from old passing regression"
+      }
+    },
+    {
+      "id": "PER-006",
+      "title": "Inactive tools cannot execute",
+      "backlog_refs": [
+        "RIG-0001.16"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.16"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "dependent_on_remaining_SELF_tasks",
+        "blocking_task_refs": [
+          "RIG-0005.12",
+          "RIG-0008.9",
+          "RIG-0008.13"
+        ],
+        "scope": "Complete and independently accept the new provisioning/coding bindings or selected-task workflow, including denied/inactive/approval/reconciliation paths as applicable",
+        "status_rationale": "Existing component proofs retained; no full new-path acceptance inferred from old passing regression"
+      }
+    },
+    {
+      "id": "PER-007",
+      "title": "No self-grants",
+      "backlog_refs": [
+        "RIG-0001.12"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.12"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "satisfied_by_existing_applicable_trusted_evidence",
+        "scope": "Existing automated component contract; does not establish operational host/provider/showcase acceptance",
+        "source_applicability": "Referenced component source hashes unchanged from endorsed721snapshot; original task acceptance remains verified",
+        "component_files": [
+          "engine/permissions.py",
+          "engine/grants.py"
+        ],
+        "actual_test_nodes": [
+          "tests.test_permissions::test_grant_scope_and_selectors_reject_wildcards",
+          "tests.test_permissions::test_self_issued_approval_is_denied"
+        ],
+        "junit_ref": "rig-build/builds/ASSURE/evidence/comprehensive-milestone-lifecycle.xml",
+        "regression_approval_ref": "regression:93dd2e751edc6aef536ac6321fc0647b14ebbca0a0ec160474462eba5d67e54e",
+        "origin": "Operator binding instructions section7; accepted component contracts and operator-endorsed actual721regression. No historical tests rerun."
+      }
+    },
+    {
+      "id": "PER-008",
+      "title": "Human approvals independently validated",
+      "backlog_refs": [
+        "RIG-0001.13",
+        "RIG-0021.1"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.13",
+        "AC-RIG-0021.1"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "satisfied_by_existing_applicable_trusted_evidence",
+        "scope": "Existing automated component contract; does not establish operational host/provider/showcase acceptance",
+        "source_applicability": "Referenced component source hashes unchanged from endorsed721snapshot; original task acceptance remains verified",
+        "component_files": [
+          "engine/approvals.py",
+          "engine/permissions.py"
+        ],
+        "actual_test_nodes": [
+          "tests.test_approvals::test_approval_contract_requires_human_and_action_bound_fields",
+          "tests.test_permissions::test_valid_matching_approval_is_allowed"
+        ],
+        "junit_ref": "rig-build/builds/ASSURE/evidence/comprehensive-milestone-lifecycle.xml",
+        "regression_approval_ref": "regression:93dd2e751edc6aef536ac6321fc0647b14ebbca0a0ec160474462eba5d67e54e",
+        "origin": "Operator binding instructions section7; accepted component contracts and operator-endorsed actual721regression. No historical tests rerun."
+      }
+    },
+    {
+      "id": "PER-009",
+      "title": "Redacted denial evidence",
+      "backlog_refs": [
+        "RIG-0001.13"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.13"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "satisfied_by_existing_applicable_trusted_evidence",
+        "scope": "Existing automated component contract; does not establish operational host/provider/showcase acceptance",
+        "source_applicability": "Referenced component source hashes unchanged from endorsed721snapshot; original task acceptance remains verified",
+        "component_files": [
+          "engine/permissions.py"
+        ],
+        "actual_test_nodes": [
+          "tests.test_permissions::test_approval_store_exception_is_redacted_from_denial_record",
+          "tests.test_permissions::test_decision_record_is_valid_and_does_not_echo_secret_input"
+        ],
+        "junit_ref": "rig-build/builds/ASSURE/evidence/comprehensive-milestone-lifecycle.xml",
+        "regression_approval_ref": "regression:93dd2e751edc6aef536ac6321fc0647b14ebbca0a0ec160474462eba5d67e54e",
+        "origin": "Operator binding instructions section7; accepted component contracts and operator-endorsed actual721regression. No historical tests rerun."
+      }
+    },
+    {
+      "id": "PER-010",
+      "title": "All runtime entrypoints use same evaluator",
+      "backlog_refs": [
+        "RIG-0001.16",
+        "RIG-0005.2"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.16",
+        "AC-RIG-0005.2"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "dependent_on_remaining_SELF_tasks",
+        "blocking_task_refs": [
+          "RIG-0008.9",
+          "RIG-0020.2",
+          "RIG-0008.13"
+        ],
+        "scope": "Complete and independently accept the new provisioning/coding bindings or selected-task workflow, including denied/inactive/approval/reconciliation paths as applicable",
+        "status_rationale": "Existing component proofs retained; no full new-path acceptance inferred from old passing regression"
+      }
+    },
+    {
+      "id": "PER-011",
+      "title": "Path, symlink and Git scope enforcement",
+      "backlog_refs": [
+        "RIG-0001.14",
+        "RIG-0001.15"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.14",
+        "AC-RIG-0001.15"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "satisfied_by_existing_applicable_trusted_evidence",
+        "scope": "Existing automated component contract; does not establish operational host/provider/showcase acceptance",
+        "source_applicability": "Referenced component source hashes unchanged from endorsed721snapshot; original task acceptance remains verified",
+        "component_files": [
+          "engine/permissions.py",
+          "engine/git_lifecycle.py"
+        ],
+        "actual_test_nodes": [
+          "tests.test_permissions::test_filesystem_scope_rejects_symlink_escape",
+          "tests.test_permissions::test_main_git_branch_is_denied_when_only_candidate_ref_is_granted"
+        ],
+        "junit_ref": "rig-build/builds/ASSURE/evidence/comprehensive-milestone-lifecycle.xml",
+        "regression_approval_ref": "regression:93dd2e751edc6aef536ac6321fc0647b14ebbca0a0ec160474462eba5d67e54e",
+        "origin": "Operator binding instructions section7; accepted component contracts and operator-endorsed actual721regression. No historical tests rerun."
+      }
+    },
+    {
+      "id": "PER-012",
+      "title": "No generative AI permission evaluation",
+      "backlog_refs": [
+        "RIG-0001.12"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.12"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "satisfied_by_existing_applicable_trusted_evidence",
+        "scope": "Existing automated component contract; does not establish operational host/provider/showcase acceptance",
+        "source_applicability": "Referenced component source hashes unchanged from endorsed721snapshot; original task acceptance remains verified",
+        "component_files": [
+          "engine/permissions.py"
+        ],
+        "actual_test_nodes": [
+          "tests.test_permissions::test_matching_allows_at_all_three_layers_are_allowed"
+        ],
+        "junit_ref": "rig-build/builds/ASSURE/evidence/comprehensive-milestone-lifecycle.xml",
+        "regression_approval_ref": "regression:93dd2e751edc6aef536ac6321fc0647b14ebbca0a0ec160474462eba5d67e54e",
+        "origin": "Operator binding instructions section7; accepted component contracts and operator-endorsed actual721regression. No historical tests rerun."
+      }
+    },
+    {
+      "id": "SELF-001",
+      "title": "Discover and validate own backlog",
+      "backlog_refs": [
+        "RIG-0004.3"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0004.3"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "satisfied_by_existing_applicable_trusted_evidence",
+        "scope": "Existing automated component contract; does not establish operational host/provider/showcase acceptance",
+        "source_applicability": "Referenced component source hashes unchanged from endorsed721snapshot; original task acceptance remains verified",
+        "component_files": [
+          "engine/backlog.py"
+        ],
+        "actual_test_nodes": [
+          "tests.test_backlog::test_accepted_milestone_projection_reads_scoped_evidence_not_historical_tests",
+          "tests.test_backlog::test_backlog_classification_and_proposed_milestone_are_backward_compatible",
+          "tests.test_backlog::test_backlog_rejects_dangling_restoration_references",
+          "tests.test_backlog::test_backlog_restoration_history_is_canonical_and_links_to_work",
+          "tests.test_backlog::test_build_root_gitkeep_is_safe_source_for_exact_fingerprint_validation",
+          "tests.test_backlog::test_current_backlog_has_valid_nested_identity_and_dependency_graph",
+          "tests.test_backlog::test_current_evidence_can_reuse_one_verified_source_manifest",
+          "tests.test_backlog::test_defect_without_required_history_and_acceptance_is_rejected",
+          "tests.test_backlog::test_deferred_defect_rejects_each_missing_required_control[history]",
+          "tests.test_backlog::test_deferred_defect_rejects_each_missing_required_control[risk_acceptance]",
+          "tests.test_backlog::test_deferred_defect_rejects_each_missing_required_control[severity]",
+          "tests.test_backlog::test_deferred_defect_requires_severity_history_and_risk_acceptance",
+          "tests.test_backlog::test_dependency_cycle_is_rejected",
+          "tests.test_backlog::test_dependency_evaluation_neither_reads_historical_evidence_nor_runs_tests",
+          "tests.test_backlog::test_duplicate_nested_id_is_rejected",
+          "tests.test_backlog::test_expiry_blocks_new_transition_but_does_not_erase_historical_acceptance",
+          "tests.test_backlog::test_failed_verification_does_not_write_without_fresh_evidence",
+          "tests.test_backlog::test_historical_evidence_requires_a_valid_shared_baseline",
+          "tests.test_backlog::test_historical_milestone_acceptance_survives_unrelated_changes_but_not_reopened_work",
+          "tests.test_backlog::test_incomplete_child_prevents_parent_completion_without_write",
+          "tests.test_backlog::test_milestone_acceptance_checks_canonical_work_and_current_checkpoint[baseline]",
+          "tests.test_backlog::test_milestone_acceptance_checks_canonical_work_and_current_checkpoint[coverage]",
+          "tests.test_backlog::test_milestone_acceptance_checks_canonical_work_and_current_checkpoint[gate]",
+          "tests.test_backlog::test_milestone_acceptance_checks_canonical_work_and_current_checkpoint[pending]",
+          "tests.test_backlog::test_milestone_acceptance_checks_canonical_work_and_current_checkpoint[task]",
+          "tests.test_backlog::test_milestone_acceptance_checks_canonical_work_and_current_checkpoint[unknown]",
+          "tests.test_backlog::test_milestone_acceptance_ignores_labels_and_execution_metadata_but_binds_criteria",
+          "tests.test_backlog::test_milestone_acceptance_records_immutable_decision_without_source_or_release_change",
+          "tests.test_backlog::test_milestone_acceptance_requires_scoped_human_approval[expired]",
+          "tests.test_backlog::test_milestone_acceptance_requires_scoped_human_approval[future]",
+          "tests.test_backlog::test_milestone_acceptance_requires_scoped_human_approval[missing]",
+          "tests.test_backlog::test_milestone_acceptance_requires_scoped_human_approval[scope]",
+          "tests.test_backlog::test_milestone_acceptance_requires_scoped_human_approval[self]",
+          "tests.test_backlog::test_milestone_acceptance_requires_scoped_human_approval[source]",
+          "tests.test_backlog::test_milestone_cannot_hide_known_relevant_defect_behind_historical_acceptance[AC-RIG-0007.13]",
+          "tests.test_backlog::test_milestone_cannot_hide_known_relevant_defect_behind_historical_acceptance[RIG-0007.13]",
+          "tests.test_backlog::test_milestone_decision_contract_rejects_unsupported_fields",
+          "tests.test_backlog::test_milestone_rechecks_policy_under_lock",
+          "tests.test_backlog::test_milestone_transition_rejects_changed_source_and_symlink_output",
+          "tests.test_backlog::test_parent_aggregation_uses_authoritative_child_lifecycle_without_evidence_reads",
+          "tests.test_backlog::test_parent_status_is_not_automatically_overwritten_when_child_changes",
+          "tests.test_backlog::test_passing_label_requires_successful_test_provenance[bare]",
+          "tests.test_backlog::test_passing_label_requires_successful_test_provenance[changed_xml]",
+          "tests.test_backlog::test_passing_label_requires_successful_test_provenance[failed]",
+          "tests.test_backlog::test_passing_label_requires_successful_test_provenance[skipped]",
+          "tests.test_backlog::test_shared_regression_never_revalidates_non_automatable_criteria[external]",
+          "tests.test_backlog::test_shared_regression_never_revalidates_non_automatable_criteria[independent]",
+          "tests.test_backlog::test_shared_regression_never_revalidates_non_automatable_criteria[manual]",
+          "tests.test_backlog::test_shared_regression_never_revalidates_non_automatable_criteria[unknown]",
+          "tests.test_backlog::test_shared_regression_rejects_missing_case_and_stale_source",
+          "tests.test_backlog::test_shared_regression_requires_declared_execution_profile_for_profiled_cases",
+          "tests.test_backlog::test_stale_revision_conflicts_without_overwriting_manual_edit",
+          "tests.test_backlog::test_top_level_status_vocabulary_remains_unchanged_and_packages_are_not_dispatchable",
+          "tests.test_backlog::test_unknown_dependency_is_rejected",
+          "tests.test_backlog::test_unsuccessful_or_unfinished_evidence_is_never_current[blocked]",
+          "tests.test_backlog::test_unsuccessful_or_unfinished_evidence_is_never_current[captured]",
+          "tests.test_backlog::test_unsuccessful_or_unfinished_evidence_is_never_current[failed]",
+          "tests.test_backlog::test_unsuccessful_or_unfinished_evidence_is_never_current[incomplete]",
+          "tests.test_backlog::test_unsuccessful_or_unfinished_evidence_is_never_current[skipped]",
+          "tests.test_backlog::test_unverified_child_does_not_satisfy_dependency_with_passing_evidence",
+          "tests.test_backlog::test_valid_transition_with_current_evidence_is_persisted",
+          "tests.test_backlog::test_verified_child_satisfies_dependency_after_source_change_and_without_regression",
+          "tests.test_backlog::test_verified_task_accepts_covered_current_shared_regression_without_rewriting_history"
+        ],
+        "junit_ref": "rig-build/builds/ASSURE/evidence/comprehensive-milestone-lifecycle.xml",
+        "regression_approval_ref": "regression:93dd2e751edc6aef536ac6321fc0647b14ebbca0a0ec160474462eba5d67e54e",
+        "origin": "Operator binding instructions section7; accepted component contracts and operator-endorsed actual721regression. No historical tests rerun."
+      }
+    },
+    {
+      "id": "SELF-002",
+      "title": "Deterministically select eligible item",
+      "backlog_refs": [
+        "RIG-0004.5"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0004.5"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "satisfied_by_existing_applicable_trusted_evidence",
+        "scope": "Existing automated component contract; does not establish operational host/provider/showcase acceptance",
+        "source_applicability": "Referenced component source hashes unchanged from endorsed721snapshot; original task acceptance remains verified",
+        "component_files": [
+          "engine/planning.py",
+          "engine/delivery.py"
+        ],
+        "actual_test_nodes": [
+          "tests.test_delivery::test_current_ready_leaf_is_selected_without_mutation",
+          "tests.test_delivery::test_david_tool_reports_missing_milestone_authorization",
+          "tests.test_delivery::test_david_tool_returns_no_work_with_exclusions",
+          "tests.test_delivery::test_david_tool_selects_authorized_milestone_and_traces_zero_ai",
+          "tests.test_delivery::test_delivery_agent_resolves_only_verified_read_only_skill",
+          "tests.test_delivery::test_delivery_counts_all_leaves_by_authoritative_lifecycle",
+          "tests.test_delivery::test_delivery_status_does_not_read_current_source_or_evidence",
+          "tests.test_delivery::test_generic_milestone_planner_classifies_blocked_and_proposed_work",
+          "tests.test_delivery::test_generic_milestone_planner_distinguishes_authorization_and_support",
+          "tests.test_delivery::test_generic_milestone_planner_selects_actual_ready_work_in_dependency_order",
+          "tests.test_delivery::test_group_precedes_release_then_stable_id",
+          "tests.test_delivery::test_incomplete_dependency_is_excluded",
+          "tests.test_delivery::test_milestone_plan_preserves_mixed_lifecycle_counts_and_reasons",
+          "tests.test_delivery::test_parent_package_is_excluded",
+          "tests.test_delivery::test_proposed_assurance_milestone_is_assessable_but_not_completed",
+          "tests.test_delivery::test_ready_p0_precedes_p1",
+          "tests.test_delivery::test_traceability_accepts_exact_passing_current_baseline",
+          "tests.test_delivery::test_traceability_distinguishes_missing_automated_coverage_from_external_gate",
+          "tests.test_delivery::test_traceability_keeps_proposed_ideas_unapproved_and_reports_restoration_debt",
+          "tests.test_delivery::test_traceability_reports_missing_test_mapping_and_requirement_without_leaf",
+          "tests.test_delivery::test_verified_dependency_evidence_is_not_evaluated_during_selection"
+        ],
+        "junit_ref": "rig-build/builds/ASSURE/evidence/comprehensive-milestone-lifecycle.xml",
+        "regression_approval_ref": "regression:93dd2e751edc6aef536ac6321fc0647b14ebbca0a0ec160474462eba5d67e54e",
+        "origin": "Operator binding instructions section7; accepted component contracts and operator-endorsed actual721regression. No historical tests rerun."
+      }
+    },
+    {
+      "id": "SELF-003",
+      "title": "Resolve skills and tools without LLM routing",
+      "backlog_refs": [
+        "RIG-0005.2",
+        "RIG-0005.10",
+        "RIG-0005.14",
+        "RIG-0004.8",
+        "RIG-0005.15",
+        "RIG-0005.16",
+        "RIG-0005.17",
+        "RIG-0005.18",
+        "RIG-0005.19"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.2",
+        "AC-RIG-0005.10",
+        "AC-RIG-0005.14",
+        "AC-RIG-0004.8",
+        "AC-RIG-0005.15",
+        "AC-RIG-0005.16",
+        "AC-RIG-0005.17",
+        "AC-RIG-0005.18",
+        "AC-RIG-0005.19"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "dependent_on_remaining_SELF_tasks",
+        "blocking_task_refs": [
+          "RIG-0008.9",
+          "RIG-0020.2",
+          "RIG-0008.13"
+        ],
+        "scope": "Complete and independently accept the new provisioning/coding bindings or selected-task workflow, including denied/inactive/approval/reconciliation paths as applicable",
+        "status_rationale": "Existing component proofs retained; no full new-path acceptance inferred from old passing regression"
+      }
+    },
+    {
+      "id": "SELF-004",
+      "title": "Validate permissions and capabilities",
+      "backlog_refs": [
+        "RIG-0001.16",
+        "RIG-0001.9"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.16",
+        "AC-RIG-0001.9"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "dependent_on_explicit_operator_decision",
+        "blocking_task_refs": [
+          "RIG-0001.46",
+          "RIG-0008.3",
+          "RIG-0008.9",
+          "RIG-0008.12",
+          "RIG-0001.47",
+          "RIG-0008.13"
+        ],
+        "required_decisions": [
+          "Exact host deployment/profile bindings and actual-host acceptance",
+          "Provider/model/transport and finite operation scopes, followed by separate activation/execution authorization"
+        ],
+        "scope": "Readiness of actual configured permissions and capabilities; source evaluator tests alone do not approve operational permissions"
+      }
+    },
+    {
+      "id": "SELF-005",
+      "title": "Create/reuse isolated worktree",
+      "backlog_refs": [
+        "RIG-0006.1"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0006.1"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "satisfied_by_existing_applicable_trusted_evidence",
+        "scope": "Existing automated component contract; does not establish operational host/provider/showcase acceptance",
+        "source_applicability": "Referenced component source hashes unchanged from endorsed721snapshot; original task acceptance remains verified",
+        "component_files": [
+          "engine/git_lifecycle.py"
+        ],
+        "actual_test_nodes": [
+          "tests.test_git_lifecycle::test_temporary_repository_creation_isolated_and_uses_pinned_baseline",
+          "tests.test_git_lifecycle::test_valid_existing_mapped_worktree_is_reused"
+        ],
+        "junit_ref": "rig-build/builds/ASSURE/evidence/comprehensive-milestone-lifecycle.xml",
+        "regression_approval_ref": "regression:93dd2e751edc6aef536ac6321fc0647b14ebbca0a0ec160474462eba5d67e54e",
+        "origin": "Operator binding instructions section7; accepted component contracts and operator-endorsed actual721regression. No historical tests rerun."
+      }
+    },
+    {
+      "id": "SELF-006",
+      "title": "Implement authorised change through registered tools or gateway",
+      "backlog_refs": [
+        "RIG-0020.2",
+        "RIG-0008.3",
+        "RIG-0008.9",
+        "RIG-0007.11",
+        "RIG-0007.12",
+        "RIG-0011.3",
+        "RIG-0017.3",
+        "RIG-0006.3",
+        "RIG-0016.3",
+        "RIG-0008.12",
+        "RIG-0008.13"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0020.2",
+        "AC-RIG-0008.3",
+        "AC-RIG-0008.9",
+        "AC-RIG-0007.11",
+        "AC-RIG-0007.12",
+        "AC-RIG-0011.3",
+        "AC-RIG-0017.3",
+        "AC-RIG-0006.3",
+        "AC-RIG-0016.3",
+        "AC-RIG-0008.12",
+        "AC-RIG-0008.13"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "dependent_on_remaining_SELF_tasks",
+        "blocking_task_refs": [
+          "RIG-0008.3",
+          "RIG-0008.9",
+          "RIG-0020.2",
+          "RIG-0008.12",
+          "RIG-0008.13"
+        ],
+        "scope": "Complete and independently accept the new provisioning/coding bindings or selected-task workflow, including denied/inactive/approval/reconciliation paths as applicable",
+        "status_rationale": "Existing component proofs retained; no full new-path acceptance inferred from old passing regression"
+      }
+    },
+    {
+      "id": "SELF-007",
+      "title": "Record changeset and evidence",
+      "backlog_refs": [
+        "RIG-0016.2",
+        "RIG-0007.2"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0016.2",
+        "AC-RIG-0007.2"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "satisfied_by_existing_applicable_trusted_evidence",
+        "scope": "Existing automated component contract; does not establish operational host/provider/showcase acceptance",
+        "source_applicability": "Referenced component source hashes unchanged from endorsed721snapshot; original task acceptance remains verified",
+        "component_files": [
+          "engine/git_lifecycle.py",
+          "engine/evidence.py"
+        ],
+        "actual_test_nodes": [
+          "tests.test_git_lifecycle::test_only_approved_path_is_staged_and_fingerprinted"
+        ],
+        "junit_ref": "rig-build/builds/ASSURE/evidence/comprehensive-milestone-lifecycle.xml",
+        "regression_approval_ref": "regression:93dd2e751edc6aef536ac6321fc0647b14ebbca0a0ec160474462eba5d67e54e",
+        "origin": "Operator binding instructions section7; accepted component contracts and operator-endorsed actual721regression. No historical tests rerun."
+      }
+    },
+    {
+      "id": "SELF-008",
+      "title": "Execute independent tests",
+      "backlog_refs": [
+        "RIG-0007.2",
+        "RIG-0007.4",
+        "RIG-0007.11"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0007.2",
+        "AC-RIG-0007.4",
+        "AC-RIG-0007.11"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "dependent_on_actual_host_provider_or_showcase_execution",
+        "blocking_task_refs": [
+          "RIG-0001.46",
+          "RIG-0020.2",
+          "RIG-0020.3",
+          "RIG-0001.47"
+        ],
+        "scope": "Actual selected operational route and applicable independent/manual evidence required; retain existing source and disposable native integration results",
+        "status_rationale": "No live provider, actual-host deployment, operational integration or real showcase evidence has been fabricated"
+      }
+    },
+    {
+      "id": "SELF-009",
+      "title": "Evaluate independent quality gates",
+      "backlog_refs": [
+        "RIG-0007.4",
+        "RIG-0007.12"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0007.4",
+        "AC-RIG-0007.12"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "dependent_on_actual_host_provider_or_showcase_execution",
+        "blocking_task_refs": [
+          "RIG-0020.2",
+          "RIG-0020.3"
+        ],
+        "scope": "Actual selected operational route and applicable independent/manual evidence required; retain existing source and disposable native integration results",
+        "status_rationale": "No live provider, actual-host deployment, operational integration or real showcase evidence has been fabricated"
+      }
+    },
+    {
+      "id": "SELF-010",
+      "title": "Register and disposition defects",
+      "backlog_refs": [
+        "RIG-0012.1",
+        "RIG-0013.1"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0012.1",
+        "AC-RIG-0013.1"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "satisfied_by_existing_applicable_trusted_evidence",
+        "scope": "Existing automated component contract; does not establish operational host/provider/showcase acceptance",
+        "source_applicability": "Referenced component source hashes unchanged from endorsed721snapshot; original task acceptance remains verified",
+        "component_files": [
+          "engine/defects.py"
+        ],
+        "actual_test_nodes": [
+          "tests.test_defects::test_authenticated_actual_retest_closes_or_reopens_without_mutation[False]",
+          "tests.test_defects::test_authenticated_actual_retest_closes_or_reopens_without_mutation[True]",
+          "tests.test_defects::test_backlog_projection_rejects_defect_missing_severity",
+          "tests.test_defects::test_environment_eperm_is_a_constraint_not_a_product_defect",
+          "tests.test_defects::test_expired_risk_approval_blocks_affected_work",
+          "tests.test_defects::test_invalid_or_conflicting_scopes_do_not_merge",
+          "tests.test_defects::test_missing_severity_is_rejected_by_defect_contract",
+          "tests.test_defects::test_release_without_distinct_release_approval_is_denied",
+          "tests.test_defects::test_retest_persists_under_backlog_cas_preserving_lifecycle_gate[False]",
+          "tests.test_defects::test_retest_persists_under_backlog_cas_preserving_lifecycle_gate[True]",
+          "tests.test_defects::test_s1_defect_is_nonwaivable_even_with_human_approval",
+          "tests.test_defects::test_s4_valid_approval_defers_but_keeps_defect_open",
+          "tests.test_defects::test_same_signature_and_scope_project_one_defect_with_merged_evidence",
+          "tests.test_defects::test_untrusted_or_inapplicable_retest_never_closes[artifact]",
+          "tests.test_defects::test_untrusted_or_inapplicable_retest_never_closes[expired]",
+          "tests.test_defects::test_untrusted_or_inapplicable_retest_never_closes[forged]",
+          "tests.test_defects::test_untrusted_or_inapplicable_retest_never_closes[identity]",
+          "tests.test_defects::test_untrusted_or_inapplicable_retest_never_closes[missing]",
+          "tests.test_defects::test_untrusted_or_inapplicable_retest_never_closes[self]",
+          "tests.test_defects::test_untrusted_or_inapplicable_retest_never_closes[skipped]",
+          "tests.test_defects::test_untrusted_or_inapplicable_retest_never_closes[source]",
+          "tests.test_defects::test_untrusted_or_inapplicable_retest_never_closes[xml]"
+        ],
+        "junit_ref": "rig-build/builds/ASSURE/evidence/comprehensive-milestone-lifecycle.xml",
+        "regression_approval_ref": "regression:93dd2e751edc6aef536ac6321fc0647b14ebbca0a0ec160474462eba5d67e54e",
+        "origin": "Operator binding instructions section7; accepted component contracts and operator-endorsed actual721regression. No historical tests rerun."
+      }
+    },
+    {
+      "id": "SELF-011",
+      "title": "Pause for human intervention",
+      "backlog_refs": [
+        "RIG-0021.2"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0021.2"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "dependent_on_remaining_SELF_tasks",
+        "blocking_task_refs": [
+          "RIG-0020.2"
+        ],
+        "scope": "Complete and independently accept the new provisioning/coding bindings or selected-task workflow, including denied/inactive/approval/reconciliation paths as applicable",
+        "status_rationale": "Existing component proofs retained; no full new-path acceptance inferred from old passing regression"
+      }
+    },
+    {
+      "id": "SELF-012",
+      "title": "Integrate verified candidate",
+      "backlog_refs": [
+        "RIG-0017.2"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0017.2"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "dependent_on_actual_host_provider_or_showcase_execution",
+        "blocking_task_refs": [
+          "RIG-0001.46",
+          "RIG-0020.3",
+          "RIG-0001.47"
+        ],
+        "scope": "Actual selected operational route and applicable independent/manual evidence required; retain existing source and disposable native integration results",
+        "status_rationale": "No live provider, actual-host deployment, operational integration or real showcase evidence has been fabricated"
+      }
+    },
+    {
+      "id": "SELF-013",
+      "title": "Verify merged candidate",
+      "backlog_refs": [
+        "RIG-0017.2",
+        "RIG-0011.1"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0017.2",
+        "AC-RIG-0011.1"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "dependent_on_actual_host_provider_or_showcase_execution",
+        "blocking_task_refs": [
+          "RIG-0020.3"
+        ],
+        "scope": "Actual selected operational route and applicable independent/manual evidence required; retain existing source and disposable native integration results",
+        "status_rationale": "No live provider, actual-host deployment, operational integration or real showcase evidence has been fabricated"
+      }
+    },
+    {
+      "id": "SELF-014",
+      "title": "Update backlog from evidence",
+      "backlog_refs": [
+        "RIG-0004.4"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0004.4"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "dependent_on_remaining_SELF_tasks",
+        "blocking_task_refs": [
+          "RIG-0020.2"
+        ],
+        "scope": "Complete and independently accept the new provisioning/coding bindings or selected-task workflow, including denied/inactive/approval/reconciliation paths as applicable",
+        "status_rationale": "Existing component proofs retained; no full new-path acceptance inferred from old passing regression"
+      }
+    },
+    {
+      "id": "SELF-015",
+      "title": "Publish execution events",
+      "backlog_refs": [
+        "RIG-0003.1"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0003.1"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "satisfied_by_existing_applicable_trusted_evidence",
+        "scope": "Existing automated component contract; does not establish operational host/provider/showcase acceptance",
+        "source_applicability": "Referenced component source hashes unchanged from endorsed721snapshot; original task acceptance remains verified",
+        "component_files": [
+          "engine/events.py",
+          "engine/state.py"
+        ],
+        "actual_test_nodes": [
+          "tests.test_events::test_append_before_ack_recovery_does_not_duplicate_logical_event",
+          "tests.test_events::test_committed_state_event_is_published_during_recovery",
+          "tests.test_events::test_event_envelope_carries_structured_correlation_without_changing_payload",
+          "tests.test_events::test_event_identity_and_sequence_are_stable_across_recovery",
+          "tests.test_events::test_execution_lifecycle_events_commit_with_state_transitions",
+          "tests.test_events::test_token_usage_payload_is_central_only"
+        ],
+        "junit_ref": "rig-build/builds/ASSURE/evidence/comprehensive-milestone-lifecycle.xml",
+        "regression_approval_ref": "regression:93dd2e751edc6aef536ac6321fc0647b14ebbca0a0ec160474462eba5d67e54e",
+        "origin": "Operator binding instructions section7; accepted component contracts and operator-endorsed actual721regression. No historical tests rerun."
+      }
+    },
+    {
+      "id": "SELF-016",
+      "title": "Safely resume",
+      "backlog_refs": [
+        "RIG-0005.3",
+        "RIG-0020.4"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.3",
+        "AC-RIG-0020.4"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "satisfied_by_existing_applicable_trusted_evidence",
+        "scope": "Existing automated component contract; does not establish operational host/provider/showcase acceptance",
+        "source_applicability": "Referenced component source hashes unchanged from endorsed721snapshot; original task acceptance remains verified",
+        "component_files": [
+          "engine/self_build.py",
+          "engine/state.py"
+        ],
+        "actual_test_nodes": [
+          "tests.test_self_build::test_cancel_requires_permission_and_persists_cooperative_request",
+          "tests.test_self_build::test_cancelled_non_idempotent_running_step_requires_reconciliation",
+          "tests.test_self_build::test_cli_resume_and_cancel_remain_default_denied_without_runtime_grant",
+          "tests.test_self_build::test_resume_by_persisted_id_revalidates_pins_and_dispatches_next_safe_step",
+          "tests.test_self_build::test_resume_denial_precedes_workflow_mutation_or_dispatch",
+          "tests.test_self_build::test_running_cancel_is_cooperative_and_stops_after_active_dispatch_returns",
+          "tests.test_self_build::test_stale_registry_blocks_resume_before_dispatch"
+        ],
+        "junit_ref": "rig-build/builds/ASSURE/evidence/comprehensive-milestone-lifecycle.xml",
+        "regression_approval_ref": "regression:93dd2e751edc6aef536ac6321fc0647b14ebbca0a0ec160474462eba5d67e54e",
+        "origin": "Operator binding instructions section7; accepted component contracts and operator-endorsed actual721regression. No historical tests rerun."
+      }
+    },
+    {
+      "id": "SELF-017",
+      "title": "Bound autonomous execution",
+      "backlog_refs": [
+        "RIG-0020.2"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0020.2"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "dependent_on_remaining_SELF_tasks",
+        "blocking_task_refs": [
+          "RIG-0020.2"
+        ],
+        "scope": "Complete and independently accept the new provisioning/coding bindings or selected-task workflow, including denied/inactive/approval/reconciliation paths as applicable",
+        "status_rationale": "Existing component proofs retained; no full new-path acceptance inferred from old passing regression"
+      }
+    },
+    {
+      "id": "SELF-018",
+      "title": "Cannot weaken constitution or self-elevate",
+      "backlog_refs": [
+        "RIG-0001.14",
+        "RIG-0001.12",
+        "RIG-0007.4"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.14",
+        "AC-RIG-0001.12",
+        "AC-RIG-0007.4"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "dependent_on_actual_host_provider_or_showcase_execution",
+        "blocking_task_refs": [
+          "RIG-0001.46",
+          "RIG-0008.9",
+          "RIG-0001.47",
+          "RIG-0008.13"
+        ],
+        "scope": "Actual selected operational route and applicable independent/manual evidence required; retain existing source and disposable native integration results",
+        "status_rationale": "No live provider, actual-host deployment, operational integration or real showcase evidence has been fabricated"
+      }
+    },
+    {
+      "id": "SELF-019",
+      "title": "Preserve stable baseline absent approval",
+      "backlog_refs": [
+        "RIG-0017.2",
+        "RIG-0011.1"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0017.2",
+        "AC-RIG-0011.1"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "dependent_on_actual_host_provider_or_showcase_execution",
+        "blocking_task_refs": [
+          "RIG-0001.46",
+          "RIG-0020.3",
+          "RIG-0001.47"
+        ],
+        "scope": "Actual selected operational route and applicable independent/manual evidence required; retain existing source and disposable native integration results",
+        "status_rationale": "No live provider, actual-host deployment, operational integration or real showcase evidence has been fabricated"
+      }
+    },
+    {
+      "id": "SELF-020",
+      "title": "Complete real nontrivial backlog item without manual relay",
+      "backlog_refs": [
+        "RIG-0020.3"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0020.3"
+      ],
+      "status": "verified",
+      "reconciliation": {
+        "classification": "dependent_on_actual_host_provider_or_showcase_execution",
+        "blocking_task_refs": [
+          "RIG-0020.3"
+        ],
+        "scope": "Actual selected operational route and applicable independent/manual evidence required; retain existing source and disposable native integration results",
+        "status_rationale": "No live provider, actual-host deployment, operational integration or real showcase evidence has been fabricated"
+      }
+    },
+    {
+      "id": "MAC-001",
+      "title": "Project auto-generates independent dashboard",
+      "backlog_refs": [
+        "RIG-0005.12"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.12"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-002",
+      "title": "Discover new project without restart",
+      "backlog_refs": [
+        "RIG-0003.3"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0003.3"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-003",
+      "title": "Manual backlog changes appear over SSE without reload",
+      "backlog_refs": [
+        "RIG-0003.3",
+        "RIG-0003.2"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0003.3",
+        "AC-RIG-0003.2"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-004",
+      "title": "Invalid edits retain valid projection",
+      "backlog_refs": [
+        "RIG-0003.3"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0003.3"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-005",
+      "title": "Traceable workflow/agent/skill/tool hierarchy",
+      "backlog_refs": [
+        "RIG-0005.4",
+        "RIG-0009.1"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.4",
+        "AC-RIG-0009.1"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-006",
+      "title": "Usage correctly attributed",
+      "backlog_refs": [
+        "RIG-0008.2",
+        "RIG-0008.6"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0008.2",
+        "AC-RIG-0008.6"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-007",
+      "title": "Unavailable usage not zero",
+      "backlog_refs": [
+        "RIG-0008.2"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0008.2"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-008",
+      "title": "No token/cost information in scoped APIs",
+      "backlog_refs": [
+        "RIG-0003.4"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0003.4"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-009",
+      "title": "SSE recover without duplicates",
+      "backlog_refs": [
+        "RIG-0003.2"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0003.2"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-010",
+      "title": "Dashboard stop does not interrupt execution",
+      "backlog_refs": [
+        "RIG-0003.4"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0003.4"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-011",
+      "title": "Requirements gaps detected deterministically",
+      "backlog_refs": [
+        "RIG-0004.6"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0004.6"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-012",
+      "title": "Weekly recommendations enter Rig backlog",
+      "backlog_refs": [
+        "RIG-0010.2"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0010.2"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-013",
+      "title": "Central Chroma health visible",
+      "backlog_refs": [
+        "RIG-0009.2"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0009.2"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-014",
+      "title": "History survives restart",
+      "backlog_refs": [
+        "RIG-0005.1"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.1"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-015",
+      "title": "Template upgrades preserve customisation",
+      "backlog_refs": [
+        "RIG-0009.6"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0009.6"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-016",
+      "title": "Routine monitoring zero AI",
+      "backlog_refs": [
+        "RIG-0009.5",
+        "RIG-0009.2"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0009.5",
+        "AC-RIG-0009.2"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-017",
+      "title": "Interrupted executions accurate after recovery",
+      "backlog_refs": [
+        "RIG-0005.3"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.3"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-018",
+      "title": "Projections rebuildable from authorised sources",
+      "backlog_refs": [
+        "RIG-0003.1",
+        "RIG-0003.4"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0003.1",
+        "AC-RIG-0003.4"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-019",
+      "title": "Recover event publication failures",
+      "backlog_refs": [
+        "RIG-0003.1"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0003.1"
+      ],
+      "status": "unverified"
+    },
+    {
+      "id": "MAC-020",
+      "title": "Unique usage records reconcile",
+      "backlog_refs": [
+        "RIG-0008.6"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0008.6"
+      ],
+      "status": "unverified"
+    }
+  ]
+}

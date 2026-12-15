@@ -1,5 +1,137 @@
 {
   "id": "improve_rig",
-  "status": "planned",
-  "steps": []
+  "status": "active",
+  "version": "1.0.0",
+  "input_schema_id": "https://automation-rig.local/contracts/improve-rig-input.v1.schema.json",
+  "steps": [
+    {
+      "id": "select_self_task",
+      "depends_on": [],
+      "tool": {
+        "id": "delivery.select_next_self",
+        "version": "1.0.0"
+      },
+      "input_mapping": {
+        "workspace_id": {
+          "literal": "rig-build"
+        },
+        "milestone_id": {
+          "literal": "MS-0.1.1-SELF"
+        }
+      },
+      "output_mapping": {}
+    },
+    {
+      "id": "execute_scoped_coding_task",
+      "depends_on": [
+        "select_self_task"
+      ],
+      "tool": {
+        "id": "ai.execute_coding_task",
+        "version": "1.0.0"
+      },
+      "predicate": {
+        "from_step": "select_self_task",
+        "path": [
+          "status"
+        ],
+        "equals": "selected"
+      },
+      "on_predicate_false": "skip",
+      "input_mapping": {
+        "execution_id": {
+          "from_input": true,
+          "path": [
+            "execution_id"
+          ]
+        },
+        "workspace_id": {
+          "literal": "rig-build"
+        },
+        "task_id": {
+          "from_step": "select_self_task",
+          "path": [
+            "selected",
+            "id"
+          ]
+        },
+        "workflow_id": {
+          "literal": "improve_rig"
+        },
+        "workspace_root": {
+          "from_input": true,
+          "path": [
+            "workspace_root"
+          ]
+        },
+        "repository_path": {
+          "from_input": true,
+          "path": [
+            "repository_path"
+          ]
+        },
+        "worktree_path": {
+          "from_input": true,
+          "path": [
+            "worktree_path"
+          ]
+        },
+        "branch": {
+          "from_input": true,
+          "path": [
+            "branch"
+          ]
+        },
+        "provider": {
+          "from_input": true,
+          "path": [
+            "provider"
+          ]
+        },
+        "model": {
+          "from_input": true,
+          "path": [
+            "model"
+          ]
+        },
+        "task_prompt": {
+          "from_input": true,
+          "path": [
+            "task_prompt"
+          ]
+        },
+        "reason": {
+          "from_input": true,
+          "path": [
+            "reason"
+          ]
+        },
+        "approval_id": {
+          "from_input": true,
+          "path": [
+            "approval_id"
+          ]
+        },
+        "cancellation_token": {
+          "from_input": true,
+          "path": [
+            "cancellation_token"
+          ]
+        },
+        "edit_scope": {
+          "from_input": true,
+          "path": [
+            "edit_scope"
+          ]
+        },
+        "budget": {
+          "from_input": true,
+          "path": [
+            "budget"
+          ]
+        }
+      },
+      "output_mapping": {}
+    }
+  ]
 }

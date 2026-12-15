@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/testing-run-input.v1.schema.json",
+  "title": "Noah task-scoped test execution request",
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "const": "rig-build"
+    },
+    "workspace_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^RIG-[0-9]{4}\\.[0-9]+$"
+    },
+    "test_targets": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^tests/[A-Za-z0-9_./-]+\\.py$"
+      }
+    },
+    "evidence_label": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{24}$"
+    }
+  },
+  "required": [
+    "workspace_id",
+    "workspace_root",
+    "task_id",
+    "test_targets"
+  ],
+  "additionalProperties": false
+}

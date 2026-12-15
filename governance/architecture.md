@@ -3,3 +3,7 @@ Python modular monolith; workflows orchestrate, agents own, skills compose, tool
 
 ## Implementation boundary
 Foundation commands are trusted bootstrap operations, not a general registered workflow runner. All catalogue entries are planned until executable bindings, contracts, permissions and tests exist. Do not mark planned features operational. Local vector configuration and provider entitlements require verification. No credentials committed.
+
+## Approved extension baseline
+
+SD-051–072 add preflight, exact test provenance, defect lifecycle, Git coordination, bounded self-development, monitoring and CI-led assurance separation. Ordinary dependency readiness uses verified backlog lifecycle status only; planning never revalidates historical evidence. Current integrated build health and exact-source evidence remain separate mandatory inputs to execution, quality, integration and release gates. David coordinates branch allocation and merges; Idris performs authorised Git operations; Noah and Solomon independently validate; Moshe promotes only on applicable approval. Defects remain first-class backlog items; accepted deferral is scoped and does not convert failed tests to passes. See Rig Build delivery and requirements registers for implementation work.

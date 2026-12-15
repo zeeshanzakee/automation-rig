@@ -1,0 +1,50 @@
+{
+  "id": "delivery.plan_self",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/delivery-select-self-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/delivery-select-self-output.v1.schema.json",
+  "proposed_tool_sequence": [
+    "delivery.select_next_self"
+  ],
+  "bindings": [
+    {
+      "id": "select_self_next",
+      "tool_id": "delivery.select_next_self",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/delivery-select-self-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/delivery-select-self-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "literal": "rig-build"
+        },
+        "milestone_id": {
+          "literal": "MS-0.1.1-SELF"
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "selected": [
+          "selected"
+        ],
+        "exclusions": [
+          "exclusions"
+        ],
+        "dependency_requirements": [
+          "dependency_requirements"
+        ],
+        "trace": [
+          "trace"
+        ],
+        "error": [
+          "error"
+        ]
+      }
+    }
+  ],
+  "note": "Activated after exact permission scopes, registered trusted binding, contracts and candidate integration tests passed."
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/request-parse-input.v1.schema.json",
+  "title": "Structured request parser input",
+  "type": "object",
+  "properties": {
+    "request": {
+      "oneOf": [
+        {"type": "object"},
+        {"type": "string"}
+      ]
+    }
+  },
+  "required": ["request"],
+  "additionalProperties": false
+}

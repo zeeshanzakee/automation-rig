@@ -1,7 +1,19 @@
 {
   "id": "git.commit",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "external",
-  "entrypoint": null
+  "entrypoint": "tools.git.commit:run",
+  "permissions": [
+    "git.commit",
+    "git.read",
+    "process.execute"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "git_commit",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
 }

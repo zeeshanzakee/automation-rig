@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/ai-execute_coding_task-output.v1.schema.json",
+  "title": "Scoped coding task result",
+  "type": "object",
+  "properties": {
+    "status": {"enum": ["succeeded", "blocked", "failed"]},
+    "task_id": {"type": "string", "minLength": 1},
+    "execution_id": {"type": "string", "minLength": 1},
+    "provider": {"type": ["string", "null"]},
+    "model": {"type": ["string", "null"]},
+    "changed_files": {"type": "array", "items": {"type": "object", "properties": {
+      "path": {"type": "string", "minLength": 1},
+      "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    }, "required": ["path", "sha256"], "additionalProperties": false}},
+    "usage": {"type": ["object", "null"], "properties": {
+      "input_tokens": {"type": ["integer", "null"], "minimum": 0},
+      "cached_tokens": {"type": ["integer", "null"], "minimum": 0},
+      "output_tokens": {"type": ["integer", "null"], "minimum": 0},
+      "reasoning_tokens": {"type": ["integer", "null"], "minimum": 0},
+      "duration_ms": {"type": ["integer", "null"], "minimum": 0},
+      "cost_amount": {"type": ["string", "null"]},
+      "cost_currency": {"type": ["string", "null"]}
+    }, "required": ["input_tokens", "cached_tokens", "output_tokens", "reasoning_tokens", "duration_ms", "cost_amount", "cost_currency"],
+      "additionalProperties": false},
+    "ai_invocations": {"type": "integer", "minimum": 0},
+    "error_code": {"type": ["string", "null"]}
+  },
+  "required": ["status", "task_id", "execution_id", "provider", "model", "changed_files", "usage", "error_code"],
+  "additionalProperties": false
+}

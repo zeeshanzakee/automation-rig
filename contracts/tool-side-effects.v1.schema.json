@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/tool-side-effects.v1.schema.json",
+  "title": "Automation Rig declared tool side effect",
+  "type": "object",
+  "properties": {
+    "resource_kind": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "reversibility": {
+      "enum": ["idempotent", "reversible", "manual_reconciliation"]
+    }
+  },
+  "required": ["resource_kind", "reversibility"],
+  "additionalProperties": false
+}

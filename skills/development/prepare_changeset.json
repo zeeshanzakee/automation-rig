@@ -1,12 +1,82 @@
 {
   "id": "development.prepare_changeset",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/git-stage-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/git-stage-output.v1.schema.json",
   "proposed_tool_sequence": [
-    "git.status",
-    "git.diff",
-    "evidence.register"
+    "git.stage"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "bindings": [
+    {
+      "id": "prepare_changeset",
+      "tool_id": "git.stage",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/git-stage-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/git-stage-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "workspace_root": {
+          "from_input": true,
+          "path": [
+            "workspace_root"
+          ]
+        },
+        "repository_path": {
+          "from_input": true,
+          "path": [
+            "repository_path"
+          ]
+        },
+        "expected_repository_id": {
+          "from_input": true,
+          "path": [
+            "expected_repository_id"
+          ]
+        },
+        "expected_branch": {
+          "from_input": true,
+          "path": [
+            "expected_branch"
+          ]
+        },
+        "allowed_paths": {
+          "from_input": true,
+          "path": [
+            "allowed_paths"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "repository_id": [
+          "repository_id"
+        ],
+        "branch": [
+          "branch"
+        ],
+        "staged_paths": [
+          "staged_paths"
+        ],
+        "staged_tree": [
+          "staged_tree"
+        ],
+        "source_fingerprint": [
+          "source_fingerprint"
+        ]
+      }
+    }
+  ]
 }

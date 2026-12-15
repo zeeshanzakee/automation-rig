@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/quality-evaluate_rules-input.v1.schema.json",
+  "title": "Quality rule evaluation input",
+  "type": "object",
+  "properties": {
+    "request": {"$ref": "quality-gate.v1.schema.json#/$defs/request"}
+  },
+  "required": ["request"],
+  "additionalProperties": false
+}

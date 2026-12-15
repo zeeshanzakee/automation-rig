@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/permission-vocabulary.v1.schema.json",
+  "title": "Automation Rig approved permission vocabulary",
+  "type": "object",
+  "properties": {
+    "decision_ref": {"const": "SD-029"},
+    "design_status": {"const": "approved"},
+    "permissions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]*\\.[a-z][a-z0-9_-]*$"
+      }
+    },
+    "enforcement": {"type": "string", "minLength": 1}
+  },
+  "required": ["decision_ref", "design_status", "permissions", "enforcement"],
+  "additionalProperties": false
+}

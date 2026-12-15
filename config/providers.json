@@ -1,9 +1,94 @@
 {
-  "default": null,
+  "default": "openai",
+  "execution_mode": "cli_only",
+  "budget_policy": {
+    "max_aggregate_input_tokens": 30000,
+    "max_aggregate_output_tokens": 12000,
+    "max_generation_attempts": 3,
+    "max_task_duration_seconds": 600,
+    "max_concurrent_coding_tasks": 1,
+    "max_network_requests": 6,
+    "max_token_count_requests": 3,
+    "max_cli_context_bytes": 131072
+  },
   "providers": {
+    "openai": {
+      "enabled": false,
+      "status": "candidate_mock_verified_pending_runtime_grant",
+      "transports": {
+        "api": {
+          "enabled": false,
+          "adapter": "providers.openai_responses:OpenAIResponsesAdapter",
+          "default_model": "gpt-6-luna",
+          "requires_runtime_authorization": true
+        },
+        "cli": {
+          "enabled": true,
+          "adapter": "providers.codex_cli:CodexCLIAdapter",
+          "executable": "codex",
+          "default_model": "subscription-default",
+          "requires_runtime_authorization": true,
+          "hard_limits": {
+            "launches": 3,
+            "duration_seconds": 600,
+            "concurrency": 1
+          },
+          "soft_limits": {
+            "input_tokens": 30000,
+            "output_tokens": 12000
+          }
+        }
+      },
+      "adapter": "providers.openai_responses:OpenAIResponsesAdapter",
+      "authentication": {
+        "environment_variable": "OPENAI_API_KEY"
+      },
+      "origin": "https://api.openai.com",
+      "allowed_paths": [
+        "/v1/responses/input_tokens",
+        "/v1/responses"
+      ],
+      "default_model": "gpt-6-luna",
+      "models": {
+        "gpt-6-luna": {
+          "max_input_tokens": 30000,
+          "max_output_tokens": 12000
+        },
+        "gpt-6.2-sol": {
+          "max_input_tokens": 30000,
+          "max_output_tokens": 12000,
+          "requires_separate_authorization": true
+        },
+        "subscription-default": {
+          "billing_type": "subscription",
+          "max_input_tokens": 1024,
+          "max_output_tokens": 256,
+          "max_timeout_seconds": 60,
+          "max_context_bytes": 1024,
+          "transport_only": "cli"
+        }
+      },
+      "provider_tools": false,
+      "background_execution": false
+    },
     "claude": {
       "enabled": false,
-      "status": "planned"
+      "status": "planned",
+      "transports": {
+        "api": {
+          "enabled": false,
+          "adapter": "providers.anthropic_messages:AnthropicMessagesAdapter",
+          "default_model": "claude-sonnet",
+          "requires_runtime_authorization": true
+        },
+        "cli": {
+          "enabled": false,
+          "adapter": "providers.claude_code:ClaudeCodeCLIAdapter",
+          "executable": "claude",
+          "default_model": "claude-sonnet",
+          "requires_runtime_authorization": true
+        }
+      }
     },
     "copilot": {
       "enabled": false,

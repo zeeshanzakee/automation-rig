@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Scoped milestone acceptance decision",
+  "type": "object",
+  "required": ["schema_version", "milestone_id", "scope_digest", "source_fingerprint", "regression_approval_ref", "approval_ref", "evidence_ref", "status"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "milestone_id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"},
+    "scope_digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "source_fingerprint": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "regression_approval_ref": {"type": "string", "minLength": 1},
+    "approval_ref": {"type": "string", "minLength": 1},
+    "evidence_ref": {"type": "string", "minLength": 1},
+    "status": {"const": "accepted"}
+  },
+  "additionalProperties": false
+}

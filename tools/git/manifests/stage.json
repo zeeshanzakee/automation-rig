@@ -1,0 +1,19 @@
+{
+  "id": "git.stage",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "external",
+  "entrypoint": "tools.git.stage:run",
+  "permissions": [
+    "git.stage",
+    "git.read",
+    "process.execute"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "git_index",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/permission-decision.v1.schema.json",
+  "title": "Automation Rig permission decision audit record",
+  "type": "object",
+  "properties": {
+    "decision": {"enum": ["allow", "deny"]},
+    "reason_code": {
+      "enum": [
+        "allowed",
+        "invalid_request",
+        "tool_not_registered",
+        "tool_not_active",
+        "permission_not_declared",
+        "missing_grant_layer",
+        "invalid_grant_sets",
+        "invalid_grant",
+        "invalid_request_time",
+        "explicit_deny",
+        "grant_expired",
+        "grant_not_yet_valid",
+        "grant_missing",
+        "approval_required",
+        "approval_store_unavailable",
+        "approval_not_found",
+        "approval_invalid",
+        "approval_expired",
+        "approval_context_mismatch",
+        "self_approval"
+      ]
+    }
+  },
+  "required": ["decision", "reason_code"],
+  "additionalProperties": false
+}

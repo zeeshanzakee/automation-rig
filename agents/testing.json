@@ -9,8 +9,12 @@
     "testing.execute",
     "testing.analyse_failure",
     "testing.assess_coverage",
-    "testing.report"
+    "testing.report",
+    "testing.execute_retained"
   ],
   "scope": "assigned_workspace",
-  "status": "planned"
+  "status": "active",
+  "active_skills": [
+    "testing.execute_retained"
+  ]
 }

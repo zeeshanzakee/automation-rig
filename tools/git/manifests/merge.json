@@ -1,7 +1,22 @@
 {
   "id": "git.merge",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "external",
-  "entrypoint": null
+  "entrypoint": "tools.git.merge:run",
+  "permissions": [
+    "git.merge",
+    "git.read",
+    "process.execute",
+    "approval.read",
+    "evidence.read",
+    "filesystem.read"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "git_merge",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
 }

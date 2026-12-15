@@ -12,5 +12,8 @@
     "quality.evaluate_gate"
   ],
   "scope": "assigned_workspace",
-  "status": "planned"
+  "status": "active",
+  "active_skills": [
+    "quality.evaluate_gate"
+  ]
 }

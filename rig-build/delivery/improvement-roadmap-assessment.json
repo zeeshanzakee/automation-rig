@@ -1,0 +1,84 @@
+{
+  "status": "proposed_planning_assessment",
+  "source": "User-provided Automation Rig World-Class Deterministic Engineering Improvement Roadmap prompt",
+  "authoritative_backlog": "rig-build/backlog.json",
+  "coverage": {
+    "advanced_deterministic_execution": [
+      "RIG-0005.1",
+      "RIG-0005.2",
+      "RIG-0005.3",
+      "RIG-0005.5",
+      "RIG-0007.6",
+      "RIG-0007.8"
+    ],
+    "enterprise_security": [
+      "RIG-0001.13",
+      "RIG-0001.14",
+      "RIG-0001.15",
+      "RIG-0001.20",
+      "RIG-0001.43",
+      "RIG-0021.1",
+      "RIG-0007.5"
+    ],
+    "distributed_execution": [
+      "RIG-0005.5",
+      "RIG-0003.1",
+      "RIG-0003.2",
+      "RIG-0001.43"
+    ],
+    "ai_economics": [
+      "RIG-0008.1",
+      "RIG-0008.2",
+      "RIG-0008.3",
+      "RIG-0008.6",
+      "RIG-0008.7"
+    ],
+    "engineering_assurance": [
+      "RIG-0007.1",
+      "RIG-0007.2",
+      "RIG-0007.3",
+      "RIG-0007.5",
+      "RIG-0007.6",
+      "RIG-0007.8"
+    ],
+    "observability_delivery_intelligence": [
+      "RIG-0003.1",
+      "RIG-0003.2",
+      "RIG-0003.3",
+      "RIG-0009.1",
+      "RIG-0009.5",
+      "RIG-0022.1"
+    ],
+    "interoperability": [
+      "RIG-0008.1",
+      "RIG-0008.4",
+      "RIG-0008.5",
+      "RIG-0005.4"
+    ],
+    "continuous_improvement": [
+      "RIG-0010.1",
+      "RIG-0010.2",
+      "RIG-0023.1"
+    ]
+  },
+  "new_proposed_backlog_refs": [
+    "RIG-0024.1",
+    "RIG-0024.2",
+    "RIG-0024.3",
+    "RIG-0024.4",
+    "RIG-0024.5",
+    "RIG-0024.6"
+  ],
+  "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+  "architectural_approval_topics": [
+    "Deterministic operation classification, replay/cache semantics and resource scheduling",
+    "OS sandbox/network enforcement, workload identity and delegated execution",
+    "External protocol and SDK compatibility lifecycle",
+    "Benchmark and self-optimization governance"
+  ],
+  "critical_path_invariant": "MS-0.1.1-SELF was not modified; all new tasks are proposed and non-dispatchable.",
+  "limitations": [
+    "The roadmap is proposed; no architecture decision, requirement approval, runtime grant, activation or release commitment is made.",
+    "Existing milestone and release mappings from v0.2\u2013v0.5 remain in place; related tasks are referenced as coverage/dependencies."
+  ]
+}

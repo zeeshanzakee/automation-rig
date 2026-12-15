@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/workflow.v1.schema.json",
+  "title": "Deterministic versioned workflow",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$"
+    },
+    "status": {
+      "enum": [
+        "planned",
+        "active"
+      ]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "input_schema_id": {
+      "type": "string",
+      "format": "uri",
+      "minLength": 1
+    },
+    "output_schema_id": {
+      "type": "string",
+      "format": "uri",
+      "minLength": 1
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "executor": {
+      "const": "registered_engineering_story"
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "steps"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "versioned_reference": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "additionalProperties": false
+    },
+    "path": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "mapping_source": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "literal": {}
+          },
+          "required": [
+            "literal"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "from_step": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "$ref": "#/$defs/path"
+            }
+          },
+          "required": [
+            "from_step",
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "from_input": {
+              "const": true
+            },
+            "path": {
+              "$ref": "#/$defs/path"
+            }
+          },
+          "required": [
+            "from_input",
+            "path"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$"
+        },
+        "depends_on": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "tool": {
+          "$ref": "#/$defs/versioned_reference"
+        },
+        "skill": {
+          "$ref": "#/$defs/versioned_reference"
+        },
+        "predicate": {
+          "type": "object",
+          "properties": {
+            "from_step": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "$ref": "#/$defs/path"
+            },
+            "equals": {}
+          },
+          "required": [
+            "from_step",
+            "path",
+            "equals"
+          ],
+          "additionalProperties": false
+        },
+        "on_predicate_false": {
+          "enum": [
+            "block",
+            "skip"
+          ]
+        },
+        "input_mapping": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/mapping_source"
+          }
+        },
+        "output_mapping": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/path"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "depends_on",
+        "input_mapping",
+        "output_mapping"
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "tool"
+          ],
+          "not": {
+            "required": [
+              "skill"
+            ]
+          }
+        },
+        {
+          "required": [
+            "skill"
+          ],
+          "not": {
+            "required": [
+              "tool"
+            ]
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,3 +1,113 @@
 {
-  "items": []
+  "items": [
+    {
+      "id": "RM-01",
+      "title": "Operational Foundation",
+      "release_ref": "REL-0.1",
+      "sequence": 1,
+      "depends_on": []
+    },
+    {
+      "id": "RM-02",
+      "title": "Minimum Self-Development",
+      "release_ref": "REL-0.1.1",
+      "sequence": 2,
+      "depends_on": [
+        "REL-0.1"
+      ]
+    },
+    {
+      "id": "RM-03",
+      "title": "Autonomous Engineering",
+      "release_ref": "REL-0.2",
+      "sequence": 3,
+      "depends_on": [
+        "REL-0.1.1"
+      ],
+      "additional_milestone_refs": [
+        "MS-0.2-REQ",
+        "MS-0.2-PLAN",
+        "MS-0.2-QUAL",
+        "MS-0.2-REL",
+        "MS-0.2-RUN"
+      ]
+    },
+    {
+      "id": "RM-04",
+      "title": "Provider-independent AI",
+      "release_ref": "REL-0.3",
+      "sequence": 4,
+      "depends_on": [
+        "REL-0.2"
+      ]
+    },
+    {
+      "id": "RM-05",
+      "title": "Delivery Intelligence",
+      "release_ref": "REL-0.4",
+      "sequence": 5,
+      "depends_on": [
+        "REL-0.3"
+      ]
+    },
+    {
+      "id": "RM-06",
+      "title": "Continuous Self-Improvement",
+      "release_ref": "REL-0.5",
+      "sequence": 6,
+      "depends_on": [
+        "REL-0.4"
+      ]
+    },
+    {
+      "id": "RM-07",
+      "title": "Deterministic Engine Excellence",
+      "release_ref": "REL-0.6",
+      "sequence": 7,
+      "depends_on": [
+        "REL-0.5"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "RM-08",
+      "title": "Enterprise Runtime and Security",
+      "release_ref": "REL-0.7",
+      "sequence": 8,
+      "depends_on": [
+        "REL-0.6"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "RM-09",
+      "title": "Interoperability and Extensibility",
+      "release_ref": "REL-0.8",
+      "sequence": 9,
+      "depends_on": [
+        "REL-0.7"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "RM-10",
+      "title": "Performance and Engineering Assurance",
+      "release_ref": "REL-0.9",
+      "sequence": 10,
+      "depends_on": [
+        "REL-0.8"
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "RM-11",
+      "title": "Enterprise-Ready Engineering Platform",
+      "release_ref": "REL-1.0",
+      "sequence": 11,
+      "depends_on": [
+        "REL-0.9"
+      ],
+      "status": "proposed"
+    }
+  ]
 }

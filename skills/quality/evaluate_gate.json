@@ -1,11 +1,56 @@
 {
   "id": "quality.evaluate_gate",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/quality-evaluate_rules-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/quality-evaluate_rules-output.v1.schema.json",
   "proposed_tool_sequence": [
-    "quality.evaluate_rules",
-    "evidence.register"
+    "quality.evaluate_rules"
+  ],
+  "bindings": [
+    {
+      "id": "evaluate_rules",
+      "tool_id": "quality.evaluate_rules",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/quality-evaluate_rules-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/quality-evaluate_rules-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "request": {
+          "from_input": true,
+          "path": [
+            "request"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "outcome": [
+          "outcome"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "task_id": [
+          "task_id"
+        ],
+        "evidence_refs": [
+          "evidence_refs"
+        ],
+        "agent_id": [
+          "agent_id"
+        ],
+        "skill_id": [
+          "skill_id"
+        ],
+        "evaluation": [
+          "evaluation"
+        ]
+      }
+    }
   ],
   "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
 }

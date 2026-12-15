@@ -2,19 +2,284 @@
   "items": [
     {
       "id": "NFR-001",
-      "title": "Contract validation and reproducible processing"
+      "title": "Contract validation and reproducible processing",
+      "backlog_refs": [
+        "RIG-0001.1",
+        "RIG-0001.16",
+        "RIG-0004.5"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.1",
+        "AC-RIG-0001.16",
+        "AC-RIG-0004.5"
+      ],
+      "test_refs": [
+        "TST-RIG-0001.1",
+        "TST-RIG-0001.16",
+        "TST-RIG-0004.5"
+      ]
     },
     {
       "id": "NFR-002",
-      "title": "Workspace isolation and least privilege"
+      "title": "Workspace isolation and least privilege",
+      "backlog_refs": [
+        "RIG-0001.14",
+        "RIG-0001.15",
+        "RIG-0002.3"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.14",
+        "AC-RIG-0001.15",
+        "AC-RIG-0002.3"
+      ],
+      "test_refs": [
+        "TST-RIG-0001.14",
+        "TST-RIG-0001.15",
+        "TST-RIG-0002.3"
+      ]
     },
     {
       "id": "NFR-003",
-      "title": "Recovery, observability and evidence-based quality"
+      "title": "Recovery, observability and evidence-based quality",
+      "backlog_refs": [
+        "RIG-0005.1",
+        "RIG-0003.1",
+        "RIG-0001.10"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.1",
+        "AC-RIG-0003.1",
+        "AC-RIG-0001.10"
+      ],
+      "test_refs": [
+        "TST-RIG-0005.1",
+        "TST-RIG-0003.1",
+        "TST-RIG-0001.10"
+      ]
     },
     {
       "id": "NFR-004",
-      "title": "Minimum AI consumption and complexity"
+      "title": "Minimum AI consumption and complexity",
+      "backlog_refs": [
+        "RIG-0002.6",
+        "RIG-0008.7"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0002.6",
+        "AC-RIG-0008.7"
+      ],
+      "test_refs": [
+        "TST-RIG-0002.6",
+        "TST-RIG-0008.7"
+      ]
+    },
+    {
+      "id": "NFR-005",
+      "title": "Determinism",
+      "description": "Routine orchestration, validation, monitoring, selection and policy checks use zero generative AI invocations.",
+      "design_status": "approved",
+      "verification": "Map to applicable leaf tests and independent gate; no blanket pass.",
+      "backlog_refs": [
+        "RIG-0004.5",
+        "RIG-0005.8",
+        "RIG-0009.5"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0004.5",
+        "AC-RIG-0005.8",
+        "AC-RIG-0009.5"
+      ],
+      "test_refs": [
+        "TST-RIG-0004.5",
+        "TST-RIG-0005.8",
+        "TST-RIG-0009.5"
+      ]
+    },
+    {
+      "id": "NFR-006",
+      "title": "Least privilege",
+      "description": "Default deny; application permissions do not replace OS isolation; secrets and unrelated workspaces excluded.",
+      "design_status": "approved",
+      "verification": "Map to applicable leaf tests and independent gate; no blanket pass.",
+      "backlog_refs": [
+        "RIG-0001.12",
+        "RIG-0001.14",
+        "RIG-0002.3"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.12",
+        "AC-RIG-0001.14",
+        "AC-RIG-0002.3"
+      ],
+      "test_refs": [
+        "TST-RIG-0001.12",
+        "TST-RIG-0001.14",
+        "TST-RIG-0002.3"
+      ]
+    },
+    {
+      "id": "NFR-007",
+      "title": "Recoverability",
+      "description": "Checkpoint and event replay are idempotent; interrupted state explicit; no destructive recovery.",
+      "design_status": "approved",
+      "verification": "Map to applicable leaf tests and independent gate; no blanket pass.",
+      "backlog_refs": [
+        "RIG-0005.3",
+        "RIG-0003.1",
+        "RIG-0011.1"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.3",
+        "AC-RIG-0003.1",
+        "AC-RIG-0011.1"
+      ],
+      "test_refs": [
+        "TST-RIG-0005.3",
+        "TST-RIG-0003.1",
+        "TST-RIG-0011.1"
+      ]
+    },
+    {
+      "id": "NFR-008",
+      "title": "Evidence integrity",
+      "description": "Current source, tests, configuration and dependencies fingerprinted; human and agent evidence distinguished.",
+      "design_status": "approved",
+      "verification": "Map to applicable leaf tests and independent gate; no blanket pass.",
+      "backlog_refs": [
+        "RIG-0007.1",
+        "RIG-0001.10",
+        "RIG-0007.2"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0007.1",
+        "AC-RIG-0001.10",
+        "AC-RIG-0007.2"
+      ],
+      "test_refs": [
+        "TST-RIG-0007.1",
+        "TST-RIG-0001.10",
+        "TST-RIG-0007.2"
+      ]
+    },
+    {
+      "id": "NFR-009",
+      "title": "Monitoring isolation",
+      "description": "Central-only usage and cost excluded from workspace storage, API and SSE; independent dashboards do not control runtime.",
+      "design_status": "approved",
+      "verification": "Map to applicable leaf tests and independent gate; no blanket pass.",
+      "backlog_refs": [
+        "RIG-0003.4",
+        "RIG-0009.3"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0003.4",
+        "AC-RIG-0009.3"
+      ],
+      "test_refs": [
+        "TST-RIG-0003.4",
+        "TST-RIG-0009.3"
+      ]
+    },
+    {
+      "id": "NFR-010",
+      "title": "Bounded execution",
+      "description": "Enforce configured item, invocation, duration, retry and budget limits; stop at missing mandatory capability.",
+      "design_status": "approved",
+      "verification": "Map to applicable leaf tests and independent gate; no blanket pass.",
+      "backlog_refs": [
+        "RIG-0020.2",
+        "RIG-0008.1"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0020.2",
+        "AC-RIG-0008.1"
+      ],
+      "test_refs": [
+        "TST-RIG-0020.2",
+        "TST-RIG-0008.1"
+      ]
+    },
+    {
+      "id": "NFR-011",
+      "title": "Maintainability",
+      "description": "Python-first modular reusable tools; no duplicate frameworks; new dependencies justified; versioned contracts.",
+      "design_status": "approved",
+      "verification": "Map to applicable leaf tests and independent gate; no blanket pass.",
+      "backlog_refs": [
+        "RIG-0001.16",
+        "RIG-0005.7"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0001.16",
+        "AC-RIG-0005.7"
+      ],
+      "test_refs": [
+        "TST-RIG-0001.16",
+        "TST-RIG-0005.7"
+      ]
+    },
+    {
+      "id": "NFR-012",
+      "title": "Governance",
+      "description": "Constitution protected; human approvals scope-bound; independent quality before and after merge; stable promotion separate.",
+      "design_status": "approved",
+      "verification": "Map to applicable leaf tests and independent gate; no blanket pass.",
+      "backlog_refs": [
+        "RIG-0007.4",
+        "RIG-0017.2",
+        "RIG-0011.1"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0007.4",
+        "AC-RIG-0017.2",
+        "AC-RIG-0011.1"
+      ],
+      "test_refs": [
+        "TST-RIG-0007.4",
+        "TST-RIG-0017.2",
+        "TST-RIG-0011.1"
+      ]
+    },
+    {
+      "id": "NFR-013",
+      "title": "Knowledge privacy",
+      "description": "Project-specific collections and approved sharing only; source records authoritative; rebuildable vector index.",
+      "design_status": "approved",
+      "verification": "Map to applicable leaf tests and independent gate; no blanket pass.",
+      "backlog_refs": [
+        "RIG-0002.3",
+        "RIG-0002.5",
+        "RIG-0010.2"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0002.3",
+        "AC-RIG-0002.5",
+        "AC-RIG-0010.2"
+      ],
+      "test_refs": [
+        "TST-RIG-0002.3",
+        "TST-RIG-0002.5",
+        "TST-RIG-0010.2"
+      ]
+    },
+    {
+      "id": "NFR-014",
+      "title": "Metric integrity",
+      "description": "Unknown data never zero; no double counting; comparable cohorts and explicit denominators.",
+      "design_status": "approved",
+      "verification": "Map to applicable leaf tests and independent gate; no blanket pass.",
+      "backlog_refs": [
+        "RIG-0008.6",
+        "RIG-0009.5"
+      ],
+      "acceptance_criteria_refs": [
+        "AC-RIG-0008.6",
+        "AC-RIG-0009.5"
+      ],
+      "test_refs": [
+        "TST-RIG-0008.6",
+        "TST-RIG-0009.5"
+      ]
     }
   ]
 }

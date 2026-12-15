@@ -9,6 +9,13 @@
       "type": "string",
       "minLength": 1
     },
+    "event_schema_version": {"type": "string", "const": "1.0.0"},
+    "correlation_id": {"type": "string", "minLength": 1},
+    "execution_id": {"type": "string", "minLength": 1},
+    "workflow_id": {"type": "string", "minLength": 1},
+    "workspace_id": {"type": "string", "minLength": 1},
+    "task_id": {"type": "string", "minLength": 1},
+    "actor_id": {"type": "string", "minLength": 1},
     "timestamp": {
       "type": "string",
       "minLength": 1

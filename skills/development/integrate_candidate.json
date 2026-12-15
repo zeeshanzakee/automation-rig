@@ -1,0 +1,110 @@
+{
+  "id": "development.integrate_candidate",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/git-merge-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/git-merge-output.v1.schema.json",
+  "proposed_tool_sequence": [
+    "git.merge"
+  ],
+  "bindings": [
+    {
+      "id": "integrate_candidate",
+      "tool_id": "git.merge",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/git-merge-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/git-merge-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "workspace_root": {
+          "from_input": true,
+          "path": [
+            "workspace_root"
+          ]
+        },
+        "repository_path": {
+          "from_input": true,
+          "path": [
+            "repository_path"
+          ]
+        },
+        "approved_worktree_root": {
+          "from_input": true,
+          "path": [
+            "approved_worktree_root"
+          ]
+        },
+        "target_path": {
+          "from_input": true,
+          "path": [
+            "target_path"
+          ]
+        },
+        "expected_repository_id": {
+          "from_input": true,
+          "path": [
+            "expected_repository_id"
+          ]
+        },
+        "expected_target_branch": {
+          "from_input": true,
+          "path": [
+            "expected_target_branch"
+          ]
+        },
+        "expected_target_sha": {
+          "from_input": true,
+          "path": [
+            "expected_target_sha"
+          ]
+        },
+        "source_sha": {
+          "from_input": true,
+          "path": [
+            "source_sha"
+          ]
+        },
+        "gate_evidence": {
+          "from_input": true,
+          "path": [
+            "gate_evidence"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "outcome": [
+          "outcome"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "task_id": [
+          "task_id"
+        ],
+        "evidence_ref": [
+          "evidence_ref"
+        ],
+        "agent_id": [
+          "agent_id"
+        ],
+        "skill_id": [
+          "skill_id"
+        ],
+        "result": [
+          "result"
+        ]
+      }
+    }
+  ],
+  "note": "Candidate only. Kept planned until the approved scoped runtime grants are issued and separate activation authorization is recorded."
+}

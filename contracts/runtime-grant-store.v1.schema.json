@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/runtime-grant-store.v1.schema.json",
+  "title": "Read-only runtime grant store",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "1.0.0"
+    },
+    "authorization": {
+      "type": "object",
+      "properties": {
+        "authorizing_party": {
+          "const": "human_operator"
+        },
+        "authorized_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "authorization_record": {
+          "type": "string",
+          "minLength": 1
+        },
+        "purpose": {
+          "type": "string",
+          "minLength": 1
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "authorizing_party",
+        "authorized_on",
+        "authorization_record",
+        "purpose",
+        "exclusions"
+      ],
+      "additionalProperties": false
+    },
+    "grants": {
+      "type": "array",
+      "items": {
+        "$ref": "permission-grant.v1.schema.json"
+      },
+      "minItems": 0
+    }
+  },
+  "required": [
+    "version",
+    "authorization",
+    "grants"
+  ],
+  "additionalProperties": false
+}

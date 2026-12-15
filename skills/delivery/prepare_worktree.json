@@ -1,0 +1,92 @@
+{
+  "id": "delivery.prepare_worktree",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/git-worktree-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/git-worktree-output.v1.schema.json",
+  "proposed_tool_sequence": [
+    "git.worktree"
+  ],
+  "bindings": [
+    {
+      "id": "prepare_worktree",
+      "tool_id": "git.worktree",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/git-worktree-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/git-worktree-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "workspace_type": {
+          "from_input": true,
+          "path": [
+            "workspace_type"
+          ]
+        },
+        "backlog_id": {
+          "from_input": true,
+          "path": [
+            "backlog_id"
+          ]
+        },
+        "workspace_root": {
+          "from_input": true,
+          "path": [
+            "workspace_root"
+          ]
+        },
+        "repository_path": {
+          "from_input": true,
+          "path": [
+            "repository_path"
+          ]
+        },
+        "worktree_root": {
+          "from_input": true,
+          "path": [
+            "worktree_root"
+          ]
+        },
+        "target_path": {
+          "from_input": true,
+          "path": [
+            "target_path"
+          ]
+        },
+        "baseline_sha": {
+          "from_input": true,
+          "path": [
+            "baseline_sha"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "repository_id": [
+          "repository_id"
+        ],
+        "worktree_path": [
+          "worktree_path"
+        ],
+        "branch": [
+          "branch"
+        ],
+        "baseline_sha": [
+          "baseline_sha"
+        ]
+      }
+    }
+  ],
+  "note": "Prepared for selected-task candidate creation; remains planned until separately authorised. New worktree only; existing_mapping reuse remains available via the underlying tool."
+}

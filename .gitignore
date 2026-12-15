@@ -8,3 +8,7 @@ projects/*
 !projects/.gitkeep
 **/.rig/
 *.pyc
+
+# OS metadata (not engineering source)
+.DS_Store
+__MACOSX/

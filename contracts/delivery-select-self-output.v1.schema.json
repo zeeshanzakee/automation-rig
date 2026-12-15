@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/delivery-select-self-output.v1.schema.json",
+  "title": "David read-only SELF milestone selection result",
+  "type": "object",
+  "properties": {
+    "status": {
+      "enum": [
+        "selected",
+        "no_work",
+        "rejected"
+      ]
+    },
+    "selected": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "dependency_requirements": {
+      "type": "array",
+      "description": "Ordinary dependencies satisfied by verified authoritative backlog lifecycle status.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "trace": {
+      "type": "object",
+      "properties": {
+        "agent_id": {
+          "const": "delivery"
+        },
+        "display_name": {
+          "const": "David"
+        },
+        "tool_id": {
+          "const": "delivery.select_next_self"
+        },
+        "ai_invocations": {
+          "const": 0
+        },
+        "repository_mutations": {
+          "const": 0
+        }
+      },
+      "required": [
+        "agent_id",
+        "display_name",
+        "tool_id",
+        "ai_invocations",
+        "repository_mutations"
+      ],
+      "additionalProperties": false
+    },
+    "error": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "status",
+    "selected",
+    "exclusions",
+    "dependency_requirements",
+    "trace",
+    "error"
+  ],
+  "additionalProperties": false
+}

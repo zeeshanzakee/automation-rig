@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/process-request.v1.schema.json",
+  "title": "Automation Rig controlled process request",
+  "type": "object",
+  "properties": {
+    "argv": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "string", "minLength": 1}
+    },
+    "cwd": {"type": "string", "minLength": 1},
+    "env": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[A-Za-z_][A-Za-z0-9_]*$"},
+      "additionalProperties": {"type": "string"}
+    },
+    "stdin_text": {"type": "string", "maxLength": 262144},
+    "timeout_seconds": {"type": "number", "exclusiveMinimum": 0, "maximum": 3600},
+    "max_output_bytes": {"type": "integer", "minimum": 1, "maximum": 1048576}
+  },
+  "required": ["argv", "cwd", "env", "timeout_seconds", "max_output_bytes"],
+  "additionalProperties": false
+}

@@ -1,0 +1,19 @@
+{
+  "id": "environment.provision_interpreter",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "external",
+  "entrypoint": "tools.environment.provision_interpreter:run",
+  "permissions": [
+    "filesystem.read",
+    "filesystem.create",
+    "process.execute"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "filesystem",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
+}

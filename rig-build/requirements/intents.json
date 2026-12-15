@@ -1,3 +1,34 @@
 {
-  "items": []
+  "items": [
+    {
+      "id": "INT-001",
+      "title": "Develop its own backlog end-to-end",
+      "design_status": "approved"
+    },
+    {
+      "id": "INT-002",
+      "title": "Provision and deliver independent projects",
+      "design_status": "approved"
+    },
+    {
+      "id": "INT-003",
+      "title": "Minimise generative AI usage through deterministic tools",
+      "design_status": "approved"
+    },
+    {
+      "id": "INT-004",
+      "title": "Maintain independent quality and controlled Git integration",
+      "design_status": "approved"
+    },
+    {
+      "id": "INT-005",
+      "title": "Observe delivery, defects, usage and improvement",
+      "design_status": "approved"
+    },
+    {
+      "id": "INT-006",
+      "title": "Reuse scoped knowledge and continuously improve",
+      "design_status": "approved"
+    }
+  ]
 }

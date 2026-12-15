@@ -1,7 +1,33 @@
 {
-  "id": "ai.execute_coding_task",
-  "version": "1.0.0",
-  "status": "planned",
+  "entrypoint": "tools.ai.execute_coding_task:run",
   "execution_type": "ai_assisted",
-  "entrypoint": null
+  "id": "ai.execute_coding_task",
+  "permissions": [
+    "ai.execute_coding",
+    "ai.invoke",
+    "filesystem.read",
+    "filesystem.write",
+    "filesystem.create",
+    "network.external",
+    "process.execute",
+    "telemetry.publish",
+    "approval.read"
+  ],
+  "recovery": "manual_reconciliation",
+  "side_effects": [
+    {
+      "resource_kind": "source_tree",
+      "reversibility": "manual_reconciliation"
+    },
+    {
+      "resource_kind": "provider_invocation",
+      "reversibility": "manual_reconciliation"
+    },
+    {
+      "resource_kind": "provider_network",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "status": "active",
+  "version": "1.0.0"
 }

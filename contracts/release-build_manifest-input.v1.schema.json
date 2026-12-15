@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/release-build_manifest-input.v1.schema.json",
+  "title": "Candidate release manifest preparation request",
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "const": "rig-build"
+    },
+    "workspace_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "release_id": {
+      "type": "string",
+      "pattern": "^REL-[A-Za-z0-9._-]+$"
+    },
+    "source_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "stable_baseline_fingerprint": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "test_evidence_refs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "migration_refs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "gate_evidence_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "output_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "candidate_mode": {
+      "const": true
+    }
+  },
+  "required": [
+    "workspace_id",
+    "workspace_root",
+    "release_id",
+    "source_fingerprint",
+    "stable_baseline_fingerprint",
+    "test_evidence_refs",
+    "migration_refs",
+    "gate_evidence_ref",
+    "output_path"
+  ],
+  "additionalProperties": false
+}

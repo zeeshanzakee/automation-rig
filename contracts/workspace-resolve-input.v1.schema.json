@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/workspace-resolve-input.v1.schema.json",
+  "title": "Workspace target resolution input",
+  "type": "object",
+  "properties": {
+    "target_id": {"type": "string", "minLength": 1},
+    "workspace_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}$"},
+          "name": {"type": "string", "minLength": 1},
+          "type": {"type": "string", "minLength": 1}
+        },
+        "required": ["id", "name", "type"],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": ["target_id", "workspace_records"],
+  "additionalProperties": false
+}

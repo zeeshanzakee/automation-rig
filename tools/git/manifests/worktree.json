@@ -1,7 +1,20 @@
 {
   "id": "git.worktree",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "external",
-  "entrypoint": null
+  "entrypoint": "tools.git.worktree:run",
+  "permissions": [
+    "git.worktree",
+    "git.read",
+    "git.branch",
+    "process.execute"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "git_worktree",
+      "reversibility": "reversible"
+    }
+  ],
+  "recovery": "reversible"
 }

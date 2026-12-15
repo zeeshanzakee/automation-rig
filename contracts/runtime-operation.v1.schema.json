@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/runtime-operation.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "operation": {"enum": ["start", "status", "pause", "resume", "cancel", "recover"]},
+    "workflow_id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"},
+    "execution_id": {"type": "string", "minLength": 1},
+    "idempotency_key": {"type": "string", "minLength": 1},
+    "input": {},
+    "max_duration_seconds": {"type": "integer", "minimum": 1, "maximum": 10800},
+    "approval_fingerprint": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
+  },
+  "required": ["operation", "approval_fingerprint"],
+  "additionalProperties": false,
+  "allOf": [
+    {"if": {"properties": {"operation": {"const": "start"}}},
+     "then": {"required": ["workflow_id", "idempotency_key", "max_duration_seconds"]},
+     "else": {"required": ["execution_id"]}}
+  ]
+}

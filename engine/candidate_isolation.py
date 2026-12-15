@@ -1,0 +1,370 @@
+"""Host-side capability for confining a candidate process and its descendants."""
+
+from __future__ import annotations
+
+from contextlib import AbstractContextManager, contextmanager
+from dataclasses import dataclass
+import json
+import ipaddress
+import os
+from pathlib import Path
+import platform
+import select
+import socket
+import socketserver
+import stat
+import tempfile
+import threading
+import time
+from typing import Iterator, Protocol
+
+
+CODEX_PROVIDER_DESTINATIONS = (("auth.openai.com", 443), ("chatgpt.com", 443))
+
+
+class CandidateIsolation(Protocol):
+    def prepare(
+        self, command: list[str], cwd: Path,
+    ) -> AbstractContextManager[tuple[list[str], dict[str, str]]]:
+        """Return the enforced argv and clean environment for this invocation."""
+        ...
+
+
+class ProviderConnectProxy:
+    """Invocation-local TLS tunnel restricted to official Codex service hosts.
+
+    The proxy runs in the trusted parent, outside the candidate's Seatbelt
+    profile. It never terminates TLS or logs request headers or tunnel bytes.
+    The child can reach only this ephemeral loopback listener; its profile
+    denies every other network destination.
+    """
+
+    HOSTS = frozenset(host for host, _port in CODEX_PROVIDER_DESTINATIONS)
+    PORT = 443
+    MAX_HEADER_BYTES = 8192
+    MAX_CONNECTIONS = 16
+    TUNNEL_TIMEOUT = 65.0
+
+    def __init__(self) -> None:
+        self._stop = threading.Event()
+        self._active: set[socket.socket] = set()
+        self._lock = threading.Lock()
+        owner = self
+
+        class Server(socketserver.ThreadingTCPServer):
+            allow_reuse_address = False
+            daemon_threads = True
+            request_queue_size = owner.MAX_CONNECTIONS
+
+        class Handler(socketserver.BaseRequestHandler):
+            def handle(self) -> None:
+                owner._handle(self.request)
+
+        self._server = Server(("127.0.0.1", 0), Handler)
+        self._server.timeout = 0.25
+        self._thread: threading.Thread | None = None
+        self._accepted = 0
+
+    def __enter__(self) -> str:
+        self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
+        self._thread.start()
+        return f"http://127.0.0.1:{self._server.server_address[1]}"
+
+    def __exit__(self, *_exc: object) -> None:
+        self._stop.set()
+        self._server.shutdown()
+        with self._lock:
+            active = tuple(self._active)
+        for connection in active:
+            try:
+                connection.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            try:
+                connection.close()
+            except OSError:
+                pass
+        self._server.server_close()
+        if self._thread is not None:
+            self._thread.join(timeout=1)
+
+    def _track(self, connection: socket.socket, add: bool) -> None:
+        with self._lock:
+            if add:
+                self._active.add(connection)
+            else:
+                self._active.discard(connection)
+
+    @classmethod
+    def _authority(cls, request: bytes) -> str | None:
+        try:
+            lines = request.decode("ascii").split("\r\n")
+        except UnicodeDecodeError:
+            return None
+        first = lines[0].split(" ")
+        if len(first) != 3 or first[0] != "CONNECT" or first[2] != "HTTP/1.1":
+            return None
+        authority = first[1]
+        if authority.count(":") != 1:
+            return None
+        host, port = authority.rsplit(":", 1)
+        if host != host.lower() or host not in cls.HOSTS or port != str(cls.PORT):
+            return None
+        for line in lines[1:]:
+            if not line:
+                continue
+            if line[:1] in {" ", "\t"} or ":" not in line:
+                return None
+            name, value = line.split(":", 1)
+            if name.lower() == "transfer-encoding" or (
+                    name.lower() == "content-length" and value.strip() not in {"", "0"}):
+                return None
+            if name.lower() == "host" and value.strip().lower() != authority:
+                return None
+        return host
+
+    @staticmethod
+    def _connect(host: str) -> socket.socket:
+        try:
+            results = socket.getaddrinfo(host, ProviderConnectProxy.PORT, type=socket.SOCK_STREAM)
+        except OSError:
+            raise OSError("provider_destination_unavailable") from None
+        for family, kind, proto, _canon, address in results:
+            try:
+                ip = ipaddress.ip_address(address[0])
+                if not ip.is_global:
+                    continue
+                upstream = socket.socket(family, kind, proto)
+                upstream.settimeout(5.0)
+                upstream.connect(address)
+                return upstream
+            except (OSError, ValueError):
+                continue
+        raise OSError("provider_destination_unavailable")
+
+    def _handle(self, client: socket.socket) -> None:
+        self._track(client, True)
+        upstream: socket.socket | None = None
+        try:
+            client.settimeout(3.0)
+            request = bytearray()
+            while not request.endswith(b"\r\n\r\n") and len(request) <= self.MAX_HEADER_BYTES:
+                piece = client.recv(1)
+                if not piece:
+                    return
+                request.extend(piece)
+            if len(request) > self.MAX_HEADER_BYTES:
+                client.sendall(b"HTTP/1.1 431 Request Header Fields Too Large\r\nConnection: close\r\n\r\n")
+                return
+            host = self._authority(bytes(request))
+            with self._lock:
+                if host is not None and not self._stop.is_set() and self._accepted < self.MAX_CONNECTIONS:
+                    self._accepted += 1
+                    accepted = True
+                else:
+                    accepted = False
+            if not accepted:
+                client.sendall(b"HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n")
+                return
+            upstream = self._connect(host)
+            self._track(upstream, True)
+            client.settimeout(None)
+            upstream.settimeout(None)
+            client.sendall(b"HTTP/1.1 200 Connection Established\r\n\r\n")
+            self._relay(client, upstream)
+        except (OSError, ValueError):
+            try:
+                client.sendall(b"HTTP/1.1 502 Bad Gateway\r\nConnection: close\r\n\r\n")
+            except OSError:
+                pass
+        finally:
+            for connection in (client, upstream):
+                if connection is not None:
+                    self._track(connection, False)
+                    try:
+                        connection.close()
+                    except OSError:
+                        pass
+
+    def _relay(self, client: socket.socket, upstream: socket.socket) -> None:
+        deadline = time.monotonic() + self.TUNNEL_TIMEOUT
+        peers = {client: upstream, upstream: client}
+        open_sockets = set(peers)
+        while open_sockets and not self._stop.is_set() and time.monotonic() < deadline:
+            readable, _, _ = select.select(tuple(open_sockets), (), (), 0.25)
+            for source in readable:
+                try:
+                    data = source.recv(16384)
+                except OSError:
+                    data = b""
+                target = peers[source]
+                if not data:
+                    open_sockets.discard(source)
+                    try:
+                        target.shutdown(socket.SHUT_WR)
+                    except OSError:
+                        pass
+                    continue
+                try:
+                    target.sendall(data)
+                except OSError:
+                    open_sockets.clear()
+
+
+def _private_auth_home(value: Path) -> Path:
+    if not value.is_absolute() or value.is_symlink():
+        raise ValueError("candidate_authentication_scope_invalid")
+    try:
+        resolved = value.resolve(strict=True)
+        home_stat = resolved.stat()
+        auth = resolved / "auth.json"
+        auth_stat = auth.lstat()
+    except (OSError, RuntimeError, ValueError):
+        raise ValueError("candidate_authentication_unavailable") from None
+    if (resolved != value or not resolved.is_dir() or home_stat.st_uid != os.geteuid()
+            or home_stat.st_mode & 0o077 or auth.is_symlink()
+            or not stat.S_ISREG(auth_stat.st_mode) or auth_stat.st_uid != os.geteuid()
+            or auth_stat.st_mode & 0o077):
+        raise ValueError("candidate_authentication_scope_invalid")
+    return resolved
+
+
+def _operator_auth_roots(home: Path) -> tuple[Path, ...]:
+    return tuple(home / relative for relative in (
+        ".codex", ".ssh", ".aws", ".azure", ".kube", ".docker",
+        ".config/gcloud", ".config/gh", "Library/Keychains",
+        ".netrc", ".npmrc", ".pypirc", ".git-credentials",
+    ))
+
+
+def provider_auth_home_ready(value: str | Path | None) -> Path | None:
+    """Return a private dedicated Codex home without reading credential bytes."""
+    if not isinstance(value, (str, Path)) or not str(value):
+        return None
+    try:
+        dedicated = _private_auth_home(Path(value).expanduser())
+        configured = os.environ.get("CODEX_HOME")
+        operator_home = Path(os.environ.get("HOME", str(Path.home()))).expanduser()
+        operator_codex = Path(configured).expanduser() if configured else operator_home / ".codex"
+        if operator_codex.exists():
+            operator_codex = operator_codex.resolve(strict=True)
+        else:
+            operator_codex = operator_codex.absolute()
+        protected_auth = (*_operator_auth_roots(operator_home), operator_codex)
+        if any(dedicated == path or dedicated.is_relative_to(path) or path.is_relative_to(dedicated)
+               for path in protected_auth):
+            return None
+        return dedicated
+    except (OSError, RuntimeError, TypeError, ValueError):
+        return None
+
+
+@dataclass(frozen=True)
+class MacOSCandidateIsolation:
+    """Stable-owned profile with a scratch root and exact candidate/auth paths."""
+
+    candidate_root: Path
+    stable_root: Path
+    protected_roots: tuple[Path, ...]
+    writable_outputs: tuple[Path, ...] = ()
+    authentication_home: Path | None = None
+    provider_egress: bool = False
+
+    @contextmanager
+    def prepare(self, command: list[str], cwd: Path) -> Iterator[tuple[list[str], dict[str, str]]]:
+        launcher = Path("/usr/bin/sandbox-exec")
+        if platform.system() != "Darwin" or not launcher.is_file() or launcher.is_symlink():
+            raise ValueError("candidate_isolation_unavailable")
+        candidate = self.candidate_root.resolve(strict=True)
+        stable = self.stable_root.resolve(strict=True)
+        operator_home_value = os.environ.get("HOME")
+        operator_auth_roots = (
+            _operator_auth_roots(Path(operator_home_value).resolve(strict=True))
+            if operator_home_value else _operator_auth_roots(Path.home().resolve(strict=True))
+        )
+        configured_codex = os.environ.get("CODEX_HOME")
+        if configured_codex:
+            operator_auth_roots = (*operator_auth_roots, Path(configured_codex).expanduser())
+        protected = {stable, *(p.resolve() for p in self.protected_roots),
+                     *(p.resolve() for p in operator_auth_roots)}
+        authentication_home = _private_auth_home(self.authentication_home) if self.authentication_home else None
+        if self.provider_egress and authentication_home is None:
+            raise ValueError("candidate_authentication_unavailable")
+        if authentication_home is not None and any(
+                authentication_home.is_relative_to(path) or path.is_relative_to(authentication_home)
+                for path in protected):
+            raise ValueError("candidate_authentication_scope_invalid")
+        if (candidate.is_relative_to(stable) or stable.is_relative_to(candidate)
+                or not cwd.is_relative_to(candidate)
+                or any(candidate.is_relative_to(path) for path in protected)):
+            raise ValueError("candidate_isolation_scope_invalid")
+
+        outputs = []
+        for path in self.writable_outputs:
+            if (not path.is_absolute() or path.resolve() != path or path.exists()
+                    or not path.parent.is_dir() or not path.is_relative_to(candidate)
+                    or any(path.is_relative_to(root) for root in protected)
+                    or ".git" in path.relative_to(candidate).parts):
+                raise ValueError("candidate_output_scope_invalid")
+            outputs.append(path)
+
+        with tempfile.TemporaryDirectory(prefix="rig-candidate-") as directory:
+            scratch = Path(directory).resolve(strict=True)
+            if (scratch.is_relative_to(candidate)
+                    or any(scratch.is_relative_to(path) for path in protected)):
+                raise ValueError("candidate_scratch_scope_invalid")
+
+            def predicate(kind: str, path: Path) -> str:
+                return f"({kind} {json.dumps(str(path), ensure_ascii=False)})"
+
+            # pytest opens the null device itself for output capture.
+            allowed = " ".join([predicate("subpath", scratch), predicate("literal", Path("/dev/null")),
+                                *(predicate("literal", p) for p in outputs),
+                                *([predicate("subpath", authentication_home)] if authentication_home else [])])
+            restrictions = [
+                "(version 1)", "(allow default)",
+                f"(deny file-write* (require-not (require-any {allowed})))",
+            ]
+            proxy = ProviderConnectProxy() if self.provider_egress else None
+            proxy_context = proxy if proxy is not None else _NullContext()
+            with proxy_context as proxy_url:
+                if proxy_url:
+                    restrictions.append(
+                        f"(deny network* (require-not (require-all "
+                        f"(remote ip \"localhost:{int(proxy_url.rsplit(':', 1)[1])}\"))))"
+                    )
+                else:
+                    restrictions.append("(deny network*)")
+                # Protect host-owned trees even if a write allowance overlaps.
+                restrictions.extend(
+                    f"(deny file-write* {predicate('subpath', path)})"
+                    for path in sorted(protected)
+                )
+                for path in sorted(protected - {stable}):
+                    restrictions.append(f"(deny file-read-data {predicate('subpath', path)})")
+                restrictions.extend([
+                    f"(deny file-read-data {predicate('subpath', stable / 'rig-build/permissions')})",
+                    f"(deny file-read-data {predicate('subpath', stable / 'rig-build/builds')})",
+                ])
+                env = {
+                    "PATH": "/usr/bin:/bin",
+                    "HOME": str(scratch), "TMPDIR": str(scratch),
+                    "AUTOMATION_RIG_STATE_DIR": str(scratch / "state"),
+                    "PYTHONDONTWRITEBYTECODE": "1",
+                }
+                if authentication_home is not None:
+                    # Dedicated provider CODEX_HOME is intentionally separate
+                    # from the operator's normal Codex session. The official
+                    # CLI may refresh credentials in this private context.
+                    env["CODEX_HOME"] = str(authentication_home)
+                if proxy_url:
+                    env.update({"HTTPS_PROXY": proxy_url, "HTTP_PROXY": proxy_url, "NO_PROXY": ""})
+                yield [str(launcher), "-p", "\n".join(restrictions), *command], env
+
+
+class _NullContext:
+    def __enter__(self):
+        return None
+
+    def __exit__(self, *_exc: object) -> None:
+        return None

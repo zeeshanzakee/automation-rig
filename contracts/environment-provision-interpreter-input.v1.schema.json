@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/environment-provision-interpreter-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "candidate_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "approved_interpreter": {
+      "type": "string",
+      "minLength": 1
+    },
+    "expected_config_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "candidate_root",
+    "approved_interpreter",
+    "expected_config_sha256"
+  ],
+  "additionalProperties": false
+}

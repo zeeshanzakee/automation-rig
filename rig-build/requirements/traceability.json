@@ -1,3 +1,2735 @@
 {
-  "items": []
+  "items": [
+    {
+      "id": "TR-RIG-0001.1",
+      "title": "Registry validation baseline",
+      "requirement_ref": "REQ-008",
+      "backlog_ref": "RIG-0001.1",
+      "acceptance_criteria_ref": "AC-RIG-0001.1",
+      "test_ref": "TST-RIG-0001.1",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-002",
+        "SD-005",
+        "SD-027"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.3",
+      "title": "Approved permission vocabulary and declaration schema",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0001.3",
+      "acceptance_criteria_ref": "AC-RIG-0001.3",
+      "test_ref": "TST-RIG-0001.3",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-029"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.11",
+      "title": "Scoped grant and denial contract",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0001.11",
+      "acceptance_criteria_ref": "AC-RIG-0001.11",
+      "test_ref": "TST-RIG-0001.11",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-029"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.12",
+      "title": "Evaluate grant intersection and explicit denials",
+      "requirement_ref": "REQ-010",
+      "backlog_ref": "RIG-0001.12",
+      "acceptance_criteria_ref": "AC-RIG-0001.12",
+      "test_ref": "TST-RIG-0001.12",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-029",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.13",
+      "title": "Validate approval references and audit denials",
+      "requirement_ref": "REQ-010",
+      "backlog_ref": "RIG-0001.13",
+      "acceptance_criteria_ref": "AC-RIG-0001.13",
+      "test_ref": "TST-RIG-0001.13",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-029",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.14",
+      "title": "Canonical filesystem resource scope",
+      "requirement_ref": "REQ-011",
+      "backlog_ref": "RIG-0001.14",
+      "acceptance_criteria_ref": "AC-RIG-0001.14",
+      "test_ref": "TST-RIG-0001.14",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-029",
+        "SD-034",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.15",
+      "title": "Git, executable and endpoint resource scope",
+      "requirement_ref": "REQ-011",
+      "backlog_ref": "RIG-0001.15",
+      "acceptance_criteria_ref": "AC-RIG-0001.15",
+      "test_ref": "TST-RIG-0001.15",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-029",
+        "SD-034",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.4",
+      "title": "Define capability and side-effect inventory contract",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.4",
+      "acceptance_criteria_ref": "AC-RIG-0001.4",
+      "test_ref": "TST-RIG-0001.4",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-003",
+        "SD-023",
+        "SD-027",
+        "SD-028",
+        "SD-034",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.5",
+      "title": "Bind initial pure schema-validation tool",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.5",
+      "acceptance_criteria_ref": "AC-RIG-0001.5",
+      "test_ref": "TST-RIG-0001.5",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-003",
+        "SD-023",
+        "SD-027",
+        "SD-028",
+        "SD-034",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.16",
+      "title": "Trusted tool binding resolution and invocation boundary",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.16",
+      "acceptance_criteria_ref": "AC-RIG-0001.16",
+      "test_ref": "TST-RIG-0001.16",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-003",
+        "SD-023",
+        "SD-027",
+        "SD-028",
+        "SD-034",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.17",
+      "title": "Activate one verified deterministic tool",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.17",
+      "acceptance_criteria_ref": "AC-RIG-0001.17",
+      "test_ref": "TST-RIG-0001.17",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-003",
+        "SD-023",
+        "SD-027",
+        "SD-028",
+        "SD-034",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.6",
+      "title": "Explicit Python interpreter resolution baseline",
+      "requirement_ref": "REQ-013",
+      "backlog_ref": "RIG-0001.6",
+      "acceptance_criteria_ref": "AC-RIG-0001.6",
+      "test_ref": "TST-RIG-0001.6",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-052"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.18",
+      "title": "Preserve virtual-environment executable path",
+      "requirement_ref": "REQ-013",
+      "backlog_ref": "RIG-0001.18",
+      "acceptance_criteria_ref": "AC-RIG-0001.18",
+      "test_ref": "TST-RIG-0001.18",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-052"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.7",
+      "title": "Interpreter and dependency preflight",
+      "requirement_ref": "REQ-014",
+      "backlog_ref": "RIG-0001.7",
+      "acceptance_criteria_ref": "AC-RIG-0001.7",
+      "test_ref": "TST-RIG-0001.7",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-051",
+        "SD-052",
+        "SD-055"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.8",
+      "title": "Git metadata and worktree preflight",
+      "requirement_ref": "REQ-015",
+      "backlog_ref": "RIG-0001.8",
+      "acceptance_criteria_ref": "AC-RIG-0001.8",
+      "test_ref": "TST-RIG-0001.8",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-051",
+        "SD-055",
+        "SD-056",
+        "SD-057"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.9",
+      "title": "Local socket and service capability checks",
+      "requirement_ref": "REQ-015",
+      "backlog_ref": "RIG-0001.9",
+      "acceptance_criteria_ref": "AC-RIG-0001.9",
+      "test_ref": "TST-RIG-0001.9",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-051",
+        "SD-055",
+        "SD-056",
+        "SD-057"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.19",
+      "title": "Versioned dependency environment selection",
+      "requirement_ref": "REQ-015",
+      "backlog_ref": "RIG-0001.19",
+      "acceptance_criteria_ref": "AC-RIG-0001.19",
+      "test_ref": "TST-RIG-0001.19",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-051",
+        "SD-055",
+        "SD-056",
+        "SD-057"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.1",
+      "title": "Source-content fingerprint",
+      "requirement_ref": "REQ-016",
+      "backlog_ref": "RIG-0007.1",
+      "acceptance_criteria_ref": "AC-RIG-0007.1",
+      "test_ref": "TST-RIG-0007.1",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-054",
+        "SD-058"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.10",
+      "title": "Test evidence contract and freshness",
+      "requirement_ref": "REQ-017",
+      "backlog_ref": "RIG-0001.10",
+      "acceptance_criteria_ref": "AC-RIG-0001.10",
+      "test_ref": "TST-RIG-0001.10",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-054",
+        "SD-058"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.2",
+      "title": "Capture actual test execution evidence",
+      "requirement_ref": "REQ-017",
+      "backlog_ref": "RIG-0007.2",
+      "acceptance_criteria_ref": "AC-RIG-0007.2",
+      "test_ref": "TST-RIG-0007.2",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-054",
+        "SD-058"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.3",
+      "title": "Classify unit and integration tests",
+      "requirement_ref": "REQ-018",
+      "backlog_ref": "RIG-0007.3",
+      "acceptance_criteria_ref": "AC-RIG-0007.3",
+      "test_ref": "TST-RIG-0007.3",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-053"
+      ]
+    },
+    {
+      "id": "TR-RIG-0002.1",
+      "title": "Chroma endpoint and mode health",
+      "requirement_ref": "REQ-019",
+      "backlog_ref": "RIG-0002.1",
+      "acceptance_criteria_ref": "AC-RIG-0002.1",
+      "test_ref": "TST-RIG-0002.1",
+      "epic_ref": "EP-0002",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-011",
+        "SD-021",
+        "SD-047"
+      ]
+    },
+    {
+      "id": "TR-RIG-0002.2",
+      "title": "Collision-free dashboard port allocation",
+      "requirement_ref": "REQ-019",
+      "backlog_ref": "RIG-0002.2",
+      "acceptance_criteria_ref": "AC-RIG-0002.2",
+      "test_ref": "TST-RIG-0002.2",
+      "epic_ref": "EP-0002",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-011",
+        "SD-021",
+        "SD-047"
+      ]
+    },
+    {
+      "id": "TR-RIG-0002.3",
+      "title": "Chroma collection access and namespace",
+      "requirement_ref": "REQ-020",
+      "backlog_ref": "RIG-0002.3",
+      "acceptance_criteria_ref": "AC-RIG-0002.3",
+      "test_ref": "TST-RIG-0002.3",
+      "epic_ref": "EP-0002",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-019",
+        "SD-020",
+        "SD-031"
+      ]
+    },
+    {
+      "id": "TR-RIG-0002.4",
+      "title": "Local embedding configuration",
+      "requirement_ref": "REQ-020",
+      "backlog_ref": "RIG-0002.4",
+      "acceptance_criteria_ref": "AC-RIG-0002.4",
+      "test_ref": "TST-RIG-0002.4",
+      "epic_ref": "EP-0002",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-019",
+        "SD-020",
+        "SD-031"
+      ]
+    },
+    {
+      "id": "TR-RIG-0002.5",
+      "title": "Incremental index synchronisation",
+      "requirement_ref": "REQ-021",
+      "backlog_ref": "RIG-0002.5",
+      "acceptance_criteria_ref": "AC-RIG-0002.5",
+      "test_ref": "TST-RIG-0002.5",
+      "epic_ref": "EP-0002",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-011",
+        "SD-019",
+        "SD-020",
+        "SD-031"
+      ]
+    },
+    {
+      "id": "TR-RIG-0002.6",
+      "title": "Exact and structured knowledge retrieval before vectors",
+      "requirement_ref": "REQ-021",
+      "backlog_ref": "RIG-0002.6",
+      "acceptance_criteria_ref": "AC-RIG-0002.6",
+      "test_ref": "TST-RIG-0002.6",
+      "epic_ref": "EP-0002",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-011",
+        "SD-019",
+        "SD-020",
+        "SD-031"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.1",
+      "title": "Requirements contract and transition validation",
+      "requirement_ref": "REQ-022",
+      "backlog_ref": "RIG-0004.1",
+      "acceptance_criteria_ref": "AC-RIG-0004.1",
+      "test_ref": "TST-RIG-0004.1",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-005",
+        "SD-013",
+        "SD-042"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.2",
+      "title": "Atomic requirements change and history",
+      "requirement_ref": "REQ-022",
+      "backlog_ref": "RIG-0004.2",
+      "acceptance_criteria_ref": "AC-RIG-0004.2",
+      "test_ref": "TST-RIG-0004.2",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-005",
+        "SD-013",
+        "SD-042"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.3",
+      "title": "Backlog contract and hierarchical identity",
+      "requirement_ref": "REQ-023",
+      "backlog_ref": "RIG-0004.3",
+      "acceptance_criteria_ref": "AC-RIG-0004.3",
+      "test_ref": "TST-RIG-0004.3",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-013",
+        "SD-018",
+        "SD-042"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.4",
+      "title": "Atomic backlog mutations and lifecycle",
+      "requirement_ref": "REQ-023",
+      "backlog_ref": "RIG-0004.4",
+      "acceptance_criteria_ref": "AC-RIG-0004.4",
+      "test_ref": "TST-RIG-0004.4",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-013",
+        "SD-018",
+        "SD-042"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.5",
+      "title": "Deterministic Definition of Ready and next-item selection",
+      "requirement_ref": "REQ-024",
+      "backlog_ref": "RIG-0004.5",
+      "acceptance_criteria_ref": "AC-RIG-0004.5",
+      "test_ref": "TST-RIG-0004.5",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-004",
+        "SD-013",
+        "SD-068",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.6",
+      "title": "Traceability and gap projection",
+      "requirement_ref": "REQ-025",
+      "backlog_ref": "RIG-0004.6",
+      "acceptance_criteria_ref": "AC-RIG-0004.6",
+      "test_ref": "TST-RIG-0004.6",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-042",
+        "SD-045"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.1",
+      "title": "Persistent execution state and idempotency",
+      "requirement_ref": "REQ-026",
+      "backlog_ref": "RIG-0005.1",
+      "acceptance_criteria_ref": "AC-RIG-0005.1",
+      "test_ref": "TST-RIG-0005.1",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-006",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0003.1",
+      "title": "Transactional state-event outbox",
+      "requirement_ref": "REQ-027",
+      "backlog_ref": "RIG-0003.1",
+      "acceptance_criteria_ref": "AC-RIG-0003.1",
+      "test_ref": "TST-RIG-0003.1",
+      "epic_ref": "EP-0003",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-037",
+        "SD-038",
+        "SD-050"
+      ]
+    },
+    {
+      "id": "TR-RIG-0003.2",
+      "title": "Snapshot watermark and SSE replay",
+      "requirement_ref": "REQ-028",
+      "backlog_ref": "RIG-0003.2",
+      "acceptance_criteria_ref": "AC-RIG-0003.2",
+      "test_ref": "TST-RIG-0003.2",
+      "epic_ref": "EP-0003",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-039"
+      ]
+    },
+    {
+      "id": "TR-RIG-0003.3",
+      "title": "Filesystem reconciliation and last-valid projection",
+      "requirement_ref": "REQ-029",
+      "backlog_ref": "RIG-0003.3",
+      "acceptance_criteria_ref": "AC-RIG-0003.3",
+      "test_ref": "TST-RIG-0003.3",
+      "epic_ref": "EP-0003",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-040"
+      ]
+    },
+    {
+      "id": "TR-RIG-0003.4",
+      "title": "Scoped dashboard projection and independent launch",
+      "requirement_ref": "REQ-030",
+      "backlog_ref": "RIG-0003.4",
+      "acceptance_criteria_ref": "AC-RIG-0003.4",
+      "test_ref": "TST-RIG-0003.4",
+      "epic_ref": "EP-0003",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-009",
+        "SD-036",
+        "SD-043",
+        "SD-049"
+      ]
+    },
+    {
+      "id": "TR-RIG-0021.1",
+      "title": "Human approval contract and transition store",
+      "requirement_ref": "REQ-031",
+      "backlog_ref": "RIG-0021.1",
+      "acceptance_criteria_ref": "AC-RIG-0021.1",
+      "test_ref": "TST-RIG-0021.1",
+      "epic_ref": "EP-0021",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-029",
+        "SD-061",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0021.2",
+      "title": "Pause and resume approval-dependent step",
+      "requirement_ref": "REQ-031",
+      "backlog_ref": "RIG-0021.2",
+      "acceptance_criteria_ref": "AC-RIG-0021.2",
+      "test_ref": "TST-RIG-0021.2",
+      "epic_ref": "EP-0021",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-029",
+        "SD-061",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0012.1",
+      "title": "Defect work-item contract and register",
+      "requirement_ref": "REQ-032",
+      "backlog_ref": "RIG-0012.1",
+      "acceptance_criteria_ref": "AC-RIG-0012.1",
+      "test_ref": "TST-RIG-0012.1",
+      "epic_ref": "EP-0012",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-059",
+        "SD-060"
+      ]
+    },
+    {
+      "id": "TR-RIG-0013.1",
+      "title": "Defect disposition and risk acceptance",
+      "requirement_ref": "REQ-033",
+      "backlog_ref": "RIG-0013.1",
+      "acceptance_criteria_ref": "AC-RIG-0013.1",
+      "test_ref": "TST-RIG-0013.1",
+      "epic_ref": "EP-0013",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-061",
+        "SD-062"
+      ]
+    },
+    {
+      "id": "TR-RIG-0012.2",
+      "title": "Defect resolution and reopen",
+      "requirement_ref": "REQ-034",
+      "backlog_ref": "RIG-0012.2",
+      "acceptance_criteria_ref": "AC-RIG-0012.2",
+      "test_ref": "TST-RIG-0012.2",
+      "epic_ref": "EP-0012",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-062"
+      ]
+    },
+    {
+      "id": "TR-RIG-0014.1",
+      "title": "David branch allocation and baseline plan",
+      "requirement_ref": "REQ-035",
+      "backlog_ref": "RIG-0014.1",
+      "acceptance_criteria_ref": "AC-RIG-0014.1",
+      "test_ref": "TST-RIG-0014.1",
+      "epic_ref": "EP-0014",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-063",
+        "SD-065"
+      ]
+    },
+    {
+      "id": "TR-RIG-0006.1",
+      "title": "Git worktree creation and safe reuse",
+      "requirement_ref": "REQ-036",
+      "backlog_ref": "RIG-0006.1",
+      "acceptance_criteria_ref": "AC-RIG-0006.1",
+      "test_ref": "TST-RIG-0006.1",
+      "epic_ref": "EP-0006",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-008",
+        "SD-056",
+        "SD-067"
+      ]
+    },
+    {
+      "id": "TR-RIG-0006.2",
+      "title": "Controlled Git worktree cleanup",
+      "requirement_ref": "REQ-036",
+      "backlog_ref": "RIG-0006.2",
+      "acceptance_criteria_ref": "AC-RIG-0006.2",
+      "test_ref": "TST-RIG-0006.2",
+      "epic_ref": "EP-0006",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-008",
+        "SD-056",
+        "SD-067"
+      ]
+    },
+    {
+      "id": "TR-RIG-0016.1",
+      "title": "Scoped staging and changeset inventory",
+      "requirement_ref": "REQ-037",
+      "backlog_ref": "RIG-0016.1",
+      "acceptance_criteria_ref": "AC-RIG-0016.1",
+      "test_ref": "TST-RIG-0016.1",
+      "epic_ref": "EP-0016",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-064",
+        "SD-067"
+      ]
+    },
+    {
+      "id": "TR-RIG-0016.2",
+      "title": "Traceable commit preparation",
+      "requirement_ref": "REQ-037",
+      "backlog_ref": "RIG-0016.2",
+      "acceptance_criteria_ref": "AC-RIG-0016.2",
+      "test_ref": "TST-RIG-0016.2",
+      "epic_ref": "EP-0016",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-064",
+        "SD-067"
+      ]
+    },
+    {
+      "id": "TR-RIG-0017.1",
+      "title": "Merge conflict detection and safe abort",
+      "requirement_ref": "REQ-038",
+      "backlog_ref": "RIG-0017.1",
+      "acceptance_criteria_ref": "AC-RIG-0017.1",
+      "test_ref": "TST-RIG-0017.1",
+      "epic_ref": "EP-0017",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-064",
+        "SD-067"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.4",
+      "title": "Independent quality gate evaluation",
+      "requirement_ref": "REQ-039",
+      "backlog_ref": "RIG-0007.4",
+      "acceptance_criteria_ref": "AC-RIG-0007.4",
+      "test_ref": "TST-RIG-0007.4",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-026",
+        "SD-066"
+      ]
+    },
+    {
+      "id": "TR-RIG-0017.2",
+      "title": "Authorised candidate integration",
+      "requirement_ref": "REQ-040",
+      "backlog_ref": "RIG-0017.2",
+      "acceptance_criteria_ref": "AC-RIG-0017.2",
+      "test_ref": "TST-RIG-0017.2",
+      "epic_ref": "EP-0017",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-063",
+        "SD-064",
+        "SD-066",
+        "SD-067"
+      ]
+    },
+    {
+      "id": "TR-RIG-0008.1",
+      "title": "Provider-independent AI gateway contract",
+      "requirement_ref": "REQ-041",
+      "backlog_ref": "RIG-0008.1",
+      "acceptance_criteria_ref": "AC-RIG-0008.1",
+      "test_ref": "TST-RIG-0008.1",
+      "epic_ref": "EP-0008",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-010",
+        "SD-025",
+        "SD-041",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0008.2",
+      "title": "Central invocation usage recording",
+      "requirement_ref": "REQ-041",
+      "backlog_ref": "RIG-0008.2",
+      "acceptance_criteria_ref": "AC-RIG-0008.2",
+      "test_ref": "TST-RIG-0008.2",
+      "epic_ref": "EP-0008",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-010",
+        "SD-025",
+        "SD-041",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0008.3",
+      "title": "Offline subscription provider foundation",
+      "requirement_ref": "REQ-042",
+      "backlog_ref": "RIG-0008.3",
+      "acceptance_criteria_ref": "AC-RIG-0008.3",
+      "test_ref": "TST-RIG-0008.3",
+      "epic_ref": "EP-0008",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-010",
+        "SD-025",
+        "SD-055",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.2",
+      "title": "Versioned workflow step contracts and dispatch",
+      "requirement_ref": "REQ-043",
+      "backlog_ref": "RIG-0005.2",
+      "acceptance_criteria_ref": "AC-RIG-0005.2",
+      "test_ref": "TST-RIG-0005.2",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-004",
+        "SD-035",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.3",
+      "title": "Workflow checkpoint and bounded recovery",
+      "requirement_ref": "REQ-043",
+      "backlog_ref": "RIG-0005.3",
+      "acceptance_criteria_ref": "AC-RIG-0005.3",
+      "test_ref": "TST-RIG-0005.3",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-004",
+        "SD-035",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0020.1",
+      "title": "Read-only self-development plan CLI",
+      "requirement_ref": "REQ-044",
+      "backlog_ref": "RIG-0020.1",
+      "acceptance_criteria_ref": "AC-RIG-0020.1",
+      "test_ref": "TST-RIG-0020.1",
+      "epic_ref": "EP-0020",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-068",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0020.2",
+      "title": "Bounded self-development execution",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0020.2",
+      "acceptance_criteria_ref": "AC-RIG-0020.2",
+      "test_ref": "TST-RIG-0020.2",
+      "epic_ref": "EP-0020",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-068",
+        "SD-069",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0020.3",
+      "title": "Real self-development showcase run",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0020.3",
+      "acceptance_criteria_ref": "AC-RIG-0020.3",
+      "test_ref": "TST-RIG-0020.3",
+      "epic_ref": "EP-0020",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-068",
+        "SD-069",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0020.4",
+      "title": "Execution resume and cancel commands",
+      "requirement_ref": "REQ-046",
+      "backlog_ref": "RIG-0020.4",
+      "acceptance_criteria_ref": "AC-RIG-0020.4",
+      "test_ref": "TST-RIG-0020.4",
+      "epic_ref": "EP-0020",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-006",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0011.1",
+      "title": "Candidate promotion readiness and rollback plan",
+      "requirement_ref": "REQ-047",
+      "backlog_ref": "RIG-0011.1",
+      "acceptance_criteria_ref": "AC-RIG-0011.1",
+      "test_ref": "TST-RIG-0011.1",
+      "epic_ref": "EP-0011",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-008",
+        "SD-066"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.4",
+      "title": "Agent and skill runtime registration",
+      "requirement_ref": "REQ-048",
+      "backlog_ref": "RIG-0005.4",
+      "acceptance_criteria_ref": "AC-RIG-0005.4",
+      "test_ref": "TST-RIG-0005.4",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.2",
+      "release_ref": "REL-0.2",
+      "architecture_refs": [
+        "SD-001",
+        "SD-002",
+        "SD-004",
+        "SD-012",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.5",
+      "title": "Controlled concurrent task dispatch",
+      "requirement_ref": "REQ-048",
+      "backlog_ref": "RIG-0005.5",
+      "acceptance_criteria_ref": "AC-RIG-0005.5",
+      "test_ref": "TST-RIG-0005.5",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.2",
+      "release_ref": "REL-0.2",
+      "architecture_refs": [
+        "SD-001",
+        "SD-002",
+        "SD-004",
+        "SD-012",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.6",
+      "title": "Deterministic architecture and development templates",
+      "requirement_ref": "REQ-049",
+      "backlog_ref": "RIG-0005.6",
+      "acceptance_criteria_ref": "AC-RIG-0005.6",
+      "test_ref": "TST-RIG-0005.6",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.2",
+      "release_ref": "REL-0.2",
+      "architecture_refs": [
+        "SD-030",
+        "SD-032",
+        "SD-033"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.7",
+      "title": "Remaining skill and tool capability batches",
+      "requirement_ref": "REQ-049",
+      "backlog_ref": "RIG-0005.7",
+      "acceptance_criteria_ref": "AC-RIG-0005.7",
+      "test_ref": "TST-RIG-0005.7",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.2",
+      "release_ref": "REL-0.2",
+      "architecture_refs": [
+        "SD-030",
+        "SD-032",
+        "SD-033"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.5",
+      "title": "Expanded static and security quality checks",
+      "requirement_ref": "REQ-050",
+      "backlog_ref": "RIG-0007.5",
+      "acceptance_criteria_ref": "AC-RIG-0007.5",
+      "test_ref": "TST-RIG-0007.5",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.2",
+      "release_ref": "REL-0.2",
+      "architecture_refs": [
+        "SD-035",
+        "SD-066"
+      ]
+    },
+    {
+      "id": "TR-RIG-0008.4",
+      "title": "Claude adapter capability and integration",
+      "requirement_ref": "REQ-051",
+      "backlog_ref": "RIG-0008.4",
+      "acceptance_criteria_ref": "AC-RIG-0008.4",
+      "test_ref": "TST-RIG-0008.4",
+      "epic_ref": "EP-0008",
+      "milestone_ref": "MS-0.3",
+      "release_ref": "REL-0.3",
+      "architecture_refs": [
+        "SD-010",
+        "SD-025"
+      ]
+    },
+    {
+      "id": "TR-RIG-0008.5",
+      "title": "Copilot adapter capability and integration",
+      "requirement_ref": "REQ-051",
+      "backlog_ref": "RIG-0008.5",
+      "acceptance_criteria_ref": "AC-RIG-0008.5",
+      "test_ref": "TST-RIG-0008.5",
+      "epic_ref": "EP-0008",
+      "milestone_ref": "MS-0.3",
+      "release_ref": "REL-0.3",
+      "architecture_refs": [
+        "SD-010",
+        "SD-025"
+      ]
+    },
+    {
+      "id": "TR-RIG-0008.6",
+      "title": "Central token and cost aggregation",
+      "requirement_ref": "REQ-052",
+      "backlog_ref": "RIG-0008.6",
+      "acceptance_criteria_ref": "AC-RIG-0008.6",
+      "test_ref": "TST-RIG-0008.6",
+      "epic_ref": "EP-0008",
+      "milestone_ref": "MS-0.3",
+      "release_ref": "REL-0.3",
+      "architecture_refs": [
+        "SD-041"
+      ]
+    },
+    {
+      "id": "TR-RIG-0008.7",
+      "title": "Capability-based model routing and budgets",
+      "requirement_ref": "REQ-053",
+      "backlog_ref": "RIG-0008.7",
+      "acceptance_criteria_ref": "AC-RIG-0008.7",
+      "test_ref": "TST-RIG-0008.7",
+      "epic_ref": "EP-0008",
+      "milestone_ref": "MS-0.3",
+      "release_ref": "REL-0.3",
+      "architecture_refs": [
+        "SD-010",
+        "SD-041",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0009.1",
+      "title": "Central overview, execution and usage views",
+      "requirement_ref": "REQ-054",
+      "backlog_ref": "RIG-0009.1",
+      "acceptance_criteria_ref": "AC-RIG-0009.1",
+      "test_ref": "TST-RIG-0009.1",
+      "epic_ref": "EP-0009",
+      "milestone_ref": "MS-0.4",
+      "release_ref": "REL-0.4",
+      "architecture_refs": [
+        "SD-036",
+        "SD-041",
+        "SD-045"
+      ]
+    },
+    {
+      "id": "TR-RIG-0009.2",
+      "title": "Central knowledge, vector and system-health views",
+      "requirement_ref": "REQ-054",
+      "backlog_ref": "RIG-0009.2",
+      "acceptance_criteria_ref": "AC-RIG-0009.2",
+      "test_ref": "TST-RIG-0009.2",
+      "epic_ref": "EP-0009",
+      "milestone_ref": "MS-0.4",
+      "release_ref": "REL-0.4",
+      "architecture_refs": [
+        "SD-036",
+        "SD-041",
+        "SD-045"
+      ]
+    },
+    {
+      "id": "TR-RIG-0009.3",
+      "title": "Workspace requirements, backlog and roadmap views",
+      "requirement_ref": "REQ-055",
+      "backlog_ref": "RIG-0009.3",
+      "acceptance_criteria_ref": "AC-RIG-0009.3",
+      "test_ref": "TST-RIG-0009.3",
+      "epic_ref": "EP-0009",
+      "milestone_ref": "MS-0.4",
+      "release_ref": "REL-0.4",
+      "architecture_refs": [
+        "SD-009",
+        "SD-042",
+        "SD-043"
+      ]
+    },
+    {
+      "id": "TR-RIG-0009.4",
+      "title": "Workspace architecture, tests, quality and release views",
+      "requirement_ref": "REQ-055",
+      "backlog_ref": "RIG-0009.4",
+      "acceptance_criteria_ref": "AC-RIG-0009.4",
+      "test_ref": "TST-RIG-0009.4",
+      "epic_ref": "EP-0009",
+      "milestone_ref": "MS-0.4",
+      "release_ref": "REL-0.4",
+      "architecture_refs": [
+        "SD-009",
+        "SD-042",
+        "SD-043"
+      ]
+    },
+    {
+      "id": "TR-RIG-0022.1",
+      "title": "Defect and Git dashboard views",
+      "requirement_ref": "REQ-056",
+      "backlog_ref": "RIG-0022.1",
+      "acceptance_criteria_ref": "AC-RIG-0022.1",
+      "test_ref": "TST-RIG-0022.1",
+      "epic_ref": "EP-0022",
+      "milestone_ref": "MS-0.4",
+      "release_ref": "REL-0.4",
+      "architecture_refs": [
+        "SD-071"
+      ]
+    },
+    {
+      "id": "TR-RIG-0009.5",
+      "title": "Deterministic KPI definitions and aggregation",
+      "requirement_ref": "REQ-057",
+      "backlog_ref": "RIG-0009.5",
+      "acceptance_criteria_ref": "AC-RIG-0009.5",
+      "test_ref": "TST-RIG-0009.5",
+      "epic_ref": "EP-0009",
+      "milestone_ref": "MS-0.4",
+      "release_ref": "REL-0.4",
+      "architecture_refs": [
+        "SD-017",
+        "SD-045"
+      ]
+    },
+    {
+      "id": "TR-RIG-0009.6",
+      "title": "Dashboard template upgrades and browser regression",
+      "requirement_ref": "REQ-057",
+      "backlog_ref": "RIG-0009.6",
+      "acceptance_criteria_ref": "AC-RIG-0009.6",
+      "test_ref": "TST-RIG-0009.6",
+      "epic_ref": "EP-0009",
+      "milestone_ref": "MS-0.4",
+      "release_ref": "REL-0.4",
+      "architecture_refs": [
+        "SD-017",
+        "SD-045"
+      ]
+    },
+    {
+      "id": "TR-RIG-0010.1",
+      "title": "Weekly scheduling and catch-up",
+      "requirement_ref": "REQ-058",
+      "backlog_ref": "RIG-0010.1",
+      "acceptance_criteria_ref": "AC-RIG-0010.1",
+      "test_ref": "TST-RIG-0010.1",
+      "epic_ref": "EP-0010",
+      "milestone_ref": "MS-0.5",
+      "release_ref": "REL-0.5",
+      "architecture_refs": [
+        "SD-046"
+      ]
+    },
+    {
+      "id": "TR-RIG-0010.2",
+      "title": "Knowledge review and deduplicated recommendations",
+      "requirement_ref": "REQ-059",
+      "backlog_ref": "RIG-0010.2",
+      "acceptance_criteria_ref": "AC-RIG-0010.2",
+      "test_ref": "TST-RIG-0010.2",
+      "epic_ref": "EP-0010",
+      "milestone_ref": "MS-0.5",
+      "release_ref": "REL-0.5",
+      "architecture_refs": [
+        "SD-046",
+        "SD-069"
+      ]
+    },
+    {
+      "id": "TR-RIG-0023.1",
+      "title": "Improvement effectiveness and defect recurrence",
+      "requirement_ref": "REQ-060",
+      "backlog_ref": "RIG-0023.1",
+      "acceptance_criteria_ref": "AC-RIG-0023.1",
+      "test_ref": "TST-RIG-0023.1",
+      "epic_ref": "EP-0023",
+      "milestone_ref": "MS-0.5",
+      "release_ref": "REL-0.5",
+      "architecture_refs": [
+        "SD-046",
+        "SD-069",
+        "SD-071"
+      ]
+    },
+    {
+      "id": "TR-RIG-0011.2",
+      "title": "Versioned release packaging and reversible migration",
+      "requirement_ref": "REQ-061",
+      "backlog_ref": "RIG-0011.2",
+      "acceptance_criteria_ref": "AC-RIG-0011.2",
+      "test_ref": "TST-RIG-0011.2",
+      "epic_ref": "EP-0011",
+      "milestone_ref": "MS-0.5",
+      "release_ref": "REL-0.5",
+      "architecture_refs": [
+        "SD-008",
+        "SD-066"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.8",
+      "title": "Structured Adam request contract",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.8",
+      "acceptance_criteria_ref": "AC-RIG-0005.8",
+      "test_ref": "TST-RIG-0005.8",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-001",
+        "SD-002",
+        "SD-004",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.9",
+      "title": "Adam target resolution and read-only routing",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.9",
+      "acceptance_criteria_ref": "AC-RIG-0005.9",
+      "test_ref": "TST-RIG-0005.9",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-001",
+        "SD-002",
+        "SD-004",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.10",
+      "title": "Register minimal Adam intake skills",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.10",
+      "acceptance_criteria_ref": "AC-RIG-0005.10",
+      "test_ref": "TST-RIG-0005.10",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-001",
+        "SD-002",
+        "SD-004",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.11",
+      "title": "Adam entrypoint for self-development planning",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.11",
+      "acceptance_criteria_ref": "AC-RIG-0005.11",
+      "test_ref": "TST-RIG-0005.11",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-001",
+        "SD-002",
+        "SD-004",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.20",
+      "title": "Controlled process execution boundary",
+      "requirement_ref": "REQ-063",
+      "backlog_ref": "RIG-0001.20",
+      "acceptance_criteria_ref": "AC-RIG-0001.20",
+      "test_ref": "TST-RIG-0001.20",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-026",
+        "SD-029",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.7",
+      "title": "Planning baseline validation and DoR evaluator",
+      "requirement_ref": "REQ-064",
+      "backlog_ref": "RIG-0004.7",
+      "acceptance_criteria_ref": "AC-RIG-0004.7",
+      "test_ref": "TST-RIG-0004.7",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-005",
+        "SD-013",
+        "SD-042",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.12",
+      "title": "Minimum project provisioning and request flow",
+      "requirement_ref": "REQ-065",
+      "backlog_ref": "RIG-0005.12",
+      "acceptance_criteria_ref": "AC-RIG-0005.12",
+      "test_ref": "TST-RIG-0005.12",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-004",
+        "SD-007",
+        "SD-009"
+      ]
+    },
+    {
+      "id": "TR-RIG-0008.8",
+      "title": "Initial provider-independent structured AI tools",
+      "requirement_ref": "REQ-066",
+      "backlog_ref": "RIG-0008.8",
+      "acceptance_criteria_ref": "AC-RIG-0008.8",
+      "test_ref": "TST-RIG-0008.8",
+      "epic_ref": "EP-0008",
+      "milestone_ref": "MS-0.2",
+      "release_ref": "REL-0.2",
+      "architecture_refs": [
+        "SD-010",
+        "SD-025"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.13",
+      "title": "Operational controls and recovery interface",
+      "requirement_ref": "REQ-067",
+      "backlog_ref": "RIG-0005.13",
+      "acceptance_criteria_ref": "AC-RIG-0005.13",
+      "test_ref": "TST-RIG-0005.13",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.2",
+      "release_ref": "REL-0.2",
+      "architecture_refs": [
+        "SD-044",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.21",
+      "title": "Review ai tool declarations (3 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.21",
+      "acceptance_criteria_ref": "AC-RIG-0001.21",
+      "test_ref": "TST-RIG-0001.21",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.22",
+      "title": "Review architecture tool declarations (7 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.22",
+      "acceptance_criteria_ref": "AC-RIG-0001.22",
+      "test_ref": "TST-RIG-0001.22",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.23",
+      "title": "Review code tool declarations (8 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.23",
+      "acceptance_criteria_ref": "AC-RIG-0001.23",
+      "test_ref": "TST-RIG-0001.23",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.24",
+      "title": "Review core tool declarations (8 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.24",
+      "acceptance_criteria_ref": "AC-RIG-0001.24",
+      "test_ref": "TST-RIG-0001.24",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.25",
+      "title": "Review delivery tool declarations (10 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.25",
+      "acceptance_criteria_ref": "AC-RIG-0001.25",
+      "test_ref": "TST-RIG-0001.25",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.26",
+      "title": "Review documentation tool declarations (1 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.26",
+      "acceptance_criteria_ref": "AC-RIG-0001.26",
+      "test_ref": "TST-RIG-0001.26",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.27",
+      "title": "Review evidence tool declarations (4 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.27",
+      "acceptance_criteria_ref": "AC-RIG-0001.27",
+      "test_ref": "TST-RIG-0001.27",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.28",
+      "title": "Review filesystem tool declarations (9 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.28",
+      "acceptance_criteria_ref": "AC-RIG-0001.28",
+      "test_ref": "TST-RIG-0001.28",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.29",
+      "title": "Review git tool declarations (10 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.29",
+      "acceptance_criteria_ref": "AC-RIG-0001.29",
+      "test_ref": "TST-RIG-0001.29",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.30",
+      "title": "Review knowledge tool declarations (5 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.30",
+      "acceptance_criteria_ref": "AC-RIG-0001.30",
+      "test_ref": "TST-RIG-0001.30",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.31",
+      "title": "Review metrics tool declarations (8 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.31",
+      "acceptance_criteria_ref": "AC-RIG-0001.31",
+      "test_ref": "TST-RIG-0001.31",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.32",
+      "title": "Review process tool declarations (1 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.32",
+      "acceptance_criteria_ref": "AC-RIG-0001.32",
+      "test_ref": "TST-RIG-0001.32",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.33",
+      "title": "Review quality tool declarations (8 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.33",
+      "acceptance_criteria_ref": "AC-RIG-0001.33",
+      "test_ref": "TST-RIG-0001.33",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.34",
+      "title": "Review release tool declarations (10 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.34",
+      "acceptance_criteria_ref": "AC-RIG-0001.34",
+      "test_ref": "TST-RIG-0001.34",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.35",
+      "title": "Review request tool declarations (4 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.35",
+      "acceptance_criteria_ref": "AC-RIG-0001.35",
+      "test_ref": "TST-RIG-0001.35",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.36",
+      "title": "Review requirements tool declarations (6 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.36",
+      "acceptance_criteria_ref": "AC-RIG-0001.36",
+      "test_ref": "TST-RIG-0001.36",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.37",
+      "title": "Review schema tool declarations (4 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.37",
+      "acceptance_criteria_ref": "AC-RIG-0001.37",
+      "test_ref": "TST-RIG-0001.37",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.38",
+      "title": "Review testing tool declarations (8 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.38",
+      "acceptance_criteria_ref": "AC-RIG-0001.38",
+      "test_ref": "TST-RIG-0001.38",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.39",
+      "title": "Review vector tool declarations (10 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.39",
+      "acceptance_criteria_ref": "AC-RIG-0001.39",
+      "test_ref": "TST-RIG-0001.39",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.40",
+      "title": "Review workspace tool declarations (7 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.40",
+      "acceptance_criteria_ref": "AC-RIG-0001.40",
+      "test_ref": "TST-RIG-0001.40",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.14",
+      "title": "Minimum executable agent and skill contract",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.14",
+      "acceptance_criteria_ref": "AC-RIG-0005.14",
+      "test_ref": "TST-RIG-0005.14",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-001",
+        "SD-002",
+        "SD-027",
+        "SD-029",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.15",
+      "title": "Bind request.parse \u2014 Parse structured request",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.15",
+      "acceptance_criteria_ref": "AC-RIG-0005.15",
+      "test_ref": "TST-RIG-0005.15",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-003",
+        "SD-027",
+        "SD-029",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.16",
+      "title": "Bind request.classify \u2014 Classify structured request",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.16",
+      "acceptance_criteria_ref": "AC-RIG-0005.16",
+      "test_ref": "TST-RIG-0005.16",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-003",
+        "SD-027",
+        "SD-029",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.17",
+      "title": "Bind request.check_completeness \u2014 Validate request completeness",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.17",
+      "acceptance_criteria_ref": "AC-RIG-0005.17",
+      "test_ref": "TST-RIG-0005.17",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-003",
+        "SD-027",
+        "SD-029",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.18",
+      "title": "Bind workspace.discover \u2014 Discover authorised workspace targets",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.18",
+      "acceptance_criteria_ref": "AC-RIG-0005.18",
+      "test_ref": "TST-RIG-0005.18",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-003",
+        "SD-027",
+        "SD-029",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.19",
+      "title": "Bind workspace.resolve \u2014 Resolve authorised workspace target",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.19",
+      "acceptance_criteria_ref": "AC-RIG-0005.19",
+      "test_ref": "TST-RIG-0005.19",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-003",
+        "SD-027",
+        "SD-029",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.8",
+      "title": "Register David read-only next-item selection",
+      "requirement_ref": "REQ-024",
+      "backlog_ref": "RIG-0004.8",
+      "acceptance_criteria_ref": "AC-RIG-0004.8",
+      "test_ref": "TST-RIG-0004.8",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-001",
+        "SD-002",
+        "SD-013",
+        "SD-027",
+        "SD-029",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0008.9",
+      "title": "Implement registered Idris path with mocked provider",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0008.9",
+      "acceptance_criteria_ref": "AC-RIG-0008.9",
+      "test_ref": "TST-RIG-0008.9",
+      "epic_ref": "EP-0020",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-002",
+        "SD-003",
+        "SD-027",
+        "SD-029",
+        "SD-035",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.11",
+      "title": "Register minimum Noah path \u2014 testing.run",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0007.11",
+      "acceptance_criteria_ref": "AC-RIG-0007.11",
+      "test_ref": "TST-RIG-0007.11",
+      "epic_ref": "EP-0020",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-002",
+        "SD-003",
+        "SD-027",
+        "SD-029",
+        "SD-035",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.12",
+      "title": "Register minimum Solomon path \u2014 quality.evaluate_rules",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0007.12",
+      "acceptance_criteria_ref": "AC-RIG-0007.12",
+      "test_ref": "TST-RIG-0007.12",
+      "epic_ref": "EP-0020",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-002",
+        "SD-003",
+        "SD-027",
+        "SD-029",
+        "SD-035",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0011.3",
+      "title": "Register minimum Moshe path \u2014 release.build_manifest",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0011.3",
+      "acceptance_criteria_ref": "AC-RIG-0011.3",
+      "test_ref": "TST-RIG-0011.3",
+      "epic_ref": "EP-0020",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-002",
+        "SD-003",
+        "SD-027",
+        "SD-029",
+        "SD-035",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0017.3",
+      "title": "Register minimum Idris path \u2014 git.merge",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0017.3",
+      "acceptance_criteria_ref": "AC-RIG-0017.3",
+      "test_ref": "TST-RIG-0017.3",
+      "epic_ref": "EP-0020",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-002",
+        "SD-003",
+        "SD-027",
+        "SD-029",
+        "SD-035",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0006.3",
+      "title": "Register scoped git.worktree binding",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0006.3",
+      "acceptance_criteria_ref": "AC-RIG-0006.3",
+      "test_ref": "TST-RIG-0006.3",
+      "epic_ref": "EP-0020",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-008",
+        "SD-029",
+        "SD-063",
+        "SD-064",
+        "SD-067"
+      ]
+    },
+    {
+      "id": "TR-RIG-0016.3",
+      "title": "Register scoped git.commit binding",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0016.3",
+      "acceptance_criteria_ref": "AC-RIG-0016.3",
+      "test_ref": "TST-RIG-0016.3",
+      "epic_ref": "EP-0020",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-008",
+        "SD-029",
+        "SD-063",
+        "SD-064",
+        "SD-067"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.41",
+      "title": "Validated read-only runtime grant store for Adam and David",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0001.41",
+      "acceptance_criteria_ref": "AC-RIG-0001.41",
+      "test_ref": "TST-RIG-0001.41",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-006",
+        "SD-029",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.20",
+      "title": "Deterministic execution of registered skill bindings",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.20",
+      "acceptance_criteria_ref": "AC-RIG-0005.20",
+      "test_ref": "TST-RIG-0005.20",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-001",
+        "SD-002",
+        "SD-004",
+        "SD-027",
+        "SD-029",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.42-REQ-008",
+      "title": "Controlled and validated tool registration",
+      "requirement_ref": "REQ-008",
+      "backlog_ref": "RIG-0001.42",
+      "acceptance_criteria_ref": "AC-RIG-0001.42",
+      "test_ref": "TST-RIG-0001.42",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-027",
+        "SD-029",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.42-REQ-012",
+      "title": "Controlled and validated tool registration",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.42",
+      "acceptance_criteria_ref": "AC-RIG-0001.42",
+      "test_ref": "TST-RIG-0001.42",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-027",
+        "SD-029",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.9-REQ-064",
+      "title": "Milestone completion acceptance lifecycle",
+      "requirement_ref": "REQ-064",
+      "backlog_ref": "RIG-0004.9",
+      "acceptance_criteria_ref": "AC-RIG-0004.9",
+      "test_ref": "TST-RIG-0004.9",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-068",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.10-REQ-064",
+      "title": "Acceptance criteria and permitted scope consistency check",
+      "requirement_ref": "REQ-064",
+      "backlog_ref": "RIG-0004.10",
+      "acceptance_criteria_ref": "AC-RIG-0004.10",
+      "test_ref": "TST-RIG-0004.10",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-058",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.6-REQ-016",
+      "title": "Dependency-aware evidence invalidation",
+      "requirement_ref": "REQ-016",
+      "backlog_ref": "RIG-0007.6",
+      "acceptance_criteria_ref": "AC-RIG-0007.6",
+      "test_ref": "TST-RIG-0007.6",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-054",
+        "SD-058"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.6-REQ-017",
+      "title": "Dependency-aware evidence invalidation",
+      "requirement_ref": "REQ-017",
+      "backlog_ref": "RIG-0007.6",
+      "acceptance_criteria_ref": "AC-RIG-0007.6",
+      "test_ref": "TST-RIG-0007.6",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-054",
+        "SD-058"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.7-REQ-017",
+      "title": "Deterministic bulk evidence refresh",
+      "requirement_ref": "REQ-017",
+      "backlog_ref": "RIG-0007.7",
+      "acceptance_criteria_ref": "AC-RIG-0007.7",
+      "test_ref": "TST-RIG-0007.7",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-054",
+        "SD-058"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.7-REQ-039",
+      "title": "Deterministic bulk evidence refresh",
+      "requirement_ref": "REQ-039",
+      "backlog_ref": "RIG-0007.7",
+      "acceptance_criteria_ref": "AC-RIG-0007.7",
+      "test_ref": "TST-RIG-0007.7",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-054",
+        "SD-058"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.8-REQ-017",
+      "title": "Contract-aware regression selection and evidence reuse",
+      "requirement_ref": "REQ-017",
+      "backlog_ref": "RIG-0007.8",
+      "acceptance_criteria_ref": "AC-RIG-0007.8",
+      "test_ref": "TST-RIG-0007.8",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-053",
+        "SD-054",
+        "SD-058"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.8-REQ-018",
+      "title": "Contract-aware regression selection and evidence reuse",
+      "requirement_ref": "REQ-018",
+      "backlog_ref": "RIG-0007.8",
+      "acceptance_criteria_ref": "AC-RIG-0007.8",
+      "test_ref": "TST-RIG-0007.8",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-053",
+        "SD-054",
+        "SD-058"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.9-REQ-018",
+      "title": "Remove deprecated test client transport warning",
+      "requirement_ref": "REQ-018",
+      "backlog_ref": "RIG-0007.9",
+      "acceptance_criteria_ref": "AC-RIG-0007.9",
+      "test_ref": "TST-RIG-0007.9",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-053",
+        "SD-066"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.9-REQ-039",
+      "title": "Remove deprecated test client transport warning",
+      "requirement_ref": "REQ-039",
+      "backlog_ref": "RIG-0007.9",
+      "acceptance_criteria_ref": "AC-RIG-0007.9",
+      "test_ref": "TST-RIG-0007.9",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-053",
+        "SD-066"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.11",
+      "title": "Register David read-only MS-0.1.1-SELF planning path",
+      "requirement_ref": "REQ-024",
+      "backlog_ref": "RIG-0004.11",
+      "acceptance_criteria_ref": "AC-RIG-0004.11",
+      "test_ref": "TST-RIG-0004.11",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-063",
+        "SD-068",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.43",
+      "title": "Govern runtime grant provisioning and lifecycle",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0001.43",
+      "acceptance_criteria_ref": "AC-RIG-0001.43",
+      "test_ref": "TST-RIG-0001.43",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.2",
+      "release_ref": "REL-0.2",
+      "architecture_refs": [
+        "SD-029",
+        "SD-034",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.44",
+      "title": "Resolve request.match_rules permission and resource mapping",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0001.44",
+      "acceptance_criteria_ref": "AC-RIG-0001.44",
+      "test_ref": "TST-RIG-0001.44",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.2",
+      "release_ref": "REL-0.2",
+      "architecture_refs": [
+        "SD-029",
+        "SD-034",
+        "SD-065"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.21",
+      "title": "Add bounded conditional skill execution and recovery",
+      "requirement_ref": "REQ-002",
+      "backlog_ref": "RIG-0005.21",
+      "acceptance_criteria_ref": "AC-RIG-0005.21",
+      "test_ref": "TST-RIG-0005.21",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.2",
+      "release_ref": "REL-0.2",
+      "architecture_refs": [
+        "SD-004",
+        "SD-034",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.22",
+      "title": "Implement bounded semantic request matching",
+      "requirement_ref": "REQ-001",
+      "backlog_ref": "RIG-0005.22",
+      "acceptance_criteria_ref": "AC-RIG-0005.22",
+      "test_ref": "TST-RIG-0005.22",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.3",
+      "release_ref": "REL-0.3",
+      "architecture_refs": [
+        "SD-004",
+        "SD-010",
+        "SD-019",
+        "SD-065"
+      ]
+    },
+    {
+      "id": "TR-RIG-0024.1",
+      "title": "Define deterministic excellence classification and scorecard contract",
+      "requirement_ref": "REQ-064",
+      "backlog_ref": "RIG-0024.1",
+      "acceptance_criteria_ref": "AC-RIG-0024.1",
+      "test_ref": "TST-RIG-0024.1",
+      "epic_ref": "EP-0024",
+      "milestone_ref": "MS-0.6",
+      "release_ref": "REL-0.6",
+      "architecture_refs": [
+        "SD-005",
+        "SD-045",
+        "SD-046",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0024.2",
+      "title": "Add engineering excellence scorecard to delivery intelligence",
+      "requirement_ref": "REQ-057",
+      "backlog_ref": "RIG-0024.2",
+      "acceptance_criteria_ref": "AC-RIG-0024.2",
+      "test_ref": "TST-RIG-0024.2",
+      "epic_ref": "EP-0024",
+      "milestone_ref": "MS-0.6",
+      "release_ref": "REL-0.6",
+      "architecture_refs": [
+        "SD-009",
+        "SD-017",
+        "SD-036",
+        "SD-043",
+        "SD-045"
+      ]
+    },
+    {
+      "id": "TR-RIG-0024.3",
+      "title": "Add verified execution optimization and workflow analysis",
+      "requirement_ref": "REQ-026",
+      "backlog_ref": "RIG-0024.3",
+      "acceptance_criteria_ref": "AC-RIG-0024.3",
+      "test_ref": "TST-RIG-0024.3",
+      "epic_ref": "EP-0024",
+      "milestone_ref": "MS-0.6",
+      "release_ref": "REL-0.6",
+      "architecture_refs": [
+        "SD-004",
+        "SD-006",
+        "SD-035",
+        "SD-038",
+        "SD-058",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0024.4",
+      "title": "Harden enterprise execution identity, isolation and supply chain",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0024.4",
+      "acceptance_criteria_ref": "AC-RIG-0024.4",
+      "test_ref": "TST-RIG-0024.4",
+      "epic_ref": "EP-0024",
+      "milestone_ref": "MS-0.7",
+      "release_ref": "REL-0.7",
+      "architecture_refs": [
+        "SD-026",
+        "SD-029",
+        "SD-034",
+        "SD-035",
+        "SD-061",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0024.5",
+      "title": "Add governed interoperability and extension lifecycle",
+      "requirement_ref": "REQ-048",
+      "backlog_ref": "RIG-0024.5",
+      "acceptance_criteria_ref": "AC-RIG-0024.5",
+      "test_ref": "TST-RIG-0024.5",
+      "epic_ref": "EP-0024",
+      "milestone_ref": "MS-0.8",
+      "release_ref": "REL-0.8",
+      "architecture_refs": [
+        "SD-005",
+        "SD-010",
+        "SD-012",
+        "SD-027",
+        "SD-035",
+        "SD-036"
+      ]
+    },
+    {
+      "id": "TR-RIG-0024.6",
+      "title": "Establish repeatable engineering benchmark and drift programme",
+      "requirement_ref": "REQ-060",
+      "backlog_ref": "RIG-0024.6",
+      "acceptance_criteria_ref": "AC-RIG-0024.6",
+      "test_ref": "TST-RIG-0024.6",
+      "epic_ref": "EP-0024",
+      "milestone_ref": "MS-0.9",
+      "release_ref": "REL-0.9",
+      "architecture_refs": [
+        "SD-041",
+        "SD-045",
+        "SD-046",
+        "SD-058",
+        "SD-069",
+        "SD-071"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.12",
+      "title": "Executive Communication Standard and four deterministic reporting modes",
+      "requirement_ref": "REQ-068",
+      "backlog_ref": "RIG-0004.12",
+      "acceptance_criteria_ref": "AC-RIG-0004.12",
+      "test_ref": "TST-RIG-0004.12",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-004",
+        "SD-005",
+        "SD-037",
+        "SD-041",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.13",
+      "title": "Grouped traceability metadata reconciliation",
+      "requirement_ref": "REQ-025",
+      "backlog_ref": "RIG-0004.13",
+      "acceptance_criteria_ref": "AC-RIG-0004.13",
+      "test_ref": "TST-RIG-0004.13",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.2",
+      "release_ref": "REL-0.2",
+      "architecture_refs": [
+        "SD-058",
+        "SD-059",
+        "SD-072"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.13",
+      "title": "Reject unsuccessful or unauthenticated verification evidence",
+      "requirement_ref": "REQ-017",
+      "backlog_ref": "RIG-0007.13",
+      "acceptance_criteria_ref": "AC-RIG-0007.13",
+      "test_ref": "TST-RIG-0007.13",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.1.1-ASSURE",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-054",
+        "SD-058"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.14",
+      "title": "Bind independent quality results to actual trusted evidence",
+      "requirement_ref": "REQ-039",
+      "backlog_ref": "RIG-0007.14",
+      "acceptance_criteria_ref": "AC-RIG-0007.14",
+      "test_ref": "TST-RIG-0007.14",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.1.1-ASSURE",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-026",
+        "SD-066"
+      ]
+    },
+    {
+      "id": "TR-RIG-0017.4",
+      "title": "Enforce trusted pre-merge and post-integration assurance",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0017.4",
+      "acceptance_criteria_ref": "AC-RIG-0017.4",
+      "test_ref": "TST-RIG-0017.4",
+      "epic_ref": "EP-0020",
+      "milestone_ref": "MS-0.1.1-ASSURE",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-002",
+        "SD-003",
+        "SD-027",
+        "SD-029",
+        "SD-035",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0005.23",
+      "title": "Propagate engineering outcomes through workflow gates",
+      "requirement_ref": "REQ-043",
+      "backlog_ref": "RIG-0005.23",
+      "acceptance_criteria_ref": "AC-RIG-0005.23",
+      "test_ref": "TST-RIG-0005.23",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.1.1-ASSURE",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-004",
+        "SD-035",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0007.15",
+      "title": "Secure shared regression baseline identity and reuse",
+      "requirement_ref": "REQ-017",
+      "backlog_ref": "RIG-0007.15",
+      "acceptance_criteria_ref": "AC-RIG-0007.15",
+      "test_ref": "TST-RIG-0007.15",
+      "epic_ref": "EP-0007",
+      "milestone_ref": "MS-0.1.1-ASSURE",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-054",
+        "SD-058"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.45",
+      "title": "Protect trusted runtime state and grants from candidate mutation",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0001.45",
+      "acceptance_criteria_ref": "AC-RIG-0001.45",
+      "test_ref": "TST-RIG-0001.45",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1.1-ASSURE",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-029",
+        "SD-034",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.14",
+      "title": "Derive milestone closure and delivery status from canonical records",
+      "requirement_ref": "REQ-064",
+      "backlog_ref": "RIG-0004.14",
+      "acceptance_criteria_ref": "AC-RIG-0004.14",
+      "test_ref": "TST-RIG-0004.14",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1.1-ASSURE",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-058",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.15",
+      "title": "Enforce backlog provenance and architecture conformance assurance",
+      "requirement_ref": "REQ-064",
+      "backlog_ref": "RIG-0004.15",
+      "acceptance_criteria_ref": "AC-RIG-0004.15",
+      "test_ref": "TST-RIG-0004.15",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1.1-ASSURE",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-058",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.16",
+      "title": "Consolidate repository artefacts and enforce lifecycle hygiene",
+      "requirement_ref": "REQ-064",
+      "backlog_ref": "RIG-0004.16",
+      "acceptance_criteria_ref": "AC-RIG-0004.16",
+      "test_ref": "TST-RIG-0004.16",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1.1-ASSURE",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-058",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.46",
+      "title": "Accept historical deployed bootstrap and native isolation",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0001.46",
+      "acceptance_criteria_ref": "AC-RIG-0001.46",
+      "test_ref": "TST-RIG-0001.46",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-029",
+        "SD-034",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0008.12",
+      "title": "Accept one real governed subscription provider invocation",
+      "requirement_ref": "REQ-042",
+      "backlog_ref": "RIG-0008.12",
+      "acceptance_criteria_ref": "AC-RIG-0008.12",
+      "test_ref": "TST-RIG-0008.12",
+      "epic_ref": "EP-0008",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-010",
+        "SD-025",
+        "SD-055",
+        "SD-070"
+      ]
+    },
+    {
+      "id": "TR-RIG-0001.47",
+      "title": "Accept current operational host and finite permissions",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0001.47",
+      "acceptance_criteria_ref": "AC-RIG-0001.47",
+      "test_ref": "TST-RIG-0001.47",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-029",
+        "SD-034",
+        "SD-035"
+      ]
+    },
+    {
+      "id": "TR-RIG-0008.13",
+      "title": "Accept scoped operational Idris binding readiness",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0008.13",
+      "acceptance_criteria_ref": "AC-RIG-0008.13",
+      "test_ref": "TST-RIG-0008.13",
+      "epic_ref": "EP-0020",
+      "milestone_ref": "MS-0.1.1",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-002",
+        "SD-003",
+        "SD-027",
+        "SD-029",
+        "SD-035",
+        "SD-068"
+      ]
+    },
+    {
+      "id": "TR-RIG-0004.43",
+      "title": "Recognise independently accepted refined story scope",
+      "requirement_ref": "REQ-023",
+      "backlog_ref": "RIG-0004.43",
+      "acceptance_criteria_ref": "AC-RIG-0004.43",
+      "test_ref": "TST-RIG-0004.43",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-013",
+        "SD-018",
+        "SD-072"
+      ]
+    },
+    {
+      "id": "TR-RIG-0011.21",
+      "title": "Execute release-candidate assurance and manifest after engineering closure",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0011.21",
+      "acceptance_criteria_ref": "AC-RIG-0011.21",
+      "test_ref": "TST-RIG-0011.21",
+      "epic_ref": "EP-0011",
+      "release_ref": "REL-0.1.1",
+      "execution_phase": "post_engineering_closure",
+      "architecture_refs": [
+        "SD-068",
+        "SD-069",
+        "SD-070",
+        "SD-072"
+      ]
+    },
+    {
+      "id": "TR-RIG-0008.14",
+      "title": "Normalize native Codex cached and reasoning usage components",
+      "requirement_ref": "REQ-052",
+      "backlog_ref": "RIG-0008.14",
+      "acceptance_criteria_ref": "AC-RIG-0008.14",
+      "test_ref": "TST-RIG-0008.14",
+      "epic_ref": "EP-0008",
+      "milestone_ref": "MS-0.3",
+      "release_ref": "REL-0.3",
+      "architecture_refs": [
+        "SD-041"
+      ]
+    },
+    {
+      "id": "TR-RIG-0020.5",
+      "title": "Governed continuous autonomous self-development",
+      "requirement_ref": "REQ-069",
+      "backlog_ref": "RIG-0020.5",
+      "acceptance_criteria_ref": "AC-RIG-0020.5",
+      "test_ref": "TST-RIG-0020.5",
+      "epic_ref": "EP-0020",
+      "milestone_ref": "MS-0.2",
+      "release_ref": "REL-0.2",
+      "architecture_refs": [
+        "SD-004",
+        "SD-006",
+        "SD-008",
+        "SD-010",
+        "SD-013",
+        "SD-024",
+        "SD-026",
+        "SD-027",
+        "SD-029",
+        "SD-034",
+        "SD-035",
+        "SD-038",
+        "SD-050",
+        "SD-059",
+        "SD-063",
+        "SD-065",
+        "SD-067",
+        "SD-068",
+        "SD-070",
+        "SD-072"
+      ]
+    }
+  ]
 }

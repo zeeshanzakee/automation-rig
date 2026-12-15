@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/tool-invocation.v1.schema.json",
+  "title": "Trusted tool invocation request and outcome",
+  "type": "object",
+  "properties": {
+    "tool_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "payload": {"type": "object"},
+    "context": {"type": "object", "additionalProperties": false}
+  },
+  "required": ["tool_id", "version", "payload"],
+  "additionalProperties": false,
+  "$defs": {
+    "outcome": {
+      "type": "object",
+      "properties": {
+        "status": {"enum": ["success", "denied", "failed"]},
+        "tool_id": {"type": ["string", "null"]},
+        "result": {},
+        "error": {
+          "oneOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "properties": {
+                "code": {"enum": ["invalid_invocation", "registry_invalid", "tool_not_registered", "tool_not_active", "binding_not_allowed", "schema_registry_unavailable", "invalid_input", "permission_unavailable", "permission_denied", "binding_import_failed", "binding_call_failed", "invalid_output"]},
+                "message": {"type": "string", "minLength": 1}
+              },
+              "required": ["code", "message"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "tool_version": {"type": ["string", "null"]},
+            "binding": {"type": ["string", "null"]},
+            "input_schema_id": {"type": ["string", "null"]},
+            "output_schema_id": {"type": ["string", "null"]},
+            "permission_decisions": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "permission": {"type": "string"},
+                  "decision": {"enum": ["allow", "deny"]},
+                  "reason_code": {"type": "string"}
+                },
+                "required": ["permission", "decision", "reason_code"],
+                "additionalProperties": false
+              }
+            },
+            "output_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}
+          },
+          "required": ["tool_version", "binding", "input_schema_id", "output_schema_id", "permission_decisions", "output_sha256"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["status", "tool_id", "result", "error", "evidence"],
+      "additionalProperties": false
+    }
+  }
+}

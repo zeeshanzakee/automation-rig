@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/tool-manifest.v1.schema.json",
+  "title": "Automation Rig tool manifest",
+  "type": "object",
+  "$defs": {
+    "registrationEvidence": {
+      "type": "object",
+      "properties": {
+        "manifest_id": {"type": ["string", "null"]},
+        "manifest_version": {"type": ["string", "null"]},
+        "binding_id": {"type": ["string", "null"]},
+        "binding_fingerprint": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+        "validation_result": {"enum": ["passed", "rejected"]},
+        "active": {"const": false},
+        "default_denied": {"const": true},
+        "issues": {"type": "array", "items": {"type": "string"}}
+      },
+      "required": ["manifest_id", "manifest_version", "binding_id", "binding_fingerprint", "validation_result", "active", "default_denied", "issues"],
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "status": {"enum": ["planned", "active", "deprecated"]},
+    "execution_type": {"enum": ["deterministic", "external", "ai_assisted", "embedding"]},
+    "entrypoint": {"type": ["string", "null"], "minLength": 1},
+    "permissions": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]*\\.[a-z][a-z0-9_-]*$"
+      }
+    },
+    "side_effects": {
+      "type": "array",
+      "items": {
+        "$ref": "https://automation-rig.local/contracts/tool-side-effects.v1.schema.json"
+      }
+    },
+    "recovery": {
+      "enum": ["none", "idempotent", "reversible", "manual_reconciliation"]
+    }
+  },
+  "required": ["id", "version", "status", "execution_type", "entrypoint"],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "active"}}, "required": ["status"]},
+      "then": {
+        "required": ["permissions", "side_effects", "recovery"],
+        "properties": {"entrypoint": {"type": "string", "minLength": 1}}
+      }
+    }
+  ]
+}

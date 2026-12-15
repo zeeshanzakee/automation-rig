@@ -18,8 +18,44 @@
           "title": {
             "type": "string",
             "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "approved",
+              "planned",
+              "implemented",
+              "verified",
+              "rejected",
+              "superseded",
+              "retired"
+            ]
+          },
+          "approval_ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_ref": {
+            "type": "string",
+            "minLength": 1
           }
         },
+        "allOf": [
+          {
+            "if": {
+              "properties": {"status": {"const": "approved"}},
+              "required": ["status"]
+            },
+            "then": {"required": ["approval_ref"]}
+          },
+          {
+            "if": {
+              "properties": {"status": {"const": "verified"}},
+              "required": ["status"]
+            },
+            "then": {"required": ["approval_ref", "evidence_ref"]}
+          }
+        ],
         "additionalProperties": true
       }
     }

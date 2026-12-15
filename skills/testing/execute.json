@@ -4,9 +4,62 @@
   "status": "planned",
   "execution_type": "non_generative",
   "proposed_tool_sequence": [
-    "testing.discover",
-    "testing.run",
-    "testing.parse_results"
+    "testing.run"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "note": "Prepared for task-scoped registered pytest execution; remains planned until separately authorised.",
+  "input_schema_id": "https://automation-rig.local/contracts/testing-run-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/testing-run-output.v1.schema.json",
+  "bindings": [
+    {
+      "id": "execute_tests",
+      "tool_id": "testing.run",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/testing-run-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/testing-run-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "workspace_root": {
+          "from_input": true,
+          "path": [
+            "workspace_root"
+          ]
+        },
+        "task_id": {
+          "from_input": true,
+          "path": [
+            "task_id"
+          ]
+        },
+        "test_targets": {
+          "from_input": true,
+          "path": [
+            "test_targets"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "evidence": [
+          "evidence"
+        ],
+        "evidence_record": [
+          "evidence_record"
+        ],
+        "trace": [
+          "trace"
+        ]
+      }
+    }
+  ]
 }

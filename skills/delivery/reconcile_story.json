@@ -1,0 +1,71 @@
+{
+  "id": "delivery.reconcile_story",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "delivery.reconcile_story"
+  ],
+  "bindings": [
+    {
+      "id": "reconcile",
+      "tool_id": "delivery.reconcile_story",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/delivery-reconcile-story-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/delivery-reconcile-story-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "source_root": {
+          "from_input": true,
+          "path": [
+            "source_root"
+          ]
+        },
+        "task_id": {
+          "from_input": true,
+          "path": [
+            "task_id"
+          ]
+        },
+        "test_evidence_ref": {
+          "from_input": true,
+          "path": [
+            "test_evidence_ref"
+          ]
+        },
+        "independent_review_ref": {
+          "from_input": true,
+          "path": [
+            "independent_review_ref"
+          ]
+        },
+        "expected_revision": {
+          "from_input": true,
+          "path": [
+            "expected_revision"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "task_id": [
+          "task_id"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "backlog_revision": [
+          "backlog_revision"
+        ],
+        "evidence_ref": [
+          "evidence_ref"
+        ],
+        "retained_evidence": [
+          "retained_evidence"
+        ]
+      }
+    }
+  ]
+}

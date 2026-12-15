@@ -1,0 +1,40 @@
+{
+  "id": "release.prepare_candidate_manifest",
+  "version": "1.0.0",
+  "status": "planned",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/release-build_manifest-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/release-build_manifest-output.v1.schema.json",
+  "proposed_tool_sequence": ["release.build_manifest"],
+  "bindings": [
+    {
+      "id": "prepare_candidate_manifest",
+      "tool_id": "release.build_manifest",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/release-build_manifest-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/release-build_manifest-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {"from_input": true, "path": ["workspace_id"]},
+        "workspace_root": {"from_input": true, "path": ["workspace_root"]},
+        "release_id": {"from_input": true, "path": ["release_id"]},
+        "source_fingerprint": {"from_input": true, "path": ["source_fingerprint"]},
+        "stable_baseline_fingerprint": {"from_input": true, "path": ["stable_baseline_fingerprint"]},
+        "test_evidence_refs": {"from_input": true, "path": ["test_evidence_refs"]},
+        "migration_refs": {"from_input": true, "path": ["migration_refs"]},
+        "gate_evidence_ref": {"from_input": true, "path": ["gate_evidence_ref"]},
+        "output_path": {"from_input": true, "path": ["output_path"]}
+      },
+      "output_mapping": {
+        "status": ["status"],
+        "reason_code": ["reason_code"],
+        "release_id": ["release_id"],
+        "manifest_ref": ["manifest_ref"],
+        "candidate_fingerprint": ["candidate_fingerprint"],
+        "promotion_performed": ["promotion_performed"],
+        "stable_unchanged": ["stable_unchanged"]
+      }
+    }
+  ],
+  "note": "Candidate manifest preparation only. Planned until independent validation, exact runtime grants and activation authorization are separately complete."
+}

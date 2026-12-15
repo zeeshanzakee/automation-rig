@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/execution.v1.schema.json",
+  "title": "Persistent execution state",
+  "type": "object",
+  "properties": {
+    "schema_version": {"const": 1},
+    "execution_id": {"type": "string", "format": "uuid"},
+    "idempotency_key": {"type": "string", "minLength": 1},
+    "task": {"type": "object"},
+    "registry_versions": {
+      "type": "object",
+      "propertyNames": {"minLength": 1},
+      "additionalProperties": {"type": "string", "minLength": 1}
+    },
+    "status": {
+      "enum": ["pending", "running", "completed", "interrupted", "reconciliation_required"]
+    },
+    "current_step": {"type": ["string", "null"]},
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "step_id": {"type": "string", "minLength": 1},
+          "status": {
+            "enum": ["running", "completed", "interrupted", "reconciliation_required"]
+          },
+          "idempotent": {"type": "boolean"},
+          "checkpoint": {}
+        },
+        "required": ["step_id", "status", "idempotent", "checkpoint"],
+        "additionalProperties": false
+      }
+    },
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"}
+  },
+  "required": [
+    "schema_version",
+    "execution_id",
+    "idempotency_key",
+    "task",
+    "registry_versions",
+    "status",
+    "current_step",
+    "steps",
+    "created_at",
+    "updated_at"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/release-build_manifest-output.v1.schema.json",
+  "title": "Candidate release manifest preparation result",
+  "type": "object",
+  "properties": {
+    "status": {"enum": ["prepared", "blocked", "denied", "rejected", "failed"]},
+    "reason_code": {"type": "string", "minLength": 1},
+    "release_id": {"type": ["string", "null"]},
+    "manifest_ref": {"type": ["string", "null"]},
+    "candidate_fingerprint": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "promotion_performed": {"const": false},
+    "stable_unchanged": {"const": true}
+  },
+  "required": ["status", "reason_code", "release_id", "manifest_ref", "candidate_fingerprint", "promotion_performed", "stable_unchanged"],
+  "additionalProperties": false
+}

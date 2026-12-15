@@ -1,0 +1,21 @@
+{
+  "id": "delivery.reconcile_story",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.delivery.reconcile_story:run",
+  "permissions": [
+    "git.read",
+    "backlog.transition",
+    "evidence.write",
+    "evidence.read",
+    "approval.read"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "filesystem",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
+}

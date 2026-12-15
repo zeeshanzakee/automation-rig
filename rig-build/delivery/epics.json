@@ -1,3 +1,550 @@
 {
-  "items": []
+  "items": [
+    {
+      "id": "EP-0001",
+      "title": "Registry, permissions and environment",
+      "backlog_refs": [
+        "RIG-0001.1",
+        "RIG-0001.3",
+        "RIG-0001.4",
+        "RIG-0001.5",
+        "RIG-0001.6",
+        "RIG-0001.7",
+        "RIG-0001.8",
+        "RIG-0001.9",
+        "RIG-0001.11",
+        "RIG-0001.12",
+        "RIG-0001.13",
+        "RIG-0001.14",
+        "RIG-0001.15",
+        "RIG-0001.16",
+        "RIG-0001.17",
+        "RIG-0001.18",
+        "RIG-0001.19",
+        "RIG-0001.20",
+        "RIG-0001.21",
+        "RIG-0001.22",
+        "RIG-0001.23",
+        "RIG-0001.24",
+        "RIG-0001.25",
+        "RIG-0001.26",
+        "RIG-0001.27",
+        "RIG-0001.28",
+        "RIG-0001.29",
+        "RIG-0001.30",
+        "RIG-0001.31",
+        "RIG-0001.32",
+        "RIG-0001.33",
+        "RIG-0001.34",
+        "RIG-0001.35",
+        "RIG-0001.36",
+        "RIG-0001.37",
+        "RIG-0001.38",
+        "RIG-0001.39",
+        "RIG-0001.40",
+        "RIG-0001.41",
+        "RIG-0001.42",
+        "RIG-0001.43",
+        "RIG-0001.44",
+        "RIG-0001.45",
+        "RIG-0001.46",
+        "RIG-0001.47"
+      ],
+      "requirement_refs": [
+        "REQ-002",
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-010",
+        "REQ-011",
+        "REQ-012",
+        "REQ-013",
+        "REQ-014",
+        "REQ-015",
+        "REQ-063",
+        "REQ-031"
+      ],
+      "release_refs": [
+        "REL-0.1",
+        "REL-0.1.1"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0002",
+      "title": "ChromaDB and knowledge retrieval",
+      "backlog_refs": [
+        "RIG-0002.1",
+        "RIG-0002.2",
+        "RIG-0002.3",
+        "RIG-0002.4",
+        "RIG-0002.5",
+        "RIG-0002.6",
+        "RIG-0002.7"
+      ],
+      "requirement_refs": [
+        "REQ-005",
+        "REQ-019",
+        "REQ-020",
+        "REQ-021"
+      ],
+      "release_refs": [
+        "REL-0.1"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0003",
+      "title": "Monitoring foundation",
+      "backlog_refs": [
+        "RIG-0003.1",
+        "RIG-0003.2",
+        "RIG-0003.3",
+        "RIG-0003.4"
+      ],
+      "requirement_refs": [
+        "REQ-004",
+        "REQ-027",
+        "REQ-028",
+        "REQ-029",
+        "REQ-030"
+      ],
+      "release_refs": [
+        "REL-0.1"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0004",
+      "title": "Requirements and delivery lifecycle",
+      "backlog_refs": [
+        "RIG-0004.1",
+        "RIG-0004.2",
+        "RIG-0004.3",
+        "RIG-0004.4",
+        "RIG-0004.5",
+        "RIG-0004.6",
+        "RIG-0004.7",
+        "RIG-0004.8",
+        "RIG-0004.9",
+        "RIG-0004.10",
+        "RIG-0004.11",
+        "RIG-0004.12",
+        "RIG-0004.13",
+        "RIG-0004.14",
+        "RIG-0004.15",
+        "RIG-0004.16",
+        "RIG-0004.43"
+      ],
+      "requirement_refs": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-022",
+        "REQ-023",
+        "REQ-024",
+        "REQ-025",
+        "REQ-064",
+        "REQ-068",
+        "REQ-017"
+      ],
+      "release_refs": [
+        "REL-0.1",
+        "REL-0.1.1"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0005",
+      "title": "Workflow execution",
+      "backlog_refs": [
+        "RIG-0005.1",
+        "RIG-0005.2",
+        "RIG-0005.3",
+        "RIG-0005.4",
+        "RIG-0005.5",
+        "RIG-0005.6",
+        "RIG-0005.7",
+        "RIG-0005.8",
+        "RIG-0005.9",
+        "RIG-0005.10",
+        "RIG-0005.11",
+        "RIG-0005.12",
+        "RIG-0005.13",
+        "RIG-0005.14",
+        "RIG-0005.15",
+        "RIG-0005.16",
+        "RIG-0005.17",
+        "RIG-0005.18",
+        "RIG-0005.19",
+        "RIG-0005.20",
+        "RIG-0005.21",
+        "RIG-0005.22",
+        "RIG-0005.23"
+      ],
+      "requirement_refs": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-007",
+        "REQ-026",
+        "REQ-043",
+        "REQ-048",
+        "REQ-049",
+        "REQ-062",
+        "REQ-065",
+        "REQ-067"
+      ],
+      "release_refs": [
+        "REL-0.1",
+        "REL-0.1.1",
+        "REL-0.2"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0006",
+      "title": "Git workspace isolation",
+      "backlog_refs": [
+        "RIG-0006.1",
+        "RIG-0006.2"
+      ],
+      "requirement_refs": [
+        "REQ-007",
+        "REQ-036"
+      ],
+      "release_refs": [
+        "REL-0.1.1"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0007",
+      "title": "Testing and independent quality",
+      "backlog_refs": [
+        "RIG-0007.1",
+        "RIG-0007.2",
+        "RIG-0007.3",
+        "RIG-0007.4",
+        "RIG-0007.5",
+        "RIG-0001.10",
+        "RIG-0007.6",
+        "RIG-0007.7",
+        "RIG-0007.8",
+        "RIG-0007.9",
+        "RIG-0007.13",
+        "RIG-0007.14",
+        "RIG-0007.15"
+      ],
+      "requirement_refs": [
+        "REQ-007",
+        "REQ-016",
+        "REQ-017",
+        "REQ-018",
+        "REQ-039",
+        "REQ-050"
+      ],
+      "release_refs": [
+        "REL-0.1",
+        "REL-0.1.1",
+        "REL-0.2"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0008",
+      "title": "AI Gateway and providers",
+      "backlog_refs": [
+        "RIG-0008.1",
+        "RIG-0008.11",
+        "RIG-0008.2",
+        "RIG-0008.3",
+        "RIG-0008.4",
+        "RIG-0008.5",
+        "RIG-0008.6",
+        "RIG-0008.7",
+        "RIG-0008.8",
+        "RIG-0008.12",
+        "RIG-0008.14"
+      ],
+      "requirement_refs": [
+        "REQ-003",
+        "REQ-041",
+        "REQ-042",
+        "REQ-051",
+        "REQ-052",
+        "REQ-053",
+        "REQ-066"
+      ],
+      "release_refs": [
+        "REL-0.1.1",
+        "REL-0.2",
+        "REL-0.3"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0009",
+      "title": "Delivery intelligence",
+      "backlog_refs": [
+        "RIG-0009.1",
+        "RIG-0009.2",
+        "RIG-0009.3",
+        "RIG-0009.4",
+        "RIG-0009.5",
+        "RIG-0009.6"
+      ],
+      "requirement_refs": [
+        "REQ-004",
+        "REQ-054",
+        "REQ-055",
+        "REQ-057"
+      ],
+      "release_refs": [
+        "REL-0.4"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0010",
+      "title": "Knowledge management",
+      "backlog_refs": [
+        "RIG-0010.1",
+        "RIG-0010.2"
+      ],
+      "requirement_refs": [
+        "REQ-006",
+        "REQ-058",
+        "REQ-059"
+      ],
+      "release_refs": [
+        "REL-0.5"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0011",
+      "title": "Release and recovery",
+      "backlog_refs": [
+        "RIG-0011.1",
+        "RIG-0011.2",
+        "RIG-0011.21"
+      ],
+      "requirement_refs": [
+        "REQ-007",
+        "REQ-047",
+        "REQ-061",
+        "REQ-045"
+      ],
+      "release_refs": [
+        "REL-0.1.1",
+        "REL-0.5"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0012",
+      "title": "Defect lifecycle",
+      "backlog_refs": [
+        "RIG-0012.1",
+        "RIG-0012.2"
+      ],
+      "requirement_refs": [
+        "REQ-001",
+        "REQ-007",
+        "REQ-032",
+        "REQ-034"
+      ],
+      "release_refs": [
+        "REL-0.1.1"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0013",
+      "title": "Defect risk acceptance",
+      "backlog_refs": [
+        "RIG-0013.1"
+      ],
+      "requirement_refs": [
+        "REQ-007",
+        "REQ-033"
+      ],
+      "release_refs": [
+        "REL-0.1.1"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0014",
+      "title": "Git planning",
+      "backlog_refs": [
+        "RIG-0014.1"
+      ],
+      "requirement_refs": [
+        "REQ-007",
+        "REQ-035"
+      ],
+      "release_refs": [
+        "REL-0.1.1"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0016",
+      "title": "Git changesets",
+      "backlog_refs": [
+        "RIG-0016.1",
+        "RIG-0016.2"
+      ],
+      "requirement_refs": [
+        "REQ-007",
+        "REQ-037"
+      ],
+      "release_refs": [
+        "REL-0.1.1"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0017",
+      "title": "Git integration",
+      "backlog_refs": [
+        "RIG-0017.1",
+        "RIG-0017.2"
+      ],
+      "requirement_refs": [
+        "REQ-007",
+        "REQ-038",
+        "REQ-040"
+      ],
+      "release_refs": [
+        "REL-0.1.1"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0020",
+      "title": "Self-development",
+      "backlog_refs": [
+        "RIG-0020.1",
+        "RIG-0020.2",
+        "RIG-0020.3",
+        "RIG-0020.4",
+        "RIG-0008.9",
+        "RIG-0007.11",
+        "RIG-0007.12",
+        "RIG-0011.3",
+        "RIG-0017.3",
+        "RIG-0006.3",
+        "RIG-0016.3",
+        "RIG-0017.4",
+        "RIG-0008.13",
+        "RIG-0020.5"
+      ],
+      "requirement_refs": [
+        "REQ-002",
+        "REQ-007",
+        "REQ-044",
+        "REQ-045",
+        "REQ-046",
+        "REQ-069"
+      ],
+      "release_refs": [
+        "REL-0.1.1",
+        "REL-0.2"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0021",
+      "title": "Human approvals",
+      "backlog_refs": [
+        "RIG-0021.1",
+        "RIG-0021.2"
+      ],
+      "requirement_refs": [
+        "REQ-007",
+        "REQ-031"
+      ],
+      "release_refs": [
+        "REL-0.1.1"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0022",
+      "title": "Defect and Git monitoring",
+      "backlog_refs": [
+        "RIG-0022.1"
+      ],
+      "requirement_refs": [
+        "REQ-004",
+        "REQ-056"
+      ],
+      "release_refs": [
+        "REL-0.4"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0023",
+      "title": "Improvement effectiveness",
+      "backlog_refs": [
+        "RIG-0023.1"
+      ],
+      "requirement_refs": [
+        "REQ-006",
+        "REQ-060"
+      ],
+      "release_refs": [
+        "REL-0.5"
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "EP-0024",
+      "title": "Engineering excellence and enterprise evolution",
+      "backlog_refs": [
+        "RIG-0024.1",
+        "RIG-0024.2",
+        "RIG-0024.3",
+        "RIG-0024.4",
+        "RIG-0024.5",
+        "RIG-0024.6",
+        "RIG-0024.7",
+        "RIG-0024.8",
+        "RIG-0024.9",
+        "RIG-0024.10",
+        "RIG-0024.11"
+      ],
+      "requirement_refs": [
+        "REQ-002",
+        "REQ-003",
+        "REQ-009",
+        "REQ-010",
+        "REQ-011",
+        "REQ-026",
+        "REQ-031",
+        "REQ-043",
+        "REQ-048",
+        "REQ-050",
+        "REQ-051",
+        "REQ-052",
+        "REQ-053",
+        "REQ-054",
+        "REQ-055",
+        "REQ-057",
+        "REQ-060",
+        "REQ-064"
+      ],
+      "release_refs": [
+        "REL-0.6",
+        "REL-0.7",
+        "REL-0.8",
+        "REL-0.9",
+        "REL-1.0"
+      ],
+      "status": "proposed",
+      "proposal_note": "Proposed planning only; no new architecture decisions, grants, activation, release commitment or promotion."
+    }
+  ]
 }

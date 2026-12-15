@@ -1,0 +1,19 @@
+{
+  "id": "delivery.refine_source",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.delivery.refine_source:run",
+  "permissions": [
+    "git.read",
+    "backlog.read",
+    "backlog.transition"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "filesystem",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
+}

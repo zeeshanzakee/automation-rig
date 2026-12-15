@@ -1,7 +1,12 @@
 {
   "id": "schema.validate",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
-  "entrypoint": null
+  "entrypoint": "tools.schema.validate:run",
+  "permissions": [
+    "filesystem.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
 }

@@ -1,11 +1,84 @@
 {
   "id": "intake.parse",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/request-parse-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/tool-schema-validate-output.v1.schema.json",
   "proposed_tool_sequence": [
     "request.parse",
     "schema.validate"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "bindings": [
+    {
+      "id": "parse",
+      "tool_id": "request.parse",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/request-parse-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/request-parse-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "request": {
+          "from_input": true,
+          "path": [
+            "request"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "request": [
+          "request"
+        ],
+        "issues": [
+          "issues"
+        ],
+        "error": [
+          "error"
+        ]
+      }
+    },
+    {
+      "id": "validate",
+      "tool_id": "schema.validate",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/tool-schema-validate-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/tool-schema-validate-output.v1.schema.json",
+      "depends_on": [
+        "parse"
+      ],
+      "input_mapping": {
+        "schema_id": {
+          "literal": "https://automation-rig.local/contracts/request.v1.schema.json"
+        },
+        "data": {
+          "from_step": "parse",
+          "path": [
+            "request"
+          ]
+        }
+      },
+      "output_mapping": {
+        "valid": [
+          "valid"
+        ],
+        "issues": [
+          "issues"
+        ],
+        "error": [
+          "error"
+        ]
+      },
+      "predicate": {
+        "from_step": "parse",
+        "path": [
+          "status"
+        ],
+        "equals": "parsed"
+      }
+    }
+  ],
+  "note": "Deterministic structured parsing and contract validation. Raw unsupported text returns a structured clarification; no generative fallback."
 }

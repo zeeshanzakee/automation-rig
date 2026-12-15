@@ -1,7 +1,19 @@
 {
   "id": "quality.evaluate_rules",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
-  "entrypoint": null
+  "entrypoint": "tools.quality.evaluate_rules:run",
+  "permissions": [
+    "quality.assess",
+    "backlog.read",
+    "requirements.read",
+    "architecture.read",
+    "governance.read",
+    "evidence.read",
+    "filesystem.read",
+    "approval.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
 }

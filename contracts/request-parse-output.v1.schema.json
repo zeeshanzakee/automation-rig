@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/request-parse-output.v1.schema.json",
+  "title": "Structured request parser output",
+  "type": "object",
+  "properties": {
+    "status": {"enum": ["parsed", "rejected", "needs_clarification"]},
+    "request": {"type": ["object", "null"]},
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {"code": {"type": "string"}, "path": {"type": "string"}},
+        "required": ["code", "path"],
+        "additionalProperties": false
+      }
+    },
+    "error": {"type": ["object", "null"]}
+  },
+  "required": ["status", "request", "issues", "error"],
+  "additionalProperties": false
+}

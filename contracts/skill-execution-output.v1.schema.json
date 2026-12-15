@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/skill-execution-output.v1.schema.json",
+  "title": "Registered skill execution result",
+  "type": "object",
+  "properties": {
+    "status": {"enum": ["success", "needs_clarification", "rejected", "blocked", "failed"]},
+    "skill_id": {"type": ["string", "null"]},
+    "execution_id": {"type": ["string", "null"]},
+    "completed_steps": {"type": "array", "items": {"type": "string"}},
+    "output": {},
+    "error": {"type": ["object", "null"]},
+    "trace": {
+      "type": "object",
+      "properties": {
+        "agent_id": {"type": ["string", "null"]},
+        "workflow_id": {"type": ["string", "null"]},
+        "skill_id": {"type": ["string", "null"]},
+        "ai_invocations": {"type": ["integer", "null"], "minimum": 0},
+        "dispatcher": {"const": "trusted"},
+        "evidence_persisted": {"type": "boolean"}
+      },
+      "required": ["agent_id", "workflow_id", "skill_id", "ai_invocations", "dispatcher", "evidence_persisted"],
+      "additionalProperties": false
+    }
+  },
+  "required": ["status", "skill_id", "execution_id", "completed_steps", "output", "error", "trace"],
+  "additionalProperties": false
+}

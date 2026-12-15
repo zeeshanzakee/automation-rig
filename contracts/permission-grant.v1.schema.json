@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/permission-grant.v1.schema.json",
+  "title": "Automation Rig scoped permission grant",
+  "type": "object",
+  "properties": {
+    "grant_id": {"type": "string", "minLength": 1},
+    "principal": {"type": "string", "minLength": 1, "pattern": "^[^*]+$"},
+    "workflow": {"type": "string", "minLength": 1, "pattern": "^[^*]+$"},
+    "workspace": {"type": "string", "minLength": 1, "pattern": "^[^*]+$"},
+    "permission": {
+      "enum": [
+        "filesystem.read", "filesystem.write", "filesystem.create", "filesystem.delete", "filesystem.discover",
+        "workspace.read", "workspace.provision", "workspace.configure",
+        "git.read", "git.branch", "git.worktree", "git.stage", "git.commit", "git.merge", "git.tag", "git.revert", "git.cleanup", "git.push",
+        "requirements.read", "requirements.write", "requirements.transition",
+        "architecture.read", "architecture.write", "architecture.propose",
+        "backlog.read", "backlog.write", "backlog.transition", "delivery.plan",
+        "defect.read", "defect.register", "defect.update", "defect.transition",
+        "process.execute", "process.cancel", "testing.execute", "testing.record",
+        "quality.assess", "quality.record", "knowledge.read", "knowledge.write", "knowledge.share",
+        "vector.read", "vector.write", "vector.index", "vector.delete",
+        "ai.invoke", "ai.execute_coding", "network.local", "network.external",
+        "monitoring.read", "telemetry.publish", "telemetry.read", "evidence.read", "evidence.write",
+        "release.prepare", "release.promote", "release.rollback", "governance.read", "governance.propose",
+        "approval.request", "approval.read"
+      ]
+    },
+    "effect": {"enum": ["allow", "deny"]},
+    "scope": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "resource": {"type": "string", "minLength": 1, "pattern": "^[^*]+$"}
+      },
+      "required": ["resource"],
+      "additionalProperties": {"type": "string", "minLength": 1, "pattern": "^[^*]+$"}
+    },
+    "provenance": {"type": "string", "minLength": 1},
+    "validity": {
+      "type": "object",
+      "properties": {
+        "not_before": {"type": "string", "format": "date-time"},
+        "expires_at": {"type": "string", "format": "date-time"}
+      },
+      "required": ["expires_at"],
+      "additionalProperties": false
+    },
+    "approval_ref": {"type": "string", "minLength": 1}
+  },
+  "required": ["grant_id", "principal", "workflow", "workspace", "permission", "effect", "scope", "provenance", "validity"],
+  "additionalProperties": false
+}

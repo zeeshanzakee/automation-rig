@@ -1,0 +1,85 @@
+{
+  "items": [
+    {
+      "id": "intake",
+      "title": "Adam",
+      "approved_responsibilities": [
+        "Structured request intake, validation, classification, target and workflow routing"
+      ],
+      "status": "design_only",
+      "implementation_note": "Reconcile existing manifests and skills in scoped backlog tasks; do not auto-activate."
+    },
+    {
+      "id": "requirements",
+      "title": "Mary",
+      "approved_responsibilities": [
+        "Requirement lifecycle and defect traceability"
+      ],
+      "status": "design_only",
+      "implementation_note": "Reconcile existing manifests and skills in scoped backlog tasks; do not auto-activate."
+    },
+    {
+      "id": "architecture",
+      "title": "Aharon",
+      "approved_responsibilities": [
+        "Architecture validation and proposals; no self approval"
+      ],
+      "status": "design_only",
+      "implementation_note": "Reconcile existing manifests and skills in scoped backlog tasks; do not auto-activate."
+    },
+    {
+      "id": "delivery",
+      "title": "David",
+      "approved_responsibilities": [
+        "Deterministic eligible leaf selection, defects, branch allocation and merge sequencing"
+      ],
+      "status": "design_only",
+      "implementation_note": "Reconcile existing manifests and skills in scoped backlog tasks; do not auto-activate."
+    },
+    {
+      "id": "development",
+      "title": "Idris",
+      "approved_responsibilities": [
+        "Scoped implementation, commits, merge and conflict remediation"
+      ],
+      "status": "design_only",
+      "implementation_note": "Reconcile existing manifests and skills in scoped backlog tasks; do not auto-activate."
+    },
+    {
+      "id": "testing",
+      "title": "Noah",
+      "approved_responsibilities": [
+        "Independent tests, reproduction, evidence freshness"
+      ],
+      "status": "design_only",
+      "implementation_note": "Reconcile existing manifests and skills in scoped backlog tasks; do not auto-activate."
+    },
+    {
+      "id": "quality",
+      "title": "Solomon",
+      "approved_responsibilities": [
+        "Independent gate and defect risk assessment"
+      ],
+      "status": "design_only",
+      "implementation_note": "Reconcile existing manifests and skills in scoped backlog tasks; do not auto-activate."
+    },
+    {
+      "id": "release",
+      "title": "Moshe",
+      "approved_responsibilities": [
+        "Stable/candidate management and authorised promotion/rollback"
+      ],
+      "status": "design_only",
+      "implementation_note": "Reconcile existing manifests and skills in scoped backlog tasks; do not auto-activate."
+    },
+    {
+      "id": "knowledge",
+      "title": "Khwarizmi",
+      "approved_responsibilities": [
+        "Evidence-based recurring defect and Git analysis; improvement recommendations"
+      ],
+      "status": "design_only",
+      "implementation_note": "Reconcile existing manifests and skills in scoped backlog tasks; do not auto-activate."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "delivery.refine_source",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "delivery.refine_source"
+  ],
+  "bindings": [
+    {
+      "id": "refine",
+      "tool_id": "delivery.refine_source",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/delivery-refine-source-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/delivery-refine-source-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "source_root": {
+          "from_input": true,
+          "path": [
+            "source_root"
+          ]
+        },
+        "task_id": {
+          "from_input": true,
+          "path": [
+            "task_id"
+          ]
+        },
+        "expected_revision": {
+          "from_input": true,
+          "path": [
+            "expected_revision"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "task_id": [
+          "task_id"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "backlog_revision": [
+          "backlog_revision"
+        ]
+      }
+    }
+  ]
+}

@@ -1,7 +1,24 @@
 {
   "id": "testing.run",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "external",
-  "entrypoint": null
+  "entrypoint": "tools.testing.run:run",
+  "permissions": [
+    "testing.execute",
+    "process.execute",
+    "filesystem.read",
+    "evidence.write"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "test_execution",
+      "reversibility": "manual_reconciliation"
+    },
+    {
+      "resource_kind": "test_evidence",
+      "reversibility": "reversible"
+    }
+  ],
+  "recovery": "manual_reconciliation"
 }

@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/testing-run-output.v1.schema.json",
+  "title": "Noah task-scoped test execution result",
+  "type": "object",
+  "properties": {
+    "status": {
+      "enum": [
+        "passed",
+        "failed",
+        "blocked_environment",
+        "denied",
+        "rejected",
+        "stale"
+      ]
+    },
+    "reason_code": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "exit_code": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "total_count": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "passed_count": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "failed_count": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "blocked_count": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "skipped_count": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "junit_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "junit_sha256": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "source_fingerprint": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "required": [
+            "exit_code",
+            "total_count",
+            "passed_count",
+            "failed_count",
+            "blocked_count",
+            "skipped_count",
+            "junit_path",
+            "junit_sha256",
+            "source_fingerprint"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "evidence_record": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "test-evidence.v1.schema.json"
+        }
+      ]
+    },
+    "trace": {
+      "type": "object",
+      "properties": {
+        "agent_id": {
+          "const": "testing"
+        },
+        "display_name": {
+          "const": "Noah"
+        },
+        "skill_id": {
+          "const": "testing.execute"
+        },
+        "ai_invocations": {
+          "const": 0
+        }
+      },
+      "required": [
+        "agent_id",
+        "display_name",
+        "skill_id",
+        "ai_invocations"
+      ],
+      "additionalProperties": false
+    },
+    "record_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "status",
+    "reason_code",
+    "evidence",
+    "evidence_record",
+    "trace"
+  ],
+  "additionalProperties": false
+}

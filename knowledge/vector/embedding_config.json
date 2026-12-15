@@ -1,0 +1,8 @@
+{
+  "adapter": "sentence_transformers_local",
+  "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+  "version": "pinned-local-v1",
+  "model_path": "runtime/vector/models/all-MiniLM-L6-v2",
+  "dimension": 384,
+  "remote_fallback": false
+}

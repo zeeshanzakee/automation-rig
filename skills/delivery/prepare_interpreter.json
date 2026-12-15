@@ -1,0 +1,50 @@
+{
+  "id": "delivery.prepare_interpreter",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "non_generative",
+  "proposed_tool_sequence": [
+    "environment.provision_interpreter"
+  ],
+  "bindings": [
+    {
+      "id": "prepare",
+      "tool_id": "environment.provision_interpreter",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/environment-provision-interpreter-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/environment-provision-interpreter-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "candidate_root": {
+          "from_input": true,
+          "path": [
+            "candidate_root"
+          ]
+        },
+        "approved_interpreter": {
+          "from_input": true,
+          "path": [
+            "approved_interpreter"
+          ]
+        },
+        "expected_config_sha256": {
+          "from_input": true,
+          "path": [
+            "expected_config_sha256"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "interpreter_path": [
+          "interpreter_path"
+        ]
+      }
+    }
+  ]
+}

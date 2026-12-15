@@ -1,13 +1,31 @@
 {
   "id": "delivery.manage_backlog",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "non_generative",
   "proposed_tool_sequence": [
-    "delivery.load_backlog",
-    "delivery.apply_change",
-    "schema.validate",
-    "filesystem.atomic_write"
+    "delivery.select_next"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "bindings": [
+    {
+      "id": "select_next",
+      "tool_id": "delivery.select_next",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/delivery-select-next-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/delivery-select-next-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {"literal": "rig-build"},
+        "milestone_id": {"from_input": true, "path": ["milestone_id"]}
+      },
+      "output_mapping": {
+        "status": ["status"],
+        "selected": ["selected"],
+        "counts": ["counts"],
+        "exclusions": ["exclusions"],
+        "error": ["error"]
+      }
+    }
+  ],
+  "note": "The registered read-only planner evaluates the requested milestone under its exact delivery.plan scope."
 }

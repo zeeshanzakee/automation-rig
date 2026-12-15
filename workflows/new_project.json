@@ -1,5 +1,97 @@
 {
   "id": "new_project",
+  "version": "1.0.0",
   "status": "planned",
-  "steps": []
+  "input_schema_id": "https://automation-rig.local/contracts/workspace-provision-input.v1.schema.json",
+  "steps": [
+    {
+      "id": "parse",
+      "depends_on": [],
+      "tool": {
+        "id": "request.parse",
+        "version": "1.0.0"
+      },
+      "input_mapping": {
+        "request": {
+          "from_input": true,
+          "path": [
+            "request"
+          ]
+        }
+      },
+      "output_mapping": {}
+    },
+    {
+      "id": "classify",
+      "depends_on": [
+        "parse"
+      ],
+      "tool": {
+        "id": "request.classify",
+        "version": "1.0.0"
+      },
+      "input_mapping": {
+        "request": {
+          "from_step": "parse",
+          "path": [
+            "request"
+          ]
+        }
+      },
+      "output_mapping": {},
+      "predicate": {
+        "from_step": "parse",
+        "path": [
+          "status"
+        ],
+        "equals": "parsed"
+      },
+      "on_predicate_false": "block"
+    },
+    {
+      "id": "provision",
+      "depends_on": [
+        "classify"
+      ],
+      "tool": {
+        "id": "workspace.provision",
+        "version": "1.0.0"
+      },
+      "input_mapping": {
+        "request": {
+          "from_input": true,
+          "path": [
+            "request"
+          ]
+        },
+        "name": {
+          "from_input": true,
+          "path": [
+            "name"
+          ]
+        },
+        "initial_requirements": {
+          "from_input": true,
+          "path": [
+            "initial_requirements"
+          ]
+        },
+        "initial_backlog": {
+          "from_input": true,
+          "path": [
+            "initial_backlog"
+          ]
+        }
+      },
+      "output_mapping": {},
+      "predicate": {
+        "from_step": "classify",
+        "path": [
+          "status"
+        ],
+        "equals": "routed"
+      },
+      "on_predicate_false": "block"
+    }
+  ]
 }

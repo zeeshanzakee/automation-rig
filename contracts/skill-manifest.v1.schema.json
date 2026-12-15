@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/skill-manifest.v1.schema.json",
+  "title": "Automation Rig skill manifest",
+  "type": "object",
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+    "status": {"enum": ["planned", "active", "deprecated"]},
+    "execution_type": {"enum": ["non_generative", "hybrid", "embedding"]},
+    "input_schema_id": {"type": "string", "format": "uri", "minLength": 1},
+    "output_schema_id": {"type": "string", "format": "uri", "minLength": 1},
+    "proposed_tool_sequence": {"type": "array", "items": {"type": "string"}},
+    "bindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/binding"}
+    },
+    "note": {"type": "string"}
+  },
+  "required": ["id", "version", "status", "execution_type", "proposed_tool_sequence"],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {"properties": {"status": {"const": "active"}}, "required": ["status"]},
+      "then": {"required": ["bindings"]}
+    }
+  ],
+  "$defs": {
+    "path": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1}
+    },
+    "mapping_source": {
+      "oneOf": [
+        {"type": "object", "properties": {"literal": {}}, "required": ["literal"], "additionalProperties": false},
+        {
+          "type": "object",
+          "properties": {
+            "from_step": {"type": "string", "minLength": 1},
+            "path": {"$ref": "#/$defs/path"}
+          },
+          "required": ["from_step", "path"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "from_input": {"const": true},
+            "path": {"$ref": "#/$defs/path"}
+          },
+          "required": ["from_input", "path"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "binding": {
+      "type": "object",
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]*$"},
+        "tool_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$"},
+        "tool_version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "input_schema_id": {"type": "string", "format": "uri", "minLength": 1},
+        "output_schema_id": {"type": "string", "format": "uri", "minLength": 1},
+        "depends_on": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "predicate": {
+          "type": "object",
+          "properties": {
+            "from_step": {"type": "string", "minLength": 1},
+            "path": {"$ref": "#/$defs/path"},
+            "equals": {}
+          },
+          "required": ["from_step", "path", "equals"],
+          "additionalProperties": false
+        },
+        "input_mapping": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/mapping_source"}},
+        "output_mapping": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/path"}}
+      },
+      "required": ["id", "tool_id", "tool_version", "input_schema_id", "output_schema_id", "depends_on", "input_mapping", "output_mapping"],
+      "additionalProperties": false
+    }
+  }
+}

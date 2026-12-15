@@ -1,7 +1,22 @@
 {
   "id": "release.build_manifest",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
-  "entrypoint": null
+  "entrypoint": "tools.release.build_manifest:run",
+  "permissions": [
+    "release.prepare",
+    "filesystem.read",
+    "filesystem.write",
+    "evidence.read",
+    "evidence.write",
+    "approval.read"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "candidate_release_manifest",
+      "reversibility": "reversible"
+    }
+  ],
+  "recovery": "reversible"
 }

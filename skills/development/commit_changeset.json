@@ -1,0 +1,109 @@
+{
+  "id": "development.commit_changeset",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/git-commit-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/git-commit-output.v1.schema.json",
+  "proposed_tool_sequence": [
+    "git.commit"
+  ],
+  "bindings": [
+    {
+      "id": "commit_changeset",
+      "tool_id": "git.commit",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/git-commit-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/git-commit-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "workspace_root": {
+          "from_input": true,
+          "path": [
+            "workspace_root"
+          ]
+        },
+        "repository_path": {
+          "from_input": true,
+          "path": [
+            "repository_path"
+          ]
+        },
+        "expected_repository_id": {
+          "from_input": true,
+          "path": [
+            "expected_repository_id"
+          ]
+        },
+        "expected_branch": {
+          "from_input": true,
+          "path": [
+            "expected_branch"
+          ]
+        },
+        "allowed_paths": {
+          "from_input": true,
+          "path": [
+            "allowed_paths"
+          ]
+        },
+        "expected_staged_tree": {
+          "from_input": true,
+          "path": [
+            "expected_staged_tree"
+          ]
+        },
+        "backlog_id": {
+          "from_input": true,
+          "path": [
+            "backlog_id"
+          ]
+        },
+        "evidence_refs": {
+          "from_input": true,
+          "path": [
+            "evidence_refs"
+          ]
+        },
+        "author_name": {
+          "from_input": true,
+          "path": [
+            "author_name"
+          ]
+        },
+        "author_email": {
+          "from_input": true,
+          "path": [
+            "author_email"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "commit_sha": [
+          "commit_sha"
+        ],
+        "staged_tree": [
+          "staged_tree"
+        ],
+        "staged_paths": [
+          "staged_paths"
+        ],
+        "evidence_refs": [
+          "evidence_refs"
+        ]
+      }
+    }
+  ]
+}

@@ -11,5 +11,11 @@
     "intake.validate"
   ],
   "scope": "rig_wide",
-  "status": "planned"
+  "status": "active",
+  "active_skills": [
+    "intake.parse",
+    "intake.classify",
+    "intake.resolve_target",
+    "intake.validate"
+  ]
 }

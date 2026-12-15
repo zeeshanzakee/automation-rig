@@ -1,3 +1,1628 @@
 {
-  "items": []
+  "items": [
+    {
+      "id": "DEP-RIG-0001.1",
+      "title": "Registry validation baseline",
+      "backlog_ref": "RIG-0001.1",
+      "depends_on": []
+    },
+    {
+      "id": "DEP-RIG-0001.10",
+      "title": "Test evidence contract and freshness",
+      "backlog_ref": "RIG-0001.10",
+      "depends_on": [
+        "RIG-0007.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.11",
+      "title": "Scoped grant and denial contract",
+      "backlog_ref": "RIG-0001.11",
+      "depends_on": [
+        "RIG-0001.3"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.12",
+      "title": "Evaluate grant intersection and explicit denials",
+      "backlog_ref": "RIG-0001.12",
+      "depends_on": [
+        "RIG-0001.11"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.13",
+      "title": "Validate approval references and audit denials",
+      "backlog_ref": "RIG-0001.13",
+      "depends_on": [
+        "RIG-0001.12"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.14",
+      "title": "Canonical filesystem resource scope",
+      "backlog_ref": "RIG-0001.14",
+      "depends_on": [
+        "RIG-0001.13"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.15",
+      "title": "Git, executable and endpoint resource scope",
+      "backlog_ref": "RIG-0001.15",
+      "depends_on": [
+        "RIG-0001.14"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.16",
+      "title": "Trusted tool binding resolution and invocation boundary",
+      "backlog_ref": "RIG-0001.16",
+      "depends_on": [
+        "RIG-0001.5",
+        "RIG-0001.13",
+        "RIG-0001.15",
+        "RIG-0001.20"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.17",
+      "title": "Activate one verified deterministic tool",
+      "backlog_ref": "RIG-0001.17",
+      "depends_on": [
+        "RIG-0001.16"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.18",
+      "title": "Preserve virtual-environment executable path",
+      "backlog_ref": "RIG-0001.18",
+      "depends_on": [
+        "RIG-0001.6"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.19",
+      "title": "Versioned dependency environment selection",
+      "backlog_ref": "RIG-0001.19",
+      "depends_on": [
+        "RIG-0001.9"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.2",
+      "title": "Capability permission vocabulary decision proposal",
+      "backlog_ref": "RIG-0001.2",
+      "depends_on": [
+        "RIG-0001.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.20",
+      "title": "Controlled process execution boundary",
+      "backlog_ref": "RIG-0001.20",
+      "depends_on": [
+        "RIG-0001.15"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.21",
+      "title": "Review ai tool declarations (3 original manifests)",
+      "backlog_ref": "RIG-0001.21",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.22",
+      "title": "Review architecture tool declarations (7 original manifests)",
+      "backlog_ref": "RIG-0001.22",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.23",
+      "title": "Review code tool declarations (8 original manifests)",
+      "backlog_ref": "RIG-0001.23",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.24",
+      "title": "Review core tool declarations (8 original manifests)",
+      "backlog_ref": "RIG-0001.24",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.25",
+      "title": "Review delivery tool declarations (10 original manifests)",
+      "backlog_ref": "RIG-0001.25",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.26",
+      "title": "Review documentation tool declarations (1 original manifests)",
+      "backlog_ref": "RIG-0001.26",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.27",
+      "title": "Review evidence tool declarations (4 original manifests)",
+      "backlog_ref": "RIG-0001.27",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.28",
+      "title": "Review filesystem tool declarations (9 original manifests)",
+      "backlog_ref": "RIG-0001.28",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.29",
+      "title": "Review git tool declarations (10 original manifests)",
+      "backlog_ref": "RIG-0001.29",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.3",
+      "title": "Approved permission vocabulary and declaration schema",
+      "backlog_ref": "RIG-0001.3",
+      "depends_on": [
+        "RIG-0001.1",
+        "RIG-0001.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.30",
+      "title": "Review knowledge tool declarations (5 original manifests)",
+      "backlog_ref": "RIG-0001.30",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.31",
+      "title": "Review metrics tool declarations (8 original manifests)",
+      "backlog_ref": "RIG-0001.31",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.32",
+      "title": "Review process tool declarations (1 original manifests)",
+      "backlog_ref": "RIG-0001.32",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.33",
+      "title": "Review quality tool declarations (8 original manifests)",
+      "backlog_ref": "RIG-0001.33",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.34",
+      "title": "Review release tool declarations (10 original manifests)",
+      "backlog_ref": "RIG-0001.34",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.35",
+      "title": "Review request tool declarations (4 original manifests)",
+      "backlog_ref": "RIG-0001.35",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.36",
+      "title": "Review requirements tool declarations (6 original manifests)",
+      "backlog_ref": "RIG-0001.36",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.37",
+      "title": "Review schema tool declarations (4 original manifests)",
+      "backlog_ref": "RIG-0001.37",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.38",
+      "title": "Review testing tool declarations (8 original manifests)",
+      "backlog_ref": "RIG-0001.38",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.39",
+      "title": "Review vector tool declarations (10 original manifests)",
+      "backlog_ref": "RIG-0001.39",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.4",
+      "title": "Define capability and side-effect inventory contract",
+      "backlog_ref": "RIG-0001.4",
+      "depends_on": [
+        "RIG-0001.3"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.40",
+      "title": "Review workspace tool declarations (7 original manifests)",
+      "backlog_ref": "RIG-0001.40",
+      "depends_on": [
+        "RIG-0001.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.41",
+      "title": "Validated read-only runtime grant store for Adam and David",
+      "backlog_ref": "RIG-0001.41",
+      "depends_on": [
+        "RIG-0001.3",
+        "RIG-0001.11",
+        "RIG-0001.12",
+        "RIG-0001.13",
+        "RIG-0001.14"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.42",
+      "title": "Controlled and validated tool registration",
+      "backlog_ref": "RIG-0001.42",
+      "depends_on": [
+        "RIG-0001.3",
+        "RIG-0001.16",
+        "RIG-0005.20"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.43",
+      "title": "Govern runtime grant provisioning and lifecycle",
+      "backlog_ref": "RIG-0001.43",
+      "depends_on": [
+        "RIG-0001.41",
+        "RIG-0021.1",
+        "RIG-0021.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.44",
+      "title": "Resolve request.match_rules permission and resource mapping",
+      "backlog_ref": "RIG-0001.44",
+      "depends_on": [
+        "RIG-0001.3",
+        "RIG-0001.16",
+        "RIG-0001.35"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.45",
+      "title": "Protect trusted runtime state and grants from candidate mutation",
+      "backlog_ref": "RIG-0001.45",
+      "depends_on": []
+    },
+    {
+      "id": "DEP-RIG-0001.46",
+      "title": "Accept historical deployed bootstrap and native isolation",
+      "backlog_ref": "RIG-0001.46",
+      "depends_on": [
+        "RIG-0001.45",
+        "RIG-0001.41",
+        "RIG-0021.1",
+        "RIG-0021.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.5",
+      "title": "Bind initial pure schema-validation tool",
+      "backlog_ref": "RIG-0001.5",
+      "depends_on": [
+        "RIG-0001.4",
+        "RIG-0001.37"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.6",
+      "title": "Explicit Python interpreter resolution baseline",
+      "backlog_ref": "RIG-0001.6",
+      "depends_on": [
+        "RIG-0001.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.7",
+      "title": "Interpreter and dependency preflight",
+      "backlog_ref": "RIG-0001.7",
+      "depends_on": [
+        "RIG-0001.18",
+        "RIG-0001.20"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.8",
+      "title": "Git metadata and worktree preflight",
+      "backlog_ref": "RIG-0001.8",
+      "depends_on": [
+        "RIG-0001.7"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.9",
+      "title": "Local socket and service capability checks",
+      "backlog_ref": "RIG-0001.9",
+      "depends_on": [
+        "RIG-0001.8"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0002.1",
+      "title": "Chroma endpoint and mode health",
+      "backlog_ref": "RIG-0002.1",
+      "depends_on": [
+        "RIG-0001.7"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0002.2",
+      "title": "Collision-free dashboard port allocation",
+      "backlog_ref": "RIG-0002.2",
+      "depends_on": [
+        "RIG-0002.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0002.3",
+      "title": "Chroma collection access and namespace",
+      "backlog_ref": "RIG-0002.3",
+      "depends_on": [
+        "RIG-0002.2",
+        "RIG-0001.15"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0002.4",
+      "title": "Local embedding configuration",
+      "backlog_ref": "RIG-0002.4",
+      "depends_on": [
+        "RIG-0002.3"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0002.5",
+      "title": "Incremental index synchronisation",
+      "backlog_ref": "RIG-0002.5",
+      "depends_on": [
+        "RIG-0002.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0002.6",
+      "title": "Exact and structured knowledge retrieval before vectors",
+      "backlog_ref": "RIG-0002.6",
+      "depends_on": [
+        "RIG-0002.5"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0002.7",
+      "title": "Embedded ChromaDB deployment compatibility",
+      "backlog_ref": "RIG-0002.7",
+      "depends_on": [
+        "RIG-0002.1",
+        "RIG-0002.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0003.1",
+      "title": "Transactional state-event outbox",
+      "backlog_ref": "RIG-0003.1",
+      "depends_on": [
+        "RIG-0005.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0003.2",
+      "title": "Snapshot watermark and SSE replay",
+      "backlog_ref": "RIG-0003.2",
+      "depends_on": [
+        "RIG-0003.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0003.3",
+      "title": "Filesystem reconciliation and last-valid projection",
+      "backlog_ref": "RIG-0003.3",
+      "depends_on": [
+        "RIG-0004.4",
+        "RIG-0003.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0003.4",
+      "title": "Scoped dashboard projection and independent launch",
+      "backlog_ref": "RIG-0003.4",
+      "depends_on": [
+        "RIG-0003.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.1",
+      "title": "Requirements contract and transition validation",
+      "backlog_ref": "RIG-0004.1",
+      "depends_on": [
+        "RIG-0001.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.10",
+      "title": "Acceptance criteria and permitted scope consistency check",
+      "backlog_ref": "RIG-0004.10",
+      "depends_on": [
+        "RIG-0004.4",
+        "RIG-0004.7"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.11",
+      "title": "Register David read-only MS-0.1.1-SELF planning path",
+      "backlog_ref": "RIG-0004.11",
+      "depends_on": [
+        "RIG-0004.5",
+        "RIG-0004.8",
+        "RIG-0001.41"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.12",
+      "title": "Executive Communication Standard and four deterministic reporting modes",
+      "backlog_ref": "RIG-0004.12",
+      "depends_on": [
+        "RIG-0005.1",
+        "RIG-0005.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.13",
+      "title": "Grouped traceability metadata reconciliation",
+      "backlog_ref": "RIG-0004.13",
+      "depends_on": [
+        "RIG-0004.6"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.14",
+      "title": "Derive milestone closure and delivery status from canonical records",
+      "backlog_ref": "RIG-0004.14",
+      "depends_on": []
+    },
+    {
+      "id": "DEP-RIG-0004.15",
+      "title": "Enforce backlog provenance and architecture conformance assurance",
+      "backlog_ref": "RIG-0004.15",
+      "depends_on": [
+        "RIG-0007.13",
+        "RIG-0007.14",
+        "RIG-0005.23"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.16",
+      "title": "Consolidate repository artefacts and enforce lifecycle hygiene",
+      "backlog_ref": "RIG-0004.16",
+      "depends_on": [
+        "RIG-0004.14"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.17",
+      "title": "Critical chain scheduling",
+      "backlog_ref": "RIG-0004.17",
+      "depends_on": [
+        "RIG-0004.5",
+        "RIG-0004.18",
+        "RIG-0004.19"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.2",
+      "title": "Atomic requirements change and history",
+      "backlog_ref": "RIG-0004.2",
+      "depends_on": [
+        "RIG-0004.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.26",
+      "title": "Schedule variance analysis",
+      "backlog_ref": "RIG-0004.26",
+      "depends_on": [
+        "RIG-0004.20",
+        "RIG-0004.22"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.3",
+      "title": "Backlog contract and hierarchical identity",
+      "backlog_ref": "RIG-0004.3",
+      "depends_on": [
+        "RIG-0004.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.4",
+      "title": "Atomic backlog mutations and lifecycle",
+      "backlog_ref": "RIG-0004.4",
+      "depends_on": [
+        "RIG-0004.3"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.5",
+      "title": "Deterministic Definition of Ready and next-item selection",
+      "backlog_ref": "RIG-0004.5",
+      "depends_on": [
+        "RIG-0004.4",
+        "RIG-0004.7"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.6",
+      "title": "Traceability and gap projection",
+      "backlog_ref": "RIG-0004.6",
+      "depends_on": [
+        "RIG-0004.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.7",
+      "title": "Planning baseline validation and DoR evaluator",
+      "backlog_ref": "RIG-0004.7",
+      "depends_on": [
+        "RIG-0004.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.8",
+      "title": "Register David read-only next-item selection",
+      "backlog_ref": "RIG-0004.8",
+      "depends_on": [
+        "RIG-0004.5",
+        "RIG-0005.14",
+        "RIG-0001.25",
+        "RIG-0001.17"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.9",
+      "title": "Milestone completion acceptance lifecycle",
+      "backlog_ref": "RIG-0004.9",
+      "depends_on": [
+        "RIG-0004.4",
+        "RIG-0020.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.1",
+      "title": "Persistent execution state and idempotency",
+      "backlog_ref": "RIG-0005.1",
+      "depends_on": [
+        "RIG-0001.17"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.10",
+      "title": "Register minimal Adam intake skills",
+      "backlog_ref": "RIG-0005.10",
+      "depends_on": [
+        "RIG-0005.9",
+        "RIG-0001.17",
+        "RIG-0005.14",
+        "RIG-0005.15",
+        "RIG-0005.16",
+        "RIG-0005.17",
+        "RIG-0005.18",
+        "RIG-0005.19",
+        "RIG-0001.41",
+        "RIG-0005.20"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.11",
+      "title": "Adam entrypoint for self-development planning",
+      "backlog_ref": "RIG-0005.11",
+      "depends_on": [
+        "RIG-0005.10",
+        "RIG-0004.5",
+        "RIG-0004.8"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.12",
+      "title": "Minimum project provisioning and request flow",
+      "backlog_ref": "RIG-0005.12",
+      "depends_on": [
+        "RIG-0005.11",
+        "RIG-0005.3",
+        "RIG-0002.2",
+        "RIG-0003.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.13",
+      "title": "Operational controls and recovery interface",
+      "backlog_ref": "RIG-0005.13",
+      "depends_on": [
+        "RIG-0020.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.14",
+      "title": "Minimum executable agent and skill contract",
+      "backlog_ref": "RIG-0005.14",
+      "depends_on": [
+        "RIG-0001.16",
+        "RIG-0005.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.15",
+      "title": "Bind request.parse \u2014 Parse structured request",
+      "backlog_ref": "RIG-0005.15",
+      "depends_on": [
+        "RIG-0005.8",
+        "RIG-0005.9",
+        "RIG-0005.14",
+        "RIG-0001.35",
+        "RIG-0001.17"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.16",
+      "title": "Bind request.classify \u2014 Classify structured request",
+      "backlog_ref": "RIG-0005.16",
+      "depends_on": [
+        "RIG-0005.8",
+        "RIG-0005.9",
+        "RIG-0005.14",
+        "RIG-0001.35",
+        "RIG-0001.17"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.17",
+      "title": "Bind request.check_completeness \u2014 Validate request completeness",
+      "backlog_ref": "RIG-0005.17",
+      "depends_on": [
+        "RIG-0005.8",
+        "RIG-0005.9",
+        "RIG-0005.14",
+        "RIG-0001.35",
+        "RIG-0001.17"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.18",
+      "title": "Bind workspace.discover \u2014 Discover authorised workspace targets",
+      "backlog_ref": "RIG-0005.18",
+      "depends_on": [
+        "RIG-0005.8",
+        "RIG-0005.9",
+        "RIG-0005.14",
+        "RIG-0001.40",
+        "RIG-0001.17"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.19",
+      "title": "Bind workspace.resolve \u2014 Resolve authorised workspace target",
+      "backlog_ref": "RIG-0005.19",
+      "depends_on": [
+        "RIG-0005.8",
+        "RIG-0005.9",
+        "RIG-0005.14",
+        "RIG-0001.40",
+        "RIG-0001.17"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.2",
+      "title": "Versioned workflow step contracts and dispatch",
+      "backlog_ref": "RIG-0005.2",
+      "depends_on": [
+        "RIG-0001.17",
+        "RIG-0005.1",
+        "RIG-0004.5"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.20",
+      "title": "Deterministic execution of registered skill bindings",
+      "backlog_ref": "RIG-0005.20",
+      "depends_on": [
+        "RIG-0001.16",
+        "RIG-0005.14",
+        "RIG-0001.41"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.21",
+      "title": "Add bounded conditional skill execution and recovery",
+      "backlog_ref": "RIG-0005.21",
+      "depends_on": [
+        "RIG-0005.20",
+        "RIG-0005.3"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.22",
+      "title": "Implement bounded semantic request matching",
+      "backlog_ref": "RIG-0005.22",
+      "depends_on": [
+        "RIG-0001.44",
+        "RIG-0008.1",
+        "RIG-0008.3",
+        "RIG-0005.14",
+        "RIG-0008.12"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.23",
+      "title": "Propagate engineering outcomes through workflow gates",
+      "backlog_ref": "RIG-0005.23",
+      "depends_on": []
+    },
+    {
+      "id": "DEP-RIG-0005.3",
+      "title": "Workflow checkpoint and bounded recovery",
+      "backlog_ref": "RIG-0005.3",
+      "depends_on": [
+        "RIG-0005.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.4",
+      "title": "Agent and skill runtime registration",
+      "backlog_ref": "RIG-0005.4",
+      "depends_on": [
+        "RIG-0020.3"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.5",
+      "title": "Controlled concurrent task dispatch",
+      "backlog_ref": "RIG-0005.5",
+      "depends_on": [
+        "RIG-0005.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.6",
+      "title": "Deterministic architecture and development templates",
+      "backlog_ref": "RIG-0005.6",
+      "depends_on": [
+        "RIG-0005.5"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.7",
+      "title": "Remaining skill and tool capability batches",
+      "backlog_ref": "RIG-0005.7",
+      "depends_on": [
+        "RIG-0005.6"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.8",
+      "title": "Structured Adam request contract",
+      "backlog_ref": "RIG-0005.8",
+      "depends_on": [
+        "RIG-0005.3"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.9",
+      "title": "Adam target resolution and read-only routing",
+      "backlog_ref": "RIG-0005.9",
+      "depends_on": [
+        "RIG-0005.8"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0006.1",
+      "title": "Git worktree creation and safe reuse",
+      "backlog_ref": "RIG-0006.1",
+      "depends_on": [
+        "RIG-0014.1",
+        "RIG-0001.19",
+        "RIG-0001.20"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0006.2",
+      "title": "Controlled Git worktree cleanup",
+      "backlog_ref": "RIG-0006.2",
+      "depends_on": [
+        "RIG-0006.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0006.3",
+      "title": "Register scoped git.worktree binding",
+      "backlog_ref": "RIG-0006.3",
+      "depends_on": [
+        "RIG-0006.1",
+        "RIG-0005.14",
+        "RIG-0001.29",
+        "RIG-0001.17"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0007.1",
+      "title": "Source-content fingerprint",
+      "backlog_ref": "RIG-0007.1",
+      "depends_on": []
+    },
+    {
+      "id": "DEP-RIG-0007.11",
+      "title": "Register minimum Noah path \u2014 testing.run",
+      "backlog_ref": "RIG-0007.11",
+      "depends_on": [
+        "RIG-0007.2",
+        "RIG-0005.14",
+        "RIG-0001.38",
+        "RIG-0001.17"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0007.12",
+      "title": "Register minimum Solomon path \u2014 quality.evaluate_rules",
+      "backlog_ref": "RIG-0007.12",
+      "depends_on": [
+        "RIG-0007.4",
+        "RIG-0005.14",
+        "RIG-0001.33",
+        "RIG-0001.17"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0007.13",
+      "title": "Reject unsuccessful or unauthenticated verification evidence",
+      "backlog_ref": "RIG-0007.13",
+      "depends_on": []
+    },
+    {
+      "id": "DEP-RIG-0007.14",
+      "title": "Bind independent quality results to actual trusted evidence",
+      "backlog_ref": "RIG-0007.14",
+      "depends_on": [
+        "RIG-0007.13"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0007.15",
+      "title": "Secure shared regression baseline identity and reuse",
+      "backlog_ref": "RIG-0007.15",
+      "depends_on": [
+        "RIG-0007.13"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0007.2",
+      "title": "Capture actual test execution evidence",
+      "backlog_ref": "RIG-0007.2",
+      "depends_on": [
+        "RIG-0001.10"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0007.3",
+      "title": "Classify unit and integration tests",
+      "backlog_ref": "RIG-0007.3",
+      "depends_on": [
+        "RIG-0007.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0007.4",
+      "title": "Independent quality gate evaluation",
+      "backlog_ref": "RIG-0007.4",
+      "depends_on": [
+        "RIG-0007.3",
+        "RIG-0013.1",
+        "RIG-0001.17"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0007.5",
+      "title": "Expanded static and security quality checks",
+      "backlog_ref": "RIG-0007.5",
+      "depends_on": [
+        "RIG-0007.4",
+        "RIG-0005.7"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0007.6",
+      "title": "Dependency-aware evidence invalidation",
+      "backlog_ref": "RIG-0007.6",
+      "depends_on": [
+        "RIG-0001.10",
+        "RIG-0007.1",
+        "RIG-0007.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0007.7",
+      "title": "Deterministic bulk evidence refresh",
+      "backlog_ref": "RIG-0007.7",
+      "depends_on": [
+        "RIG-0007.2",
+        "RIG-0007.3",
+        "RIG-0007.6"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0007.8",
+      "title": "Contract-aware regression selection and evidence reuse",
+      "backlog_ref": "RIG-0007.8",
+      "depends_on": [
+        "RIG-0007.2",
+        "RIG-0007.3",
+        "RIG-0007.6",
+        "RIG-0007.7"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0007.9",
+      "title": "Remove deprecated test client transport warning",
+      "backlog_ref": "RIG-0007.9",
+      "depends_on": [
+        "RIG-0007.3"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.1",
+      "title": "Provider-independent AI gateway contract",
+      "backlog_ref": "RIG-0008.1",
+      "depends_on": [
+        "RIG-0001.17",
+        "RIG-0001.19",
+        "RIG-0005.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.10",
+      "title": "Restore hard cumulative token enforcement for CLI providers",
+      "backlog_ref": "RIG-0008.10",
+      "depends_on": [
+        "RIG-0008.1",
+        "RIG-0008.3",
+        "RIG-0008.9",
+        "RIG-0008.12"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.11",
+      "title": "Optional API transport uses central invocation accounting",
+      "backlog_ref": "RIG-0008.11",
+      "depends_on": [
+        "RIG-0008.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.2",
+      "title": "Central invocation usage recording",
+      "backlog_ref": "RIG-0008.2",
+      "depends_on": [
+        "RIG-0008.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.3",
+      "title": "Offline subscription provider foundation",
+      "backlog_ref": "RIG-0008.3",
+      "depends_on": [
+        "RIG-0008.2",
+        "RIG-0006.2",
+        "RIG-0001.20"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.4",
+      "title": "Claude adapter capability and integration",
+      "backlog_ref": "RIG-0008.4",
+      "depends_on": [
+        "RIG-0008.3",
+        "RIG-0008.12"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.5",
+      "title": "Copilot adapter capability and integration",
+      "backlog_ref": "RIG-0008.5",
+      "depends_on": [
+        "RIG-0008.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.6",
+      "title": "Central token and cost aggregation",
+      "backlog_ref": "RIG-0008.6",
+      "depends_on": [
+        "RIG-0008.2",
+        "RIG-0003.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.7",
+      "title": "Capability-based model routing and budgets",
+      "backlog_ref": "RIG-0008.7",
+      "depends_on": [
+        "RIG-0008.5",
+        "RIG-0008.6"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.8",
+      "title": "Initial provider-independent structured AI tools",
+      "backlog_ref": "RIG-0008.8",
+      "depends_on": [
+        "RIG-0008.2",
+        "RIG-0008.3",
+        "RIG-0008.12"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.9",
+      "title": "Implement registered Idris path with mocked provider",
+      "backlog_ref": "RIG-0008.9",
+      "depends_on": [
+        "RIG-0008.3",
+        "RIG-0005.14",
+        "RIG-0001.21",
+        "RIG-0001.17"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0009.1",
+      "title": "Central overview, execution and usage views",
+      "backlog_ref": "RIG-0009.1",
+      "depends_on": [
+        "RIG-0003.4",
+        "RIG-0008.6"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0009.2",
+      "title": "Central knowledge, vector and system-health views",
+      "backlog_ref": "RIG-0009.2",
+      "depends_on": [
+        "RIG-0009.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0009.3",
+      "title": "Workspace requirements, backlog and roadmap views",
+      "backlog_ref": "RIG-0009.3",
+      "depends_on": [
+        "RIG-0003.4",
+        "RIG-0004.6"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0009.4",
+      "title": "Workspace architecture, tests, quality and release views",
+      "backlog_ref": "RIG-0009.4",
+      "depends_on": [
+        "RIG-0009.3"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0009.5",
+      "title": "Deterministic KPI definitions and aggregation",
+      "backlog_ref": "RIG-0009.5",
+      "depends_on": [
+        "RIG-0009.2",
+        "RIG-0009.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0009.6",
+      "title": "Dashboard template upgrades and browser regression",
+      "backlog_ref": "RIG-0009.6",
+      "depends_on": [
+        "RIG-0009.5"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0010.1",
+      "title": "Weekly scheduling and catch-up",
+      "backlog_ref": "RIG-0010.1",
+      "depends_on": [
+        "RIG-0005.1",
+        "RIG-0002.6"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0010.2",
+      "title": "Knowledge review and deduplicated recommendations",
+      "backlog_ref": "RIG-0010.2",
+      "depends_on": [
+        "RIG-0010.1",
+        "RIG-0009.6",
+        "RIG-0022.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0011.1",
+      "title": "Candidate promotion readiness and rollback plan",
+      "backlog_ref": "RIG-0011.1",
+      "depends_on": [
+        "RIG-0017.2",
+        "RIG-0021.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0011.2",
+      "title": "Versioned release packaging and reversible migration",
+      "backlog_ref": "RIG-0011.2",
+      "depends_on": [
+        "RIG-0011.1",
+        "RIG-0007.5"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0011.3",
+      "title": "Register minimum Moshe path \u2014 release.build_manifest",
+      "backlog_ref": "RIG-0011.3",
+      "depends_on": [
+        "RIG-0011.1",
+        "RIG-0005.14",
+        "RIG-0001.34",
+        "RIG-0001.17"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0012.1",
+      "title": "Defect work-item contract and register",
+      "backlog_ref": "RIG-0012.1",
+      "depends_on": [
+        "RIG-0004.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0012.2",
+      "title": "Defect resolution and reopen",
+      "backlog_ref": "RIG-0012.2",
+      "depends_on": [
+        "RIG-0012.1",
+        "RIG-0007.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0013.1",
+      "title": "Defect disposition and risk acceptance",
+      "backlog_ref": "RIG-0013.1",
+      "depends_on": [
+        "RIG-0012.1",
+        "RIG-0021.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0014.1",
+      "title": "David branch allocation and baseline plan",
+      "backlog_ref": "RIG-0014.1",
+      "depends_on": [
+        "RIG-0004.5",
+        "RIG-0001.15"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0016.1",
+      "title": "Scoped staging and changeset inventory",
+      "backlog_ref": "RIG-0016.1",
+      "depends_on": [
+        "RIG-0006.2",
+        "RIG-0007.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0016.2",
+      "title": "Traceable commit preparation",
+      "backlog_ref": "RIG-0016.2",
+      "depends_on": [
+        "RIG-0016.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0016.3",
+      "title": "Register scoped git.commit binding",
+      "backlog_ref": "RIG-0016.3",
+      "depends_on": [
+        "RIG-0016.2",
+        "RIG-0005.14",
+        "RIG-0001.29",
+        "RIG-0001.17"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0017.1",
+      "title": "Merge conflict detection and safe abort",
+      "backlog_ref": "RIG-0017.1",
+      "depends_on": [
+        "RIG-0016.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0017.2",
+      "title": "Authorised candidate integration",
+      "backlog_ref": "RIG-0017.2",
+      "depends_on": [
+        "RIG-0017.1",
+        "RIG-0007.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0017.3",
+      "title": "Register minimum Idris path \u2014 git.merge",
+      "backlog_ref": "RIG-0017.3",
+      "depends_on": [
+        "RIG-0017.2",
+        "RIG-0005.14",
+        "RIG-0001.29",
+        "RIG-0001.17"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0017.4",
+      "title": "Enforce trusted pre-merge and post-integration assurance",
+      "backlog_ref": "RIG-0017.4",
+      "depends_on": [
+        "RIG-0007.14",
+        "RIG-0001.45"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0020.1",
+      "title": "Read-only self-development plan CLI",
+      "backlog_ref": "RIG-0020.1",
+      "depends_on": [
+        "RIG-0005.3",
+        "RIG-0014.1",
+        "RIG-0005.11"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0020.2",
+      "title": "Bounded self-development execution",
+      "backlog_ref": "RIG-0020.2",
+      "depends_on": [
+        "RIG-0020.1",
+        "RIG-0008.3",
+        "RIG-0017.2",
+        "RIG-0012.2",
+        "RIG-0020.4",
+        "RIG-0011.1",
+        "RIG-0004.8",
+        "RIG-0008.9",
+        "RIG-0007.11",
+        "RIG-0007.12",
+        "RIG-0011.3",
+        "RIG-0017.3",
+        "RIG-0006.3",
+        "RIG-0016.3"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0020.3",
+      "title": "Real self-development showcase run",
+      "backlog_ref": "RIG-0020.3",
+      "depends_on": [
+        "RIG-0020.2",
+        "RIG-0005.12",
+        "RIG-0001.47",
+        "RIG-0008.12",
+        "RIG-0008.13"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0020.4",
+      "title": "Execution resume and cancel commands",
+      "backlog_ref": "RIG-0020.4",
+      "depends_on": [
+        "RIG-0005.3",
+        "RIG-0005.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0021.1",
+      "title": "Human approval contract and transition store",
+      "backlog_ref": "RIG-0021.1",
+      "depends_on": [
+        "RIG-0001.13",
+        "RIG-0005.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0021.2",
+      "title": "Pause and resume approval-dependent step",
+      "backlog_ref": "RIG-0021.2",
+      "depends_on": [
+        "RIG-0021.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0022.1",
+      "title": "Defect and Git dashboard views",
+      "backlog_ref": "RIG-0022.1",
+      "depends_on": [
+        "RIG-0009.4",
+        "RIG-0017.2",
+        "RIG-0013.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0023.1",
+      "title": "Improvement effectiveness and defect recurrence",
+      "backlog_ref": "RIG-0023.1",
+      "depends_on": [
+        "RIG-0010.2",
+        "RIG-0008.7"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0024",
+      "title": "Engineering excellence and enterprise evolution",
+      "backlog_ref": "RIG-0024",
+      "depends_on": [
+        "RIG-0004.6",
+        "RIG-0007.5",
+        "RIG-0008.7",
+        "RIG-0009.5",
+        "RIG-0023.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0024.1",
+      "title": "Define deterministic excellence classification and scorecard contract",
+      "backlog_ref": "RIG-0024.1",
+      "depends_on": [
+        "RIG-0004.6",
+        "RIG-0009.5"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0024.10",
+      "title": "Coordinate cross-project work and reference-based context",
+      "backlog_ref": "RIG-0024.10",
+      "depends_on": [
+        "RIG-0024.7",
+        "RIG-0024.8",
+        "RIG-0024.9",
+        "RIG-0004.6"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0024.11",
+      "title": "Add Coordination Intelligence and deterministic inefficiency analysis",
+      "backlog_ref": "RIG-0024.11",
+      "depends_on": [
+        "RIG-0024.7",
+        "RIG-0024.8",
+        "RIG-0024.9",
+        "RIG-0003.1",
+        "RIG-0009.1",
+        "RIG-0009.5"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0024.2",
+      "title": "Add engineering excellence scorecard to delivery intelligence",
+      "backlog_ref": "RIG-0024.2",
+      "depends_on": [
+        "RIG-0024.1",
+        "RIG-0009.1",
+        "RIG-0009.4",
+        "RIG-0009.5"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0024.3",
+      "title": "Add verified execution optimization and workflow analysis",
+      "backlog_ref": "RIG-0024.3",
+      "depends_on": [
+        "RIG-0005.1",
+        "RIG-0005.2",
+        "RIG-0005.3",
+        "RIG-0005.5",
+        "RIG-0007.6",
+        "RIG-0007.8"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0024.4",
+      "title": "Harden enterprise execution identity, isolation and supply chain",
+      "backlog_ref": "RIG-0024.4",
+      "depends_on": [
+        "RIG-0001.13",
+        "RIG-0001.14",
+        "RIG-0001.15",
+        "RIG-0001.20",
+        "RIG-0001.43",
+        "RIG-0021.1",
+        "RIG-0007.5"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0024.5",
+      "title": "Add governed interoperability and extension lifecycle",
+      "backlog_ref": "RIG-0024.5",
+      "depends_on": [
+        "RIG-0001.1",
+        "RIG-0001.16",
+        "RIG-0005.4",
+        "RIG-0008.1",
+        "RIG-0008.4",
+        "RIG-0008.5"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0024.6",
+      "title": "Establish repeatable engineering benchmark and drift programme",
+      "backlog_ref": "RIG-0024.6",
+      "depends_on": [
+        "RIG-0007.5",
+        "RIG-0008.6",
+        "RIG-0008.7",
+        "RIG-0009.5",
+        "RIG-0010.2",
+        "RIG-0023.1",
+        "RIG-0024.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0024.7",
+      "title": "Define deterministic coordination contracts and event handovers",
+      "backlog_ref": "RIG-0024.7",
+      "depends_on": [
+        "RIG-0005.2",
+        "RIG-0005.4",
+        "RIG-0005.20",
+        "RIG-0003.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0024.8",
+      "title": "Add scoped ownership, capability discovery and deterministic fairness",
+      "backlog_ref": "RIG-0024.8",
+      "depends_on": [
+        "RIG-0024.7",
+        "RIG-0005.5",
+        "RIG-0001.41",
+        "RIG-0001.43",
+        "RIG-0006.1",
+        "RIG-0017.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0024.9",
+      "title": "Implement idempotent handovers, replay and side-effect reconciliation",
+      "backlog_ref": "RIG-0024.9",
+      "depends_on": [
+        "RIG-0024.7",
+        "RIG-0003.1",
+        "RIG-0005.1",
+        "RIG-0005.3",
+        "RIG-0005.20"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.12",
+      "title": "Accept one real governed subscription provider invocation",
+      "backlog_ref": "RIG-0008.12",
+      "depends_on": [
+        "RIG-0008.3",
+        "RIG-0001.47",
+        "RIG-0008.13"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0001.47",
+      "title": "Accept current operational host and finite permissions",
+      "backlog_ref": "RIG-0001.47",
+      "depends_on": [
+        "RIG-0001.46"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.13",
+      "title": "Accept scoped operational Idris binding readiness",
+      "backlog_ref": "RIG-0008.13",
+      "depends_on": [
+        "RIG-0008.9",
+        "RIG-0001.47"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.43",
+      "title": "Recognise independently accepted refined story scope",
+      "backlog_ref": "RIG-0004.43",
+      "depends_on": [
+        "RIG-0004.2",
+        "RIG-0004.4",
+        "RIG-0007.12"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.44",
+      "title": "Governed story refinement and dependency reconciliation",
+      "backlog_ref": "RIG-0004.44",
+      "depends_on": [
+        "RIG-0004.35",
+        "RIG-0004.43"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0011.21",
+      "title": "Execute release-candidate assurance and manifest after engineering closure",
+      "backlog_ref": "RIG-0011.21",
+      "depends_on": [
+        "RIG-0020.2",
+        "RIG-0020.3",
+        "RIG-0011.3"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.14",
+      "title": "Normalize native Codex cached and reasoning usage components",
+      "backlog_ref": "RIG-0008.14",
+      "depends_on": [
+        "RIG-0008.3",
+        "RIG-0008.12"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0020.5",
+      "title": "Governed continuous autonomous self-development",
+      "backlog_ref": "RIG-0020.5",
+      "depends_on": [
+        "RIG-0020.2",
+        "RIG-0020.4",
+        "RIG-0004.43",
+        "RIG-0001.43",
+        "RIG-0004.44",
+        "RIG-0005.13",
+        "RIG-0005.21"
+      ]
+    }
+  ]
 }

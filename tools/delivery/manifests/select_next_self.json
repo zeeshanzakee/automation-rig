@@ -1,0 +1,13 @@
+{
+  "id": "delivery.select_next_self",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.delivery.select_next_self:run",
+  "permissions": [
+    "backlog.read",
+    "delivery.plan"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

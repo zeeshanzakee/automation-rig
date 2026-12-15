@@ -8,8 +8,11 @@
     "release.package",
     "release.promote",
     "release.verify",
-    "release.rollback"
+    "release.rollback",
+    "release.prepare_candidate_manifest",
+    "release.prepare_integrated_manifest"
   ],
   "scope": "assigned_workspace",
-  "status": "planned"
+  "status": "active",
+  "active_skills": ["release.prepare_integrated_manifest"]
 }

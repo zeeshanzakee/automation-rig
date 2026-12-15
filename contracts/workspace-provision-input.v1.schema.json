@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/workspace-provision-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "request": {
+      "$ref": "https://automation-rig.local/contracts/request.v1.schema.json#/$defs/request"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "initial_requirements": {
+      "type": "object"
+    },
+    "initial_backlog": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "request",
+    "name",
+    "initial_requirements",
+    "initial_backlog"
+  ],
+  "additionalProperties": false
+}

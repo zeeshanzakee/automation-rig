@@ -1,8 +1,14 @@
 {
+  "active_skills": [
+    "development.implement",
+    "development.prepare_changeset",
+    "development.commit_changeset",
+    "development.integrate_candidate"
+  ],
   "id": "development",
   "name": "Idris",
-  "version": "1.0.0",
   "purpose": "development ownership",
+  "scope": "assigned_workspace",
   "skills": [
     "development.analyse",
     "development.scaffold",
@@ -10,8 +16,10 @@
     "development.fix",
     "development.refactor",
     "development.manage_dependencies",
-    "development.prepare_changeset"
+    "development.prepare_changeset",
+    "development.integrate_candidate",
+    "development.commit_changeset"
   ],
-  "scope": "assigned_workspace",
-  "status": "planned"
+  "status": "active",
+  "version": "1.0.0"
 }

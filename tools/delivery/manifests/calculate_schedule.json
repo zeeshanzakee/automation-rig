@@ -3,5 +3,11 @@
   "version": "1.0.0",
   "status": "planned",
   "execution_type": "deterministic",
-  "entrypoint": null
+  "entrypoint": null,
+  "permissions": [
+    "backlog.read",
+    "delivery.plan"
+  ],
+  "side_effects": [],
+  "recovery": "none"
 }

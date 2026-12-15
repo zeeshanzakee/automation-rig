@@ -1,7 +1,10 @@
 {
   "id": "request.check_completeness",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
-  "entrypoint": null
+  "entrypoint": "tools.request.check_completeness:run",
+  "permissions": ["filesystem.read"],
+  "side_effects": [],
+  "recovery": "none"
 }

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/workspace-provision-output.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "status": {
+      "enum": [
+        "provisioned",
+        "denied",
+        "rejected",
+        "blocked",
+        "failed"
+      ]
+    },
+    "workspace": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "reason_code": {
+      "type": "string"
+    },
+    "handoff": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "status",
+    "workspace",
+    "reason_code",
+    "handoff"
+  ],
+  "additionalProperties": false
+}

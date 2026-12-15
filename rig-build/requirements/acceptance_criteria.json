@@ -1,3 +1,2258 @@
 {
-  "items": []
+  "items": [
+    {
+      "id": "AC-RIG-0001.1",
+      "title": "Registry validation baseline",
+      "requirement_ref": "REQ-008",
+      "backlog_ref": "RIG-0001.1",
+      "criteria": [
+        "invalid shell classification => error path execution_type",
+        "missing skill tool => error",
+        "current full catalogue => no errors"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.10",
+      "title": "Test evidence contract and freshness",
+      "requirement_ref": "REQ-017",
+      "backlog_ref": "RIG-0001.10",
+      "criteria": [
+        "identical current fingerprint and passing result => eligible",
+        "changed test => stale",
+        "before != after => invalid",
+        "2 blocked => not passed",
+        "missing actor => invalid",
+        "inconsistent test counts => invalid",
+        "failed test result => preserved as failed"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.11",
+      "title": "Scoped grant and denial contract",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0001.11",
+      "criteria": [
+        "unknown permission => invalid",
+        "missing workspace => invalid",
+        "empty scope => invalid",
+        "valid scoped git.merge => valid",
+        "unknown fields => invalid"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.12",
+      "title": "Evaluate grant intersection and explicit denials",
+      "requirement_ref": "REQ-010",
+      "backlog_ref": "RIG-0001.12",
+      "criteria": [
+        "missing layer => denied",
+        "all three matching grants => allowed",
+        "matching deny => denied",
+        "inactive tool => denied",
+        "expired grant => denied"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.13",
+      "title": "Validate approval references and audit denials",
+      "requirement_ref": "REQ-010",
+      "backlog_ref": "RIG-0001.13",
+      "criteria": [
+        "wrong branch approval => denied",
+        "expired approval => denied",
+        "self-issued => denied",
+        "valid matching approval => allowed",
+        "secret in input => absent from decision"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.14",
+      "title": "Canonical filesystem resource scope",
+      "requirement_ref": "REQ-011",
+      "backlog_ref": "RIG-0001.14",
+      "criteria": [
+        "root/src/a.py => allowed with grant",
+        "../outside => denied",
+        "symlink outside => denied",
+        "nonexistent child under escaping symlink => denied",
+        "constitution edit without explicit approval => denied"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.15",
+      "title": "Git, executable and endpoint resource scope",
+      "requirement_ref": "REQ-011",
+      "backlog_ref": "RIG-0001.15",
+      "criteria": [
+        "candidate branch => permitted",
+        "main => denied",
+        "unrelated repo => denied",
+        "unlisted executable => denied",
+        "unlisted port => denied"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.16",
+      "title": "Trusted tool binding resolution and invocation boundary",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.16",
+      "criteria": [
+        "planned tool => no call",
+        "denied permission => no call",
+        "invalid input => no call",
+        "invalid output => failed",
+        "valid pure binding => success"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.17",
+      "title": "Activate one verified deterministic tool",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.17",
+      "criteria": [
+        "registered active schema.validate with matching grants => success",
+        "all other unverified tools => planned",
+        "denied invocation => no execution"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.18",
+      "title": "Preserve virtual-environment executable path",
+      "requirement_ref": "REQ-013",
+      "backlog_ref": "RIG-0001.18",
+      "criteria": [
+        "venv symlink => invocation path inside venv",
+        "explicit relative symlink => absolute lexical path",
+        "missing => error",
+        "actual venv invocation => correct sys.prefix"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.19",
+      "title": "Versioned dependency environment selection",
+      "requirement_ref": "REQ-015",
+      "backlog_ref": "RIG-0001.19",
+      "criteria": [
+        "matching dependency fingerprint and Python version => reusable",
+        "changed dependency fingerprint or Python version => separate environment required",
+        "missing compatible environment or interpreter => blocked",
+        "runtime and experimental environments use distinct canonical paths",
+        "environment and selected interpreter remain within the workspace scope",
+        "selection does not create or modify environments"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.20",
+      "title": "Controlled process execution boundary",
+      "requirement_ref": "REQ-063",
+      "backlog_ref": "RIG-0001.20",
+      "criteria": [
+        "shell string => rejected",
+        "outside cwd => denied",
+        "timeout => terminated",
+        "output limit => truncated flagged",
+        "allowed fixed command => result"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.21",
+      "title": "Review ai tool declarations (3 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.21",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.22",
+      "title": "Review architecture tool declarations (7 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.22",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.23",
+      "title": "Review code tool declarations (8 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.23",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.24",
+      "title": "Review core tool declarations (8 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.24",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.25",
+      "title": "Review delivery tool declarations (10 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.25",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.26",
+      "title": "Review documentation tool declarations (1 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.26",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.27",
+      "title": "Review evidence tool declarations (4 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.27",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.28",
+      "title": "Review filesystem tool declarations (9 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.28",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.29",
+      "title": "Review git tool declarations (10 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.29",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.3",
+      "title": "Approved permission vocabulary and declaration schema",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0001.3",
+      "criteria": [
+        "permissions omitted; status planned => accepted",
+        "permissions=[]; status active; valid binding => accepted declaration; activation still separately controlled",
+        "permissions=[\"filesystem.read\",\"git.merge\"] => accepted",
+        "permissions=[\"filesystem.*\"] => rejected at permissions item",
+        "permissions=[\"FILESYSTEM.READ\"] => rejected",
+        "permissions=[\"unknown.permission\"] => rejected",
+        "permissions=[\"filesystem.read\",\"filesystem.read\"] => rejected duplicate",
+        "permissions=\"filesystem.read\" => rejected wrong type",
+        "permissions=[null] => rejected item type",
+        "permissions omitted; status active => rejected required field",
+        "unexpected_property present => rejected unknown property",
+        "execution_type=\"shell\" => rejected with execution_type path",
+        "canonical vocabulary missing or invalid => fail closed; clear error",
+        "valid current catalogue => zero newly activated tools"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.30",
+      "title": "Review knowledge tool declarations (5 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.30",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.31",
+      "title": "Review metrics tool declarations (8 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.31",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.32",
+      "title": "Review process tool declarations (1 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.32",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.33",
+      "title": "Review quality tool declarations (8 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.33",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.34",
+      "title": "Review release tool declarations (10 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.34",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.35",
+      "title": "Review request tool declarations (4 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.35",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.36",
+      "title": "Review requirements tool declarations (6 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.36",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.37",
+      "title": "Review schema tool declarations (4 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.37",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.38",
+      "title": "Review testing tool declarations (8 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.38",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.39",
+      "title": "Review vector tool declarations (10 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.39",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.4",
+      "title": "Define capability and side-effect inventory contract",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.4",
+      "criteria": [
+        "planned manifest without effect declaration => valid for transition",
+        "active manifest missing side_effects or recovery => invalid",
+        "malformed effect resource or unknown recovery => invalid",
+        "explicit pure effects=[] and recovery=none => valid declaration only",
+        "all original manifests => remain inactive"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.40",
+      "title": "Review workspace tool declarations (7 original manifests)",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.40",
+      "criteria": [
+        "All listed live tool IDs => match expected catalogue or record drift without overwriting",
+        "Each mapped permission => exact approved vocabulary member",
+        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Existing planned tool => remains planned",
+        "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.41",
+      "title": "Validated read-only runtime grant store for Adam and David",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0001.41",
+      "criteria": [
+        "Every grant validates against the existing schema and approved vocabulary.",
+        "Grant selectors and resource scopes are exact, non-wildcard, finite and restricted to explicitly authorised Adam/David read-only workflows, including the exact MS-0.1.1-SELF planning scope.",
+        "Invalid, missing, expired, cross-workspace or undeclared grants deny through the existing evaluator.",
+        "Store is read-only; no grant mutation or permission administration is exposed.",
+        "Human authorisation and rationale are recorded alongside the exact grant inventory.",
+        "The SELF planning grant is unusable by the ADAM workflow or for any other milestone and does not activate a tool."
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.42",
+      "title": "Controlled and validated tool registration",
+      "requirement_ref": "REQ-008",
+      "backlog_ref": "RIG-0001.42",
+      "criteria": [
+        "new trusted component registration is schema validated and bound to an explicit trusted allow-list entry",
+        "invalid or ambiguous registration remains inactive and default denied",
+        "registration evidence records manifest version and validation result"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.43",
+      "title": "Govern runtime grant provisioning and lifecycle",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0001.43",
+      "criteria": [
+        "Grant creation requires a valid human approval record and exact existing permission identifier",
+        "Expired, revoked, wildcard, cross-workspace or unapproved grants deny",
+        "Renewal and revocation preserve append-only provenance and never broaden scope implicitly",
+        "Existing read-only grant loading remains available and unchanged",
+        "Grant administration itself remains unavailable without separately scoped authorization"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.44",
+      "title": "Resolve request.match_rules permission and resource mapping",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0001.44",
+      "criteria": [
+        "Implemented behavior and data access are inventoried before assigning permissions",
+        "Input-only matching uses an empty permission list only when tests prove no external/resource access",
+        "Any file-backed matching uses an existing approved permission with one exact canonical resource scope",
+        "Unknown permissions, wildcard scopes and unreviewed side effects are rejected",
+        "request.match_rules remains planned and inactive pending separate verification and activation approval"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.45",
+      "title": "Protect trusted runtime state and grants from candidate mutation",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0001.45",
+      "criteria": [
+        "Stable runtime exclusively controls authoritative grants, approvals, evidence and state; candidate cannot write or administer them except through authorized scoped interfaces.",
+        "Unify or explicitly restrict legacy worktree-local state paths; negative tests cover cross-workspace writes, restart and candidate isolation."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.46",
+      "title": "Accept historical deployed bootstrap and native isolation",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0001.46",
+      "criteria": [
+        "Recognise the actual approved earlier host deployment and rollback evidence, bound to the original stable checkout, Git metadata and protected state identity; do not claim current deployment acceptance.",
+        "Recognise the original 26 actual deployed-host checks for direct/descendant protection, aliases, handles, credentials, restart and allowed scoped writes at the reviewed historical source.",
+        "Recognise the bounded independent actual-host verdict through trusted provenance; no current operational permission, activation or current-source acceptance is inferred."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.5",
+      "title": "Bind initial pure schema-validation tool",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.5",
+      "criteria": [
+        "known schema valid data => valid",
+        "invalid data => issues",
+        "unknown schema => error",
+        "arbitrary path => rejected"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.6",
+      "title": "Explicit Python interpreter resolution baseline",
+      "requirement_ref": "REQ-013",
+      "backlog_ref": "RIG-0001.6",
+      "criteria": [
+        "explicit path => selected",
+        "missing explicit => error",
+        "nonexecutable => error"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.7",
+      "title": "Interpreter and dependency preflight",
+      "requirement_ref": "REQ-014",
+      "backlog_ref": "RIG-0001.7",
+      "criteria": [
+        "missing pytest in an isolated selected environment => failed",
+        "version outside range => failed",
+        "timeout => blocked_environment or unknown with cause",
+        "correct package version => passed",
+        "irrelevant Chroma => not_applicable without process execution",
+        "authorized virtual-environment symlink invocation => selected venv sys.prefix is preserved",
+        "canonical target allow-list and permission evaluation use the resolved executable identity",
+        "symlink to an unauthorized executable target => denied before permission evaluation"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.8",
+      "title": "Git metadata and worktree preflight",
+      "requirement_ref": "REQ-015",
+      "backlog_ref": "RIG-0001.8",
+      "criteria": [
+        "valid linked worktree => identified",
+        "bare/nonrepo => failed",
+        "permission denied => blocked",
+        "read-only inspection => write unknown"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.9",
+      "title": "Local socket and service capability checks",
+      "requirement_ref": "REQ-015",
+      "backlog_ref": "RIG-0001.9",
+      "criteria": [
+        "EPERM => blocked_environment",
+        "EADDRINUSE => occupied",
+        "refused => failed",
+        "HTTP heartbeat => reachable",
+        "irrelevant service => not_applicable"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0002.1",
+      "title": "Chroma endpoint and mode health",
+      "requirement_ref": "REQ-019",
+      "backlog_ref": "RIG-0002.1",
+      "criteria": [
+        "Configured HTTP endpoint at 127.0.0.1:8000 returns actual heartbeat evidence.",
+        "Unique isolated project collections support indexing and retrieval; records persist after client recreation.",
+        "Distinct project scopes cannot retrieve one another's test records.",
+        "Unavailable service reports degraded without restart, deletion, or destructive recovery.",
+        "Missing Chroma client reports unavailable.",
+        "Unsupported embedded mode fails closed and creates no embedded store with the installed HTTP-only client."
+      ],
+      "status": "verified_current_source",
+      "verification_mode": "external"
+    },
+    {
+      "id": "AC-RIG-0002.2",
+      "title": "Collision-free dashboard port allocation",
+      "requirement_ref": "REQ-019",
+      "backlog_ref": "RIG-0002.2",
+      "criteria": [
+        "Port 8000 and manifest-assigned ports are skipped.",
+        "Only the configured dashboard port range is considered.",
+        "Concurrent project provisioning persists distinct ports.",
+        "EPERM/EACCES is returned as a permission failure and is not treated as an exhausted range."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0002.3",
+      "title": "Chroma collection access and namespace",
+      "requirement_ref": "REQ-020",
+      "backlog_ref": "RIG-0002.3",
+      "criteria": [
+        "project A queries B => denied",
+        "authorised A => allowed",
+        "unrelated collection => untouched",
+        "cross-project sharing => allowed only with explicit scope grant"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0002.4",
+      "title": "Local embedding configuration",
+      "requirement_ref": "REQ-020",
+      "backlog_ref": "RIG-0002.4",
+      "criteria": [
+        "missing local model => degraded",
+        "wrong dimension => rejected",
+        "same model fingerprint => consistent index metadata",
+        "changed model fingerprint => rejected before write"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0002.5",
+      "title": "Incremental index synchronisation",
+      "requirement_ref": "REQ-021",
+      "backlog_ref": "RIG-0002.5",
+      "criteria": [
+        "unchanged hash => no embed",
+        "changed => one update",
+        "deleted => scoped deletion",
+        "rebuilt IDs => expected"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0002.6",
+      "title": "Exact and structured knowledge retrieval before vectors",
+      "requirement_ref": "REQ-021",
+      "backlog_ref": "RIG-0002.6",
+      "criteria": [
+        "exact hit => zero vector call",
+        "no exact hit => fallback",
+        "inaccessible source => excluded",
+        "empty => no invented result"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0002.7",
+      "title": "Embedded ChromaDB deployment compatibility",
+      "requirement_ref": "REQ-019",
+      "backlog_ref": "RIG-0002.7",
+      "criteria": [
+        "Supported embedded distribution opens a temporary store and reports heartbeat.",
+        "Configured HTTP mode remains endpoint-bound and passes its existing integration cases.",
+        "Unsupported mode or distribution fails closed without creating a store or changing service state.",
+        "Retain embedded compatibility as planned; distinguish explicit-vector HTTP tests from text embedding. Keep current server untouched; coordinate existing RIG-0002.3/.6 for local model availability and text retrieval, assess gate applicability without claiming success."
+      ],
+      "status": "planned_capability",
+      "verification_mode": "automated"
+    },
+    {
+      "id": "AC-RIG-0003.1",
+      "title": "Transactional state-event outbox",
+      "requirement_ref": "REQ-027",
+      "backlog_ref": "RIG-0003.1",
+      "criteria": [
+        "crash after commit => publish on recovery",
+        "crash after append => no duplicate logical event",
+        "token payload => central only"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0003.2",
+      "title": "Snapshot watermark and SSE replay",
+      "requirement_ref": "REQ-028",
+      "backlog_ref": "RIG-0003.2",
+      "criteria": [
+        "event between snapshot/stream => received",
+        "replay duplicate => one logical event",
+        "expired cursor => resync",
+        "cross-scope => absent"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0003.3",
+      "title": "Filesystem reconciliation and last-valid projection",
+      "requirement_ref": "REQ-029",
+      "backlog_ref": "RIG-0003.3",
+      "criteria": [
+        "valid backlog edit => event",
+        "invalid JSON => retained projection",
+        "duplicate notification => one change",
+        "changed executable => not activated"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0003.4",
+      "title": "Scoped dashboard projection and independent launch",
+      "requirement_ref": "REQ-030",
+      "backlog_ref": "RIG-0003.4",
+      "criteria": [
+        "central usage => absent from scoped storage/API/SSE",
+        "unrelated project => absent",
+        "dashboard stopped => execution continues"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0004.1",
+      "title": "Requirements contract and transition validation",
+      "requirement_ref": "REQ-022",
+      "backlog_ref": "RIG-0004.1",
+      "criteria": [
+        "proposed to approved with approval => valid",
+        "proposed to verified => denied",
+        "unknown status => rejected"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0004.10",
+      "title": "Acceptance criteria and permitted scope consistency check",
+      "requirement_ref": "REQ-064",
+      "backlog_ref": "RIG-0004.10",
+      "criteria": [
+        "every implementation acceptance criterion is covered by a permitted edit path or an explicit approved scope correction",
+        "uncovered required edits block readiness and identify the exact file and criterion",
+        "extra or unrelated scope is rejected without changing the approved task scope"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0004.11",
+      "title": "Register David read-only MS-0.1.1-SELF planning path",
+      "requirement_ref": "REQ-024",
+      "backlog_ref": "RIG-0004.11",
+      "criteria": [
+        "SELF route selects only registered candidates in the MS-0.1.1-SELF dependency closure",
+        "Exact backlog.read and delivery.plan grants for David workflow, rig-build and MS-0.1.1-SELF are required; missing or expired grants deny",
+        "Any other milestone or workspace is rejected",
+        "Existing ADAM planning remains restricted to MS-0.1.1-ADAM",
+        "Actual David plan is read-only and makes zero AI invocations"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0004.12",
+      "title": "Executive Communication Standard and four deterministic reporting modes",
+      "requirement_ref": "REQ-068",
+      "backlog_ref": "RIG-0004.12",
+      "criteria": [
+        "Executive, operational, technical and audit modes render from the same validated execution record.",
+        "Rendering is deterministic and does not invoke AI.",
+        "Only allowlisted status, identifiers, counts, error codes, version pins and digests are rendered; prompts, secrets and arbitrary checkpoint payloads are omitted.",
+        "Missing values remain explicit as unavailable or empty; the renderer does not invent metrics or outcomes.",
+        "All four output modes validate against one versioned report contract."
+      ],
+      "status": "verified_current_tests"
+    },
+    {
+      "id": "AC-RIG-0004.13",
+      "title": "Grouped traceability metadata reconciliation",
+      "requirement_ref": "REQ-025",
+      "backlog_ref": "RIG-0004.13",
+      "criteria": [
+        "Every repaired link is reciprocal and resolves to an existing stable ID.",
+        "Every mapped automated case points to an exact existing pytest node that passed in evidence matching its tested source.",
+        "Ambiguous or unsupported cases remain explicitly unmapped; no test success is inferred.",
+        "Administrative mapping gaps do not block unrelated implementation if its own verification gates pass.",
+        "Missing automated coverage and manual/external gates remain separate classifications.",
+        "Periodic independent audits of backlog completeness, implementation traceability and test effectiveness are scheduled and evidenced.",
+        "Reconcile missing/invalid test mappings, reciprocal links and acceptance references in grouped work; distinguish actual coverage deficiencies from administrative metadata, audit separately from routine regression."
+      ],
+      "status": "planned"
+    },
+    {
+      "id": "AC-RIG-0004.14",
+      "title": "Derive milestone closure and delivery status from canonical records",
+      "requirement_ref": "REQ-064",
+      "backlog_ref": "RIG-0004.14",
+      "criteria": [
+        "Recompute dependency closures and identify inconsistent direct milestone references; reconcile RIG-0007.7/.8/.9 without silently expanding SELF or dropping a required gate.",
+        "Derive current delivery summaries from canonical data and evidence, distinguish historical verification from current readiness, validate reciprocal links and never claim unaccepted milestones complete.",
+        "A registered read-only planner accepts an authorized canonical milestone ID, rejects missing authorization and unsupported milestones, and reports selected, blocked, proposed, or no-work outcomes distinctly.",
+        "Every canonical milestone closure exactly equals the sorted transitive closure of its direct backlog references, nested work items, and task dependencies; dangling references and cycles fail validation.",
+        "Delivery status is derived from canonical task state and current applicable evidence and never reports a proposed or unaccepted milestone complete.",
+        "The existing dependency projection catalogue is complete and reciprocal with backlog dependency edges; missing or inconsistent projection records are rejected without changing the authoritative task dependencies."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0004.15",
+      "title": "Enforce backlog provenance and architecture conformance assurance",
+      "requirement_ref": "REQ-064",
+      "backlog_ref": "RIG-0004.15",
+      "criteria": [
+        "Audit every approved principle and decision to actual enforcement or independent review, with scope, evidence and disposition; distinguish planned capabilities from drift.",
+        "Validate new idea/requirement/defect provenance and lifecycle, actual exemption-to-restoration links and expiry, independent test assurance and periodic risk-triggered audits; preserve historical records."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0004.16",
+      "title": "Consolidate repository artefacts and enforce lifecycle hygiene",
+      "requirement_ref": "REQ-064",
+      "backlog_ref": "RIG-0004.16",
+      "criteria": [
+        "Inventory generated files and references; migrate unique requirements/decisions/obligations into canonical records with provenance before proposing retirement.",
+        "Derive status and audit views rather than maintain parallel authorities; preserve approved policy, design catalogue, evidence, grants and runtime data. Dry-run explicit quarantine plan, human approval before any purge, no blanket deletion.",
+        "Prevent OS/cache/runtime artefacts entering Git or engineering fingerprints; verify reference integrity, reproducibility, and retention requirements."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0004.2",
+      "title": "Atomic requirements change and history",
+      "requirement_ref": "REQ-022",
+      "backlog_ref": "RIG-0004.2",
+      "criteria": [
+        "stale revision => conflict",
+        "concurrent edits => no loss",
+        "invalid change => unchanged",
+        "history => before/after refs"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0004.3",
+      "title": "Backlog contract and hierarchical identity",
+      "requirement_ref": "REQ-023",
+      "backlog_ref": "RIG-0004.3",
+      "criteria": [
+        "duplicate nested ID => rejected",
+        "cycle => rejected",
+        "unknown dependency => rejected",
+        "verified child => eligible ordinary dependency regardless of historical evidence freshness; applicable current-source gates remain separate (SD-072)"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0004.4",
+      "title": "Atomic backlog mutations and lifecycle",
+      "requirement_ref": "REQ-023",
+      "backlog_ref": "RIG-0004.4",
+      "criteria": [
+        "stale revision => conflict",
+        "incomplete child => parent not done",
+        "valid transition => persisted",
+        "failed validation => no write"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0004.5",
+      "title": "Deterministic Definition of Ready and next-item selection",
+      "requirement_ref": "REQ-024",
+      "backlog_ref": "RIG-0004.5",
+      "criteria": [
+        "ready P0 vs P1 => P0",
+        "incomplete dependency => excluded",
+        "parent => excluded",
+        "tie => stable ID",
+        "stale evidence => excluded"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "AC-RIG-0004.6",
+      "title": "Traceability and gap projection",
+      "requirement_ref": "REQ-025",
+      "backlog_ref": "RIG-0004.6",
+      "criteria": [
+        "Missing or invalid links produce a gap with exact source and target IDs.",
+        "Requirement without implementation leaf is reported.",
+        "Mapped automated cases without current executed evidence remain unverified.",
+        "Missing mappings, confirmed missing automated coverage, and manual or external evidence are distinct classifications.",
+        "Proposed ideas remain proposed and rejection or deferral rationale is retained.",
+        "Audit output identifies outstanding restoration obligations and does not mutate lifecycle status.",
+        "Periodic or risk-triggered audit obligations cover backlog completeness, implementation traceability, test effectiveness, and restoration obligations."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0004.7",
+      "title": "Planning baseline validation and DoR evaluator",
+      "requirement_ref": "REQ-064",
+      "backlog_ref": "RIG-0004.7",
+      "criteria": [
+        "duplicate ID => rejected",
+        "missing link => rejected",
+        "cycle => rejected",
+        "proposed item => not dispatchable",
+        "stale verified dependency => blocked"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0004.8",
+      "title": "Register David read-only next-item selection",
+      "requirement_ref": "REQ-024",
+      "backlog_ref": "RIG-0004.8",
+      "criteria": [
+        "two eligible items => highest priority critical-path item selected deterministically",
+        "parent only => not selected",
+        "stale evidence => excluded",
+        "no ready work => no_work",
+        "missing grant => denied",
+        "valid path => trace David and tool IDs, zero AI"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "AC-RIG-0004.9",
+      "title": "Milestone completion acceptance lifecycle",
+      "requirement_ref": "REQ-064",
+      "backlog_ref": "RIG-0004.9",
+      "criteria": [
+        "All canonical exit tasks are verified by lifecycle and mandatory exit gates resolved; exact-current-source approved comprehensive assurance and explicit mandatory coverage permit a scoped operator-approved acceptance transition.",
+        "Missing or changed acceptance scope, unresolved gates, failed/inapplicable checkpoint evidence or missing/expired/wrong human approval deny recording; historical task evidence is never refreshed (SD-072).",
+        "Immutable acceptance is auditable and effective only for the same canonical milestone scope and satisfied gates; unrelated source changes do not reopen historical acceptance; no release promotion or operational authority is inferred."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0005.1",
+      "title": "Persistent execution state and idempotency",
+      "requirement_ref": "REQ-026",
+      "backlog_ref": "RIG-0005.1",
+      "criteria": [
+        "duplicate key => same run",
+        "restart => state restored",
+        "interrupted non-idempotent step => requires reconciliation"
+      ],
+      "status": "verified_current_shared_regression"
+    },
+    {
+      "id": "AC-RIG-0005.10",
+      "title": "Register minimal Adam intake skills",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.10",
+      "criteria": [
+        "valid request => traceable Adam path",
+        "unimplemented AI fallback => unavailable",
+        "denied tool => no call; no AI invocation for structured request"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "AC-RIG-0005.11",
+      "title": "Adam entrypoint for self-development planning",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.11",
+      "criteria": [
+        "build plan via Adam => selected leaf",
+        "unknown intent => rejected",
+        "planned execution => no provider call"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "AC-RIG-0005.12",
+      "title": "Minimum project provisioning and request flow",
+      "requirement_ref": "REQ-065",
+      "backlog_ref": "RIG-0005.12",
+      "criteria": [
+        "valid structured project => provisioned",
+        "duplicate => rejected",
+        "traversal => rejected",
+        "no AI => invocation count zero"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0005.13",
+      "title": "Operational controls and recovery interface",
+      "requirement_ref": "REQ-067",
+      "backlog_ref": "RIG-0005.13",
+      "criteria": [
+        "unauthorised cancel => denied",
+        "pause => persisted",
+        "resume => revalidated",
+        "dashboard => no direct state write"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0005.14",
+      "title": "Minimum executable agent and skill contract",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.14",
+      "criteria": [
+        "planned legacy skill without active bindings => valid planned",
+        "active skill with no input/output mappings => invalid",
+        "active skill references planned tool on enabled path => blocked",
+        "active agent requests unregistered or planned skill => blocked",
+        "valid active deterministic subset => resolves without invoking AI"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "AC-RIG-0005.15",
+      "title": "Bind request.parse \u2014 Parse structured request",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.15",
+      "criteria": [
+        "valid structured request => parsed",
+        "invalid JSON => rejected",
+        "unexpected field => rejected",
+        "denied or missing grant => no side effect and structured denial",
+        "inactive or invalid input => no execution"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "AC-RIG-0005.16",
+      "title": "Bind request.classify \u2014 Classify structured request",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.16",
+      "criteria": [
+        "rig_build => Rig Build route",
+        "defect => defect route",
+        "unknown intent => rejected",
+        "denied or missing grant => no side effect and structured denial",
+        "inactive or invalid input => no execution"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "AC-RIG-0005.17",
+      "title": "Bind request.check_completeness \u2014 Validate request completeness",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.17",
+      "criteria": [
+        "rig_build and workspace rig-build => complete",
+        "missing workspace_id => incomplete",
+        "invalid constraints => rejected",
+        "denied or missing grant => no side effect and structured denial",
+        "inactive or invalid input => no execution"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "AC-RIG-0005.18",
+      "title": "Bind workspace.discover \u2014 Discover authorised workspace targets",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.18",
+      "criteria": [
+        "valid permitted workspace => included",
+        "unrelated workspace => excluded",
+        "invalid manifest => structured warning",
+        "denied or missing grant => no side effect and structured denial",
+        "inactive or invalid input => no execution"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "AC-RIG-0005.19",
+      "title": "Bind workspace.resolve \u2014 Resolve authorised workspace target",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.19",
+      "criteria": [
+        "rig-build => exact match",
+        "duplicate name => ambiguous",
+        "../outside => denied",
+        "denied or missing grant => no side effect and structured denial",
+        "inactive or invalid input => no execution"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "AC-RIG-0005.2",
+      "title": "Versioned workflow step contracts and dispatch",
+      "requirement_ref": "REQ-043",
+      "backlog_ref": "RIG-0005.2",
+      "criteria": [
+        "cycle => rejected",
+        "inactive skill => blocked",
+        "failed dependency => no downstream",
+        "valid DAG => ordered execution"
+      ],
+      "status": "verified_current_shared_regression"
+    },
+    {
+      "id": "AC-RIG-0005.20",
+      "title": "Deterministic execution of registered skill bindings",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.20",
+      "criteria": [
+        "Registered active skills resolve only within their agent active subset.",
+        "Structured input maps only through declared schema paths; prior step outputs map only through declared output paths.",
+        "Sequential tools dispatch only via the existing trusted dispatcher; input and output schemas validate.",
+        "Invalid input, missing output, unknown or inactive tools, missing permissions and cross-workspace scopes fail closed with structured outcomes.",
+        "A failed step stops later calls and records execution evidence.",
+        "Generative AI invocation count is zero."
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "AC-RIG-0005.21",
+      "title": "Add bounded conditional skill execution and recovery",
+      "requirement_ref": "REQ-002",
+      "backlog_ref": "RIG-0005.21",
+      "criteria": [
+        "Conditions use only a documented finite declarative operator set over validated prior outputs",
+        "Unknown, malformed or ambiguous conditions reject before tool execution",
+        "Failed prerequisites skip dependent steps and propagate structured failure",
+        "Resume reuses checkpoints only when idempotency and source conditions still match",
+        "Existing deterministic sequential workflow behavior remains unchanged"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0005.22",
+      "title": "Implement bounded semantic request matching",
+      "requirement_ref": "REQ-001",
+      "backlog_ref": "RIG-0005.22",
+      "criteria": [
+        "A single validated rule match returns a structured route and rule provenance",
+        "No match or ambiguous match returns clarification without dispatch",
+        "Any semantic model call uses the existing AI Gateway with explicit reason, budget and validated output contract",
+        "Missing permission, gateway or budget fails closed with zero fallback calls",
+        "The tool remains inactive until mapping, trusted binding, approval and tests are verified"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0005.23",
+      "title": "Propagate engineering outcomes through workflow gates",
+      "requirement_ref": "REQ-043",
+      "backlog_ref": "RIG-0005.23",
+      "criteria": [
+        "Dispatcher success does not make a blocked, failed, denied, cancelled or uncertain business outcome successful.",
+        "Tool-specific success, no_work and clarification outcomes are explicit; downstream mutation cannot run after unsuccessful or uncertain operation; preserve recovery and idempotency.",
+        "A blocked coding outcome in a successful dispatch envelope must not complete its workflow step or report successful workflow completion."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0005.3",
+      "title": "Workflow checkpoint and bounded recovery",
+      "requirement_ref": "REQ-043",
+      "backlog_ref": "RIG-0005.3",
+      "criteria": [
+        "restart => resume safe step",
+        "changed registry => blocked",
+        "repeated failure => stops"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "AC-RIG-0005.4",
+      "title": "Agent and skill runtime registration",
+      "requirement_ref": "REQ-048",
+      "backlog_ref": "RIG-0005.4",
+      "criteria": [
+        "unknown step => invalid",
+        "planned => blocked",
+        "no applicable agent => skip"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0005.5",
+      "title": "Controlled concurrent task dispatch",
+      "requirement_ref": "REQ-048",
+      "backlog_ref": "RIG-0005.5",
+      "criteria": [
+        "same workspace write => serialized",
+        "independent tasks => permitted parallel",
+        "budget exceeded => no dispatch"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0005.6",
+      "title": "Deterministic architecture and development templates",
+      "requirement_ref": "REQ-049",
+      "backlog_ref": "RIG-0005.6",
+      "criteria": [
+        "known template => deterministic output",
+        "ambiguous transform => no mutation",
+        "reversal => original"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0005.7",
+      "title": "Remaining skill and tool capability batches",
+      "requirement_ref": "REQ-049",
+      "backlog_ref": "RIG-0005.7",
+      "criteria": [
+        "unbound tool => remains planned",
+        "validated binding => eligible for explicit activation",
+        "unresolved capability => backlog item"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0005.8",
+      "title": "Structured Adam request contract",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.8",
+      "criteria": [
+        "rig_build + rig-build => accepted",
+        "missing workspace => rejected",
+        "unknown intent => rejected",
+        "ambiguous natural language => needs clarification"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "AC-RIG-0005.9",
+      "title": "Adam target resolution and read-only routing",
+      "requirement_ref": "REQ-062",
+      "backlog_ref": "RIG-0005.9",
+      "criteria": [
+        "rig-build => exact workspace",
+        "duplicate name => ambiguous",
+        "unknown workspace => not found",
+        "existing defect => defect workflow route"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "AC-RIG-0006.1",
+      "title": "Git worktree creation and safe reuse",
+      "requirement_ref": "REQ-036",
+      "backlog_ref": "RIG-0006.1",
+      "criteria": [
+        "valid existing => reuse",
+        "dirty unrelated => blocked",
+        "target outside root => denied",
+        "temp repo creation => isolated"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0006.2",
+      "title": "Controlled Git worktree cleanup",
+      "requirement_ref": "REQ-036",
+      "backlog_ref": "RIG-0006.2",
+      "criteria": [
+        "dirty => refused",
+        "unmerged => refused",
+        "clean merged temporary => removed"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0006.3",
+      "title": "Register scoped git.worktree binding",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0006.3",
+      "criteria": [
+        "authorised temporary repository => expected operation and evidence",
+        "wrong repository or missing grant => denied",
+        "unrelated dirty changes => preserved"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0007.1",
+      "title": "Source-content fingerprint",
+      "requirement_ref": "REQ-016",
+      "backlog_ref": "RIG-0007.1",
+      "criteria": [
+        "untracked file edit => hash changes",
+        "deletion => hash changes",
+        "order change => same hash",
+        "evidence write => same hash",
+        "external symlink => no external read"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0007.11",
+      "title": "Register minimum Noah path \u2014 testing.run",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0007.11",
+      "criteria": [
+        "passing test => actual XML and fingerprint",
+        "failure => failed",
+        "sandbox blocked => blocked_environment",
+        "inactive binding or invalid grant => no call"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0007.12",
+      "title": "Register minimum Solomon path \u2014 quality.evaluate_rules",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0007.12",
+      "criteria": [
+        "current independent passing evidence => passed",
+        "stale or missing mandatory test => blocked",
+        "self approval => denied",
+        "inactive binding or invalid grant => no call"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0007.13",
+      "title": "Reject unsuccessful or unauthenticated verification evidence",
+      "requirement_ref": "REQ-017",
+      "backlog_ref": "RIG-0007.13",
+      "criteria": [
+        "Failed, blocked, incomplete or required-skipped evidence cannot establish current verification.",
+        "Reuse validated outcome and provenance from actual test evidence; retain legitimate current passing and manual evidence.",
+        "A failed verification record with matching file hashes must return false from the evidence currentness predicate."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0007.14",
+      "title": "Bind independent quality results to actual trusted evidence",
+      "requirement_ref": "REQ-039",
+      "backlog_ref": "RIG-0007.14",
+      "criteria": [
+        "Caller-supplied passing assertions cannot override failed, missing, stale, mismatched or untrusted mandatory evidence.",
+        "Require independently validated evaluator identity and applicable evidence; preserve genuine authorised approvals and non-waivable checks.",
+        "A failed evidence artifact with caller-supplied passing checks must not produce a passing quality result."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0007.15",
+      "title": "Secure shared regression baseline identity and reuse",
+      "requirement_ref": "REQ-017",
+      "backlog_ref": "RIG-0007.15",
+      "criteria": [
+        "At build and release checkpoints, any shared regression used for integrated assurance is authenticated to the exact candidate source, actual outcomes, provenance, and applicable source/test/contract/config inventory; it does not reinterpret individual lifecycle dependency status or historical acceptance.",
+        "Use an accepted exact-current-source comprehensive regression only for integrated automated assurance at that checkpoint; missing mandatory coverage, failed or inapplicable evidence, and pending manual, external, or independent gates remain blockers. Per-task historical mapping, evidence freshness, and invalidation are superseded by SD-072."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0007.2",
+      "title": "Capture actual test execution evidence",
+      "requirement_ref": "REQ-017",
+      "backlog_ref": "RIG-0007.2",
+      "criteria": [
+        "exit 1 => failed",
+        "missing XML => incomplete",
+        "source changes during test => stale",
+        "human evidence => actor human"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0007.3",
+      "title": "Classify unit and integration tests",
+      "requirement_ref": "REQ-018",
+      "backlog_ref": "RIG-0007.3",
+      "criteria": [
+        "pytest -m unit => no real socket",
+        "pytest -m integration => real tests collected",
+        "full suite => both",
+        "blocked integration => not passed"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0007.4",
+      "title": "Independent quality gate evaluation",
+      "requirement_ref": "REQ-039",
+      "backlog_ref": "RIG-0007.4",
+      "criteria": [
+        "stale tests => blocked",
+        "implementer self approval => denied",
+        "nonwaivable failure => failed",
+        "all mandatory pass => passed"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0007.5",
+      "title": "Expanded static and security quality checks",
+      "requirement_ref": "REQ-050",
+      "backlog_ref": "RIG-0007.5",
+      "criteria": [
+        "critical secret => gate failed",
+        "scanner absent => blocked",
+        "advisory lint => recorded not mandatory by default"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0007.6",
+      "title": "Shared regression baseline and evidence-backed criterion revalidation",
+      "requirement_ref": "REQ-017",
+      "backlog_ref": "RIG-0007.6",
+      "criteria": [
+        "multiple verified tasks may reference one immutable passing regression baseline",
+        "only fully mapped test cases with passing recorded outcomes revalidate acceptance criteria",
+        "baseline source hashes must remain current; missing or stale coverage is rejected",
+        "manual, independent approval and live external execution criteria are excluded from automatic revalidation"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0007.7",
+      "title": "Deterministic bulk evidence refresh",
+      "requirement_ref": "REQ-017",
+      "backlog_ref": "RIG-0007.7",
+      "criteria": [
+        "batch refresh uses deterministic Python and actual recorded test results without generative AI",
+        "missing, failed, blocked or stale test evidence remains non-passing",
+        "each refreshed item receives current source fingerprints and preserved prior test history"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0007.8",
+      "title": "Contract-aware regression selection and evidence reuse",
+      "requirement_ref": "REQ-017",
+      "backlog_ref": "RIG-0007.8",
+      "criteria": [
+        "changed contracts select their linked required regression tests",
+        "current passing evidence is reused only when all relevant fingerprints match",
+        "blocked or omitted mandatory integration tests cannot be reported as passed"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0007.9",
+      "title": "Remove deprecated test client transport warning",
+      "requirement_ref": "REQ-018",
+      "backlog_ref": "RIG-0007.9",
+      "criteria": [
+        "supported test client transport runs the existing dashboard tests without the Starlette httpx deprecation warning",
+        "dashboard provisioning and scope behavior remain covered",
+        "no production dashboard behavior or test coverage is weakened"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0008.1",
+      "title": "Provider-independent AI gateway contract",
+      "requirement_ref": "REQ-041",
+      "backlog_ref": "RIG-0008.1",
+      "criteria": [
+        "missing reason => rejected",
+        "unknown provider => denied",
+        "unknown usage => null",
+        "exhausted invocations => stop"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0008.11",
+      "title": "Optional metered OpenAI Responses API transport",
+      "requirement_ref": "REQ-042",
+      "backlog_ref": "RIG-0008.11",
+      "criteria": [
+        "API execution remains disabled by default and unavailable without separately prioritised configuration, protected credential availability and exact human authorization; credentials are never exposed.",
+        "A real configured account/model compatibility probe and bounded API request use only the exact approved origin and endpoints; no CLI or cross-provider fallback occurs.",
+        "Hard input/output token limits, invocation/time/retry/concurrency controls, scoped process/network/filesystem permissions and durable usage reservations are enforced before API calls.",
+        "Actual provider token usage, billing type and cost are centrally recorded; unknown values remain null, and metered charges are never represented as subscription use.",
+        "A real API invocation and its structured output receive separate independent technical acceptance and operator endorsement before task verification."
+      ],
+      "status": "unverified_current_source",
+      "verification_mode": "external",
+      "allocation_status": "unallocated",
+      "refinement_provenance": "Operator-approved optional API scope reallocation, 2026-12-11."
+    },
+    {
+      "id": "AC-RIG-0008.2",
+      "title": "Central invocation usage recording",
+      "requirement_ref": "REQ-041",
+      "backlog_ref": "RIG-0008.2",
+      "criteria": [
+        "retry => separate attempt",
+        "duplicate event => dedup",
+        "subscription => no invented metered charge",
+        "missing tokens => null"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0008.3",
+      "title": "Offline subscription provider foundation",
+      "requirement_ref": "REQ-042",
+      "backlog_ref": "RIG-0008.3",
+      "criteria": [
+        "The implemented provider-independent gateway and structured input/output contracts support explicit cli_only selection with malformed-output rejection and no automatic API fallback; demonstrate through offline tests.",
+        "Implement and verify the scoped approval, permission, candidate publication, fixed executable/argv, process and provider-boundary controls within the accepted offline implementation scope; actual operational enforcement, descendant credential isolation, competing-process exclusion and provider tool restrictions remain mandatory in RIG-0008.12.",
+        "Implement and test CR-031 transport-specific bounds: metered API retains hard cumulative input/output enforcement; subscription CLI uses enforceable local context, launch/invocation, concurrency, duration, retry, cancellation/process-tree, durable accounting, candidate-only and exact resource controls; unsupported provider-internal caps remain unknown and no paid fallback is possible.",
+        "Offline tests demonstrate central outcome and usage accounting, preserving unavailable usage or cost as null; no invented subscription charge or hard provider cap.",
+        "Production provider remains disabled until RIG-0008.12 operational gates and separate authorisations apply; API and optional transports remain disabled."
+      ],
+      "status": "unverified_current_source",
+      "verification_mode": "external",
+      "refinement_provenance": "RIG-0008.3.subscription_first_transport_reallocation in authoritative backlog; permanent transport-specific CR-031 policy refinement approved by direct human owner decision in Codex conversation dated 2026-12-11."
+    },
+    {
+      "id": "AC-RIG-0008.4",
+      "title": "Claude adapter capability and integration",
+      "requirement_ref": "REQ-051",
+      "backlog_ref": "RIG-0008.4",
+      "criteria": [
+        "missing CLI => unavailable",
+        "authorised real fixture => verified",
+        "invalid output => rejected"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0008.5",
+      "title": "Copilot adapter capability and integration",
+      "requirement_ref": "REQ-051",
+      "backlog_ref": "RIG-0008.5",
+      "criteria": [
+        "missing CLI => unavailable",
+        "authorised real fixture => verified",
+        "invalid output => rejected"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0008.6",
+      "title": "Central token and cost aggregation",
+      "requirement_ref": "REQ-052",
+      "backlog_ref": "RIG-0008.6",
+      "criteria": [
+        "duplicate invocation => counted once",
+        "nested cache count => not doubled",
+        "unknown => unknown",
+        "scope query => central only"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0008.7",
+      "title": "Capability-based model routing and budgets",
+      "requirement_ref": "REQ-053",
+      "backlog_ref": "RIG-0008.7",
+      "criteria": [
+        "cheap model unsuitable => next suitable",
+        "unknown capability => unavailable",
+        "exhausted budget => stop"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0008.8",
+      "title": "Initial provider-independent structured AI tools",
+      "requirement_ref": "REQ-066",
+      "backlog_ref": "RIG-0008.8",
+      "criteria": [
+        "invalid JSON => rejected/retry within limit",
+        "missing reason => denied",
+        "valid structured => validated output"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0008.9",
+      "title": "Implement registered Idris path with mocked provider",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0008.9",
+      "criteria": [
+        "Known deterministic path => no AI",
+        "Novel authorised task through actual registered binding and mocked external provider => one bounded gateway call",
+        "Missing budget or scope => blocked",
+        "Inactive binding or invalid grant => no call"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0009.1",
+      "title": "Central overview, execution and usage views",
+      "requirement_ref": "REQ-054",
+      "backlog_ref": "RIG-0009.1",
+      "criteria": [
+        "empty ledger => unavailable/empty",
+        "filter by agent => matches aggregate",
+        "event update => no full reload"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0009.2",
+      "title": "Central knowledge, vector and system-health views",
+      "requirement_ref": "REQ-054",
+      "backlog_ref": "RIG-0009.2",
+      "criteria": [
+        "Chroma down => degraded",
+        "no reports => empty",
+        "missing metric => unknown"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0009.3",
+      "title": "Workspace requirements, backlog and roadmap views",
+      "requirement_ref": "REQ-055",
+      "backlog_ref": "RIG-0009.3",
+      "criteria": [
+        "gap fixture => visible",
+        "backlog edit => incremental update",
+        "central usage => absent"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0009.4",
+      "title": "Workspace architecture, tests, quality and release views",
+      "requirement_ref": "REQ-055",
+      "backlog_ref": "RIG-0009.4",
+      "criteria": [
+        "failed gate => failed",
+        "stale evidence => stale",
+        "unrelated project => absent"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0009.5",
+      "title": "Deterministic KPI definitions and aggregation",
+      "requirement_ref": "REQ-057",
+      "backlog_ref": "RIG-0009.5",
+      "criteria": [
+        "empty denominator => null",
+        "mixed embedding => non-generative not deterministic",
+        "same event => once",
+        "Reconcile minimum correlated versioned telemetry and central usage/report join before first real call, advanced dashboard and analytics remain in existing milestone; coordinate with RIG-0004.12."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0009.6",
+      "title": "Dashboard template upgrades and browser regression",
+      "requirement_ref": "REQ-057",
+      "backlog_ref": "RIG-0009.6",
+      "criteria": [
+        "unchanged base => upgrade",
+        "custom edit => preserve/conflict",
+        "reconnect => replay"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0010.1",
+      "title": "Weekly scheduling and catch-up",
+      "requirement_ref": "REQ-058",
+      "backlog_ref": "RIG-0010.1",
+      "criteria": [
+        "missed week => one run",
+        "restart same week => no duplicate",
+        "DST transition => correct period"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0010.2",
+      "title": "Knowledge review and deduplicated recommendations",
+      "requirement_ref": "REQ-059",
+      "backlog_ref": "RIG-0010.2",
+      "criteria": [
+        "duplicate recommendation => existing ID",
+        "cross-project secret => excluded",
+        "no evidence => no invented benefit"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0011.1",
+      "title": "Candidate promotion readiness and rollback plan",
+      "requirement_ref": "REQ-047",
+      "backlog_ref": "RIG-0011.1",
+      "criteria": [
+        "missing gate => not ready",
+        "missing approval => stable unchanged",
+        "rollback rehearsal => restored baseline"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0011.2",
+      "title": "Versioned release packaging and reversible migration",
+      "requirement_ref": "REQ-061",
+      "backlog_ref": "RIG-0011.2",
+      "criteria": [
+        "changed candidate => deny",
+        "migration failure => restore",
+        "failed health => not promoted",
+        "approval missing => unchanged"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0011.3",
+      "title": "Register minimum Moshe path \u2014 release.build_manifest",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0011.3",
+      "criteria": [
+        "verified candidate => manifest prepared",
+        "missing gate => blocked",
+        "no promotion approval => stable unchanged",
+        "inactive binding or invalid grant => no call"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0012.1",
+      "title": "Defect work-item contract and register",
+      "requirement_ref": "REQ-032",
+      "backlog_ref": "RIG-0012.1",
+      "criteria": [
+        "same signature/scope => one defect with new evidence",
+        "environment EPERM => constraint not product defect",
+        "missing severity => rejected"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0012.2",
+      "title": "Defect resolution and reopen",
+      "requirement_ref": "REQ-034",
+      "backlog_ref": "RIG-0012.2",
+      "criteria": [
+        "no retest => open",
+        "passing matching retest => verified closed",
+        "failed retest => reopened"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0013.1",
+      "title": "Defect disposition and risk acceptance",
+      "requirement_ref": "REQ-033",
+      "backlog_ref": "RIG-0013.1",
+      "criteria": [
+        "S1 nonwaivable => blocked",
+        "S4 valid approval => deferred open",
+        "expired approval => block affected work",
+        "release without approval => denied"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0014.1",
+      "title": "David branch allocation and baseline plan",
+      "requirement_ref": "REQ-035",
+      "backlog_ref": "RIG-0014.1",
+      "criteria": [
+        "RIG-0001 existing codex branch => reused",
+        "invalid ref => rejected",
+        "changed baseline => replan",
+        "unrelated worktree => denied"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "AC-RIG-0016.1",
+      "title": "Scoped staging and changeset inventory",
+      "requirement_ref": "REQ-037",
+      "backlog_ref": "RIG-0016.1",
+      "criteria": [
+        "unrelated staged file => blocked",
+        "approved path => staged",
+        "path traversal => denied"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0016.2",
+      "title": "Traceable commit preparation",
+      "requirement_ref": "REQ-037",
+      "backlog_ref": "RIG-0016.2",
+      "criteria": [
+        "empty changeset => no commit",
+        "missing identity => blocked",
+        "authorised changes => commit",
+        "unrelated user change => preserved"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0016.3",
+      "title": "Register scoped git.commit binding",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0016.3",
+      "criteria": [
+        "authorised temporary repository => expected operation and evidence",
+        "wrong repository or missing grant => denied",
+        "unrelated dirty changes => preserved"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0017.1",
+      "title": "Merge conflict detection and safe abort",
+      "requirement_ref": "REQ-038",
+      "backlog_ref": "RIG-0017.1",
+      "criteria": [
+        "conflicting edits => conflict",
+        "abort => original candidate restored",
+        "dirty target => no merge attempt"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0017.2",
+      "title": "Authorised candidate integration",
+      "requirement_ref": "REQ-040",
+      "backlog_ref": "RIG-0017.2",
+      "criteria": [
+        "changed target => denied",
+        "stable branch => denied",
+        "successful merge => candidate pending postcheck",
+        "conflict => not verified"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0017.3",
+      "title": "Register minimum Idris path \u2014 git.merge",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0017.3",
+      "criteria": [
+        "authorised candidate => merged pending postcheck",
+        "changed target => denied",
+        "main target => denied",
+        "inactive binding or invalid grant => no call"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0017.4",
+      "title": "Enforce trusted pre-merge and post-integration assurance",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0017.4",
+      "criteria": [
+        "Bare passing JSON cannot authorize integration; bind independent gate evidence to task, changeset, exact source/target, provenance and current validity.",
+        "Disposable Git repositories prove scoped worktree/commit/merge, stale/dirty/conflict denial, and combined post-integration verification; preserve protected main and repository policy.",
+        "A bare JSON pass claim with matching SHAs and role labels but no actual verification provenance must not satisfy the merge evidence predicate."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0020.1",
+      "title": "Read-only self-development plan CLI",
+      "requirement_ref": "REQ-044",
+      "backlog_ref": "RIG-0020.1",
+      "criteria": [
+        "eligible => selected ID",
+        "no ready item => explicit no_work",
+        "dry plan => no mutation"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "AC-RIG-0020.2",
+      "title": "Bounded self-development execution",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0020.2",
+      "criteria": [
+        "default max one => one",
+        "missing approval => paused",
+        "budget exhausted => stopped",
+        "failed gate => no merge",
+        "Complete the actual selected-task-derived registered engineering workflow through isolated worktree, coding, independent tests and quality assessment, exact approval, candidate commit/integration and separate post-merge verification. Demonstrate deterministic and novel bounded subscription routes with only the external provider mocked for the latter. Return source-bound engineering evidence for ordinary authoritative story acceptance without requiring release readiness or changing lifecycle automatically; no live run until separately approved."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0020.3",
+      "title": "Real self-development showcase run",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0020.3",
+      "criteria": [
+        "mock-only => SELF-020 not met",
+        "actual candidate with valid postmerge tests => evidence",
+        "unapproved promotion => none"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0020.4",
+      "title": "Execution resume and cancel commands",
+      "requirement_ref": "REQ-046",
+      "backlog_ref": "RIG-0020.4",
+      "criteria": [
+        "cancel => persisted terminal/cancelling state",
+        "stale source => blocked",
+        "valid resume => next safe step"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0021.1",
+      "title": "Human approval contract and transition store",
+      "requirement_ref": "REQ-031",
+      "backlog_ref": "RIG-0021.1",
+      "criteria": [
+        "missing approver => rejected",
+        "agent self approval => rejected",
+        "continuation approval => not release",
+        "expired => denied"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0021.2",
+      "title": "Pause and resume approval-dependent step",
+      "requirement_ref": "REQ-031",
+      "backlog_ref": "RIG-0021.2",
+      "criteria": [
+        "pending => no side effect",
+        "approved matching => eligible",
+        "rejected => stopped",
+        "changed source => reapproval"
+      ],
+      "status": "verified_current_source"
+    },
+    {
+      "id": "AC-RIG-0022.1",
+      "title": "Defect and Git dashboard views",
+      "requirement_ref": "REQ-056",
+      "backlog_ref": "RIG-0022.1",
+      "criteria": [
+        "deferred => open",
+        "unresolved conflict => visible",
+        "merged candidate => verification status"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0023.1",
+      "title": "Improvement effectiveness and defect recurrence",
+      "requirement_ref": "REQ-060",
+      "backlog_ref": "RIG-0023.1",
+      "criteria": [
+        "insufficient comparable sample => unknown",
+        "token reduction with regression => not success",
+        "repeated signature => recurrence"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0024.1",
+      "title": "Define deterministic excellence classification and scorecard contract",
+      "requirement_ref": "REQ-064",
+      "backlog_ref": "RIG-0024.1",
+      "criteria": [
+        "Every standard dimension has a deterministic definition, bounded measure, evidence source and unknown state.",
+        "Pure deterministic functions, stateful deterministic operations, external side effects, external observations and non-deterministic reasoning have distinct classifications and replay rules.",
+        "Each dimension maps to existing approved principles/requirements; any new architecture or constitutional proposal is explicitly marked approval-required and does not change approved records.",
+        "Scorecard reuses the existing visual design catalogue; no token values are exposed in workspace views."
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "AC-RIG-0024.10",
+      "title": "Coordinate cross-project work and reference-based context",
+      "requirement_ref": "REQ-026",
+      "backlog_ref": "RIG-0024.10",
+      "criteria": [
+        "Cross-project dependencies use explicit scoped references and cannot mutate another project backlog without that project authorised route.",
+        "Context handovers use references, provenance and bounded excerpts; access is revalidated at read time and secret-bearing content is excluded.",
+        "Default-deny tests reject guessed identifiers, revoked access, wrong project/recipient and overbroad requests.",
+        "David-authorised plan retains strategic priorities and dependency policy; runtime performs deterministic coordination only."
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "AC-RIG-0024.11",
+      "title": "Add Coordination Intelligence and deterministic inefficiency analysis",
+      "requirement_ref": "REQ-054",
+      "backlog_ref": "RIG-0024.11",
+      "criteria": [
+        "Events capture project/workflow/task/instance IDs; schedule choices/reasons; dependency/resource waits; handovers; ownership; retries/recovery; permission decisions; AI-assisted coordination; and human/David escalations.",
+        "Events are durable/replayable via existing outbox/ledger and respect project scopes and retention.",
+        "Coordination Intelligence is added to the existing visual catalogue with provenance, unknown/stale states and source-event drilldown.",
+        "Khwarizmi performs deterministic aggregation and ranks inefficiency signals first; any AI is conditional, justified, central-gateway mediated and separately observable.",
+        "Workspace dashboards show no token values; the view is read-only and cannot approve, dispatch or promote work."
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "AC-RIG-0024.2",
+      "title": "Add engineering excellence scorecard to delivery intelligence",
+      "requirement_ref": "REQ-057",
+      "backlog_ref": "RIG-0024.2",
+      "criteria": [
+        "Every displayed measure links to source evidence and definition.",
+        "Missing, stale or incomparable evidence displays unknown, never zero or a pass.",
+        "Workspace view is project-scoped and contains no token values."
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "AC-RIG-0024.3",
+      "title": "Add verified execution optimization and workflow analysis",
+      "requirement_ref": "REQ-026",
+      "backlog_ref": "RIG-0024.3",
+      "criteria": [
+        "Equivalent deterministic input/state reuses results only when dependency fingerprints match.",
+        "Replay reproduces ordered state transitions and identifies external observations that cannot be replayed.",
+        "Static analysis rejects cycles and reports unreachable or incompatible steps without execution.",
+        "Scheduling respects declared resource limits and produces identical choices for identical inputs."
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "AC-RIG-0024.4",
+      "title": "Harden enterprise execution identity, isolation and supply chain",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0024.4",
+      "criteria": [
+        "Threat model records assets, trust boundaries, abuse cases, mitigations and residual risk.",
+        "Credentials are scoped, time-limited, redacted and cannot be exposed to workspace dashboards.",
+        "Sandbox and network denials are enforced at OS/runtime boundary and have negative integration tests.",
+        "Build artifacts have reproducible provenance and machine-readable SBOM evidence.",
+        "No policy bypass or delegated provider action occurs without explicit scoped grant and auditable approval."
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "AC-RIG-0024.5",
+      "title": "Add governed interoperability and extension lifecycle",
+      "requirement_ref": "REQ-048",
+      "backlog_ref": "RIG-0024.5",
+      "criteria": [
+        "Extensions are discovered only through validated versioned contracts and explicit registration.",
+        "Compatibility tests cover supported and rejected contract versions.",
+        "All external actions pass existing gateway, permission and audit boundaries.",
+        "Cloud adapters remain unconfigured and inactive absent separately approved credentials and grants."
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "AC-RIG-0024.6",
+      "title": "Establish repeatable engineering benchmark and drift programme",
+      "requirement_ref": "REQ-060",
+      "backlog_ref": "RIG-0024.6",
+      "criteria": [
+        "Benchmark datasets, environment, scoring and thresholds are versioned and repeatable.",
+        "Provider comparisons separate deterministic measurements from semantic human-reviewed judgments.",
+        "Opportunity detection produces ranked proposals with evidence and cannot self-approve or self-promote changes.",
+        "Regression guards cover latency, reliability, cost attribution, defect recurrence and knowledge reuse.",
+        "Retain future hardening allocations and record enforcement traceability; restrict bootstrap paths to authorized human use until scoped registered implementation is available; do not accelerate broad future features."
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "AC-RIG-0024.7",
+      "title": "Define deterministic coordination contracts and event handovers",
+      "requirement_ref": "REQ-026",
+      "backlog_ref": "RIG-0024.7",
+      "criteria": [
+        "Proposed versioned contracts define validation, compatibility, identity and stable correlation for commands, events, queries, results and exceptions.",
+        "State machines define legal transitions, terminal states, timeout/retry semantics, checkpoints and recovery; invalid transitions fail closed.",
+        "Dependency resolution, schedule choice, routing and transitions are deterministic with stable tie-breaking; policy versions, inputs, external observations and outcomes are recorded.",
+        "Events carry no authority; trusted runtime validates agent requests, blocks uncontrolled peer delegation, and preserves mandatory approval gates.",
+        "No coordination-only logical agent is introduced; existing workflow, dispatcher, scheduler and runtime are extended."
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "AC-RIG-0024.8",
+      "title": "Add scoped ownership, capability discovery and deterministic fairness",
+      "requirement_ref": "REQ-026",
+      "backlog_ref": "RIG-0024.8",
+      "criteria": [
+        "Capability/resource discovery uses validated registered declarations and current observations; stale or unknown capacity is not allocatable.",
+        "Ownership and leases are atomic, scoped, expiring and recoverable; expired, duplicate or out-of-scope claims fail closed.",
+        "Overlapping write scopes are detected before dispatch; disjoint scopes run only within approved concurrency limits.",
+        "Equivalent eligible work has stable deterministic tie-breaking and documented fairness bounds; waits and reasons persist.",
+        "Default-deny permissions are scoped to instance, workflow, project, task and resource; testing, quality and release duties remain independent."
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "AC-RIG-0024.9",
+      "title": "Implement idempotent handovers, replay and side-effect reconciliation",
+      "requirement_ref": "REQ-026",
+      "backlog_ref": "RIG-0024.9",
+      "criteria": [
+        "Duplicate or out-of-order events use stable idempotency keys and cannot repeat completed effects.",
+        "Handovers reference validated workflow/task/instance and bounded context references; events cannot create authority or widen scope.",
+        "Replay reproduces ordered internal transitions and marks non-replayable external observations/effects.",
+        "Recovery resumes from durable checkpoints; compensations are declared, permission-checked and idempotent; uncertain effects are reconciled before retry.",
+        "Retries, recovery, handovers and compensation outcomes record policy version, input references and evidence."
+      ],
+      "status": "proposed"
+    },
+    {
+      "id": "AC-RIG-0008.12",
+      "title": "Accept one real governed subscription provider invocation",
+      "requirement_ref": "REQ-042",
+      "backlog_ref": "RIG-0008.12",
+      "criteria": [
+        "The authenticated Codex CLI is the sole initial transport and completes one explicitly authorised, bounded real invocation through the governed route, producing an actual structured changeset and execution evidence; mocked runs alone do not satisfy this criterion.",
+        "Actual provider uses the structured gateway; malformed output is rejected and provider tools, background execution and autonomous loops remain disabled. Disable unnecessary shell/tool execution and establish the actual controlled provider boundary before the probe.",
+        "Actual invocation enforces every applicable permission, action-bound approval, scoped candidate/edit boundary, executable/argv/network restriction, isolation, credential/descendant protection and competing-process control; the Rig neither inspects nor copies subscription credentials and cannot fall back to paid API.",
+        "For metered API, hard cumulative provider input/output token budgets remain enforced. For subscription CLI, enforce the available local context, process/invocation, concurrency, elapsed-time, retry, cancellation/process-tree and durable reservation bounds; apply exact executable, arguments, workspace, filesystem and network scopes; candidate-only effects; prohibit paid API fallback; record usage where available and preserve unknown as null. Enforce provider-internal hard token limits wherever the CLI supports them, without treating local context limits or output targets as such caps.",
+        "Actual outcomes are recorded centrally; provider-reported token usage and cost are recorded when supplied, while unavailable usage or cost stays unknown/null and subscription execution is not assigned an invented metered charge.",
+        "Codex CLI remains disabled until all applicable CR-031 subscription controls, process/isolation, permission, accounting, exact model and action-bound approval gates are satisfied. No automatic paid API fallback is possible. API and other transports remain disabled unless separately allocated, configured and authorised."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.47",
+      "title": "Accept current operational host and finite permissions",
+      "requirement_ref": "REQ-009",
+      "backlog_ref": "RIG-0001.47",
+      "criteria": [
+        "Prepare and obtain exact approval for the rollback-capable current-source host update. Preserve all existing operator changes and the earlier deployed checkout.",
+        "Independently verify the applicable actual deployed current-source launcher, protected resources, descendants, aliases, handles, credentials, restart and permitted scoped writes; reuse unaffected historical checks only as applicable policy allows.",
+        "Minimum finite workspace/tool/resource scoped permissions have separate human approval; missing, expired, revoked or broader grants deny. Advanced grant administration is not required or activated.",
+        "Independent actual-host acceptance precedes privileged operational execution; development implementation acceptance and native disposable-host results remain retained and distinct."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0008.13",
+      "title": "Accept scoped operational Idris binding readiness",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0008.13",
+      "criteria": [
+        "Independently accepted offline registered Idris path is activated only under applicable exact human-approved operational scope; no implicit provider or Git authority.",
+        "Actual trusted runtime resolves the registered tool, skill and applicable finite candidate, approval, budget, publication and permission scopes; invalid/inactive/expired or denied paths cannot execute.",
+        "Preserve accepted candidate publication safety and confirm operational readiness for the separately authorised single live invocation in RIG-0008.12. This story does not require a prior live provider invocation."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0004.43",
+      "title": "Recognise independently accepted refined story scope",
+      "requirement_ref": "REQ-023",
+      "backlog_ref": "RIG-0004.43",
+      "criteria": [
+        "Reuse an authenticated prior bounded verdict and explicitly operator-endorsed exact refined scope mapping to recognise historical acceptance without a new test run or a new implementation assessment solely due to story refinement.",
+        "Keep original review/task/source/JUnit identities and original bytes intact; record a distinct recognition decision, not fabricated test execution. Reject missing/forged/mismatched decisions, changed covered behaviour, pending mandatory gates and conflicting revisions.",
+        "Keep ordinary verified-status dependencies, normal current-source implementation verification and integrated/operational gates unchanged; no approval, permission or activation is issued by the recognition path."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0011.21",
+      "title": "Execute release-candidate assurance and manifest after engineering closure",
+      "requirement_ref": "REQ-045",
+      "backlog_ref": "RIG-0011.21",
+      "criteria": [
+        "After the canonical REL-0.1.1 engineering closure is verified, execute the applicable current-source integrated regression and independent release gates and retain actual evidence. No fabricated or stale coverage; mandatory gates remain unchanged.",
+        "Use the existing registered Moshe manifest path with exact source, evidence, permissions and canonical release checkpoint; retain immutable manifest or exact blocker. Do not treat engineering candidate evidence as release readiness.",
+        "No promotion without separate approval; missing closure, evidence, gate or permission prevents release-manifest success."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0008.14",
+      "title": "Normalize native Codex cached and reasoning usage components",
+      "requirement_ref": "REQ-052",
+      "backlog_ref": "RIG-0008.14",
+      "criteria": [
+        "Native usage fields map to normalized inclusion components without adding cache-write tokens",
+        "Native zero takes precedence over legacy alias",
+        "Invalid or absent values remain unknown; invalid native is not masked by legacy",
+        "Legacy aliases, nested response and multi-event behavior remain compatible"
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0020.5",
+      "title": "Governed continuous autonomous self-development",
+      "requirement_ref": "REQ-069",
+      "backlog_ref": "RIG-0020.5",
+      "criteria": [
+        "Read authoritative backlog and select eligible work deterministically through registered David capabilities.",
+        "Refine proposed stories and transition them only through approved readiness/lifecycle mechanisms, preserving mandatory obligations and lineage.",
+        "Execute eligible stories through existing registered agents and tools.",
+        "Successful implementation, actual testing, independent assurance, authorised integration and lifecycle reconciliation enable next-story selection.",
+        "Complete three consecutive real backlog stories without bespoke external orchestration scripts.",
+        "Enforce session story, invocation, wall-clock, provider-budget, permission, expiry and revocation limits at effect time; prohibit unapproved provider use or paid fallback.",
+        "Resume interrupted sessions from durable checkpoints without replaying completed effects; stop ambiguous non-idempotent outcomes for reconciliation.",
+        "Persist exact blockers, avoid retry loops, and continue independent eligible work only within approved authority.",
+        "Keep mandatory human approvals and independent quality gates enforced; never infer or manufacture them.",
+        "Protect isolated candidates, main and stable; require separate integration/promotion authority and retain rollback capability.",
+        "Preserve restoration obligations, historical evidence and unknown/provider accounting, including RIG-0008.6 reconciliation_required.",
+        "Stop durably on empty work, incomplete input, denial, blocked milestone, budget/time exhaustion, cancellation, failed evidence, scope change, or required human judgement."
+      ],
+      "status": "unverified_current_source"
+    }
+  ]
 }

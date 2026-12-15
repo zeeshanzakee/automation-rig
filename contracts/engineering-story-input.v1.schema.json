@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/engineering-story-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "request": {
+      "$ref": "https://automation-rig.local/contracts/request.v1.schema.json"
+    },
+    "worktree": {
+      "$ref": "https://automation-rig.local/contracts/git-worktree-input.v1.schema.json"
+    },
+    "integration": {
+      "$ref": "https://automation-rig.local/contracts/git-worktree-input.v1.schema.json"
+    },
+    "coding": {
+      "type": "object"
+    },
+    "source_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "milestone_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "author_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "author_email": {
+      "type": "string",
+      "minLength": 1
+    },
+    "interpreter_provision": {
+      "type": "object",
+      "properties": {
+        "approved_interpreter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expected_config_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "approved_interpreter",
+        "expected_config_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "decisions_ref": {
+      "type": "string",
+      "pattern": "^rig-build/builds/[^/]+/evidence/[^/]+\\.json$"
+    },
+    "max_ai_invocations": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "approval_wait_seconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 60
+    }
+  },
+  "required": [
+    "request",
+    "worktree",
+    "integration",
+    "coding",
+    "source_root",
+    "milestone_id",
+    "author_name",
+    "author_email",
+    "interpreter_provision",
+    "decisions_ref",
+    "max_ai_invocations"
+  ],
+  "additionalProperties": false
+}

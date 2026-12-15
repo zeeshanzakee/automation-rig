@@ -1,12 +1,87 @@
 {
   "id": "intake.resolve_target",
   "version": "1.0.0",
-  "status": "planned",
-  "execution_type": "hybrid",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/request.v1.schema.json#/$defs/request",
+  "output_schema_id": "https://automation-rig.local/contracts/workspace-resolve-output.v1.schema.json",
   "proposed_tool_sequence": [
     "workspace.discover",
-    "workspace.resolve",
-    "ai.interpret"
+    "workspace.resolve"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "bindings": [
+    {
+      "id": "discover",
+      "tool_id": "workspace.discover",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/workspace-discover-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/workspace-discover-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_root_id": {
+          "literal": "rig-build"
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "workspaces": [
+          "workspaces"
+        ],
+        "warnings": [
+          "warnings"
+        ],
+        "error": [
+          "error"
+        ]
+      }
+    },
+    {
+      "id": "resolve",
+      "tool_id": "workspace.resolve",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/workspace-resolve-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/workspace-resolve-output.v1.schema.json",
+      "depends_on": [
+        "discover"
+      ],
+      "input_mapping": {
+        "target_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "workspace_records": {
+          "from_step": "discover",
+          "path": [
+            "workspaces"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "workspace": [
+          "workspace"
+        ],
+        "issues": [
+          "issues"
+        ],
+        "error": [
+          "error"
+        ]
+      },
+      "predicate": {
+        "from_step": "discover",
+        "path": [
+          "status"
+        ],
+        "equals": "discovered"
+      }
+    }
+  ],
+  "note": "Resolves only the authorised Rig Build workspace from deterministic discovery. Any future AI interpretation remains deferred in intake.interpret."
 }

@@ -1,42 +1,152 @@
-from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, StreamingResponse
-import asyncio, json, hashlib
-from engine.foundation import ROOT, discover, read, check, events
+"""Read-only monitoring snapshots and bounded, resumable SSE event replay."""
 
-def create_app(root=ROOT,scope=None):
-    app=FastAPI(title='Automation Rig Monitoring'); valid={}
-    def snapshot():
-        rows=[]
-        for path,m in discover(root):
-            if scope is not None and m['id']!=scope: continue
-            data={}; errors=[]
-            for f in [path/'backlog.json',*sorted((path/'requirements').glob('*.json'))]:
-                key=str(f.relative_to(path)); cache=(m['id'],key)
-                try:
-                    if f.is_symlink() or f.parent.is_symlink(): raise ValueError('Symlink not allowed')
-                    val=check('backlog' if key=='backlog.json' else 'requirements',read(f)); valid[cache]=val
-                except Exception: errors.append(key+' invalid or unreadable'); val=valid.get(cache,{'items':[]})
-                # workspace display intentionally only permits basic delivery fields
-                data[key]={'items':[{k:i[k] for k in ('id','title','status') if k in i} for i in val['items']]}
-            rows.append({'manifest':m,'artefacts':data,'warnings':errors})
-        ev=events(root,scope=scope)
-        return {'projects':rows,'events':ev[-50:],'watermark':max((e['sequence'] for e in ev),default=0)}
-    @app.get('/api/snapshot')
-    def api_snapshot(): return snapshot()
-    @app.get('/api/events')
-    async def stream(request:Request):
-        async def generate():
-            # Full scoped snapshot on connection and on changes; no page reload.
-            old=None; tick=0
-            while not await request.is_disconnected():
-                s=await asyncio.to_thread(snapshot); raw=json.dumps(s,sort_keys=True); h=hashlib.sha256(raw.encode()).hexdigest()
-                if h!=old:
-                    yield f'event: snapshot\ndata: {raw}\n\n'; old=h
-                elif tick%15==0: yield ': heartbeat\n\n'
-                tick+=1; await asyncio.sleep(1)
-        return StreamingResponse(generate(),media_type='text/event-stream',headers={'Cache-Control':'no-cache','X-Accel-Buffering':'no'})
-    @app.get('/',response_class=HTMLResponse)
+from __future__ import annotations
+
+import asyncio
+import json
+from pathlib import Path
+from typing import Any, AsyncIterator
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import HTMLResponse, StreamingResponse
+
+from engine.events import event_watermark, read_event_page, read_recent_events
+from engine.foundation import ROOT, check, discover, read
+
+
+def _snapshot(root: Path, scope: str | None, valid: dict, watermark: int) -> dict[str, Any]:
+    rows = []
+    for path, manifest in discover(root):
+        if scope is not None and manifest["id"] != scope:
+            continue
+        data = {}
+        errors = []
+        for file in [path / "backlog.json", *sorted((path / "requirements").glob("*.json"))]:
+            key = str(file.relative_to(path))
+            cache = (manifest["id"], key)
+            try:
+                if file.is_symlink() or file.parent.is_symlink():
+                    raise ValueError("symlink_not_allowed")
+                value = check("backlog" if key == "backlog.json" else "requirements", read(file))
+                valid[cache] = value
+            except Exception:
+                errors.append(key + " invalid or unreadable")
+                value = valid.get(cache, {"items": []})
+            data[key] = {
+                "items": [
+                    {field: item[field] for field in ("id", "title", "status") if field in item}
+                    for item in value["items"]
+                ]
+            }
+        rows.append({"manifest": manifest, "artefacts": data, "warnings": errors})
+    return {
+        "projects": rows,
+        "events": read_recent_events(root, scope=scope, limit=50, through=watermark),
+        "watermark": watermark,
+    }
+
+
+def _parse_cursor(value: str | None) -> int | None:
+    if value is None:
+        return None
+    if not value.isascii() or not value.isdecimal():
+        raise ValueError("invalid_event_cursor")
+    cursor = int(value)
+    if cursor < 0:
+        raise ValueError("invalid_event_cursor")
+    return cursor
+
+
+def _sse(event: str, data: object, event_id: int | None = None) -> str:
+    prefix = f"id: {event_id}\n" if event_id is not None else ""
+    raw = json.dumps(data, sort_keys=True, separators=(",", ":"))
+    return f"{prefix}event: {event}\ndata: {raw}\n\n"
+
+
+async def _event_stream(
+    request: Request,
+    root: Path,
+    scope: str | None,
+    valid: dict,
+    *,
+    page_limit: int = 50,
+    poll_interval: float = 1.0,
+    heartbeat_seconds: float = 15.0,
+) -> AsyncIterator[str]:
+    try:
+        cursor = _parse_cursor(request.headers.get("last-event-id"))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="invalid Last-Event-ID") from exc
+
+    if cursor is None:
+        cursor = await asyncio.to_thread(event_watermark, root)
+        snapshot = await asyncio.to_thread(_snapshot, root, scope, valid, cursor)
+        yield _sse("snapshot", snapshot, cursor)
+    else:
+        _events, _scanned, oldest, watermark = await asyncio.to_thread(
+            read_event_page, root, cursor, scope=scope, limit=page_limit
+        )
+        if oldest is not None and cursor < oldest - 1:
+            snapshot = await asyncio.to_thread(_snapshot, root, scope, valid, watermark)
+            yield _sse("resync", {"reason": "cursor_expired", "snapshot": snapshot}, watermark)
+            cursor = watermark
+
+    last_heartbeat = asyncio.get_running_loop().time()
+    while not await request.is_disconnected():
+        events, scanned, oldest, watermark = await asyncio.to_thread(
+            read_event_page, root, cursor, scope=scope, limit=page_limit
+        )
+        if oldest is not None and cursor < oldest - 1:
+            snapshot = await asyncio.to_thread(_snapshot, root, scope, valid, watermark)
+            yield _sse("resync", {"reason": "cursor_expired", "snapshot": snapshot}, watermark)
+            cursor = watermark
+            continue
+        if events:
+            for item in events:
+                yield _sse(item["event_type"], item, item["sequence"])
+            cursor = scanned
+            last_heartbeat = asyncio.get_running_loop().time()
+        elif scanned > cursor:
+            # Advance over other-scope events without exposing their contents.
+            cursor = scanned
+        elif asyncio.get_running_loop().time() - last_heartbeat >= heartbeat_seconds:
+            yield ": heartbeat\n\n"
+            last_heartbeat = asyncio.get_running_loop().time()
+        await asyncio.sleep(poll_interval)
+
+
+def create_app(root: str | Path = ROOT, scope: str | None = None):
+    root = Path(root).resolve()
+    app = FastAPI(title="Automation Rig Monitoring")
+    valid: dict[tuple[str, str], Any] = {}
+
+    def snapshot() -> dict[str, Any]:
+        # Capture the cursor before reading files. Any event committed while the
+        # filesystem snapshot is assembled will be replayed after this watermark.
+        watermark = event_watermark(root)
+        return _snapshot(root, scope, valid, watermark)
+
+    @app.get("/api/snapshot")
+    def api_snapshot():
+        return snapshot()
+
+    @app.get("/api/events")
+    async def stream(request: Request):
+        return StreamingResponse(
+            _event_stream(request, root, scope, valid),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
+
+    @app.get("/", response_class=HTMLResponse)
     def home():
-        file=(root/'monitoring/frontend/index.html') if scope is None else next((p/'monitoring/frontend/index.html' for p,m in discover(root) if m['id']==scope),ROOT/'templates/monitoring/base/frontend/index.html')
+        if scope is None:
+            file = root / "monitoring/frontend/index.html"
+        else:
+            file = next(
+                (path / "monitoring/frontend/index.html" for path, manifest in discover(root) if manifest["id"] == scope),
+                ROOT / "templates/monitoring/base/frontend/index.html",
+            )
         return file.read_text()
+
     return app

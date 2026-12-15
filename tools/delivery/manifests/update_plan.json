@@ -3,5 +3,15 @@
   "version": "1.0.0",
   "status": "planned",
   "execution_type": "deterministic",
-  "entrypoint": null
+  "entrypoint": null,
+  "permissions": [
+    "delivery.plan"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "delivery_plan",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
 }

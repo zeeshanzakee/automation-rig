@@ -1,0 +1,8 @@
+{
+  "id": "engineering_story",
+  "version": "1.0.0",
+  "status": "active",
+  "executor": "registered_engineering_story",
+  "input_schema_id": "https://automation-rig.local/contracts/engineering-story-input.v1.schema.json",
+  "steps": []
+}

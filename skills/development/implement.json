@@ -1,13 +1,161 @@
 {
-  "id": "development.implement",
-  "version": "1.0.0",
-  "status": "planned",
-  "execution_type": "hybrid",
-  "proposed_tool_sequence": [
-    "code.match_transformation",
-    "code.transform",
-    "ai.execute_coding_task",
-    "git.diff"
+  "bindings": [
+    {
+      "depends_on": [],
+      "id": "implement",
+      "input_mapping": {
+        "approval_id": {
+          "from_input": true,
+          "path": [
+            "approval_id"
+          ]
+        },
+        "branch": {
+          "from_input": true,
+          "path": [
+            "branch"
+          ]
+        },
+        "budget": {
+          "from_input": true,
+          "path": [
+            "budget"
+          ]
+        },
+        "cancellation_token": {
+          "from_input": true,
+          "path": [
+            "cancellation_token"
+          ]
+        },
+        "deterministic_edit": {
+          "from_input": true,
+          "path": [
+            "deterministic_edit"
+          ]
+        },
+        "edit_scope": {
+          "from_input": true,
+          "path": [
+            "edit_scope"
+          ]
+        },
+        "execution_id": {
+          "from_input": true,
+          "path": [
+            "execution_id"
+          ]
+        },
+        "model": {
+          "from_input": true,
+          "path": [
+            "model"
+          ]
+        },
+        "provider": {
+          "from_input": true,
+          "path": [
+            "provider"
+          ]
+        },
+        "reason": {
+          "from_input": true,
+          "path": [
+            "reason"
+          ]
+        },
+        "repository_path": {
+          "from_input": true,
+          "path": [
+            "repository_path"
+          ]
+        },
+        "task_id": {
+          "from_input": true,
+          "path": [
+            "task_id"
+          ]
+        },
+        "task_prompt": {
+          "from_input": true,
+          "path": [
+            "task_prompt"
+          ]
+        },
+        "transport_mode": {
+          "from_input": true,
+          "path": [
+            "transport_mode"
+          ]
+        },
+        "workflow_id": {
+          "from_input": true,
+          "path": [
+            "workflow_id"
+          ]
+        },
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "workspace_root": {
+          "from_input": true,
+          "path": [
+            "workspace_root"
+          ]
+        },
+        "worktree_path": {
+          "from_input": true,
+          "path": [
+            "worktree_path"
+          ]
+        }
+      },
+      "input_schema_id": "https://automation-rig.local/contracts/ai-execute_coding_task-input.v1.schema.json",
+      "output_mapping": {
+        "ai_invocations": [
+          "ai_invocations"
+        ],
+        "changed_files": [
+          "changed_files"
+        ],
+        "error_code": [
+          "error_code"
+        ],
+        "execution_id": [
+          "execution_id"
+        ],
+        "model": [
+          "model"
+        ],
+        "provider": [
+          "provider"
+        ],
+        "status": [
+          "status"
+        ],
+        "task_id": [
+          "task_id"
+        ],
+        "usage": [
+          "usage"
+        ]
+      },
+      "output_schema_id": "https://automation-rig.local/contracts/ai-execute_coding_task-output.v1.schema.json",
+      "tool_id": "ai.execute_coding_task",
+      "tool_version": "1.0.0"
+    }
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "execution_type": "hybrid",
+  "id": "development.implement",
+  "input_schema_id": "https://automation-rig.local/contracts/development-implement-input.v1.schema.json",
+  "note": "Offline binding prepared; production activation remains RIG-0008.13. Explicit deterministic replacement does not fall through to AI; novel work uses the bounded CLI gateway.",
+  "output_schema_id": "https://automation-rig.local/contracts/ai-execute_coding_task-output.v1.schema.json",
+  "proposed_tool_sequence": [
+    "ai.execute_coding_task"
+  ],
+  "status": "active",
+  "version": "1.0.0"
 }

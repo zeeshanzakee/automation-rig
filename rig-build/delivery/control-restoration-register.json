@@ -1,0 +1,88 @@
+{
+  "version": "1.0.0",
+  "source": "Human operator instruction dated 2026-12-08",
+  "purpose": "Track future control-restoration improvements without adding implementation work to the current milestone path.",
+  "items": [
+    {
+      "id": "CR-005",
+      "title": "Controlled and validated tool registration",
+      "status": "future_improvement",
+      "implementation_started": false,
+      "related_backlog_items": [
+        "RIG-0001.1",
+        "RIG-0001.3",
+        "RIG-0005.14",
+        "RIG-0004.8",
+        "RIG-0005.15",
+        "RIG-0005.16",
+        "RIG-0005.17",
+        "RIG-0005.18",
+        "RIG-0005.19",
+        "RIG-0006.3",
+        "RIG-0007.12",
+        "RIG-0016.3",
+        "RIG-0017.3",
+        "RIG-0011.3"
+      ],
+      "reconciliation": "Static trusted bindings and isolated candidate validation now have task evidence for git.worktree, git.commit, git.merge, quality.evaluate_rules and release.build_manifest (RIG-0001.42 validation). Manifests and skills remain inactive pending exact runtime grants and activation authorization. Per-tool work reuses the existing allow-list and default-deny dispatcher; a general controlled registration pipeline remains future work.",
+      "canonical_backlog_item": "RIG-0001.42",
+      "reconciliation_status": "partially_verified; outstanding_future_improvement"
+    },
+    {
+      "id": "CR-009",
+      "title": "Dependency-aware evidence invalidation",
+      "status": "future_improvement",
+      "implementation_started": false,
+      "related_backlog_items": [
+        "RIG-0001.10",
+        "RIG-0004.8",
+        "RIG-0007.2"
+      ],
+      "reconciliation": "Evidence freshness and dependency checks exist, but source changes currently require deterministic manual identification and revalidation. Automated transitive invalidation remains future work.",
+      "canonical_backlog_item": "RIG-0007.6",
+      "reconciliation_status": "outstanding_future_improvement"
+    },
+    {
+      "id": "CR-015",
+      "title": "Deterministic bulk evidence refresh without LLM intervention",
+      "status": "future_improvement",
+      "implementation_started": false,
+      "related_backlog_items": [
+        "RIG-0001.10",
+        "RIG-0007.2",
+        "RIG-0007.3"
+      ],
+      "reconciliation": "Existing tasks capture evidence and classify tests; none automates a deterministic batch refresh. Record as future work, without invoking a model or adding this work to the active milestone.",
+      "canonical_backlog_item": "RIG-0007.7",
+      "reconciliation_status": "outstanding_future_improvement"
+    },
+    {
+      "id": "CR-016",
+      "title": "Automated consistency checks between task acceptance criteria and permitted edit scope",
+      "status": "future_improvement",
+      "implementation_started": false,
+      "related_backlog_items": [],
+      "reconciliation": "No existing backlog item directly validates that acceptance requirements and implementation steps are covered by the permitted file scope. No duplicate backlog task was created.",
+      "canonical_backlog_item": "RIG-0004.10",
+      "reconciliation_status": "outstanding_future_improvement"
+    },
+    {
+      "id": "CR-017",
+      "title": "Contract-aware regression test selection and evidence reuse",
+      "status": "future_improvement",
+      "implementation_started": false,
+      "related_backlog_items": [
+        "RIG-0001.10",
+        "RIG-0007.2",
+        "RIG-0007.3"
+      ],
+      "reconciliation": "Existing evidence capture and test classification are partial foundations. Automatic contract-to-test selection and current-source evidence reuse are not implemented; retain as a future improvement without duplicating current tasks.",
+      "canonical_backlog_item": "RIG-0007.8",
+      "reconciliation_status": "outstanding_future_improvement"
+    }
+  ],
+  "record_role": "historical_archive_non_authoritative",
+  "authoritative_work_source": "rig-build/backlog.json",
+  "archive_note": "Historical context only. Current restoration definitions, dispositions and linked engineering work are canonicalized in rig-build/backlog.json/restoration_records; this archive is not an independently maintained register.",
+  "superseded_by_backlog_restoration_records": true
+}
