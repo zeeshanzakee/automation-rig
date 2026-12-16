@@ -31272,7 +31272,8 @@
             "SD-067",
             "SD-068",
             "SD-070",
-            "SD-072"
+            "SD-072",
+            "SD-074"
           ],
           "scope": [
             "engine/cli.py",
@@ -31350,7 +31351,15 @@
             "tests/test_delivery.py",
             "tests/test_intake.py",
             "tests/test_native_registered_remediation.py",
-            "tests/test_registry.py"
+            "tests/test_registry.py",
+            "engine/git_source_identity.py",
+            "engine/operator_session.py",
+            "engine/permissions.py",
+            "contracts/permission-grant.v1.schema.json",
+            "tests/test_git_source_identity.py",
+            "tests/test_operator_session.py",
+            "docs/DEVOPS_SUCCESSOR.md",
+            "governance/decisions/README.md"
           ],
           "files_to_read": [
             "AGENTS.md",
@@ -31433,7 +31442,14 @@
             "tests/test_delivery.py",
             "tests/test_intake.py",
             "tests/test_native_registered_remediation.py",
-            "tests/test_registry.py"
+            "tests/test_registry.py",
+            "engine/git_source_identity.py",
+            "engine/operator_session.py",
+            "engine/permissions.py",
+            "contracts/permission-grant.v1.schema.json",
+            "tests/test_git_source_identity.py",
+            "tests/test_operator_session.py",
+            "docs/DEVOPS_SUCCESSOR.md"
           ],
           "files_to_modify": [
             "engine/cli.py",
@@ -31511,7 +31527,15 @@
             "tests/test_delivery.py",
             "tests/test_intake.py",
             "tests/test_native_registered_remediation.py",
-            "tests/test_registry.py"
+            "tests/test_registry.py",
+            "engine/git_source_identity.py",
+            "engine/operator_session.py",
+            "engine/permissions.py",
+            "contracts/permission-grant.v1.schema.json",
+            "tests/test_git_source_identity.py",
+            "tests/test_operator_session.py",
+            "docs/DEVOPS_SUCCESSOR.md",
+            "governance/decisions/README.md"
           ],
           "implementation_steps": [
             "Extend engine/self_build.py; do not add a parallel agent engine.",
@@ -31613,6 +31637,12 @@
               ],
               "required_evidence": "Full-diagnostic representative JUnit; grouped affected-module JUnit; final unfiltered native comprehensive JUnit; exact before/after source manifests and diff; registry/planning results; updated independent delta assessment request.",
               "disposition": "Correct only test fixtures and their activation inventory assertions. No production code, schema strictness, active registration, permission, historical acceptance, or task lifecycle state changes. Keep RIG-0020.5 proposed pending independent assessment and operational gates."
+            },
+            {
+              "finding": "Owner-directed external DevOps successor amendment: use optional Git commit identity for controller and authoritative integration checkout; project pending priority from a committed canonical owner ref; allow private owner-managed pending plans; one owner approval per exact operational envelope with exact capability checks; retain historical evidence, candidate scope, independent quality and integration gates.",
+              "source": "System-owner direction 2026-12-16; docs/DEVOPS_SUCCESSOR.md",
+              "classification": "Architectural replacement candidate, not a temporary exemption or acceptance claim",
+              "disposition": "Keep proposed. Independent review, real macOS registered provider execution, automatic plan construction, controller handover and full regression remain outstanding. Record and assess Homebrew admin trust and concurrent file-publication assumptions before activation."
             }
           ],
           "exclusions": [

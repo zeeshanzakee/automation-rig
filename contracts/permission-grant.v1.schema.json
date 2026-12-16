@@ -46,7 +46,16 @@
       "required": ["expires_at"],
       "additionalProperties": false
     },
-    "approval_ref": {"type": "string", "minLength": 1}
+    "approval_ref": {"type": "string", "minLength": 1},
+    "envelope_approval": {
+      "type": "object", "additionalProperties": false,
+      "required": ["resource", "session_id", "path"],
+      "properties": {
+        "resource": {"const": "runtime_grants"},
+        "session_id": {"type": "string", "pattern": "^[a-zA-Z0-9_-]{1,100}$"},
+        "path": {"type": "string", "minLength": 1}
+      }
+    }
   },
   "required": ["grant_id", "principal", "workflow", "workspace", "permission", "effect", "scope", "provenance", "validity"],
   "additionalProperties": false

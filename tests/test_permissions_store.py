@@ -399,3 +399,49 @@ def test_operator_envelope_provisions_exact_live_grants_and_revocation(tmp_path,
     with pytest.raises(GrantStoreError):
         provision_operating_envelope(changed,approval_ref='fixture-install',approval_store=store)
     assert path.read_bytes()==before
+
+
+def test_one_operator_envelope_approval_covers_exact_capabilities(tmp_path,monkeypatch):
+    from engine.approvals import ApprovalStore
+    from engine.evidence import source_fingerprint
+    from engine.grants import envelope_fingerprint,provision_operating_envelope,release_operating_envelope,LazyGrantStore
+    import engine.grants as module
+    path=tmp_path/'protected/permissions/runtime-grants.json'
+    monkeypatch.setattr(module,'runtime_grant_path',lambda root:path)
+    path.parent.mkdir(parents=True)
+    store=ApprovalStore(tmp_path/'protected/approvals.db')
+    scope={'resource':'filesystem','path':str(ROOT/'contracts')}
+    env={'session_id':'one-approval','workspace_id':'rig-build','approval_mode':'envelope',
+         'source_fingerprint':source_fingerprint(ROOT)['digest'],'target_fingerprint':'b'*64,
+         'expires_at':'2099-01-01T00:00:00Z','workspace_root':str(tmp_path),'worktree_root':str(tmp_path/'candidates'),
+         'task_allowlist':['RIG-0020.5'],'milestone_allowlist':['MS-0.2'],
+         'limits':{'max_stories':1,'max_duration_seconds':60,'max_provider_invocations':0,'max_input_tokens':0,
+                   'max_output_tokens':0,'paid_api_fallback':False,'max_retries':0},
+         'capabilities':[{'principal':'delivery','workflow':'fixture','permission':p,'scope':scope,
+                          'effect':'allow','approval_ref':'owner-approval'} for p in ['filesystem.read','filesystem.discover']],
+         'stop_conditions':['expiry']}
+    fp=envelope_fingerprint(env)
+    assert store.record({'approval_kind':'permission_grant','approval_ref':'owner-approval','fingerprint':fp,
+        'source_fingerprint':env['source_fingerprint'],'target_fingerprint':env['target_fingerprint'],
+        'principal':'operator_runtime','action':'filesystem.write','resource':{'resource':'runtime_grants','session_id':env['session_id'],'path':str(path)},
+        'approved_by':'fixture-owner','rationale':'Exact finite envelope, no per-tool approval','created_at':'2020-01-01T00:00:00Z',
+        'expires_at':'2099-01-02T00:00:00Z'}).status=='stored'
+    receipt=provision_operating_envelope(env,approval_ref='owner-approval',approval_store=store)
+    lazy=LazyGrantStore(ROOT)
+    def decide(permission,resource=scope,when=None):
+        sets=lazy.grant_sets_for(principal='delivery',workflow='fixture',workspace='rig-build',permission=permission,scope=resource)
+        return evaluate_permission(principal='delivery',workflow='fixture',workspace='rig-build',permission=permission,scope=resource,
+            grant_sets=sets,tool_registration={'id':'fixture','status':'active','permissions':['filesystem.read','filesystem.discover','filesystem.write']},
+            approval_repository=store,approval_required=True,fingerprint=fp,now=when)
+    assert decide('filesystem.read').allowed and decide('filesystem.discover').allowed
+    assert not decide('filesystem.write').allowed
+    assert not decide('filesystem.read',{'resource':'filesystem','path':str(tmp_path)}).allowed
+    assert not decide('filesystem.read',when=datetime(2100,1,1,tzinfo=timezone.utc)).allowed
+    original=path.read_bytes();raw=json.loads(original)
+    raw['grants'][0]['scope']['path']=str(tmp_path)
+    path.write_text(json.dumps(raw))
+    with pytest.raises(GrantStoreError,match='envelope_grant_provenance_invalid'):
+        load_grant_store(ROOT,inventory_path=path)
+    path.write_bytes(original)
+    assert release_operating_envelope(receipt['envelope_fingerprint'],receipt['grant_ids'])['status']=='released'
+    assert not decide('filesystem.read').allowed

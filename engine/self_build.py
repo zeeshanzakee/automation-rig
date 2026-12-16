@@ -708,6 +708,7 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
     from engine.regression import trusted_approval_store
     from engine.budgets import DurableBudgetStore, BudgetStoreError, session_budget_context
     from engine.evidence import source_fingerprint
+    from engine.git_source_identity import verify_checkout, read_owner_priorities, priority_projection, read_owner_plan
     from engine.backlog import flatten_items, evidence_is_current
     from engine.workflow import execute_registered_skill
     from engine.runtime import operate
@@ -730,10 +731,16 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
             return fail('protected_source_root')
         key='continuation:'+envelope['session_id']
         existing=state_store.get_execution_by_key(key)
-        if existing is None and source_fingerprint(source)['digest']!=envelope['target_fingerprint']:return fail('initial_source_changed')
-        if source_fingerprint(root)['digest']!=envelope['source_fingerprint']:return fail('trusted_source_changed')
+        git_mode='controller_commit' in envelope
+        if git_mode:
+            if not verify_checkout(root,envelope['controller_commit']):return fail('trusted_controller_commit_changed')
+            if existing is None and not verify_checkout(source,envelope['initial_baseline_sha']):return fail('initial_git_source_changed')
+        else:
+            if existing is None and source_fingerprint(source)['digest']!=envelope['target_fingerprint']:return fail('initial_source_changed')
+            if source_fingerprint(root)['digest']!=envelope['source_fingerprint']:return fail('trusted_source_changed')
         task={'workflow':{'id':'continue_backlog'},'envelope':envelope,'initial_source_root':str(source),'runtime_approval_fingerprint':fingerprint}
         pins={'continuation':'1.0.0','trusted_source':envelope['source_fingerprint']}
+        if git_mode:pins['controller_commit']=envelope['controller_commit']
         if existing is not None:
             identity={k:v for k,v in existing.task.items() if k not in {'pause_requested','cancel_requested'}}
             if identity!=task or existing.registry_versions!=pins:return fail('session_identity_changed')
@@ -777,7 +784,8 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                 active=cp.get('active')
                 return {'completed':list(cp['completed']),'source_root':cp['source_root'],'excluded':dict(cp['excluded']),
                         'active_task_id':active.get('task_id') if active else None,
-                        'phase':active.get('phase') if active else None,'reason_code':cp.get('reason_code')}
+                        'phase':active.get('phase') if active else None,'reason_code':cp.get('reason_code'),
+                        **{k:cp[k] for k in ('priority_revision','priority_warning') if k in cp}}
             def stop(reason):
                 active=cp.get('active')
                 if active and active.get('receipt'):
@@ -797,17 +805,23 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
             def admission():
                 reason=live_admission()
                 if reason:return reason
-                if source_fingerprint(root)['digest']!=envelope['source_fingerprint']:return 'trusted_source_changed'
-                if source_fingerprint(cp['source_root'])['digest']!=cp['source_digest']:return 'authoritative_source_changed'
+                if git_mode:
+                    if not verify_checkout(root,envelope['controller_commit']):return 'trusted_controller_commit_changed'
+                    if not verify_checkout(cp['source_root'],cp.get('last_source_commit',envelope['initial_baseline_sha']),allow_lifecycle=True):
+                        return 'authoritative_git_source_changed'
+                else:
+                    if source_fingerprint(root)['digest']!=envelope['source_fingerprint']:return 'trusted_source_changed'
+                    if source_fingerprint(cp['source_root'])['digest']!=cp['source_digest']:return 'authoritative_source_changed'
                 return None
             def gated(request):
                 reason=admission()
                 return PermissionDecision(False,reason) if reason else check(request)
             session_token=session_budget_context.set((budgets,key))
             # Poll live controls while an already-dispatched process runs.
-            # Full source validation remains mandatory before dispatch and at
-            # every registered permission/effect boundary, including Git argv.
+            # Check the trusted checkout and integration lineage at effect
+            # boundaries. Feature worktrees remain mutable within their scope.
             stop_token=_execution_stop_check.set(lambda:live_admission() is not None)
+            priority_token=priority_projection.set({})
             try:
                 while True:
                     reason=admission()
@@ -820,17 +834,32 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                     source=Path(cp['source_root'])
                     active=cp.get('active')
                     if active is None:
+                        # Read one owner-committed scheduling snapshot per selection.
+                        # It never changes the approved task, readiness or resource scope.
+                        priority_revision='local'
+                        priority_projection.set({})
+                        if envelope.get('live_priority_ref'):
+                            try:
+                                priority_revision, priorities=read_owner_priorities(root,envelope['live_priority_ref'])
+                                priority_projection.set(priorities)
+                                cp['priority_revision']=priority_revision
+                                cp.pop('priority_warning',None)
+                            except ValueError:
+                                cp['priority_warning']='owner_priority_unavailable_using_source_order'
+                                cp.pop('priority_revision',None)
+                            save()
                         candidates=[t for t in envelope['task_allowlist'] if t not in cp['completed'] and t not in cp['excluded']]
                         if not candidates:return stop('all_authorised_stories_blocked' if cp['excluded'] else 'no_eligible_authorised_story')
                         candidate_digest=hashlib.sha256(json.dumps(sorted(candidates)).encode()).hexdigest()
                         agent=json.loads((root/'agents/delivery.json').read_text())
                         choices=[]
                         backlog_revision=hashlib.sha256((source/'rig-build/backlog.json').read_bytes()).hexdigest()
+                        priority_key=':'+priority_revision if envelope.get('live_priority_ref') else ''
                         for milestone in envelope['milestone_allowlist']:
-                            source_digest=source_fingerprint(source)['digest']
+                            source_digest=cp.get('last_source_commit',envelope.get('initial_baseline_sha')) if git_mode else source_fingerprint(source)['digest']
                             outcome=execute_registered_skill(agent,'delivery.plan_session',{'workspace_id':'rig-build','milestone_id':milestone,'source_root':str(source),'candidate_task_ids':candidates},
                                 workflow_id='david.plan_next',permission_check=_permission_check(grants,'delivery','david.plan_next','rig-build',approval_fingerprint=fingerprint,repo_root=root),
-                                state_store=state_store,idempotency_key=f'{key}:select:{len(cp["completed"])}:{milestone}:{source_digest}:{candidate_digest}:{backlog_revision}',max_attempts=1,time_limit_seconds=30,repo_root=root)
+                                state_store=state_store,idempotency_key=f'{key}:select:{len(cp["completed"])}:{milestone}:{source_digest}:{candidate_digest}:{backlog_revision}{priority_key}',max_attempts=1,time_limit_seconds=30,repo_root=root)
                             if outcome.get('status')=='success' and isinstance(outcome.get('output',{}).get('selected'),dict):
                                 choices.append(outcome['output']['selected'])
                         if not choices:
@@ -867,6 +896,7 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                         if task_id not in envelope['task_allowlist']:return stop('selected_story_outside_envelope')
                         if task_id in cp['completed']:return stop('completed_story_reselected')
                         plan=task.get('execution_plan')
+                        observed_plan_digest=None
                         descriptor=envelope.get('execution_plans',{}).get(task_id)
                         if descriptor is not None:
                             from engine.runtime_paths import shared_state_root
@@ -879,19 +909,37 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                             permitted=check({'permission':'approval.read','scope':read_scope,'tool_registration':registration})
                             if not isinstance(permitted,PermissionDecision) or not permitted.allowed:
                                 return stop('execution_plan_read_denied:'+task_id)
-                            plan_bytes=plan_file.read_bytes()
-                            if hashlib.sha256(plan_bytes).hexdigest()!=descriptor['sha256']:
-                                return stop('execution_plan_fingerprint_changed:'+task_id)
-                            plan=json.loads(plan_bytes)
+                            owner_managed=envelope.get('execution_plan_mode')=='owner_managed'
+                            try:
+                                plan_bytes=read_owner_plan(plan_file,authority_root) if owner_managed else plan_file.read_bytes()
+                                observed_plan_digest=hashlib.sha256(plan_bytes).hexdigest()
+                                if not owner_managed and observed_plan_digest!=descriptor['sha256']:
+                                    return stop('execution_plan_fingerprint_changed:'+task_id)
+                                plan=json.loads(plan_bytes)
+                            except (OSError,ValueError):
+                                if envelope.get('continue_independent_when_blocked') is True:
+                                    cp['excluded'][task_id]='execution_plan_unavailable:'+task_id;save();continue
+                                return stop('execution_plan_unavailable:'+task_id)
                         if not isinstance(plan,dict) or set(plan)!={'workflow_id','input','next_source_root','task_envelope','provisioning_approval_ref'}:
                             reason='canonical_registered_engineering_plan_required:'+task_id
                             if envelope.get('continue_independent_when_blocked') is True:
                                 cp['excluded'][task_id]=reason;save();continue
                             return stop(reason)
                         if plan['workflow_id']!='engineering_story':return stop('native_engineering_workflow_required:'+task_id)
-                        active={'task_id':task_id,'plan':plan,'phase':'selected'};cp['active']=active;save()
+                        if envelope.get('execution_plan_mode')=='owner_managed':
+                            input_schema=json.loads((root/'contracts/engineering-story-input.v1.schema.json').read_text())
+                            if (not Draft202012Validator(input_schema,format_checker=FormatChecker()).is_valid(plan['input'])
+                                    or not Draft202012Validator(schema,format_checker=FormatChecker()).is_valid(plan['task_envelope'])
+                                    or not isinstance(plan['next_source_root'],str)
+                                    or not isinstance(plan['provisioning_approval_ref'],str)):
+                                if envelope.get('continue_independent_when_blocked') is True:
+                                    cp['excluded'][task_id]='owner_plan_contract_invalid:'+task_id;save();continue
+                                return stop('owner_plan_contract_invalid:'+task_id)
+                        active={'task_id':task_id,'plan':plan,'phase':'selected','observed_plan_digest':observed_plan_digest};cp['active']=active;save()
                     task_id=active['task_id'];plan=active['plan'];effect=f'{key}:story:{task_id}'
                     if active['phase']=='selected':
+                        if plan['task_envelope'].get('controller_commit')!=envelope.get('controller_commit'):
+                            return stop('task_controller_identity_mismatch')
                         try:budgets.reserve_session_effect(key,effect,stories=1)
                         except BudgetStoreError as error:return stop(str(error))
                         task_envelope=plan['task_envelope']
@@ -900,6 +948,8 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                                 or task_envelope.get('authority_role')!='task'
                                 or task_envelope.get('source_fingerprint')!=envelope['source_fingerprint']
                                 or task_envelope.get('target_fingerprint')!=envelope['target_fingerprint']
+                                or task_envelope.get('controller_commit')!=envelope.get('controller_commit')
+                                or (git_mode and task_envelope.get('initial_baseline_sha')!=envelope['initial_baseline_sha'])
                                 or plan['workflow_id']!='engineering_story'):
                             return stop('task_operation_authority_mismatch')
                         if (task_envelope.get('task_allowlist')!=[task_id] or task_envelope.get('workspace_root')!=envelope['workspace_root']
@@ -977,11 +1027,16 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                         active['phase']='reconciled';save()
                     if active['phase']=='reconciled':
                         release_operating_envelope(active['receipt']['envelope_fingerprint'],active['receipt']['grant_ids'],repo_root=root)
+                        if git_mode:
+                            if not verify_checkout(plan['next_source_root'],active.get('source_commit')):
+                                return stop('integrated_git_commit_mismatch')
+                        else:
+                            cp['source_digest']=source_fingerprint(plan['next_source_root'])['digest']
                         if active.get('source_commit'):
                             cp['last_source_commit']=active['source_commit'];cp['last_source_receipt']=active['source_receipt']
-                        cp['source_digest']=source_fingerprint(plan['next_source_root'])['digest']
                         cp['completed'].append(task_id);cp['source_root']=plan['next_source_root'];cp['active']=None;save()
             finally:
+                priority_projection.reset(priority_token)
                 _execution_stop_check.reset(stop_token);session_budget_context.reset(session_token)
         finally:os.close(fd)
     except BudgetStoreError as error:
