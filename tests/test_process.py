@@ -195,6 +195,12 @@ print("confined")
 
     result = run_process(_request(script, candidate, timeout=8), policy=policy)
 
+    if sys.platform != "darwin":
+        assert (result.status, result.reason_code, result.exit_code) == (
+            "blocked_environment", "candidate_isolation_unavailable", None)
+        assert not xml.exists()
+        assert before == {p: hashlib.sha256(p.read_bytes()).digest() for p in targets + databases}
+        return
     assert (result.status, result.output) == ("succeeded", "confined\n")
     assert xml.read_text() == "<testsuites/>"
     assert before == {p: hashlib.sha256(p.read_bytes()).digest() for p in targets + databases}
@@ -252,6 +258,14 @@ print('auth-scoped-network-denied')
 
     result = run_process(_request(script, candidate, timeout=8), policy=policy)
 
+    if sys.platform != "darwin":
+        assert (result.status, result.reason_code, result.exit_code) == (
+            "blocked_environment", "candidate_isolation_unavailable", None)
+        assert not output.exists()
+        assert auth_file.read_text() == '{"synthetic_fixture_only":true}'
+        assert operator_auth.read_text() == '{"operator_session_fixture":true}'
+        assert unrelated.read_text() == "unrelated synthetic secret"
+        return
     assert (result.status, result.output) == ("succeeded", "auth-scoped-network-denied\n"), result
     assert output.read_text() == "<testsuites/>"
     assert auth_file.read_text() == '{"synthetic_refresh_fixture":true}'
@@ -366,6 +380,12 @@ print('pinned-proxy-only')
         result = run_process(_request(script, candidate, timeout=8), policy=policy)
     finally:
         other_listener.close()
+    if sys.platform != "darwin":
+        assert (result.status, result.reason_code, result.exit_code) == (
+            "blocked_environment", "candidate_isolation_unavailable", None)
+        assert not output.exists()
+        assert auth.read_text() == '{"synthetic_fixture_only":true}'
+        return
     assert (result.status, result.output) == ("succeeded", "pinned-proxy-only\n"), result
     assert output.read_text() == "<testsuites/>"
 

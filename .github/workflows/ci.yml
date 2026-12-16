@@ -20,9 +20,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements-dev.txt
-      - run: python -m engine.publish_preflight
-      - run: python -m pytest -ra --junitxml=regression.xml
+      - name: Prepare isolated regression environment
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -r requirements-dev.txt
+          .venv/bin/python -c 'import sys; from pathlib import Path; assert sys.prefix != sys.base_prefix; assert (Path(sys.prefix) / "pyvenv.cfg").is_file()'
+      - run: .venv/bin/python -m engine.publish_preflight
+      - run: .venv/bin/python -m pytest -ra --junitxml=regression.xml
       - uses: actions/upload-artifact@v4
         if: always()
         with:

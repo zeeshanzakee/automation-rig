@@ -69,3 +69,7 @@ Before publishing, commit tested source on the isolated feature branch, then use
 ```
 
 Review the output plus a full independent secret-history scan (the built-in checks are deliberately limited). Existing credentials in history must be revoked/rotated and history remediated before pushing; ignore rules alone do not erase tracked or historical secrets. Review retained engineering evidence for confidential data. Configure GitHub remote and publish the approved feature branch using ordinary Git. Do not use `--mirror` or push all refs indiscriminately. Require regression CI and review on protected main; use separate authorised deployment/release steps. GitHub Actions are configured for macOS/Linux regression only; no personal Codex credentials or live provider call should be used in hosted CI. Actual hosted CI results must be verified. Local credentials, grants, logs, databases, virtualenvs, projects and runtime worktrees are excluded from Git; the canonical backlog, requirements, tests and deliberately retained assurance artifacts remain versioned.
+
+### Hosted regression environment
+
+Both hosted CI jobs create and use a real `.venv` with `requirements-dev.txt`. macOS exercises native candidate confinement; unsupported platforms exercise rejection without candidate execution or test evidence publication. A passing Linux regression does not certify live provider execution on Linux. Both CI jobs remain required; no native macOS security assertion is waived.
