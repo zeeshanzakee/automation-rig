@@ -699,7 +699,7 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
     ``execution_plan``. Missing plans or individual approvals stop durably; this
     coordinator never generates substitute assessments or orchestration scripts.
     """
-    import json, hashlib, fcntl, os
+    import json, hashlib, fcntl, os, subprocess
     from datetime import datetime, timezone
     from jsonschema import Draft202012Validator, FormatChecker
     from engine.cli import _permission_check
@@ -785,7 +785,7 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                 return {'completed':list(cp['completed']),'source_root':cp['source_root'],'excluded':dict(cp['excluded']),
                         'active_task_id':active.get('task_id') if active else None,
                         'phase':active.get('phase') if active else None,'reason_code':cp.get('reason_code'),
-                        **{k:cp[k] for k in ('priority_revision','priority_warning') if k in cp}}
+                        **{k:cp[k] for k in ('priority_revision','priority_warning','retained_remote_claims') if k in cp}}
             def stop(reason):
                 active=cp.get('active')
                 if active and active.get('receipt'):
@@ -927,16 +927,35 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                             return stop(reason)
                         if plan['workflow_id']!='engineering_story':return stop('native_engineering_workflow_required:'+task_id)
                         if envelope.get('execution_plan_mode')=='owner_managed':
-                            input_schema=json.loads((root/'contracts/engineering-story-input.v1.schema.json').read_text())
-                            if (not Draft202012Validator(input_schema,format_checker=FormatChecker()).is_valid(plan['input'])
+                            from engine.session_prepare import validate_pending_input
+                            if (not validate_pending_input(plan['input'],root,source,cp.get('last_source_commit',envelope.get('initial_baseline_sha')))
                                     or not Draft202012Validator(schema,format_checker=FormatChecker()).is_valid(plan['task_envelope'])
                                     or not isinstance(plan['next_source_root'],str)
                                     or not isinstance(plan['provisioning_approval_ref'],str)):
                                 if envelope.get('continue_independent_when_blocked') is True:
                                     cp['excluded'][task_id]='owner_plan_contract_invalid:'+task_id;save();continue
                                 return stop('owner_plan_contract_invalid:'+task_id)
-                        active={'task_id':task_id,'plan':plan,'phase':'selected','observed_plan_digest':observed_plan_digest};cp['active']=active;save()
+                        active={'task_id':task_id,'plan':plan,'phase':'selected','observed_plan_digest':observed_plan_digest}
+                        if envelope.get('coordination'):
+                            from engine.task_claims import acquire_for_session
+                            from engine.git_lifecycle import _slug
+                            try:
+                                claim=acquire_for_session(root,envelope['coordination'],task_id,envelope['session_id'],f'rig/rig-build/implementation/{_slug(task_id)}')
+                            except (OSError,ValueError,RuntimeError,subprocess.SubprocessError):
+                                return stop('remote_task_claim_unavailable:'+task_id)
+                            if claim.get('status')!='acquired':
+                                cp['excluded'][task_id]='remote_task_'+str(claim.get('status','unavailable'));save();continue
+                            active['remote_claim']=claim
+                        cp['active']=active;save()
                     task_id=active['task_id'];plan=active['plan'];effect=f'{key}:story:{task_id}'
+                    if envelope.get('coordination'):
+                        from engine.task_claims import read_claim
+                        try:
+                            observed=read_claim(root,envelope['coordination']['remote'],task_id)
+                        except (OSError,ValueError,RuntimeError,subprocess.SubprocessError):
+                            return stop('remote_task_claim_unavailable:'+task_id)
+                        if not active.get('remote_claim') or observed!=active['remote_claim']['commit']:
+                            return stop('remote_task_claim_lost:'+task_id)
                     if active['phase']=='selected':
                         if plan['task_envelope'].get('controller_commit')!=envelope.get('controller_commit'):
                             return stop('task_controller_identity_mismatch')
@@ -1034,6 +1053,10 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                             cp['source_digest']=source_fingerprint(plan['next_source_root'])['digest']
                         if active.get('source_commit'):
                             cp['last_source_commit']=active['source_commit'];cp['last_source_receipt']=active['source_receipt']
+                        if active.get('remote_claim'):
+                            # Retain ownership until the integrated result is published to the
+                            # authoritative remote branch and an operator explicitly releases it.
+                            cp.setdefault('retained_remote_claims',{})[task_id]=active['remote_claim']
                         cp['completed'].append(task_id);cp['source_root']=plan['next_source_root'];cp['active']=None;save()
             finally:
                 priority_projection.reset(priority_token)

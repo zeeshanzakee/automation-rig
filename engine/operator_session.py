@@ -116,7 +116,8 @@ def session_status(session_id, root=ROOT):
     return {'status':record.status,'execution_id':record.execution_id,'completed':cp.get('completed',[]),
             'active_task_id':active.get('task_id'),'phase':active.get('phase'),'reason_code':cp.get('reason_code'),
             'excluded':cp.get('excluded',{}),'priority_revision':cp.get('priority_revision'),
-            'priority_warning':cp.get('priority_warning')}
+            'priority_warning':cp.get('priority_warning'),'active_remote_claim':active.get('remote_claim'),
+            'retained_remote_claims':cp.get('retained_remote_claims',{})}
 
 
 def control_session(session_id, operation, root=ROOT):
