@@ -424,3 +424,21 @@ def test_publication_rechecks_parent_binding_after_reading_original(tmp_path,mon
     assert not coding_tool._edit_unchanged(worktree,'src/module.py',expected)
     assert (tmp_path/'moved-src/module.py').read_text()=='before\n'
     assert (outside/'module.py').read_text()=='before\n'
+
+
+def test_publication_creates_missing_scoped_parent(tmp_path, monkeypatch):
+    worktree, payload, context = _publication_case(tmp_path, monkeypatch)
+    payload['edit_scope'] = ['new/nested/module.py']
+    response = GatewayResult('succeeded', output={'summary':'new','changes':[{'path':'new/nested/module.py','previous_sha256':None,'content':'new\n'}]}, usage={}, execution_id='e', invocation_count=1)
+    monkeypatch.setattr(coding_tool, '_build_gateway', lambda *_: MockGateway(response))
+    assert coding_tool.run(payload, context)['status'] == 'succeeded'
+    assert (worktree/'new/nested/module.py').read_text() == 'new\n'
+
+def test_missing_parent_creation_rejects_symlink(tmp_path):
+    worktree = (tmp_path/'candidate').resolve()
+    worktree.mkdir()
+    outside = tmp_path/'outside'
+    outside.mkdir()
+    (worktree/'new').symlink_to(outside, target_is_directory=True)
+    assert coding_tool._path_in_worktree(worktree, 'new/nested/module.py') is None
+    assert not (outside/'nested').exists()

@@ -582,3 +582,49 @@ def test_running_process_stops_when_its_permission_is_revoked(tmp_path):
     assert result.status=='denied',result
     assert result.reason_code=='permission_revoked'
     assert not (workspace/'forbidden').exists()
+
+
+def test_provider_node_launcher_requires_explicit_host_configuration(tmp_path, monkeypatch):
+    from engine.candidate_isolation import _provider_launcher
+    launcher = tmp_path / 'codex'
+    launcher.write_text('#!/usr/bin/env node\n')
+    monkeypatch.delenv('RIG_CODEX_NODE_EXECUTABLE', raising=False)
+    with pytest.raises(ValueError, match='candidate_node_executable_unavailable'):
+        _provider_launcher([str(launcher), 'login', 'status'], set(), tmp_path / 'candidate')
+
+
+def test_provider_node_launcher_rejects_candidate_interpreter(tmp_path, monkeypatch):
+    from engine.candidate_isolation import _provider_launcher
+    launcher = tmp_path / 'codex'
+    launcher.write_text('#!/usr/bin/env node\n')
+    candidate = tmp_path / 'candidate'
+    candidate.mkdir()
+    node = candidate / 'node'
+    node.write_text('fake')
+    node.chmod(0o700)
+    monkeypatch.setenv('RIG_CODEX_NODE_EXECUTABLE', str(node))
+    with pytest.raises(ValueError, match='candidate_node_executable_invalid'):
+        _provider_launcher([str(launcher)], set(), candidate)
+
+
+@pytest.mark.parametrize("path,mode,uid,gid,expected", [
+    ("/opt/homebrew/Cellar", 0o40775, 501, 80, True),
+    ("/opt/homebrew/lib", 0o40775, 501, 80, True),
+    ("/opt/homebrew/lib", 0o40777, 501, 80, False),
+    ("/opt/homebrew/lib", 0o40775, 502, 80, False),
+    ("/opt/homebrew/lib", 0o40775, 501, 81, False),
+    ("/other/lib", 0o40775, 501, 80, False),
+    ("/opt/homebrew/lib", 0o100775, 501, 80, False),
+])
+def test_provider_node_launcher_homebrew_permissions(monkeypatch, path, mode, uid, gid, expected):
+    import grp
+    import os
+    from types import SimpleNamespace
+    from pathlib import Path
+    from engine.candidate_isolation import _provider_path_permissions_safe
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, 'getuid', lambda: 501)
+        patch.setattr(grp, 'getgrnam', lambda name: SimpleNamespace(gr_gid=80))
+        patch.setattr(Path, 'stat', lambda self: SimpleNamespace(st_mode=mode, st_uid=uid, st_gid=gid))
+        assert _provider_path_permissions_safe(Path(path)) is expected

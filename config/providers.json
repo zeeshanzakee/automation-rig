@@ -13,7 +13,7 @@
   },
   "providers": {
     "openai": {
-      "enabled": false,
+      "enabled": true,
       "status": "candidate_mock_verified_pending_runtime_grant",
       "transports": {
         "api": {

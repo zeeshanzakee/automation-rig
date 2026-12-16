@@ -259,6 +259,49 @@ def provider_auth_home_ready(value: str | Path | None) -> Path | None:
         return None
 
 
+def _provider_path_permissions_safe(path: Path) -> bool:
+    """Allow only the two operator-owned Homebrew admin directories."""
+    import grp
+    import stat
+
+    info = path.stat()
+    if not info.st_mode & 0o022:
+        return True
+    if (path not in {Path("/opt/homebrew/Cellar"), Path("/opt/homebrew/lib")}
+            or not stat.S_ISDIR(info.st_mode) or info.st_mode & 0o002
+            or info.st_uid != os.getuid()):
+        return False
+    try:
+        return info.st_gid == grp.getgrnam("admin").gr_gid
+    except KeyError:
+        return False
+
+
+def _provider_launcher(command: list[str], protected: set[Path], candidate: Path) -> list[str]:
+    """Resolve the npm Codex Node interpreter without inheriting host PATH."""
+    if not command or not Path(command[0]).is_absolute():
+        return command
+    executable = Path(command[0]).resolve(strict=True)
+    with executable.open("rb") as stream:
+        shebang = stream.readline(256).rstrip(b"\r\n")
+    if shebang != b"#!/usr/bin/env node":
+        return command
+    # Explicit host configuration; never search candidate directories or PATH.
+    configured = os.environ.get("RIG_CODEX_NODE_EXECUTABLE")
+    if not configured or not Path(configured).is_absolute():
+        raise ValueError("candidate_node_executable_unavailable")
+    try:
+        node = Path(configured).resolve(strict=True)
+        if (not node.is_file() or not os.access(node, os.X_OK)
+                or any(node.is_relative_to(root) or executable.is_relative_to(root)
+                       for root in (*protected, candidate))
+                or any(not _provider_path_permissions_safe(p) for p in (node, *node.parents, executable, *executable.parents))):
+            raise ValueError("candidate_node_executable_invalid")
+    except OSError:
+        raise ValueError("candidate_node_executable_unavailable") from None
+    return [str(node), str(executable), *command[1:]]
+
+
 @dataclass(frozen=True)
 class MacOSCandidateIsolation:
     """Stable-owned profile with a scratch root and exact candidate/auth paths."""
@@ -298,6 +341,9 @@ class MacOSCandidateIsolation:
                 or not cwd.is_relative_to(candidate)
                 or any(candidate.is_relative_to(path) for path in protected)):
             raise ValueError("candidate_isolation_scope_invalid")
+
+        if self.provider_egress:
+            command = _provider_launcher(command, protected, candidate)
 
         outputs = []
         for path in self.writable_outputs:

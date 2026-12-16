@@ -47,8 +47,11 @@ def _path_in_worktree(worktree: Path, relative: object) -> Path | None:
         current = current / part
         if current.is_symlink():
             return None
-    parent = current.parent.resolve(strict=True)
+    parent = current.parent.resolve(strict=False)
     if not parent.is_relative_to(worktree):
+        return None
+    if any(not ancestor.is_dir() for ancestor in current.parents
+           if ancestor != worktree and ancestor.is_relative_to(worktree) and ancestor.exists()):
         return None
     resolved = parent / current.name
     if resolved.exists() and (resolved.is_symlink() or not resolved.is_file()):
@@ -57,7 +60,7 @@ def _path_in_worktree(worktree: Path, relative: object) -> Path | None:
 
 
 @contextmanager
-def _edit_parent(worktree: Path, relative: str):
+def _edit_parent(worktree: Path, relative: str, *, create: bool = False):
     """Pin a validated parent without following a replaced directory link."""
     if worktree.is_symlink() or worktree.resolve(strict=True) != worktree:
         raise ValueError("worktree_changed")
@@ -68,6 +71,11 @@ def _edit_parent(worktree: Path, relative: str):
         flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
         descriptors.append(os.open(worktree, flags))
         for part in Path(relative).parts[:-1]:
+            if create:
+                try:
+                    os.mkdir(part, mode=0o700, dir_fd=descriptors[-1])
+                except FileExistsError:
+                    pass
             descriptors.append(os.open(part, flags, dir_fd=descriptors[-1]))
         identities = tuple((os.fstat(fd).st_dev, os.fstat(fd).st_ino) for fd in descriptors)
         yield descriptors[-1], Path(relative).name, identities
@@ -352,6 +360,12 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
             scope = scope_map.get(permission)
             if not isinstance(scope, Mapping) or not getattr(checker(permission, scope), "allowed", False):
                 return {**base, "error_code": "permission_denied"}
+        # Prepare only exact authorised parent paths, after permission checks.
+        # Descriptor-relative creation refuses symlinks and non-directories.
+        if deterministic is None:
+            for relative in allowed:
+                with _edit_parent(worktree, relative, create=True):
+                    pass
         originals = {relative: _edit_state(worktree, relative) for relative in allowed}
         if deterministic is not None:
             # Only an explicit, unique, existing-file replacement is deterministic.

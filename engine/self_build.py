@@ -1076,6 +1076,11 @@ def execute_engineering_story(payload, *, state_store, idempotency_key, checkpoi
     checkpoint.setdefault('phase','engineering')
     checkpoint.setdefault('native_time_limit',time_limit_seconds);save_checkpoint()
     args={k:payload[k] for k in ['request','worktree','coding','integration','author_name','author_email','source_root','milestone_id','interpreter_provision','max_ai_invocations']}
+    # Authentication readiness is derived from trusted host configuration,
+    # never from the candidate's workflow input. Actual login is checked by Codex.
+    import os
+    from engine.candidate_isolation import provider_auth_home_ready
+    args['cli_authenticated'] = provider_auth_home_ready(os.environ.get('RIG_CODEX_AUTH_HOME')) is not None
     args.update(state_store=state_store,idempotency_key=idempotency_key,repo_root=root,
                 approval_fingerprint=approval_fingerprint,time_limit_seconds=checkpoint['native_time_limit'])
     def invoke(role,skill,input,suffix):
