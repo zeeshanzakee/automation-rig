@@ -2,6 +2,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import json
+import os
 import pytest
 from engine.session_prepare import preview,write_preview,validate_pending_input
 from engine.grants import envelope_fingerprint
@@ -12,15 +13,23 @@ def git(repo,*args):return subprocess.run(['git','-C',str(repo),*args],check=Tru
 
 @pytest.fixture
 def checkouts(tmp_path,monkeypatch):
-    root=tmp_path/'controller';root.mkdir()
+    workspace=tmp_path/'workspace';workspace.mkdir()
+    primary=workspace/'primary';primary.mkdir()
+    root=workspace/'controller'
     # Only committed/planned source inputs and local contracts are needed for this preview.
     for name in ['rig-build','governance','config','contracts','tools','agents','skills','workflows']:
-        shutil.copytree(ROOT/name,root/name,ignore=shutil.ignore_patterns('__pycache__','.venv'))
-    git(root,'init');git(root,'add','.');git(root,'-c','user.name=Test','-c','user.email=test@invalid','commit','-m','base')
-    workspace=tmp_path/'workspace';workspace.mkdir();source=workspace/'source';trees=workspace/'trees';trees.mkdir()
+        shutil.copytree(ROOT/name,primary/name,ignore=shutil.ignore_patterns('__pycache__','.venv'))
+    git(primary,'init');git(primary,'add','.');git(primary,'-c','user.name=Test','-c','user.email=test@invalid','commit','-m','base')
+    git(primary,'worktree','add','-b','controller-fixture',str(root))
+    source=workspace/'source';trees=workspace/'trees';trees.mkdir()
     git(root,'worktree','add','-b','integration-fixture',str(source))
     interpreter=tmp_path/'venv/bin/python';interpreter.parent.mkdir(parents=True);interpreter.write_text('fixture only');(interpreter.parent.parent/'pyvenv.cfg').write_text('fixture only')
     state=tmp_path/'state';monkeypatch.setenv('AUTOMATION_RIG_STATE_DIR',str(state))
+    # Synthetic executable only: no CLI/provider invocation during preview.
+    bindir=tmp_path/'bin';bindir.mkdir()
+    target=bindir/'codex-fixture';target.write_text('#!/bin/sh\nexit 99\n');target.chmod(0o700)
+    (bindir/'codex').symlink_to(target)
+    monkeypatch.setenv('PATH',str(bindir)+os.pathsep+os.environ['PATH'])
     return root,source,workspace,trees,interpreter,state
 
 def route(tid):return {'decision':'execute','task_id':tid,'agent_id':'idris','approval_required':False,'invocation_budget':{'max_input_tokens':1000,'max_output_tokens':200,'timeout_seconds':60},'selected':{'provider':'openai','model':'subscription-default','transport':'cli','billing':'subscription','max_input_tokens':1000,'max_output_tokens':200,'max_seconds':60}}
@@ -48,4 +57,65 @@ def test_blocked_task_not_promoted(checkouts):
     root,source,workspace,trees,interpreter,state=checkouts
     with pytest.raises(ValueError,match='no_eligible_tasks_for_preview'):
         preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=['RIG-0002.6'],routing={'RIG-0002.6':route('RIG-0002.6')},author_name='Fixture',author_email='test@invalid',max_context_bytes=1024)
+    assert not state.exists()
+
+
+def test_preview_binds_cli_to_native_exact_process_guard(checkouts):
+    from types import SimpleNamespace
+    from engine.operation_authority import authorised_scope, operation_context, operation_scope
+    from providers.codex_cli import build_exec_argv
+    root,source,workspace,trees,interpreter,state=checkouts
+    tid='RIG-0002.5'
+    bundle=preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},session_id='fixture',author_name='Fixture',author_email='test@invalid',max_context_bytes=1024)
+    parent=bundle['parent'];child=bundle['plans'][tid]['task_envelope']
+    cli=str(Path(shutil.which('codex')).resolve())
+    assert cli in parent['approved_executables'] and cli in child['approved_executables']
+    assert str(Path(shutil.which('codex'))) != cli
+    candidate=trees/'fixture-0-candidate';candidate.mkdir()
+    args=build_exec_argv(cli,candidate,'subscription-default','fixture-0:1')
+    effect='continuation:fixture:story:'+tid
+    owner=SimpleNamespace(current_step='implement',idempotency_key=effect+':native:implement')
+    context={'parent':parent,'task':child,'task_id':tid,'effect':effect,
+             'state_store':SimpleNamespace(get_execution=lambda _:owner),'source_root':str(source),
+             'repo_root':str(root),'admission':lambda:None}
+    resource={'resource':'process','workspace_id':'rig-build','executable':cli,'invocation':cli,'cwd':str(candidate),'argv':json.dumps(args[1:],separators=(',',':'))}
+    token=operation_context.set({'tool_id':'ai.execute_coding_task','execution_id':'fixture-exec','step_id':'implement','idempotency_key':owner.idempotency_key})
+    try:
+        projected=operation_scope(parent,child,tid,'ai.execute_coding_task','process.execute')
+        # Reproduce the old preview's Python/Git-only allowlist at the exact guard.
+        approved=parent['approved_executables']
+        parent['approved_executables']=[p for p in approved if p!=cli]
+        with pytest.raises(ValueError,match='process_executable_not_approved'):
+            authorised_scope(context,'development','improve_rig','process.execute',{'id':'ai.execute_coding_task'},resource)
+        parent['approved_executables']=approved
+        assert authorised_scope(context,'development','improve_rig','process.execute',{'id':'ai.execute_coding_task'},resource)==projected
+        with pytest.raises(ValueError,match='process_executable_not_approved'):
+            authorised_scope(context,'development','improve_rig','process.execute',{'id':'ai.execute_coding_task'},{**resource,'executable':str(root/'unapproved'),'invocation':str(root/'unapproved')})
+    finally:operation_context.reset(token)
+
+
+def test_preview_rejects_missing_cli_before_issuing_authority(checkouts,monkeypatch):
+    root,source,workspace,trees,interpreter,state=checkouts
+    original=shutil.which
+    monkeypatch.setattr(shutil,'which',lambda name:None if name=='codex' else original(name))
+    tid='RIG-0002.5'
+    with pytest.raises(ValueError,match='approved_cli_executable_unavailable'):
+        preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},author_name='Fixture',author_email='test@invalid',max_context_bytes=1024)
+    assert not state.exists()
+
+
+def test_preview_rejects_unmapped_mandatory_test_before_provider_authority(checkouts):
+    root,source,workspace,trees,interpreter,state=checkouts
+    tid='RIG-0002.5'
+    p=root/'rig-build/requirements/test_specifications.json'
+    data=json.loads(p.read_text())
+    spec=next(s for s in data['items'] if s['id']=='TST-RIG-0002.5')
+    assert all(c.get('pytest_node_id') for c in spec['cases'])
+    del spec['cases'][0]['pytest_node_id']
+    p.write_text(json.dumps(data,indent=2)+'\n')
+    git(root,'add',str(p.relative_to(root)))
+    git(root,'-c','user.name=Test','-c','user.email=test@invalid','commit','-m','fixture-only missing test mapping')
+    git(source,'merge','--ff-only',git(root,'rev-parse','HEAD'))
+    with pytest.raises(ValueError,match='mandatory_test_mapping_missing:'+tid):
+        preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},author_name='Fixture',author_email='test@invalid',max_context_bytes=1024)
     assert not state.exists()

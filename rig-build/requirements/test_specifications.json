@@ -1850,22 +1850,26 @@
         {
           "id": "TST-RIG-0002.5-01",
           "input_or_setup": "unchanged hash",
-          "expected": "no embed"
+          "expected": "no embed",
+          "pytest_node_id": "tests.test_knowledge::test_unchanged_hash_does_not_embed"
         },
         {
           "id": "TST-RIG-0002.5-02",
           "input_or_setup": "changed",
-          "expected": "one update"
+          "expected": "one update",
+          "pytest_node_id": "tests.test_knowledge::test_changed_source_updates_once"
         },
         {
           "id": "TST-RIG-0002.5-03",
           "input_or_setup": "deleted",
-          "expected": "scoped deletion"
+          "expected": "scoped deletion",
+          "pytest_node_id": "tests.test_knowledge::test_deleted_source_removes_only_scoped_records"
         },
         {
           "id": "TST-RIG-0002.5-04",
           "input_or_setup": "rebuilt IDs",
-          "expected": "expected"
+          "expected": "expected",
+          "pytest_node_id": "tests.test_knowledge::test_rebuild_matches_authoritative_manifest"
         }
       ],
       "execution_status": "not_run_current_source",

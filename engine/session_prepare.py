@@ -87,12 +87,25 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
     if not ranked:raise ValueError('no_eligible_tasks_for_preview')
     manifests={m['id']:m for p in root.glob('tools/*/manifests/*.json') for m in [json.loads(p.read_text())]}
     config=json.loads((root/'config/providers.json').read_text())
+    # Native CLI generation passes an exact canonical executable to the live
+    # process guard. Bind that configured executable into the reviewed envelope
+    # now, not after an invocation budget has already been reserved.
+    cli_config=config.get('providers',{}).get('openai',{}).get('transports',{}).get('cli',{})
+    cli_name=cli_config.get('executable','codex')
+    cli_path=shutil.which(cli_name) if isinstance(cli_name,str) and cli_name else None
+    if not cli_path:
+        raise ValueError('approved_cli_executable_unavailable')
+    cli=Path(cli_path).resolve(strict=True)
+    if (not cli.is_file() or not os.access(cli,os.X_OK)
+            or cli.name.casefold() in {'sh','bash','zsh','fish','pwsh','powershell'}
+            or any(cli.is_relative_to(p) for p in (root,source,trees))):
+        raise ValueError('approved_cli_executable_invalid')
     # This native implementation supports the existing one-invocation CLI path only.
     plans_dir=shared_state_root(root)/'plans'/sid
     common={'workspace_id':'rig-build','source_fingerprint':source_fingerprint(root)['digest'],'target_fingerprint':source_fingerprint(source)['digest'],
       'controller_commit':controller,'initial_baseline_sha':baseline_sha,'expires_at':(datetime.now(timezone.utc)+timedelta(seconds=duration)).isoformat(),
       'workspace_root':str(workspace),'worktree_root':str(trees),'milestone_allowlist':[milestone],
-      'operation_authority':POLICY,'approved_executables':[str(interpreter.resolve()),str(Path(shutil.which('git')).resolve())],
+      'operation_authority':POLICY,'approved_executables':list(dict.fromkeys([str(interpreter.resolve()),str(Path(shutil.which('git')).resolve()),str(cli)])),
       'stop_conditions':['expiry','revocation','invalid_evidence'],'approval_mode':'envelope'}
     parent={**common,'session_id':sid,'authority_role':'session','task_allowlist':[t['id'] for t in ranked],
             'execution_plans':{},'execution_plan_mode':'owner_managed','capabilities':[],'continue_independent_when_blocked':True}
@@ -128,6 +141,17 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
         edit_scope=task.get('files_to_modify',[])
         if not edit_scope or any(not isinstance(p,str) or PurePosixPath(p).is_absolute() or '..' in PurePosixPath(p).parts for p in edit_scope):raise ValueError('invalid_canonical_edit_scope')
         if not any(p.startswith('tests/') and p.endswith('.py') for p in task.get('files_to_read',[])+edit_scope):raise ValueError('canonical_test_scope_required')
+        # The retained-test gate requires exact passing pytest node identities.
+        # Decline a plan before spending its provider budget if they are missing.
+        spec_ids=set(task.get('test_refs',[]))
+        specs=[s for s in baseline.test_specifications['items'] if s['id'] in spec_ids]
+        if (not spec_ids or len(specs)!=len(spec_ids) or any(
+            s.get('backlog_ref')!=tid or not s.get('cases') or any(
+                c.get('verification_mode','automated')!='automated'
+                or c.get('execution_kind') not in (None,"full_regression")
+                or not isinstance(c.get('pytest_node_id'),str)
+                or '::' not in c['pytest_node_id'] for c in s['cases']) for s in specs)):
+            raise ValueError('mandatory_test_mapping_missing:'+tid)
         child={**common,'session_id':suffix,'authority_role':'task','task_allowlist':[tid],'capabilities':[]}
         for role,wf,tools in CATALOG:
             for tool in tools:

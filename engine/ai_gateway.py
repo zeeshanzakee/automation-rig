@@ -106,11 +106,20 @@ class AIGateway:
             result = self._invoke_with_execution_budget(request)
             usage = result.usage if isinstance(result.usage, Mapping) else {}
             attempted = result.invocation_count > 0
+            # Subscription telemetry can have no monetary amount. The verified
+            # CLI-only subscription route has zero *metered API* exposure, not
+            # zero actual subscription cost. Preserve the latter as unknown.
+            subscription_no_metered_charge = (
+                attempted and result.status == 'succeeded'
+                and usage.get('billing_type') == 'subscription'
+                and usage.get('cost_amount') is None
+                and usage.get('cost_currency') is None)
             store.settle_session_effect(session_id,key,
                 input_tokens=usage.get('input_tokens') if attempted else 0,
                 output_tokens=usage.get('output_tokens') if attempted else 0,
                 cost_microusd=None if attempted else 0,
-                ambiguous=attempted and result.status != 'succeeded')
+                ambiguous=attempted and result.status != 'succeeded',
+                subscription_no_metered_charge=subscription_no_metered_charge)
             return result
         except Exception:
             store.settle_session_effect(session_id,key,input_tokens=None,output_tokens=None,cost_microusd=None,ambiguous=True)

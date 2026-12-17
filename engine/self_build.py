@@ -315,10 +315,22 @@ def execute_prepared_self_candidate(
         if not isinstance(candidate_task, Mapping) or any(candidate_task.get(field) != current.get(field)
                 for field in ("files_to_read", "files_to_modify", "scope")):
             return stopped("candidate_task_scope_mismatch", preparation=prepared)
-        prompt = json.dumps({"id": task_id, "description": current.get("description"),
+        prompt_data = {"id": task_id, "description": current.get("description"),
             "implementation_steps": current.get("implementation_steps", []),
             "acceptance_criteria_refs": current.get("acceptance_criteria_refs", []),
-            "files_to_read": current.get("files_to_read", []), "edit_scope": scope}, ensure_ascii=False)
+            "files_to_read": current.get("files_to_read", []), "edit_scope": scope}
+        if coding.get("deterministic_edit") is None:
+            # Give the provider the actual acceptance contract, not merely IDs.
+            # Read only the trusted controller's catalogue; the candidate cannot
+            # redefine the mandatory test identities after implementation.
+            trusted = load_planning_baseline(root)
+            spec_ids = set(current.get("test_refs", []))
+            prompt_data["acceptance_criteria"] = current.get("acceptance_criteria", [])
+            prompt_data["test_specifications"] = [
+                {"id": spec["id"], "cases": spec["cases"]}
+                for spec in trusted.test_specifications["items"]
+                if spec["id"] in spec_ids and spec.get("backlog_ref") == task_id]
+        prompt = json.dumps(prompt_data, ensure_ascii=False)
     except (OSError, RuntimeError, KeyError, ValueError, TypeError, AttributeError):
         return stopped("candidate_execution_preflight_failed", preparation=prepared)
     payload = {**coding, "workspace_id": "rig-build", "task_id": task_id, "workflow_id": "improve_rig",
