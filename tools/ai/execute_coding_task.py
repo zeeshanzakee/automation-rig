@@ -405,6 +405,23 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
                 return {**base, "error_code": gateway.reason_code or "transport_unavailable"}
             if gateway is None:
                 return {**base, "error_code": "provider_unavailable_or_inactive"}
+            # The provider proposes full replacement bytes, not filesystem edits.
+            # Supply the trusted pre-invocation hashes so the read-only model does
+            # not need a shell command to compute them (null means a new file).
+            try:
+                task_prompt = json.loads(payload["task_prompt"])
+            except (ValueError, TypeError):
+                task_prompt = {"task": payload["task_prompt"]}
+            if not isinstance(task_prompt, dict):
+                task_prompt = {"task": payload["task_prompt"]}
+            task_prompt["proposal_contract"] = {
+                "instruction": "Return a nonempty changes array with full UTF-8 file contents. "
+                "For a new file use previous_sha256 null; for an existing file copy the supplied hash. "
+                "Do not write files or run tests yourself: the trusted Rig publishes the proposal and Noah runs tests. "
+                "If unable to implement, return an empty changes array and explain in summary; the task will stop.",
+                "files": [{"path": relative, "previous_sha256": originals[relative][2],
+                           "exists": originals[relative][1] is not None} for relative in sorted(allowed)],
+            }
             request = {
                 "execution_id": payload["execution_id"], "provider": payload["provider"], "model": payload["model"],
                 "transport": getattr(getattr(gateway, "transport_selection", None), "transport", "api"),
@@ -413,7 +430,7 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
                 "task_id": payload["task_id"], "reason": payload["reason"], "approval_id": payload["approval_id"],
                 "cancellation_token": payload["cancellation_token"], "edit_scope": payload["edit_scope"],
                 "context_refs": [{"ref": f"backlog:{task_id}", "resource_scope": f"task:{task_id}"}],
-                "input": {"prompt": payload["task_prompt"]}, "budget": payload["budget"],
+                "input": {"prompt": json.dumps(task_prompt, ensure_ascii=False, separators=(",", ":"))}, "budget": payload["budget"],
             }
             result = gateway.invoke(request)
             base["usage"] = _public_usage(result.usage)
@@ -442,7 +459,13 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
             if not isinstance(content, str):
                 return {**base, "status": "failed", "usage": base["usage"],
                         "error_code": "provider_change_content_invalid"}
-            staged.append((relative, content.encode("utf-8"), original[3]))
+            encoded = content.encode("utf-8")
+            # Identical bytes do not constitute an implementation effect.
+            if original[2] == hashlib.sha256(encoded).hexdigest():
+                continue
+            staged.append((relative, encoded, original[3]))
+        if not staged:
+            return {**base, "status": "failed", "error_code": "implementation_no_changes"}
         temporary = []
         changed = base["changed_files"]
         with ExitStack() as parents:

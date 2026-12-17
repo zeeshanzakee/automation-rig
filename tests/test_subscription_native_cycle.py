@@ -13,7 +13,7 @@ import pytest
 from tests.test_session_prepare import checkouts, git, route
 
 
-@pytest.mark.parametrize("complete", [False, True], ids=["pause-before-quality", "fixture-approved-integration"])
+@pytest.mark.parametrize("complete", [False, True, "empty", "missing-test"], ids=["pause-before-quality", "fixture-approved-integration", "empty-proposal", "missing-test-deliverable"])
 def test_native_subscription_through_noah(checkouts, monkeypatch, complete):
     from engine import registry, foundation, self_build, grants, workflow, dispatch, runtime
     from engine.candidate_isolation import MacOSCandidateIsolation
@@ -61,8 +61,13 @@ def test_native_subscription_through_noah(checkouts, monkeypatch, complete):
     assert cli == state.parent/'bin/codex-fixture'
     changes={'changes':[{'path':'engine/knowledge/indexer.py','previous_sha256':None,'content':'FIXTURE_VALUE = 42\n'},
                         {'path':'tests/test_knowledge.py','previous_sha256':None,'content':'from pathlib import Path\n'+''.join(f'def test_fixture_{i}():\n    assert Path("engine/knowledge/indexer.py").read_text() == "FIXTURE_VALUE = 42\\n"\n' for i in range(4))}], 'summary':'Synthetic smoke test only'}
+    expected_scope = {c['path'] for c in changes['changes']}
+    if complete == 'empty':
+        changes['changes'] = []
+    elif complete == 'missing-test':
+        changes['changes'] = changes['changes'][:1]
     cli.write_text('#!'+str(interpreter)+'\nimport sys,json\nfrom pathlib import Path\n'+
-        'prompt=json.loads(sys.stdin.read())\nassert len(json.loads(prompt["task"]["prompt"])["test_specifications"][0]["cases"])==4\nassert set(prompt["edit_scope"])=='+repr({c['path'] for c in changes['changes']})+'\n'+
+        'prompt=json.loads(sys.stdin.read())\nassert len(json.loads(prompt["task"]["prompt"])["test_specifications"][0]["cases"])==4\nassert set(prompt["edit_scope"])=='+repr(expected_scope)+'\n'+
         'Path(sys.argv[sys.argv.index("--output-last-message")+1]).write_text('+repr(json.dumps(changes))+')\n'+
         'print(json.dumps({"type":"turn.completed","usage":{"input_tokens":100,"output_tokens":50}}))\n')
     cli.chmod(0o700)
@@ -73,7 +78,7 @@ def test_native_subscription_through_noah(checkouts, monkeypatch, complete):
     monkeypatch.setattr(dispatch,'_load_schemas',lru_cache(None)(dispatch._load_schemas))
     b=preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},session_id='fixture-cli',author_name='Fixture',author_email='fixture@example.invalid',max_context_bytes=8192,remote='origin',canonical_ref='refs/heads/fixture-canonical')
     parent=b['parent'];plan=b['plans'][tid];child=plan['task_envelope']
-    if complete:
+    if complete is True:
         # Fixture-only longer decision window, set BEFORE recording approvals.
         plan['input']['approval_wait_seconds']=30
         parent['execution_plans'][tid]['sha256']=hashlib.sha256((json.dumps(plan,indent=2)+'\n').encode()).hexdigest()
@@ -86,7 +91,7 @@ def test_native_subscription_through_noah(checkouts, monkeypatch, complete):
     db=shared_state_database(root); approvals=ApprovalStore(db.parent/'approvals.db')
     assert approvals.record({**provider,'approval_kind':'workflow_continuation','fingerprint':hashlib.sha256(json.dumps(provider['resource'],sort_keys=True,separators=(',',':')).encode()).hexdigest(),'source_fingerprint':parent['source_fingerprint'],'target_fingerprint':parent['target_fingerprint'],'approved_by':'synthetic-fixture','rationale':'Disposable synthetic CLI test only','created_at':datetime.now(timezone.utc).isoformat(),'expires_at':parent['expires_at']}).status=='stored'
     store=ExecutionStateStore(db)
-    if complete:
+    if complete is True:
         from tests.test_native_continuation_cycles import IndependentFixtureAssessor
         with IndependentFixtureAssessor((root,store,parent,source,[plan],approvals,base)) as assessor:
             result=run_session(parent,source,approval_ref='fixture-owner',root=root)
@@ -96,6 +101,30 @@ def test_native_subscription_through_noah(checkouts, monkeypatch, complete):
     prefix='continuation:fixture-cli:story:'+tid+':native'
     impl=store.get_execution_by_key(prefix+':implement')
     tested=store.get_execution_by_key(prefix+':test')
+    if complete in ('empty', 'missing-test'):
+        assert result['status']=='blocked',result
+        expected_reason = 'implementation_no_changes' if complete == 'empty' else 'implementation_test_files_missing'
+        assert result['reason_code']==expected_reason+':'+tid,result
+        assert result['failure']['stage']=='implementation' and result['failure']['provider_invocations']==1,result
+        from engine.operator_session import session_status
+        assert session_status('fixture-cli',root)['failure']==result['failure']
+        assert tested is None, 'Noah must not dispatch with missing implementation deliverables'
+        candidate=Path(plan['input']['worktree']['target_path'])
+        assert not (candidate/'tests/test_knowledge.py').exists()
+        assert read_claim(root,'origin',tid) is not None
+        assert result['operator_parent_cleanup']['status']=='released'
+        if complete == 'empty':
+            assert impl.status=='reconciliation_required'
+            assert impl.steps[0]['checkpoint']['last_outcome']['error']['code']=='implementation_no_changes'
+            assert not (candidate/'engine/knowledge/indexer.py').exists()
+        else:
+            assert impl.status=='completed'
+            assert (candidate/'engine/knowledge/indexer.py').is_file()
+        with sqlite3.connect(db) as conn:
+            assert conn.execute('SELECT invocations,unknown FROM continuation_budgets WHERE session_id=?',('continuation:fixture-cli',)).fetchone()==(1,0)
+            usage=[json.loads(r[0]) for r in conn.execute('SELECT payload_json FROM usage_event_keys')]
+            assert len([u for u in usage if u['status']=='succeeded'])==1
+        return
     assert impl and impl.status=='completed', (result,impl.steps if impl else None)
     assert tested and tested.status=='completed', (result,tested.steps if tested else None)
     candidate=Path(plan['input']['worktree']['target_path'])
@@ -108,7 +137,7 @@ def test_native_subscription_through_noah(checkouts, monkeypatch, complete):
     assert len([u for u in usage if u['status']=='started'])==1
     assert len([u for u in usage if u['status']=='succeeded' and u['input_tokens']==100 and u['output_tokens']==50 and u['cost_amount'] is None])==1
     assert invocations==1 and unknown==0 and settled['metered_exposure_microusd']==0
-    if complete:
+    if complete is True:
         assert result['status']=='completed',result
         assert result['checkpoint']['completed']==[tid]
         integrated=Path(plan['next_source_root'])

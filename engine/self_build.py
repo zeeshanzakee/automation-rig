@@ -326,6 +326,15 @@ def execute_prepared_self_candidate(
             trusted = load_planning_baseline(root)
             spec_ids = set(current.get("test_refs", []))
             prompt_data["acceptance_criteria"] = current.get("acceptance_criteria", [])
+            prompt_data["input_contract"] = current.get("input_contract")
+            prompt_data["output_contract"] = current.get("output_contract")
+            prompt_data["required_test_files"] = test_targets
+            prompt_data["exclusions"] = current.get("exclusions", [])
+            prompt_data["requirements"] = [
+                {key: requirement[key] for key in ("id", "title", "description") if key in requirement}
+                for requirement in trusted.requirements["items"]
+                if requirement["id"] in current.get("requirement_refs", [])]
+            prompt_data["architecture_refs"] = current.get("architecture_refs", [])
             prompt_data["test_specifications"] = [
                 {"id": spec["id"], "cases": spec["cases"]}
                 for spec in trusted.test_specifications["items"]
@@ -344,6 +353,14 @@ def execute_prepared_self_candidate(
     )
     if implementation.get("status") != "success":
         return stopped("implementation_not_successful", preparation=prepared, implementation=implementation)
+    # The implementation contract must be satisfied before invoking Noah.
+    # Keep its strict dynamic binding; absence is a deliverable failure, not a
+    # testing permission failure. Check only canonical declared test targets.
+    missing_tests = [target for target in test_targets
+                     if not (path / target).is_file() or (path / target).is_symlink()]
+    if missing_tests:
+        return stopped("implementation_test_files_missing", preparation=prepared,
+                       implementation=implementation, missing_test_files=missing_tests)
     import hashlib
     testing_input = {"workspace_id": "rig-build", "workspace_root": str(path),
                      "task_id": task_id, "test_targets": test_targets}
@@ -361,6 +378,39 @@ def execute_prepared_self_candidate(
     return {"status": "candidate_tested", "task_id": task_id, "preparation": prepared,
             "implementation": implementation, "testing": testing, "integration_performed": False,
             "evidence_current_at_capture": True, "freshness_recheck_required": True}
+
+
+def _candidate_failure_summary(tested: Mapping[str, Any], state_store: ExecutionStateStore) -> dict[str, Any]:
+    """Project trusted machine codes, never provider text or arbitrary checkpoints."""
+    import re
+    def code(value):
+        return value if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_.:-]{1,160}", value) else None
+    error = tested.get("error")
+    reason = code(error.get("code")) if isinstance(error, Mapping) else None
+    reason = reason or code(tested.get("reason_code")) or "candidate_preparation_not_successful"
+    stage = ("implementation" if reason.startswith("implementation_") else
+             "testing" if reason.startswith("testing_") else "preparation")
+    child = tested.get(stage)
+    child = child if isinstance(child, Mapping) else {}
+    implementation = tested.get("implementation")
+    implementation = implementation if isinstance(implementation, Mapping) else {}
+    trace = implementation.get("trace")
+    invocations = trace.get("ai_invocations") if isinstance(trace, Mapping) else None
+    summary = {"stage": stage, "reason_code": reason,
+               "provider_invocations": invocations if type(invocations) is int and invocations >= 0 else None}
+    if child.get("skill_id") in {"development.implement", "testing.execute", "testing.execute_retained"}:
+        summary["skill_id"] = child["skill_id"]
+    if code(child.get("execution_id")):
+        summary["execution_id"] = child["execution_id"]
+        record = state_store.get_execution(child["execution_id"])
+        if record is not None and record.steps:
+            last = record.steps[-1].get("checkpoint", {}).get("last_outcome", {})
+            cause = last.get("error") if isinstance(last, Mapping) else None
+            if isinstance(cause, Mapping) and code(cause.get("code")):
+                summary["cause_code"] = cause["code"]
+    if reason == "implementation_test_files_missing":
+        summary["missing_test_files"] = list(tested.get("missing_test_files", []))
+    return summary
 
 
 def run_bounded_self_candidate(
@@ -493,7 +543,10 @@ def run_bounded_self_candidate(
             milestone_id=milestone_id, approval_fingerprint=approval_fingerprint, source_root=source_root,
             interpreter_provision=interpreter_provision)
         if tested.get("status") != "candidate_tested":
-            return failed("candidate_testing", tested)
+            failure = _candidate_failure_summary(tested, state_store)
+            reason = stop_reason()
+            return finish("stopped" if reason else "blocked", reason or failure.get("cause_code", failure["reason_code"]),
+                          detail=tested, failure=failure)
         task_id = tested["task_id"]
         result["task_id"] = task_id
         result["ai_invocations"] = tested["implementation"]["trace"]["ai_invocations"]
@@ -804,7 +857,10 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                     release_operating_envelope(active['receipt']['envelope_fingerprint'],active['receipt']['grant_ids'],repo_root=root)
                     if active['phase']!='reconciled':active['phase']='selected'
                 cp['reason_code']=reason;save();state_store.interrupt_step(run.execution_id)
-                return fail(reason,execution_id=run.execution_id,checkpoint=public_checkpoint())
+                runtime_result=(active or {}).get('runtime_result') or {}
+                failure=runtime_result.get('failure')
+                return fail(reason,execution_id=run.execution_id,checkpoint=public_checkpoint(),
+                            **({'failure':failure} if isinstance(failure,dict) else {}))
             def live_admission():
                 latest=state_store.get_execution(run.execution_id)
                 if latest.task.get('cancel_requested'):return 'cancellation_requested'
@@ -1207,7 +1263,8 @@ def execute_engineering_story(payload, *, state_store, idempotency_key, checkpoi
             probe=run_bounded_self_candidate(**args)
             checkpoint['last_native_result']=probe;save_checkpoint()
             if probe.get('status') not in {'paused','engineering_candidate_ready'}:
-                return finish('blocked',probe.get('reason_code','native_engineering_stopped'))
+                return finish('blocked',probe.get('reason_code','native_engineering_stopped'),
+                              **({'failure':probe['failure']} if isinstance(probe.get('failure'),dict) else {}))
             candidate=probe.get('candidate_path')
             if not candidate:return finish('blocked','native_candidate_identity_missing')
             assessment=await_decisions(candidate,'quality_request')
