@@ -19,6 +19,8 @@ def checkouts(tmp_path,monkeypatch):
     # Only committed/planned source inputs and local contracts are needed for this preview.
     for name in ['rig-build','governance','config','contracts','tools','agents','skills','workflows']:
         shutil.copytree(ROOT/name,primary/name,ignore=shutil.ignore_patterns('__pycache__','.venv'))
+    shutil.copy2(ROOT/'AGENTS.md',primary/'AGENTS.md')
+    (primary/'engine').mkdir();shutil.copy2(ROOT/'engine/vector.py',primary/'engine/vector.py')
     git(primary,'init');git(primary,'add','.');git(primary,'-c','user.name=Test','-c','user.email=test@invalid','commit','-m','base')
     git(primary,'worktree','add','-b','controller-fixture',str(root))
     source=workspace/'source';trees=workspace/'trees';trees.mkdir()
@@ -38,7 +40,7 @@ def test_real_canonical_preview_and_protected_write(checkouts):
     root,source,workspace,trees,interpreter,state=checkouts
     tid='RIG-0002.5'
     bundle=preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},
-                   session_id='fixture',author_name='Fixture',author_email='test@invalid',max_context_bytes=1024)
+                   session_id='fixture',author_name='Fixture',author_email='test@invalid',max_context_bytes=32768)
     parent=bundle['parent'];plan=bundle['plans'][tid]
     assert parent['task_allowlist']==[tid] and parent['limits']['max_provider_invocations']==1
     assert parent['approval_mode']=='envelope' and bundle['approvals_issued'] is False
@@ -47,6 +49,10 @@ def test_real_canonical_preview_and_protected_write(checkouts):
     assert plan['input']['worktree']['baseline_sha']=='$session.baseline_sha'
     assert bundle['parent_approval']['envelope_fingerprint']==envelope_fingerprint(parent)
     assert not state.exists()
+    ctx=bundle['coding_context_previews'][tid]
+    assert 0 < ctx['cli_bytes'] <= ctx['gateway_bytes'] <= 32768
+    assert {f['path']:f['kind'] for f in ctx['files']}['engine/vector.py']=='full'
+    assert {f['path']:f['kind'] for f in ctx['files']}['rig-build/requirements/functional.json']=='linked_requirements'
     dest=write_preview(bundle,root)
     assert (dest/'session.json').stat().st_mode&0o077==0
     assert not (state/'state/approvals.db').exists()
@@ -56,7 +62,7 @@ def test_real_canonical_preview_and_protected_write(checkouts):
 def test_blocked_task_not_promoted(checkouts):
     root,source,workspace,trees,interpreter,state=checkouts
     with pytest.raises(ValueError,match='no_eligible_tasks_for_preview'):
-        preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=['RIG-0002.6'],routing={'RIG-0002.6':route('RIG-0002.6')},author_name='Fixture',author_email='test@invalid',max_context_bytes=1024)
+        preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=['RIG-0002.6'],routing={'RIG-0002.6':route('RIG-0002.6')},author_name='Fixture',author_email='test@invalid',max_context_bytes=32768)
     assert not state.exists()
 
 
@@ -66,7 +72,7 @@ def test_preview_binds_cli_to_native_exact_process_guard(checkouts):
     from providers.codex_cli import build_exec_argv
     root,source,workspace,trees,interpreter,state=checkouts
     tid='RIG-0002.5'
-    bundle=preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},session_id='fixture',author_name='Fixture',author_email='test@invalid',max_context_bytes=1024)
+    bundle=preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},session_id='fixture',author_name='Fixture',author_email='test@invalid',max_context_bytes=32768)
     parent=bundle['parent'];child=bundle['plans'][tid]['task_envelope']
     cli=str(Path(shutil.which('codex')).resolve())
     assert cli in parent['approved_executables'] and cli in child['approved_executables']
@@ -100,7 +106,7 @@ def test_preview_rejects_missing_cli_before_issuing_authority(checkouts,monkeypa
     monkeypatch.setattr(shutil,'which',lambda name:None if name=='codex' else original(name))
     tid='RIG-0002.5'
     with pytest.raises(ValueError,match='approved_cli_executable_unavailable'):
-        preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},author_name='Fixture',author_email='test@invalid',max_context_bytes=1024)
+        preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},author_name='Fixture',author_email='test@invalid',max_context_bytes=32768)
     assert not state.exists()
 
 
@@ -117,5 +123,36 @@ def test_preview_rejects_unmapped_mandatory_test_before_provider_authority(check
     git(root,'-c','user.name=Test','-c','user.email=test@invalid','commit','-m','fixture-only missing test mapping')
     git(source,'merge','--ff-only',git(root,'rev-parse','HEAD'))
     with pytest.raises(ValueError,match='mandatory_test_mapping_missing:'+tid):
+        preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},author_name='Fixture',author_email='test@invalid',max_context_bytes=32768)
+    assert not state.exists()
+
+
+def test_preview_rejects_incomplete_context_budget(checkouts):
+    root,source,workspace,trees,interpreter,state=checkouts
+    tid='RIG-0002.5'
+    with pytest.raises(ValueError,match='coding_context_budget_exceeded'):
         preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},author_name='Fixture',author_email='test@invalid',max_context_bytes=1024)
     assert not state.exists()
+
+
+@pytest.mark.parametrize('kind', ['untracked','symlink','sensitive','traversal'])
+def test_context_rejects_unapproved_source_material(checkouts,kind):
+    from engine.self_build import build_coding_context
+    from engine.planning import load_planning_baseline
+    from engine.backlog import flatten_items
+    root,source,*_=checkouts
+    baseline=load_planning_baseline(root)
+    task=next(t for t in flatten_items(baseline.backlog) if t['id']=='RIG-0002.5')
+    name='engine/extra.py'
+    p=source/name
+    if kind=='untracked':p.write_text('untracked private content')
+    elif kind=='symlink':
+        p.symlink_to('/not-a-source-file')
+    elif kind=='sensitive':
+        name='engine/credentials.json';(source/name).write_text('{}')
+    else:name='../outside.py'
+    if kind in ('symlink','sensitive'):
+        git(source,'add',name);git(source,'-c','user.name=Test','-c','user.email=test@invalid','commit','-m','fixture')
+    task={**task,'files_to_read':[*task['files_to_read'],name]}
+    with pytest.raises(ValueError,match='coding_context_(required_source_missing|nonregular_source|path_invalid)'):
+        build_coding_context(task,baseline,task['files_to_modify'],['tests/test_knowledge.py'],source,git(source,'rev-parse','HEAD'),{'reason':'Fixture','budget':{'max_local_context_bytes':32768}})

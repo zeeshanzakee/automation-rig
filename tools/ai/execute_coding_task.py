@@ -36,6 +36,35 @@ _INPUT_SCHEMA = {"type": "object", "properties": {"prompt": {"type": "string"}},
                  "required": ["prompt"], "additionalProperties": False}
 
 
+PROPOSAL_SCHEMA = {"type": "object", "properties": {
+                "changes": {"type": "array", "items": {"type": "object", "properties": {
+                    "path": {"type": "string"}, "previous_sha256": {"type": ["string", "null"]},
+                    "content": {"type": "string"}}, "required": ["path", "previous_sha256", "content"],
+                    "additionalProperties": False}}, "summary": {"type": "string"}},
+                "required": ["changes", "summary"], "additionalProperties": False}
+
+def proposal_prompt(prompt, files):
+    """Construct the same structured request for preview and execution."""
+    try:
+        task = json.loads(prompt)
+    except (ValueError, TypeError):
+        task = {"task": prompt}
+    if not isinstance(task, dict):
+        task = {"task": prompt}
+    if "source_context" in task:
+        context_files = {entry["path"]: entry["sha256"] for entry in task["source_context"]["files"]}
+        if any(file["path"] not in context_files or context_files[file["path"]] != file["previous_sha256"] for file in files):
+            raise ValueError("coding_context_edit_state_changed")
+    task["proposal_contract"] = {
+        "instruction": "Return a nonempty changes array with full UTF-8 file contents. "
+        "For a new file use previous_sha256 null; for an existing file copy the supplied hash. "
+        "Do not write files or run tests yourself: the trusted Rig publishes the proposal and Noah runs tests. "
+        "If unable to implement, return an empty changes array and explain in summary; the task will stop.",
+        "files": files,
+    }
+    return json.dumps(task, ensure_ascii=False, separators=(",", ":"))
+
+
 def _path_in_worktree(worktree: Path, relative: object) -> Path | None:
     if (not isinstance(relative, str) or not relative or "\\" in relative or "\x00" in relative):
         return None
@@ -308,12 +337,7 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
             "max_input_tokens": model_spec["max_input_tokens"],
             "max_output_tokens": model_spec["max_output_tokens"],
             "billing_type": billing_type, "input_schema": _INPUT_SCHEMA,
-            "output_schema": {"type": "object", "properties": {
-                "changes": {"type": "array", "items": {"type": "object", "properties": {
-                    "path": {"type": "string"}, "previous_sha256": {"type": ["string", "null"]},
-                    "content": {"type": "string"}}, "required": ["path", "previous_sha256", "content"],
-                    "additionalProperties": False}}, "summary": {"type": "string"}},
-                "required": ["changes", "summary"], "additionalProperties": False}
+            "output_schema": PROPOSAL_SCHEMA
         }}}}
         if selection.transport == "cli":
             capabilities[provider_name]["models"][payload["model"]]["max_context_bytes"] = max_context_bytes
@@ -409,19 +433,11 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
             # Supply the trusted pre-invocation hashes so the read-only model does
             # not need a shell command to compute them (null means a new file).
             try:
-                task_prompt = json.loads(payload["task_prompt"])
-            except (ValueError, TypeError):
-                task_prompt = {"task": payload["task_prompt"]}
-            if not isinstance(task_prompt, dict):
-                task_prompt = {"task": payload["task_prompt"]}
-            task_prompt["proposal_contract"] = {
-                "instruction": "Return a nonempty changes array with full UTF-8 file contents. "
-                "For a new file use previous_sha256 null; for an existing file copy the supplied hash. "
-                "Do not write files or run tests yourself: the trusted Rig publishes the proposal and Noah runs tests. "
-                "If unable to implement, return an empty changes array and explain in summary; the task will stop.",
-                "files": [{"path": relative, "previous_sha256": originals[relative][2],
-                           "exists": originals[relative][1] is not None} for relative in sorted(allowed)],
-            }
+                prompt = proposal_prompt(payload["task_prompt"], [
+                    {"path": relative, "previous_sha256": originals[relative][2],
+                     "exists": originals[relative][1] is not None} for relative in sorted(allowed)])
+            except (ValueError, TypeError, KeyError):
+                return {**base, "error_code": "coding_context_edit_state_changed"}
             request = {
                 "execution_id": payload["execution_id"], "provider": payload["provider"], "model": payload["model"],
                 "transport": getattr(getattr(gateway, "transport_selection", None), "transport", "api"),
@@ -430,7 +446,7 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
                 "task_id": payload["task_id"], "reason": payload["reason"], "approval_id": payload["approval_id"],
                 "cancellation_token": payload["cancellation_token"], "edit_scope": payload["edit_scope"],
                 "context_refs": [{"ref": f"backlog:{task_id}", "resource_scope": f"task:{task_id}"}],
-                "input": {"prompt": json.dumps(task_prompt, ensure_ascii=False, separators=(",", ":"))}, "budget": payload["budget"],
+                "input": {"prompt": prompt}, "budget": payload["budget"],
             }
             result = gateway.invoke(request)
             base["usage"] = _public_usage(result.usage)

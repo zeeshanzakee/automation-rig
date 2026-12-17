@@ -7506,8 +7506,11 @@
           ],
           "files_to_read": [
             "AGENTS.md",
+            "governance/constitution.md",
             "governance/decisions/README.md",
             "rig-build/requirements/functional.json",
+            "rig-build/requirements/non-functional.json",
+            "engine/vector.py",
             "engine/knowledge/indexer.py",
             "tests/test_knowledge.py"
           ],

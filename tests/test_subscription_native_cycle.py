@@ -42,7 +42,7 @@ def test_native_subscription_through_noah(checkouts, monkeypatch, complete):
     interpreter = Path(sys.executable).absolute()
     assert (interpreter.parent.parent/'pyvenv.cfg').is_file(), 'run regression in the project virtualenv'
     assert interpreter.resolve() == Path(sys._base_executable).resolve(), 'use a symlink-based virtualenv for native provisioning'
-    shutil.copytree(Path(__file__).resolve().parents[1]/"engine", root/"engine", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(Path(__file__).resolve().parents[1]/"engine", root/"engine", ignore=shutil.ignore_patterns("__pycache__"), dirs_exist_ok=True)
     specpath = root/'rig-build/requirements/test_specifications.json'
     specs = json.loads(specpath.read_text())
     spec = next(s for s in specs['items'] if s['id']=='TST-RIG-0002.5')
@@ -67,7 +67,7 @@ def test_native_subscription_through_noah(checkouts, monkeypatch, complete):
     elif complete == 'missing-test':
         changes['changes'] = changes['changes'][:1]
     cli.write_text('#!'+str(interpreter)+'\nimport sys,json\nfrom pathlib import Path\n'+
-        'prompt=json.loads(sys.stdin.read())\nassert len(json.loads(prompt["task"]["prompt"])["test_specifications"][0]["cases"])==4\nassert set(prompt["edit_scope"])=='+repr(expected_scope)+'\n'+
+        'prompt=json.loads(sys.stdin.read())\ntask=json.loads(prompt["task"]["prompt"])\nassert len(task["test_specifications"][0]["cases"])==4\nfiles={f["path"]:f for f in task["source_context"]["files"]}\nassert "def collection(" in files["engine/vector.py"]["content"]\nassert files["engine/knowledge/indexer.py"]["kind"]=="new_file"\nassert {r["id"] for r in files["rig-build/requirements/functional.json"]["content"]}=={"REQ-005","REQ-021"}\nassert set(prompt["edit_scope"])=='+repr(expected_scope)+'\n'+
         'Path(sys.argv[sys.argv.index("--output-last-message")+1]).write_text('+repr(json.dumps(changes))+')\n'+
         'print(json.dumps({"type":"turn.completed","usage":{"input_tokens":100,"output_tokens":50}}))\n')
     cli.chmod(0o700)
@@ -76,7 +76,7 @@ def test_native_subscription_through_noah(checkouts, monkeypatch, complete):
     monkeypatch.setattr(workflow,'validate_registry',validator);monkeypatch.setattr(dispatch,'validate_registry',validator)
     monkeypatch.setattr(workflow,'_contract_schemas',lru_cache(None)(workflow._contract_schemas))
     monkeypatch.setattr(dispatch,'_load_schemas',lru_cache(None)(dispatch._load_schemas))
-    b=preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},session_id='fixture-cli',author_name='Fixture',author_email='fixture@example.invalid',max_context_bytes=8192,remote='origin',canonical_ref='refs/heads/fixture-canonical')
+    b=preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},session_id='fixture-cli',author_name='Fixture',author_email='fixture@example.invalid',max_context_bytes=32768,remote='origin',canonical_ref='refs/heads/fixture-canonical')
     parent=b['parent'];plan=b['plans'][tid];child=plan['task_envelope']
     if complete is True:
         # Fixture-only longer decision window, set BEFORE recording approvals.

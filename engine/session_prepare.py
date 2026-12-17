@@ -120,7 +120,7 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
         parent['capabilities'].append(value);return value
     session_scope={'resource':'continuation_session','workspace_id':'rig-build','session_id':sid,'source_root':str(source)}
     for perm in ('process.execute','process.cancel','monitoring.read'):cap('operator_runtime','registered_workflow_runtime',perm,session_scope)
-    plans={};provider_previews={};total_in=total_out=0
+    plans={};provider_previews={};context_previews={};total_in=total_out=0
     for index,task in enumerate(ranked):
         tid=task['id'];suffix=f'{sid}-{index}'
         r=routing.get(tid,{})
@@ -168,6 +168,11 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
         coding={'execution_id':suffix,'provider':provider,'model':model,'reason':'Owner-reviewed deterministic model route',
                 'approval_id':f'{suffix}-provider','cancellation_token':suffix,'edit_scope':edit_scope,'transport_mode':'cli_only',
                 'budget':coding_budget,'deterministic_edit':None}
+        from engine.self_build import build_coding_context
+        targets=sorted({p for field in ('files_to_read','files_to_modify') for p in task.get(field,[])
+                        if p.startswith('tests/') and p.endswith('.py')})
+        _,context_previews[tid]=build_coding_context(task,load_planning_baseline(root),edit_scope,targets,
+            source,baseline_sha,coding)
         payload={'request':{'request_id':suffix,'intent':'rig_build','workspace_id':'rig-build'},'worktree':wt,
                  'integration':{**wt,'workspace_type':'integration','target_path':str(integration)},'coding':coding,'source_root':'$session.source_root',
                  'milestone_id':milestone,'author_name':author_name,'author_email':author_email,
@@ -192,7 +197,7 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
             if perm=='delivery.plan':scope['milestone_id']=milestone
             cap('delivery','david.plan_next',perm,scope)
     validate_envelope(parent,root)
-    return {'status':'preview','parent':parent,'plans':plans,'provider_approval_previews':provider_previews,'readiness_blockers':blocked,'parent_approval':approval_preview(parent,root),
+    return {'status':'preview','parent':parent,'plans':plans,'provider_approval_previews':provider_previews,'coding_context_previews':context_previews,'readiness_blockers':blocked,'parent_approval':approval_preview(parent,root),
             'child_approvals':{tid:approval_preview(p['task_envelope'],root) for tid,p in plans.items()},'approvals_issued':False}
 
 

@@ -492,6 +492,10 @@ def test_prepared_candidate_registered_idris_and_noah_retains_full_evidence(tmp_
         target.write_text(test_body)
     (repository/'rig-build').mkdir()
     shutil.copy2(root/'rig-build/backlog.json',repository/'rig-build/backlog.json')
+    if novel:
+        for name in ('AGENTS.md','governance/decisions/README.md','rig-build/requirements/functional.json'):
+            dst=repository/name;dst.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(ROOT/name,dst)
     if completion in ('lifecycle','source-lifecycle','native-environment'):
         # Complete canonical planning context for a disposable acceptance cycle.
         for folder in ('delivery', 'requirements', 'architecture'):

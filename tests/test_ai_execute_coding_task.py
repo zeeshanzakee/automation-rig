@@ -470,3 +470,21 @@ def test_nonempty_material_change_contract(tmp_path, monkeypatch, response_kind)
     else:
         assert (result["status"], result["error_code"], result["changed_files"]) == ("failed", "implementation_no_changes", [])
         assert target.read_text() == "before\n"
+
+
+def test_materialised_context_edit_hash_mismatch_denies_before_provider(tmp_path, monkeypatch):
+    repository = tmp_path / 'repo'; repository.mkdir()
+    worktree = tmp_path / 'candidate'; (worktree / 'src').mkdir(parents=True)
+    target = worktree / 'src/module.py'; target.write_text('local change\n')
+    payload = _payload(repository, worktree)
+    payload['task_prompt'] = json.dumps({'source_context': {'files': [
+        {'path': 'src/module.py', 'sha256': hashlib.sha256(b'committed\n').hexdigest(),
+         'kind': 'full', 'content': 'committed\n'}]}})
+    gateway = MockGateway(None)
+    monkeypatch.setattr(coding_tool, '_build_gateway', lambda *_: gateway)
+    context = {'_trusted_permission_scopes': _permissions(),
+               '_trusted_permission_check': lambda *_: PermissionDecision(True, 'allowed')}
+    result = coding_tool.run(payload, context)
+    assert result['error_code'] == 'coding_context_edit_state_changed'
+    assert result['ai_invocations'] == 0 and gateway.requests == []
+    assert target.read_text() == 'local change\n'
