@@ -34671,6 +34671,67 @@
             "governance/decisions/README.md",
             "rig-build/backlog.json"
           ]
+        },
+        {
+          "id": "RIG-0024.24",
+          "parent_id": "RIG-0024",
+          "title": "Machine-local configuration store and unified execution policy",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "feature",
+          "work_classification": "improvement",
+          "owner": "Aharon and Idris",
+          "priority": "P0",
+          "epic_ref": "EP-0024",
+          "description": "As the Rig owner, I want one validated machine-local configuration store and a single resolved execution policy so I can configure runtime services, supported LLMs and execution limits without editing code, Git-tracked defaults or commissioning scripts. Support up to five hours per provider invocation, with a separately approved longer session envelope. Extend, rather than duplicate, RIG-0024.13 configuration management and RIG-0008.7 routing.",
+          "source_reference": "Owner request during live commissioning, 2026-12-18; 300-second timeout and duplicated operational configuration identified as commissioning constraints.",
+          "related_backlog_refs": [
+            "RIG-0024.13",
+            "RIG-0024.21",
+            "RIG-0008.7",
+            "RIG-0002.4",
+            "RIG-0001.45",
+            "RIG-0001.47"
+          ],
+          "target_milestone": "MS-0.1.1-SELF",
+          "target_release": "REL-0.1.1",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Propose prioritisation immediately after the first small live story and before sustained autonomous development; owner to confirm allocation through normal planning. No change to existing milestone gates or historical acceptance.",
+          "dependencies": [],
+          "design_approval": "proposed; implementation and exact operational policy require review",
+          "acceptance_criteria": [
+            "One versioned, validated configuration resolver owns machine-local operational values; documented precedence and provenance; repository contains safe defaults and constitutional ceilings only. All consumers use the same resolved policy.",
+            "Support per-agent, per-model, per-task and default timeout configuration up to 18000 seconds per provider invocation; separately bounded session duration with allowance for preparation, testing and cleanup. Network tunnel, process, adapter and workflow deadlines never exceed the approved envelope or reset on reconnect/retry. A short connection timeout remains separate.",
+            "Expose machine identity, workspace/interpreter/CLI locations, SQLite state/approval/usage database paths, ChromaDB endpoint and collection/embedding settings, dashboard ports, and other local service locations; validate paths, connectivity, scopes and ownership without silent relocation or data loss.",
+            "Maintain machine-local supported provider/model inventory, CLI versus API transport, subscription versus metered billing, capability/availability, logical Luna/Sol/Astra mappings, agent/task overrides, escalation modes, retry/approval and cost/token/concurrency budgets. No assumed availability, paid fallback or automatic escalation without exact authority.",
+            "Store API credentials in macOS Keychain or equivalent protected secret backend, not plaintext JSON, source, logs, telemetry or provider prompts. Configuration holds secret references only; use dedicated CLI authentication and least-privilege credential access. Reject invalid permissions, aliases and candidate mutation.",
+            "Provide local setup/config show-redacted, validate, set, migrate, rollback and drift reporting; owner-authorised changes only. Support restart and a second machine with different local settings without changing Git-tracked source. Preserve existing databases, model inventory, approvals, historical accounting and evidence.",
+            "Bind effective non-secret policy fingerprint and version to each reviewed preview and operating envelope; changes cannot extend running or expired authority; missing/invalid configuration fails closed. No blanket security gate waiver or rewriting old approvals.",
+            "Positive and negative automated tests exercise five-hour policy propagation using a fake clock, short and long deadlines, expiry/cancellation, insufficient session time, secret redaction, configuration precedence, drift, restart and migration; actual host validation and independent review before activation."
+          ],
+          "exclusions": [
+            "Live credential values in Git, backlog, reports or prompt context",
+            "Unapproved provider activation, paid API use or permission expansion",
+            "Automatic timeout changes to existing sessions",
+            "Migration or relocation of existing state without explicit owner approval",
+            "Unrelated feature development or stable promotion"
+          ],
+          "expected_evidence": [
+            "Versioned schema, redacted effective configuration and migration plan",
+            "Canonical acceptance and test specifications with executable node mappings following requirements refinement",
+            "Deterministic fault-injection, full local regression and actual-host verification",
+            "Independent security and engineering review; source and effective-policy fingerprints"
+          ],
+          "definition_of_done": {
+            "required": [
+              "Linked acceptance and test contracts refined and approved",
+              "All applicable tests and actual-host gates passed",
+              "No credential leakage or silent policy relaxation",
+              "No unauthorised activation or stable promotion"
+            ]
+          },
+          "evidence_status": "not_run"
         }
       ]
     }

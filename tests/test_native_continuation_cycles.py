@@ -46,7 +46,7 @@ def native_session(runtime,monkeypatch):
     monkeypatch.setattr(discovery,'FOUNDATION_ROOT',root)
     monkeypatch.setenv('AUTOMATION_RIG_STATE_DIR',str(root.parent/'protected-state'))
     from engine.candidate_isolation import MacOSCandidateIsolation
-    monkeypatch.setattr(MacOSCandidateIsolation,'prepare',lambda self,command,cwd:nullcontext((command,{})))
+    monkeypatch.setattr(MacOSCandidateIsolation,'prepare',lambda self,command,cwd,*,deadline_monotonic:nullcontext((command,{})))
     roles={
       'delivery':['manage_backlog','plan_session','plan_source','prepare_worktree','activate_story','refine_source','prepare_interpreter','reconcile_story'],
       'development':['implement','prepare_changeset','commit_changeset','integrate_candidate'],

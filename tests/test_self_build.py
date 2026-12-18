@@ -512,7 +512,7 @@ def test_prepared_candidate_registered_idris_and_noah_retains_full_evidence(tmp_
     monkeypatch.setenv('AUTOMATION_RIG_STATE_DIR',str(tmp_path/'shared-state'))
     # The actual pytest process still runs through ProcessPolicy. This is a
     # portable fixture substitute for the native macOS sandbox, not a production fallback.
-    monkeypatch.setattr(MacOSCandidateIsolation,'prepare',lambda self,command,cwd:nullcontext((command,{})))
+    monkeypatch.setattr(MacOSCandidateIsolation,'prepare',lambda self,command,cwd,*,deadline_monotonic:nullcontext((command,{})))
     coding={'execution_id':'fixture-execution','provider':'openai','model':'subscription-default',
         'reason':'Fixture deterministic edit','approval_id':'not-used-for-deterministic-edit',
         'cancellation_token':'fixture-cancel','edit_scope':[edit],'transport_mode':'cli_only',
