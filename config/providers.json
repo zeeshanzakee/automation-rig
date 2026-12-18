@@ -61,10 +61,10 @@
         },
         "subscription-default": {
           "billing_type": "subscription",
-          "max_input_tokens": 16384,
-          "max_output_tokens": 4096,
+          "max_input_tokens": 30000,
+          "max_output_tokens": 12000,
           "max_timeout_seconds": 300,
-          "max_context_bytes": 32768,
+          "max_context_bytes": 65536,
           "transport_only": "cli"
         }
       },

@@ -156,3 +156,40 @@ def test_context_rejects_unapproved_source_material(checkouts,kind):
     task={**task,'files_to_read':[*task['files_to_read'],name]}
     with pytest.raises(ValueError,match='coding_context_(required_source_missing|nonregular_source|path_invalid)'):
         build_coding_context(task,baseline,task['files_to_modify'],['tests/test_knowledge.py'],source,git(source,'rev-parse','HEAD'),{'reason':'Fixture','budget':{'max_local_context_bytes':32768}})
+
+
+def test_committed_remediation_context_preserves_original_contract(checkouts):
+    from dataclasses import replace
+    from engine.planning import load_planning_baseline
+    from engine.backlog import flatten_items
+    from engine.self_build import build_coding_context
+    root,source,*_=checkouts
+    baseline=load_planning_baseline(root)
+    task=next(t for t in flatten_items(baseline.backlog) if t['id']=='RIG-0002.5')
+    scope=task['files_to_modify']
+    record={'severity':'S2','priority':'P0','signature':'Lost replacement after rebuild',
+        'scope':scope,'affected_refs':[task['id']],'evidence_refs':['urn:sha256:'+'a'*64],
+        'impact':'False success','reproduction':'Simulate dropped replacement',
+        'disposition':'open','risk_acceptance':None,
+        'history':[{'at':'2026-01-01T00:00:00Z','action':'register','note':'fixture','evidence_ref':'urn:sha256:'+'a'*64}],
+        'remediation_requirements':['Verify persisted document and embedding']}
+    finding={'id':'RIG-0002.999','classification':'defect','related_backlog_refs':[task['id']], 'defect_record':record}
+    updated=replace(baseline,backlog={**baseline.backlog,'items':[*baseline.backlog['items'],finding]})
+    # Seed the exact editable preimages, not an empty implementation.
+    for name in scope:
+        path=source/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_text('# existing fixture implementation\n')
+    git(source,'add',*scope);git(source,'-c','user.name=Test','-c','user.email=test@invalid','commit','-m','seed')
+    sha=git(source,'rev-parse','HEAD')
+    coding={'reason':'Fixture','budget':{'max_local_context_bytes':65536}}
+    prompt,preview_info=build_coding_context(task,updated,scope,['tests/test_knowledge.py'],source,sha,coding)
+    data=json.loads(prompt)
+    assert data['acceptance_criteria']==task['acceptance_criteria']
+    projected={f['id']:f for f in data['independent_defect_findings']}
+    assert projected[finding['id']]['remediation_requirements']==record['remediation_requirements']
+    assert all(f['sha256'] and f['kind']=='full' for f in preview_info['files'] if f['path'] in scope)
+    record['scope']=['engine/other.py']
+    with pytest.raises(ValueError,match='coding_context_defect_scope_mismatch'):
+        build_coding_context(task,updated,scope,['tests/test_knowledge.py'],source,sha,coding)
+    record['disposition']='closed'
+    prompt,_=build_coding_context(task,updated,scope,['tests/test_knowledge.py'],source,sha,coding)
+    assert finding['id'] not in {f['id'] for f in json.loads(prompt).get('independent_defect_findings',[])}

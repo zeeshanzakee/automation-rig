@@ -7715,6 +7715,78 @@
           "audit_principle_decision_trace": [
             "**Principles/decisions:** PRN-053–057; SD-011/019–021/031/047/073."
           ]
+        },
+        {
+          "id": "RIG-0002.8",
+          "parent_id": "RIG-0002",
+          "title": "Reject false vector rebuild verification after lost writes",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "Idris",
+          "priority": "P0",
+          "epic_ref": "EP-0002",
+          "description": "IR-01 confirmed in independently reviewed live RIG-0002.5 candidate; fix in the original two-file scope before any acceptance. This record tracks the finding, not a second independently dispatchable implementation.",
+          "source_reference": "Independent review of candidate 28b69a183172fe6550565d70c87ec574f15f0667bb5e4dec40c798c5b296df5d; owner confirmed both fault-injection failures on 2026-12-18.",
+          "related_backlog_refs": [
+            "RIG-0002.5"
+          ],
+          "dependencies": [],
+          "target_milestone": "MS-0.1",
+          "target_release": "REL-0.1",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Resolve within RIG-0002.5 before its quality gate; refine execution and test mappings before dispatch. No change to historical acceptance or gate criteria.",
+          "acceptance_criteria": [
+            "Read persisted documents and compare against authoritative source text/hash; reject missing or mismatched content.",
+            "Read persisted embeddings for rebuilt or newly embedded records and compare with computed vectors using defined numeric tolerance; reject missing, wrong dimensions, non-finite values and mismatches; handle real Chroma return types.",
+            "Return structured index_manifest_mismatch instead of verified on both independently reproduced lost-upsert cases; do not report false success.",
+            "Preserve unchanged-valid-source no-reembedding, reference-only updates, authorised scoped deletion, model identity and all four original acceptance cases.",
+            "Add executable regression cases for both existing-record corruption scenarios, successful rebuild and readback failures; run independent fault injection, fresh Noah evidence, applicable isolated real Chroma verification and full regression before acceptance."
+          ],
+          "exclusions": [
+            "Unrelated edits, new vector client, live production collection writes, old receipt reuse, unapproved invocation or permission changes"
+          ],
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S2",
+            "priority": "P0",
+            "signature": "Rebuild reports verified after silently lost upsert leaves corrupted document or embedding with matching IDs and metadata",
+            "scope": [
+              "engine/knowledge/indexer.py",
+              "tests/test_knowledge.py"
+            ],
+            "affected_refs": [
+              "RIG-0002.5",
+              "REQ-021",
+              "REQ-005",
+              "NFR-013"
+            ],
+            "evidence_refs": [
+              "urn:sha256:176515316794ca22993d001d92bad71a5784c3f9b1d4ac2d8d65c95f69a420ed",
+              "urn:sha256:f61b71393c1f078dc3973613257171e32a493aaa9f8bb53c1bc04b48e03e6617",
+              "urn:sha256:7c5a848f9cff036bb2cc6d3d9c5d66e90c249d0abb12b41401afb10495df739f"
+            ],
+            "impact": "False assurance of authoritative rebuild integrity; no evidence of corruption in live ChromaDB.",
+            "reproduction": "Run rig-0002-5-independent-rebuild-check.py against fingerprint 28b69a183172fe6550565d70c87ec574f15f0667bb5e4dec40c798c5b296df5d; both doc and embedding cases return rebuild_false_success after dropped upsert.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-18T05:15:35.988545+00:00",
+                "action": "register",
+                "note": "Independent deterministic reproduction and owner-confirmed Step 76; no remediation or quality approval issued.",
+                "evidence_ref": "urn:sha256:f61b71393c1f078dc3973613257171e32a493aaa9f8bb53c1bc04b48e03e6617"
+              }
+            ],
+            "remediation_requirements": [
+              "Read persisted documents and compare against authoritative source text/hash; reject missing or mismatched content.",
+              "Read persisted embeddings for rebuilt or newly embedded records and compare with computed vectors using defined numeric tolerance; reject missing, wrong dimensions, non-finite values and mismatches; handle real Chroma return types.",
+              "Return structured index_manifest_mismatch instead of verified on both independently reproduced lost-upsert cases; do not report false success.",
+              "Preserve unchanged-valid-source no-reembedding, reference-only updates, authorised scoped deletion, model identity and all four original acceptance cases.",
+              "Add executable regression cases for both existing-record corruption scenarios, successful rebuild and readback failures; run independent fault injection, fresh Noah evidence, applicable isolated real Chroma verification and full regression before acceptance."
+            ]
+          }
         }
       ],
       "legacy_parent_dependencies": [],

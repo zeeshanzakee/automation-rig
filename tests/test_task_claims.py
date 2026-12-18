@@ -72,3 +72,35 @@ def test_published_between_precheck_and_acquisition_is_not_dispatched(repositori
     cfg={'remote':'origin','machine_id':'machine-a','canonical_ref':'refs/heads/main'}
     assert claims.acquire_for_session(a,cfg,'RIG-0002.5','session','feature')['status']=='already_integrated'
     assert read_claim(a,'origin','RIG-0002.5') is None
+
+
+def test_owner_transfer_claim_has_no_unclaimed_gap_and_preserves_history(repositories,tmp_path,monkeypatch):
+    from engine.task_claims import transfer_claim, acquire_for_session, inspect_claim
+    a,b,_=repositories
+    state=tmp_path/'state';state.mkdir(mode=0o700);p=state/'machine-id';p.write_text('machine-a');p.chmod(0o600)
+    monkeypatch.setenv('AUTOMATION_RIG_STATE_DIR',str(state))
+    task='RIG-0002.5';old=acquire(a,'origin',task,'machine-a','old','feature')
+    args=dict(expected_commit=old['commit'],machine_id='machine-a',old_session_id='old',new_session_id='new',feature_branch='feature')
+    assert transfer_claim(a,'origin',task,**{**args,'machine_id':'wrong'})['status']=='not_owner_or_changed'
+    assert read_claim(a,'origin',task)==old['commit']
+    result=transfer_claim(a,'origin',task,**args)
+    assert result['status']=='transferred'
+    assert git(a,'rev-parse',result['commit']+'^')==old['commit']
+    assert inspect_claim(b,'origin',task)['session_id']=='new'
+    assert read_claim(a,'origin',task)==result['commit']
+    assert transfer_claim(a,'origin',task,**args)['status']=='not_owner_or_changed'
+    assert release(a,'origin',task,old['commit'])['status']=='not_owner_or_changed'
+    assert acquire_for_session(a,{'remote':'origin','machine_id':'machine-a'},task,'new','feature')['commit']==result['commit']
+    assert acquire_for_session(a,{'remote':'origin','machine_id':'machine-a'},task,'old','feature')['status']=='already_claimed'
+
+
+def test_concurrent_transfer_has_one_winner(repositories):
+    from engine.task_claims import transfer_claim
+    a,b,_=repositories;task='RIG-0002.5';old=acquire(a,'origin',task,'machine-a','old','feature')
+    args=dict(expected_commit=old['commit'],machine_id='machine-a',old_session_id='old',feature_branch='feature')
+    with ThreadPoolExecutor(2) as pool:
+        calls=[pool.submit(transfer_claim,repo,'origin',task,new_session_id=sid,**args) for repo,sid in [(a,'new-a'),(b,'new-b')]]
+        results=[f.result() for f in calls]
+    winners=[r for r in results if r['status']=='transferred']
+    assert len(winners)==1
+    assert read_claim(a,'origin',task)==winners[0]['commit']

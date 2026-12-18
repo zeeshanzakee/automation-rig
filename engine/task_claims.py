@@ -85,6 +85,41 @@ def inspect_claim(repo, remote, task_id):
     return {**metadata,'commit':oid}
 
 
+def transfer_claim(repo, remote, task_id, *, expected_commit, machine_id,
+                   old_session_id, new_session_id, feature_branch):
+    """Owner-side CAS handover, never an automatic stale takeover.
+
+    The caller must first verify quiescence, exact candidate evidence and new
+    authority. This coordination primitive does not approve or execute work.
+    The old claim commit remains an ancestor of the new claim; no unclaimed gap.
+    """
+    ref=claim_ref(task_id);remote=_identity(remote)
+    _identity(machine_id);_identity(old_session_id);_identity(new_session_id)
+    if old_session_id==new_session_id:raise ValueError('fresh_claim_session_required')
+    if not isinstance(expected_commit,str) or not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}',expected_commit):
+        raise ValueError('invalid_claim_commit')
+    _git(repo,'check-ref-format','--branch',feature_branch)
+    try:
+        old=inspect_claim(repo,remote,task_id)
+    except RuntimeError as exc:
+        if str(exc)!='claim_changed_during_inspection':raise
+        return {'status':'not_owner_or_changed','task_id':task_id}
+    if (old is None or old['commit']!=expected_commit or old['machine_id']!=machine_id
+            or old['session_id']!=old_session_id or old['feature_branch']!=feature_branch):
+        return {'status':'not_owner_or_changed','task_id':task_id}
+    metadata={'task_id':task_id,'machine_id':machine_id,'session_id':new_session_id,
+              'feature_branch':feature_branch,'base_commit':_git(repo,'rev-parse','HEAD').stdout.strip(),
+              'claim_id':uuid.uuid4().hex,'acquired_at':datetime.now(timezone.utc).isoformat()}
+    blob=_git(repo,'hash-object','-w','--stdin',data=json.dumps(metadata,sort_keys=True)+'\n').stdout.strip()
+    tree=_git(repo,'mktree',data=f'100644 blob {blob}\tclaim.json\n').stdout.strip()
+    oid=_git(repo,'-c','user.name=Automation Rig coordination','-c','user.email=rig-claims@invalid',
+             'commit-tree',tree,'-p',expected_commit,'-m','Transfer task claim').stdout.strip()
+    _git(repo,'push','--porcelain',f'--force-with-lease={ref}:{expected_commit}',remote,f'{oid}:{ref}',check=False)
+    if read_claim(repo,remote,task_id)==oid:
+        return {'status':'transferred','commit':oid,'previous_commit':expected_commit,**metadata}
+    return {'status':'not_transferred','task_id':task_id,'reason':'claim_changed_or_remote_rejected'}
+
+
 def remote_story_status(repo, remote, canonical_ref, task_id):
     """Read the current committed remote backlog to avoid dispatching stale work.
 
