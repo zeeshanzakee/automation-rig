@@ -6825,6 +6825,59 @@
             }
           ],
           "evidence_ref": "rig-build/builds/RIG-0001/evidence/host-acceptance-supporting-regression-e0d37d2289d5.json"
+        },
+        {
+          "id": "RIG-0001.48",
+          "parent_id": "RIG-0001",
+          "title": "Durable zero-provider handover of reviewed engineering candidates",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "feature",
+          "work_classification": "improvement",
+          "owner": "Aharon and Idris",
+          "priority": "P0",
+          "epic_ref": "EP-0001",
+          "description": "As the Rig owner, I want an expired engineering session to hand over exact retained candidate evidence to a freshly approved finite native continuation without regenerating code, resetting original accounting, or bypassing independent quality, merge and acceptance gates.",
+          "source_reference": "Owner-approved Step 88 recovery following the interrupted live RIG-0002.5 remediation session; no release or lifecycle acceptance implied.",
+          "related_backlog_refs": [
+            "RIG-0001.43",
+            "RIG-0001.47",
+            "RIG-0002.5",
+            "RIG-0002.8",
+            "RIG-0024.24"
+          ],
+          "target_milestone": "MS-0.1.1-SELF",
+          "target_release": "REL-0.1.1",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "First pre-quality handover commissioning and subsequent fault coverage before sustained autonomous development; allocation awaits normal planning.",
+          "dependencies": [],
+          "design_approval": "proposed; boundary proof and remaining acceptance require independent review",
+          "acceptance_criteria": [
+            "Read trusted source-fingerprinted implementation and Noah receipts plus successful settled accounting from the expired session; reject unknown or in-flight effects, stale evidence, and changed candidate or claim identity.",
+            "Fresh finite parent and child approval, frozen plan and direct CAS handoff; no provider authority, no historical modification, no implicit quality/merge/acceptance or release approval.",
+            "Exercise the full native Solomon quality, Idris Git, Noah integrated test and David reconciliation loop; preserve approval separation and publish only by separately authorised policy.",
+            "Extend recovery to repeated expiry and post-quality/commit/merge interruptions, restart, duplicate execution and concurrent claim attempts; verify actual-host negative isolation, exact accounting and full regression before declaring broader support."
+          ],
+          "exclusions": [
+            "Reopening expired authority or editing historical receipts",
+            "Any additional LLM generation or paid fallback during retained handoff",
+            "Automatic claim release or stable promotion",
+            "Skipping mandatory tests or quality gates"
+          ],
+          "expected_evidence": [
+            "Exact source and ledger fingerprints; fresh approved envelope and claim ancestry",
+            "Native receipt trail and independently reviewed test evidence",
+            "Full regression and adverse recovery scenarios for durable production support"
+          ],
+          "definition_of_done": {
+            "required": [
+              "Canonical acceptance and test mappings approved",
+              "Actual native handoff and independent engineering acceptance",
+              "Remaining expiry boundaries, concurrency and regression verified"
+            ]
+          },
+          "evidence_status": "not_run"
         }
       ],
       "legacy_parent_dependencies": [],

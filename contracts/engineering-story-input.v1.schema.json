@@ -62,6 +62,69 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 60
+    },
+    "retained_origin": {
+      "type": "object",
+      "properties": {
+        "old_session": {
+          "type": "string",
+          "minLength": 1
+        },
+        "old_execution_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "native_execution_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "worktree_execution_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "implementation_execution_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "test_execution_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "test_evidence_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "candidate_fingerprint": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "accounting_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "receipt_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "old_claim_commit": {
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        }
+      },
+      "required": [
+        "old_session",
+        "old_execution_id",
+        "native_execution_id",
+        "worktree_execution_id",
+        "implementation_execution_id",
+        "test_execution_id",
+        "test_evidence_ref",
+        "candidate_fingerprint",
+        "accounting_digest",
+        "receipt_digest",
+        "old_claim_commit"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

@@ -1,0 +1,358 @@
+"""Owner-authorised, zero-provider handoff from an expired pre-quality session.
+
+Read historical receipts; never rewrite the old session or its accounting.
+A new native session runs every remaining registered engineering gate.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timedelta, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+import subprocess
+import sys
+from contextlib import closing
+from uuid import uuid4
+
+from engine.evidence import source_fingerprint
+from engine.git_source_identity import verify_checkout
+from engine.regression import validate_candidate_test_run
+from engine.runtime_paths import shared_state_database, shared_state_root
+from engine.state import ExecutionStateStore
+
+
+def require(ok, code):
+    if not ok:
+        raise ValueError(code)
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+def git(root, *args):
+    return subprocess.check_output(['git', '-C', str(root), *args], text=True,
+        env={**{k:v for k,v in os.environ.items() if not k.startswith('GIT_')},
+             'GIT_OPTIONAL_LOCKS':'0','GIT_TERMINAL_PROMPT':'0'}, timeout=30).strip()
+
+
+def completed(store, key, workflow):
+    record = store.get_execution_by_key(key)
+    require(record is not None and record.status == 'completed' and record.current_step is None
+            and record.task.get('workflow',{}).get('id') == workflow
+            and record.steps and all(s['status'] == 'completed' for s in record.steps),
+            'retained_receipt_not_completed:'+workflow)
+    output = record.steps[-1]['checkpoint'].get('output')
+    require(isinstance(output,dict), 'retained_receipt_output_missing:'+workflow)
+    return record, output
+
+
+def accounting(store, key, provider_execution, expected_expiry):
+    """Read exact settled provider accounting without creating tables or resetting clocks."""
+    uri = Path(store.database).resolve(strict=True).as_uri()+'?mode=ro'
+    with closing(sqlite3.connect(uri,uri=True,timeout=10)) as c:
+        c.row_factory=sqlite3.Row
+        b=c.execute('SELECT * FROM continuation_budgets WHERE session_id=?',(key,)).fetchone()
+        require(b is not None and b['expires_at']==expected_expiry and b['unknown']==0
+                and b['invocations']==1 and b['stories']==1
+                and b['expires_at']<datetime.now(timezone.utc).timestamp(),
+                'retained_session_accounting_invalid')
+        p=c.execute('SELECT * FROM continuation_reservations WHERE session_id=? AND effect_key=?',
+                    (key,'provider:'+provider_execution)).fetchone()
+        require(p is not None and p['settled']==1 and p['actual_json'],
+                'retained_provider_unsettled')
+        pending=c.execute('SELECT reservation_json FROM continuation_reservations WHERE session_id=? AND settled=0',(key,)).fetchall()
+        require(not any(json.loads(row[0])['invocations'] for row in pending),
+                'retained_provider_pending')
+        entry=c.execute('SELECT * FROM ai_budget_executions WHERE execution_id=?',(provider_execution,)).fetchone()
+        require(entry is not None and entry['generation_attempts']==1 and entry['in_flight']==0 and entry['blocked']==0
+                and not c.execute('SELECT 1 FROM ai_execution_leases WHERE execution_id=?',(provider_execution,)).fetchone(),
+                'retained_provider_not_quiescent')
+        usage=[]
+        for row in c.execute('SELECT payload_json FROM usage_event_keys ORDER BY event_key'):
+            event=json.loads(row[0])
+            if event.get('execution_id')==provider_execution:
+                usage.append(event)
+        require(len(usage)==2 and {u['status'] for u in usage}=={'started','succeeded'},
+                'retained_provider_usage_invalid')
+        actual=json.loads(p['actual_json']); success=next(u for u in usage if u['status']=='succeeded')
+        require(actual.get('ambiguous') is False and actual.get('billing_type')=='subscription'
+                and success.get('billing_type')=='subscription'
+                and all(u.get('attempt_id')==provider_execution+':1' and u.get('transport')=='cli' for u in usage)
+                and actual.get('metered_exposure_microusd')==0
+                and all(type(success.get(k)) is int and success[k]>=0 and actual.get(k)==success[k]
+                        for k in ('input_tokens','output_tokens')),
+                'retained_provider_usage_mismatch')
+        return digest({'session':dict(b),'provider_reservation':dict(p),'invocation':dict(entry),'usage':usage})
+
+
+def historical(root, store, old_session, *, new_key=None):
+    """Derive adoption identity exclusively from trusted historical records and live bytes."""
+    require(re.fullmatch(r'[A-Za-z0-9_-]{1,100}',old_session) is not None,'retained_session_invalid')
+    require(Path(store.database).resolve()==shared_state_database(root).resolve(),'retained_ledger_mismatch')
+    key='continuation:'+old_session
+    old=store.get_execution_by_key(key)
+    require(old is not None and old.status=='interrupted' and old.current_step is None
+            and not old.task.get('cancel_requested') and old.steps
+            and old.task.get('workflow',{}).get('id')=='continue_backlog',
+            'retained_parent_not_interrupted')
+    env=old.task['envelope']; expiry=datetime.fromisoformat(env['expires_at'].replace('Z','+00:00')).timestamp()
+    require(env['session_id']==old_session and expiry<datetime.now(timezone.utc).timestamp()
+            and env.get('coordination') and env.get('controller_commit'),'retained_parent_not_expired')
+    cp=old.steps[0]['checkpoint'];active=cp.get('active') or {};tid=active.get('task_id')
+    require(tid in env['task_allowlist'] and not cp['completed'] and active.get('phase')=='selected'
+            and cp['reason_code']=='independent_quality_approval_required:'+tid,
+            'retained_quality_checkpoint_required')
+    claim=active['remote_claim']
+    require(claim['session_id']==old_session and claim['task_id']==tid
+            and claim['machine_id']==env['coordination']['machine_id'],'retained_claim_identity_invalid')
+    effect=key+':story:'+tid
+    native=store.get_execution_by_key(effect)
+    require(native is not None and native.status=='interrupted' and native.current_step is None
+            and not native.task.get('cancel_requested') and native.steps
+            and native.task.get('workflow',{}).get('id')=='engineering_story',
+            'retained_native_not_interrupted')
+    ncp=native.steps[0]['checkpoint'];last=ncp.get('last_native_result',{})
+    require(ncp.get('phase')=='engineering' and last.get('status')=='paused'
+            and last.get('reason_code')=='independent_quality_approval_required'
+            and last.get('ai_invocations')==1 and not last.get('integration_performed'),
+            'retained_native_quality_boundary_invalid')
+    payload=native.task['input']
+    require(payload==active['resolved_input'],'retained_plan_identity_changed')
+    original=payload['worktree'];coding=payload['coding']
+    w, candidate=completed(store,effect+':native:worktree','skill-delivery-prepare_worktree')
+    i, impl=completed(store,effect+':native:implement','skill-development-implement')
+    t, tests=completed(store,effect+':native:test','skill-testing-execute_retained')
+    path=Path(candidate['worktree_path'])
+    require(candidate['status'] in {'created','reused'} and w.task['input']==original
+            and str(path)==original['target_path']==last['candidate_path']
+            and path.resolve(strict=True)==path and path.is_relative_to(Path(env['worktree_root']))
+            and candidate['baseline_sha']==original['baseline_sha']==env['initial_baseline_sha']
+            and candidate['branch']==claim['feature_branch']
+            and git(path,'branch','--show-current')==candidate['branch']
+            and git(path,'rev-parse','--path-format=absolute','--git-common-dir')==candidate['repository_id']
+            and git(root,'rev-parse','--path-format=absolute','--git-common-dir')==candidate['repository_id'],
+            'retained_candidate_identity_invalid')
+    # After the newly authorised commit, the same immutable source may have a
+    # different HEAD, but only the registered new-session commit receipt permits it.
+    head=git(path,'rev-parse','HEAD')
+    if head!=candidate['baseline_sha']:
+        require(new_key is not None,'retained_candidate_head_changed')
+        _c, committed=completed(store,new_key+':commit','skill-development-commit_changeset')
+        require(committed['commit_sha']==head and _c.task['input']['repository_path']==str(path),
+                'retained_candidate_commit_unproven')
+    require(i.task['input']['worktree_path']==str(path) and i.task['input']['task_id']==tid
+            and i.task['input']['execution_id']==coding['execution_id']
+            and i.task['input']['edit_scope']==coding['edit_scope']
+            and impl['status']=='succeeded' and impl['task_id']==tid
+            and impl['execution_id']==coding['execution_id'] and impl['ai_invocations']==1,
+            'retained_implementation_identity_invalid')
+    files=impl['changed_files']; scope=set(coding['edit_scope'])
+    require(files and len({item['path'] for item in files})==len(files)
+            and {item['path'] for item in files}<=scope,'retained_implementation_scope_invalid')
+    for item in files:
+        file=path/item['path']
+        require(file.resolve(strict=True)==file and file.is_file()
+                and hashlib.sha256(file.read_bytes()).hexdigest()==item['sha256'],
+                'retained_implementation_bytes_changed')
+    source=source_fingerprint(path); record=tests['evidence_record']; ref=tests['record_ref']
+    evidence=path/ref
+    require(t.task['input']['workspace_root']==str(path) and t.task['input']['task_id']==tid
+            and tests['status']=='passed' and ref==last['test_evidence_ref']
+            and evidence.resolve(strict=True)==evidence and evidence.is_relative_to(path)
+            and json.loads(evidence.read_text())==record and record['actor']=='Noah'
+            and source['digest']==last['source_fingerprint']
+            and validate_candidate_test_run(path,root,tid,record,source=source)['status']=='eligible',
+            'retained_noah_evidence_invalid')
+    # A pre-quality origin must have no original quality/commit/merge effects.
+    with closing(sqlite3.connect(Path(store.database).resolve().as_uri()+'?mode=ro',uri=True)) as c:
+        prefix=key+':'
+        rows=c.execute('SELECT idempotency_key,status,current_step FROM executions WHERE substr(idempotency_key,1,?)=?',
+                       (len(prefix),prefix)).fetchall()
+        require(all(row[1] in {'completed','interrupted','pending'} and row[2] is None for row in rows),
+                'retained_old_effect_not_quiescent')
+        prefix=effect+':native:'
+        later=[row for row in rows if row[0].startswith(prefix)]
+    require(not any(row[0][len(effect+':native:'):].split(':')[0] in
+                    {'quality','stage','commit','integration-worktree','merge','postcheck','reconcile','metadata'}
+                    for row in later),'retained_origin_already_advanced')
+    proof={'old_session':old_session,'old_execution_id':old.execution_id,
+           'native_execution_id':native.execution_id,'worktree_execution_id':w.execution_id,
+           'implementation_execution_id':i.execution_id,'test_execution_id':t.execution_id,
+           'candidate_fingerprint':source['digest'],'test_evidence_ref':ref,
+           'old_claim_commit':claim['commit'],
+           'accounting_digest':accounting(store,key,coding['execution_id'],expiry),
+           'receipt_digest':digest({'worktree':w.task,'candidate':candidate,'implementation':impl,
+                                    'implementation_input':i.task['input'],'test':tests,'test_input':t.task['input']})}
+    return proof,env,payload,candidate,tests,claim
+
+
+def recover(root, store, origin, worktree, coding, new_key):
+    """Native runtime only: the frozen, fresh zero-provider envelope authorises adoption."""
+    from engine.operation_authority import task_authority_context
+    ctx=task_authority_context.get()
+    require(ctx is not None and new_key==ctx['effect']+':native'
+            and ctx['state_store'] is store and not ctx['admission'](),
+            'retained_native_authority_required')
+    parent, child=ctx['parent'], ctx['task']
+    require(parent.get('execution_plan_mode')!='owner_managed'
+            and ctx['source_root']==worktree['repository_path'],
+            'retained_frozen_plan_required')
+    for envelope in (parent,child):
+        require(all(envelope['limits'].get(k)==0 for k in
+                    ('max_provider_invocations','max_input_tokens','max_output_tokens','max_cost_microusd'))
+                and all(c['scope'].get('tool_id')!='ai.execute_coding_task' and not c['permission'].startswith('ai.')
+                        for c in envelope['capabilities']),
+                'retained_zero_provider_authority_required')
+    proof,old,payload,candidate,tests,claim=historical(root,store,origin['old_session'],new_key=new_key)
+    require(origin==proof and ctx['task_id']==payload['worktree']['backlog_id']
+            and parent['session_id']!=old['session_id']
+            and parent['initial_baseline_sha']==old['initial_baseline_sha']
+            and parent['target_fingerprint']==old['target_fingerprint']
+            and parent['coordination']==old['coordination']
+            and coding==payload['coding']
+            and {k:v for k,v in worktree.items() if k!='repository_path'}==
+                {k:v for k,v in payload['worktree'].items() if k!='repository_path'},
+            'retained_reviewed_origin_mismatch')
+    # The native parent has already recovered the new remote claim. Require a
+    # direct CAS handover from this exact retained claim, never an unclaimed gap.
+    current=store.get_execution_by_key('continuation:'+parent['session_id'])
+    active=current.steps[0]['checkpoint']['active']; successor=active['remote_claim']
+    require(successor['session_id']==parent['session_id'] and successor['task_id']==ctx['task_id']
+            and successor['machine_id']==claim['machine_id']
+            and successor['feature_branch']==claim['feature_branch']
+            and git(root,'rev-parse',successor['commit']+'^')==claim['commit'],
+            'retained_claim_transfer_not_proven')
+    return {'status':'candidate_tested','task_id':ctx['task_id'],
+            'preparation':{'candidate':candidate},
+            'implementation':{'trace':{'ai_invocations':0}},
+            'testing':{'output':tests}}
+
+
+def transferred_claim(root, coordination, task_id, session_id, origin, feature_branch):
+    """Inspect an already-transferred claim; never acquire or replace a missing one."""
+    from engine.task_claims import inspect_claim, remote_story_status
+    machine=shared_state_root(root)/'machine-id'
+    require(not machine.is_symlink() and not machine.stat().st_mode&0o077
+            and machine.read_text().strip()==coordination['machine_id'],'retained_machine_identity_invalid')
+    observed=inspect_claim(root,coordination['remote'],task_id)
+    require(observed is not None and observed['session_id']==session_id
+            and observed['task_id']==task_id and observed['machine_id']==coordination['machine_id']
+            and observed['feature_branch']==feature_branch
+            and git(root,'rev-parse',observed['commit']+'^')==origin['old_claim_commit'],
+            'retained_claim_transfer_not_proven')
+    if coordination.get('canonical_ref'):
+        require(remote_story_status(root,coordination['remote'],coordination['canonical_ref'],task_id)
+                in {'proposed','ready','active'},'retained_remote_story_not_eligible')
+    return {'status':'acquired',**observed}
+
+
+def preview(root, old_session, *, duration=10800):
+    """Create a clean source at the old seed, preview fresh authority only."""
+    from engine.session_prepare import validate_pending_input,write_preview
+    from engine.operator_session import approval_preview,validate_envelope
+    from engine.operation_authority import POLICY,operation_scope
+    from engine.task_claims import inspect_claim
+    from engine.planning import load_planning_baseline,evaluate_definition_of_ready
+    root=Path(root).resolve(strict=True)
+    controller=git(root,'rev-parse','HEAD')
+    require(verify_checkout(root,controller) and 1<=duration<=10800,'retained_controller_or_duration_invalid')
+    database=shared_state_database(root)
+    require(database.is_file() and not database.is_symlink(),'retained_ledger_missing')
+    store=ExecutionStateStore(database)
+    origin,old,payload,candidate,tests,claim=historical(root,store,old_session)
+    tid=payload['worktree']['backlog_id']; coordination=old['coordination']
+    observed=inspect_claim(root,coordination['remote'],tid)
+    require(observed and all(observed.get(k)==claim[k] for k in ('commit','session_id','machine_id','feature_branch')),
+            'retained_remote_claim_changed')
+    sid='retained-'+uuid4().hex[:12]
+    source=Path(payload['source_root']).parent/(sid+'-source')
+    # Match the existing approved workspace layout, not a caller-provided path.
+    require(source.is_relative_to(Path(old['workspace_root'])) and source.parent.is_dir() and source.parent.resolve()==source.parent and not source.exists(),
+            'retained_source_path_invalid')
+    git(root,'worktree','add','-b','rig/trial/'+sid,str(source),old['initial_baseline_sha'])
+    require(verify_checkout(source,old['initial_baseline_sha'])
+            and source_fingerprint(source)['digest']==old['target_fingerprint'],
+            'retained_seed_source_changed')
+    tree=Path(old['worktree_root']);integration=tree/(sid+'-integration')
+    require(not integration.exists(),'retained_integration_exists')
+    milestone=payload['milestone_id']
+    readiness=evaluate_definition_of_ready(load_planning_baseline(source),tid,source)
+    require(readiness.dor_passed and readiness.status in {'proposed','ready'},'retained_story_not_ready')
+    base={k:old[k] for k in ('workspace_id','target_fingerprint','initial_baseline_sha','workspace_root','worktree_root','stop_conditions')}
+    import shutil
+    interpreter=Path(payload['interpreter_provision']['approved_interpreter'])
+    require(Path(sys.executable).absolute()==interpreter and hashlib.sha256((interpreter.parent.parent/'pyvenv.cfg').read_bytes()).hexdigest()==payload['interpreter_provision']['expected_config_sha256'],
+            'retained_primary_interpreter_changed')
+    base.update(controller_commit=controller,source_fingerprint=source_fingerprint(root)['digest'],
+                expires_at=(datetime.now(timezone.utc)+timedelta(seconds=duration)).isoformat(),
+                task_allowlist=[tid],milestone_allowlist=[milestone],operation_authority=POLICY,
+                approved_executables=[str(interpreter.resolve()),str(Path(shutil.which('git')).resolve())],
+                approval_mode='envelope',limits=dict(max_stories=1,max_duration_seconds=duration,
+                max_provider_invocations=0,max_input_tokens=0,max_output_tokens=0,max_cost_microusd=0,
+                paid_api_fallback=False,max_retries=0))
+    parent={**base,'session_id':sid,'authority_role':'session','coordination':coordination,
+            'execution_plans':{},'capabilities':[],
+            'continue_independent_when_blocked':False}
+    child={**base,'session_id':sid+'-0','authority_role':'task','capabilities':[]}
+    def add(principal,wf,perm,scope,activation='session'):
+        cap=dict(principal=principal,workflow=wf,permission=perm,scope=scope,effect='allow',
+                 activation=activation,approval_ref=f'{sid}-cap-{len(parent["capabilities"])}')
+        parent['capabilities'].append(cap)
+        if activation=='task':
+            child['capabilities'].append({**cap,'approval_ref':f'{sid}-0-cap-{len(child["capabilities"])}'})
+    manifests={m['id']:m for p in root.glob('tools/*/manifests/*.json') for m in [json.loads(p.read_text())]}
+    for principal,wf,tools in (
+        ('delivery','improve_rig',('delivery.activate_story','delivery.refine_source','git.worktree','environment.provision_interpreter','delivery.reconcile_story')),
+        ('development','improve_rig',('git.stage','git.commit','git.merge')),
+        ('testing','improve_rig',('testing.run',)),
+        ('quality','improve_rig',('quality.evaluate_rules',)),
+        ('operator_runtime','registered_workflow_runtime',('process.execute',))):
+        for tool in tools:
+            require(manifests[tool]['status']=='active','retained_tool_inactive:'+tool)
+            for perm in manifests[tool]['permissions']:
+                add(principal,wf,perm,operation_scope(parent,child,tid,tool,perm),'task')
+    for perm in manifests['delivery.refine_source']['permissions']:
+        add('delivery','david.refine_session',perm,operation_scope(parent,parent,tid,'delivery.refine_source',perm))
+    for point in (source,integration):
+        for perm in manifests['delivery.select_next']['permissions']:
+            scope={'resource':'backlog' if perm=='backlog.read' else 'delivery','workspace_id':'rig-build','source_root':str(point)}
+            if perm=='delivery.plan':scope['milestone_id']=milestone
+            add('delivery','david.plan_next',perm,scope)
+    for perm in ('process.execute','process.cancel','monitoring.read'):
+        add('operator_runtime','registered_workflow_runtime',perm,{'resource':'continuation_session','workspace_id':'rig-build','session_id':sid,'source_root':str(source)})
+    plan_path=shared_state_root(root)/'plans'/sid/(tid+'.json')
+    add('operator_runtime','registered_workflow_runtime','approval.read',{'resource':'execution_plan','workspace_id':'rig-build','task_id':tid,'path':str(plan_path)})
+    new=json.loads(json.dumps(payload));new.update(source_root=str(source),max_ai_invocations=0,retained_origin=origin,
+        decisions_ref=f'rig-build/builds/{tid.split(".")[0]}/evidence/{sid}-decisions.json')
+    new['worktree']['repository_path']=str(source)
+    new['integration'].update(repository_path=str(source),target_path=str(integration))
+    plan={'workflow_id':'engineering_story','input':new,'next_source_root':str(integration),
+          'task_envelope':child,'provisioning_approval_ref':sid+'-0-install'}
+    parent['execution_plans'][tid]={'path':str(plan_path),'sha256':hashlib.sha256((json.dumps(plan,indent=2)+'\n').encode()).hexdigest()}
+    require(validate_pending_input(new,root,source,old['initial_baseline_sha']),'retained_input_contract_invalid')
+    validate_envelope(parent,root);validate_envelope(child,root)
+    bundle={'status':'retained_preview','parent':parent,'plans':{tid:plan},
+            'provider_approval_previews':{},'parent_approval':approval_preview(parent,root),
+            'child_approvals':{tid:approval_preview(child,root)},'approvals_issued':False}
+    folder=write_preview(bundle,root)
+    return {'status':'retained_continuation_preview_written','session_id':sid,'old_session':old_session,
+            'origin':origin,'controller_commit':controller,'source':str(source),'candidate':candidate['worktree_path'],
+            'preview_path':str(folder/'preview.json'),'parent_digest':bundle['parent_approval']['envelope_fingerprint'],
+            'child_digest':bundle['child_approvals'][tid]['envelope_fingerprint'],'expires_at':parent['expires_at'],
+            'provider_budget':parent['limits'],'approvals_issued':False,'claim_transferred':False,'provider_invocations':0}
+
+
+if __name__=='__main__':
+    import argparse
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--old-session',required=True);p.add_argument('--duration',type=int,default=10800)
+    args=p.parse_args()
+    try:
+        print(json.dumps(preview(Path(__file__).resolve().parents[1],args.old_session,duration=args.duration),indent=2))
+    except (ValueError,OSError,KeyError,TypeError,RuntimeError,sqlite3.Error,subprocess.SubprocessError) as exc:
+        print(json.dumps({'status':'blocked','reason':str(exc) if isinstance(exc,ValueError) else type(exc).__name__},indent=2))
+        sys.exit(2)

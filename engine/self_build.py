@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from pathlib import Path
+import sqlite3
+import subprocess
 from typing import Any, Callable, Mapping
 
 from engine.permissions import PermissionDecision
@@ -549,6 +551,7 @@ def run_bounded_self_candidate(
     milestone_id: str | None = None, approval_fingerprint: str | None = None,
     source_root: str | None = None,
     interpreter_provision: Mapping[str, Any] | None = None,
+    retained_origin: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """One isolated candidate; resume by the same key with exact endorsed inputs.
 
@@ -586,7 +589,8 @@ def run_bounded_self_candidate(
     budget = coding.get("budget")
     if (not isinstance(budget, Mapping) or type(budget.get("max_invocations")) is not int
             or budget["max_invocations"] != 1 or budget.get("max_retries") != 0
-            or (max_ai_invocations == 0 and not isinstance(coding.get("deterministic_edit"), Mapping))):
+            or (max_ai_invocations == 0 and retained_origin is None and not isinstance(coding.get("deterministic_edit"), Mapping))
+            or (retained_origin is not None and max_ai_invocations != 0)):
         return finish("stopped", "invocation_budget_exhausted")
     try:
         if (integration.get("workspace_type") != "integration" or integration.get("workspace_id") != "rig-build"
@@ -605,6 +609,8 @@ def run_bounded_self_candidate(
             pinned["input"].update(milestone_id=milestone_id, approval_fingerprint=approval_fingerprint, source_root=source_root)
         if interpreter_provision is not None:
             pinned['input']['interpreter_provision']=dict(interpreter_provision)
+        if retained_origin is not None:
+            pinned['input']['retained_origin']=dict(retained_origin)
         old = state_store.get_execution_by_key(key)
         if old and old.task.get("cancel_requested") is True:
             return finish("stopped", "cancellation_requested", execution_id=old.execution_id)
@@ -664,10 +670,18 @@ def run_bounded_self_candidate(
         return reference, record
     token = _execution_stop_check.set(lambda: stop_reason() is not None)
     try:
-        tested = execute_prepared_self_candidate(request, worktree, coding, state_store=state_store,
-            idempotency_key=idempotency_key, repo_root=root, cli_authenticated=cli_authenticated, retain_evidence=True,
-            milestone_id=milestone_id, approval_fingerprint=approval_fingerprint, source_root=source_root,
-            interpreter_provision=interpreter_provision)
+        if retained_origin is not None:
+            from engine.retained_continuation import recover
+            try:
+                tested = recover(root, state_store, retained_origin, worktree, coding, idempotency_key)
+            except (OSError, ValueError, TypeError, KeyError, RuntimeError, AttributeError, sqlite3.Error, subprocess.SubprocessError) as error:
+                return finish("blocked", "retained_adoption_failed", detail=str(error))
+            result["retained_origin"] = dict(retained_origin)
+        else:
+            tested = execute_prepared_self_candidate(request, worktree, coding, state_store=state_store,
+                idempotency_key=idempotency_key, repo_root=root, cli_authenticated=cli_authenticated, retain_evidence=True,
+                milestone_id=milestone_id, approval_fingerprint=approval_fingerprint, source_root=source_root,
+                interpreter_provision=interpreter_provision)
         if tested.get("status") != "candidate_tested":
             failure = _candidate_failure_summary(tested, state_store)
             reason = stop_reason()
@@ -1129,12 +1143,22 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                                 if envelope.get('continue_independent_when_blocked') is True:
                                     cp['excluded'][task_id]='owner_plan_contract_invalid:'+task_id;save();continue
                                 return stop('owner_plan_contract_invalid:'+task_id)
+                        origin=plan.get('input',{}).get('retained_origin')
+                        if origin is not None and (envelope.get('execution_plan_mode')=='owner_managed'
+                                or descriptor is None or not envelope.get('coordination')
+                                or observed_plan_digest!=descriptor['sha256']):
+                            return stop('retained_frozen_plan_required:'+task_id)
                         active={'task_id':task_id,'plan':plan,'phase':'selected','observed_plan_digest':observed_plan_digest}
                         if envelope.get('coordination'):
                             from engine.task_claims import acquire_for_session
                             from engine.git_lifecycle import _slug
                             try:
-                                claim=acquire_for_session(root,envelope['coordination'],task_id,envelope['session_id'],f'rig/rig-build/implementation/{_slug(task_id)}')
+                                branch=f'rig/rig-build/implementation/{_slug(task_id)}'
+                                if origin is not None:
+                                    from engine.retained_continuation import transferred_claim
+                                    claim=transferred_claim(root,envelope['coordination'],task_id,envelope['session_id'],origin,branch)
+                                else:
+                                    claim=acquire_for_session(root,envelope['coordination'],task_id,envelope['session_id'],branch)
                             except (OSError,ValueError,RuntimeError,subprocess.SubprocessError):
                                 return stop('remote_task_claim_unavailable:'+task_id)
                             if claim.get('status')!='acquired':
@@ -1353,6 +1377,9 @@ def execute_engineering_story(payload, *, state_store, idempotency_key, checkpoi
     import os
     from engine.candidate_isolation import provider_auth_home_ready
     args['cli_authenticated'] = provider_auth_home_ready(os.environ.get('RIG_CODEX_AUTH_HOME')) is not None
+    if 'retained_origin' in payload:
+        args['retained_origin']=payload['retained_origin']
+        args['cli_authenticated']=False
     args.update(state_store=state_store,idempotency_key=idempotency_key,repo_root=root,
                 approval_fingerprint=approval_fingerprint,time_limit_seconds=checkpoint['native_time_limit'])
     def invoke(role,skill,input,suffix):
