@@ -5,6 +5,7 @@ from pathlib import Path
 import socket
 import sys
 import threading
+import time
 import venv
 
 import pytest
@@ -294,6 +295,7 @@ def test_provider_connect_proxy_relays_tls_bytes_without_inspection():
     client, proxy_client = socket.socketpair()
     proxy_upstream, upstream = socket.socketpair()
     proxy = object.__new__(ProviderConnectProxy)
+    proxy._deadline = time.monotonic() + 10
     proxy._stop = threading.Event()
     def relay():
         proxy._relay(proxy_client, proxy_upstream)
@@ -315,6 +317,7 @@ def test_provider_connect_proxy_accepts_approved_host_and_tunnels_unchanged_byte
     from engine.candidate_isolation import ProviderConnectProxy
 
     proxy = object.__new__(ProviderConnectProxy)
+    proxy._deadline = time.monotonic() + 10
     proxy._stop = threading.Event()
     proxy._active = set()
     proxy._lock = threading.Lock()
@@ -648,3 +651,63 @@ def test_provider_node_launcher_homebrew_permissions(monkeypatch, path, mode, ui
         patch.setattr(grp, 'getgrnam', lambda name: SimpleNamespace(gr_gid=80))
         patch.setattr(Path, 'stat', lambda self: SimpleNamespace(st_mode=mode, st_uid=uid, st_gid=gid))
         assert _provider_path_permissions_safe(Path(path)) is expected
+
+
+def test_provider_tunnel_uses_shared_absolute_deadline_not_65_second_lifetime(monkeypatch):
+    """Exercise a >65-second simulated stream without external network or sleep."""
+    from types import SimpleNamespace
+    from engine import candidate_isolation
+
+    clock = [100.0]
+    monkeypatch.setattr(candidate_isolation, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
+    proxy = object.__new__(candidate_isolation.ProviderConnectProxy)
+    proxy._deadline = 400.0
+    proxy._stop = threading.Event()
+
+    class Peer:
+        def __init__(self):
+            self.sent = []
+            self.timeouts = []
+        def settimeout(self, value):
+            self.timeouts.append(value)
+        def recv(self, _size):
+            return b'opaque TLS bytes'
+        def sendall(self, data):
+            self.sent.append(data)
+
+    a, b = Peer(), Peer()
+    events = iter((170.0, 399.0, 400.0))
+    def readable(_reads, _writes, _errors, timeout):
+        assert 0 < timeout <= .25
+        clock[0] = next(events)
+        return [a], [], []
+    monkeypatch.setattr(candidate_isolation, 'select', SimpleNamespace(select=readable))
+    proxy._relay(a, b)
+    assert b.sent == [b'opaque TLS bytes', b'opaque TLS bytes']
+    assert b.timeouts == [230.0, 1.0]
+    assert clock[0] == proxy._deadline
+    # Another CONNECT at the same invocation deadline cannot restart the clock.
+    proxy._relay(a, b)
+    assert len(b.sent) == 2
+
+
+def test_process_passes_one_deadline_to_isolation_and_does_not_launch_after_expiry(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+    import engine.process as process_module
+
+    script = _write_script(tmp_path, 'never.py', 'raise AssertionError("unexpected launch")\n')
+    clock = [100.0]
+    monkeypatch.setattr(process_module, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
+    seen = []
+    class SlowIsolation:
+        @contextmanager
+        def prepare(self, command, cwd, *, deadline_monotonic):
+            seen.append(deadline_monotonic)
+            clock[0] = deadline_monotonic
+            yield command, {}
+    monkeypatch.setattr(process_module.subprocess, 'Popen', lambda *_a, **_k: pytest.fail('expired process launched'))
+    result = run_process(_request(script, tmp_path, timeout=300),
+                         policy=replace(_policy(tmp_path, script), candidate_isolation=SlowIsolation()))
+    assert seen == [400.0]
+    assert (result.status, result.reason_code, result.exit_code) == ('timed_out', 'timeout', None)

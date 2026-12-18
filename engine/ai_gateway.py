@@ -416,13 +416,17 @@ class AIGateway:
                 max_output_tokens=output_cap, idempotency_key=f"{execution_id}:{invocation_count}",
                 cancellation_token=request["cancellation_token"],
             )
-        except Exception:
+        except Exception as error:
             self._finish_usage(event, "failed", None, duration_ms=int((time.monotonic() - attempt_started) * 1000))
             with self._lock:
                 # A transport timeout can mean that the provider completed the
                 # generation. Do not retry until its exposure is reconciled.
                 self._blocked.add(execution_id)
-            return GatewayResult("failed", reason_code="provider_outcome_unknown", execution_id=execution_id,
+            reason_code = "provider_outcome_unknown"
+            if request.get("transport") == "cli":
+                from providers.codex_cli import safe_cli_failure_code
+                reason_code = safe_cli_failure_code(error) or reason_code
+            return GatewayResult("failed", reason_code=reason_code, execution_id=execution_id,
                                  invocation_count=invocation_count)
         if not isinstance(response, Mapping) or not isinstance(response.get("output"), Mapping):
             self._finish_usage(event, "failed", response.get("usage") if isinstance(response, Mapping) else None,

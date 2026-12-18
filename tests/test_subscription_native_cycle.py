@@ -13,7 +13,7 @@ import pytest
 from tests.test_session_prepare import checkouts, git, route
 
 
-@pytest.mark.parametrize("complete", [False, True, "empty", "missing-test"], ids=["pause-before-quality", "fixture-approved-integration", "empty-proposal", "missing-test-deliverable"])
+@pytest.mark.parametrize("complete", [False, True, "empty", "missing-test", "provider-timeout"], ids=["pause-before-quality", "fixture-approved-integration", "empty-proposal", "missing-test-deliverable", "provider-timeout"])
 def test_native_subscription_through_noah(checkouts, monkeypatch, complete):
     from engine import registry, foundation, self_build, grants, workflow, dispatch, runtime
     from engine.candidate_isolation import MacOSCandidateIsolation
@@ -33,7 +33,7 @@ def test_native_subscription_through_noah(checkouts, monkeypatch, complete):
     monkeypatch.setattr(discovery, 'FOUNDATION_ROOT', root)
     # No native sandbox certification: only a network-free synthetic subprocess
     # and synthetic pytest run here. No real credentials or provider used.
-    monkeypatch.setattr(MacOSCandidateIsolation, 'prepare', lambda self, command, cwd: nullcontext((command, {})))
+    monkeypatch.setattr(MacOSCandidateIsolation, 'prepare', lambda self, command, cwd, *, deadline_monotonic: nullcontext((command, {})))
     monkeypatch.delenv('OPENAI_API_KEY', raising=False)
     monkeypatch.delenv('CODEX_API_KEY', raising=False)
     auth = state.parent / 'fixture-auth'; auth.mkdir(mode=0o700)
@@ -70,13 +70,21 @@ def test_native_subscription_through_noah(checkouts, monkeypatch, complete):
         'prompt=json.loads(sys.stdin.read())\ntask=json.loads(prompt["task"]["prompt"])\nassert len(task["test_specifications"][0]["cases"])==4\nfiles={f["path"]:f for f in task["source_context"]["files"]}\nassert "def collection(" in files["engine/vector.py"]["content"]\nassert files["engine/knowledge/indexer.py"]["kind"]=="new_file"\nassert {r["id"] for r in files["rig-build/requirements/functional.json"]["content"]}=={"REQ-005","REQ-021"}\nassert set(prompt["edit_scope"])=='+repr(expected_scope)+'\n'+
         'Path(sys.argv[sys.argv.index("--output-last-message")+1]).write_text('+repr(json.dumps(changes))+')\n'+
         'print(json.dumps({"type":"turn.completed","usage":{"input_tokens":100,"output_tokens":50}}))\n')
+    if complete == 'provider-timeout':
+        # Read the real request, emit a synthetic error event, and overrun the
+        # fixture-only invocation limit. Never reach a production provider.
+        cli.write_text('#!'+str(interpreter)+'\nimport sys, json, time\n'+
+            'json.loads(sys.stdin.read())\nprint(json.dumps({"type":"error","message":"private synthetic text"}), flush=True)\ntime.sleep(30)\n')
     cli.chmod(0o700)
     validator=lru_cache(None)(workflow.validate_registry)
     assert validator(root)==[]
     monkeypatch.setattr(workflow,'validate_registry',validator);monkeypatch.setattr(dispatch,'validate_registry',validator)
     monkeypatch.setattr(workflow,'_contract_schemas',lru_cache(None)(workflow._contract_schemas))
     monkeypatch.setattr(dispatch,'_load_schemas',lru_cache(None)(dispatch._load_schemas))
-    b=preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},session_id='fixture-cli',author_name='Fixture',author_email='fixture@example.invalid',max_context_bytes=32768,remote='origin',canonical_ref='refs/heads/fixture-canonical')
+    selected_route=route(tid)
+    if complete == 'provider-timeout':
+        selected_route['invocation_budget']['timeout_seconds']=3
+    b=preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:selected_route},session_id='fixture-cli',author_name='Fixture',author_email='fixture@example.invalid',max_context_bytes=32768,remote='origin',canonical_ref='refs/heads/fixture-canonical')
     parent=b['parent'];plan=b['plans'][tid];child=plan['task_envelope']
     if complete is True:
         # Fixture-only longer decision window, set BEFORE recording approvals.
@@ -101,6 +109,26 @@ def test_native_subscription_through_noah(checkouts, monkeypatch, complete):
     prefix='continuation:fixture-cli:story:'+tid+':native'
     impl=store.get_execution_by_key(prefix+':implement')
     tested=store.get_execution_by_key(prefix+':test')
+    if complete == 'provider-timeout':
+        assert result['status']=='blocked', result
+        assert result['reason_code']=='session_accounting_reconciliation_required', result
+        assert result['failure']['stage']=='implementation' and result['failure']['provider_invocations']==1, result
+        assert result['failure']['cause_code']=='cli_timeout_after_provider_error_event', result
+        assert impl.status=='reconciliation_required' and tested is None
+        candidate=Path(plan['input']['worktree']['target_path'])
+        assert not (candidate/'engine/knowledge/indexer.py').exists()
+        assert not (candidate/'tests/test_knowledge.py').exists()
+        assert read_claim(root,'origin',tid) is not None
+        assert result['operator_parent_cleanup']['status']=='released'
+        with sqlite3.connect(db) as conn:
+            assert conn.execute('SELECT invocations,unknown FROM continuation_budgets WHERE session_id=?',('continuation:fixture-cli',)).fetchone()==(1,1)
+            assert conn.execute('SELECT generation_attempts,blocked FROM ai_budget_executions WHERE execution_id=?',('fixture-cli-0',)).fetchone()==(1,1)
+            assert conn.execute('SELECT COUNT(*) FROM ai_execution_leases').fetchone()==(0,)
+            usage=[json.loads(r[0]) for r in conn.execute('SELECT payload_json FROM usage_event_keys')]
+            assert {u['status'] for u in usage}=={'started','failed'} and len(usage)==2
+            assert all(u['input_tokens'] is None and u['output_tokens'] is None for u in usage)
+        assert 'private synthetic text' not in json.dumps(result)
+        return
     if complete in ('empty', 'missing-test'):
         assert result['status']=='blocked',result
         expected_reason = 'implementation_no_changes' if complete == 'empty' else 'implementation_test_files_missing'
