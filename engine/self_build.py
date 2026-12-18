@@ -695,6 +695,8 @@ def run_bounded_self_candidate(
         candidate = tested["preparation"]["candidate"]
         path = Path(candidate["worktree_path"])
         ref, record = retained(tested["testing"]["output"], path, task_id)
+        if retained_origin is not None and not tested["testing"].get("test_targets"):
+            return finish("blocked", "retained_postcheck_targets_missing")
         digest = record["source_fingerprint"]["digest"]
         result.update(candidate_path=str(path), test_evidence_ref=ref, source_fingerprint=digest)
         if quality_request is None or not quality_request.get("assessment_approval_ref"):
@@ -759,8 +761,13 @@ def run_bounded_self_candidate(
         # source must equal the source actually assessed, not arbitrary edits.
         if source_fingerprint(integrated)["digest"] != digest:
             return finish("blocked", "integrated_source_mismatch")
-        targets = tested["testing"]["output"]["evidence_record"]["test_targets"] if "test_targets" in record else None
+        # A retained continuation has no new candidate-test child. Its exact
+        # target list was recovered from the completed original Noah receipt,
+        # bound into the reviewed receipt digest, before any integration effect.
+        targets = tested["testing"].get("test_targets") if retained_origin is not None else record.get("test_targets")
         if targets is None:
+            if retained_origin is not None:
+                return finish("blocked", "retained_postcheck_targets_missing")
             saved = state_store.get_execution_by_key(f"{idempotency_key}:test")
             targets = saved.task["input"]["test_targets"]
         post = invoke("testing", "testing.execute_retained", {"workspace_id": "rig-build", "workspace_root": str(integrated),

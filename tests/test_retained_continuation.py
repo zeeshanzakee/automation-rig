@@ -125,11 +125,12 @@ class RecoveryTests(unittest.TestCase):
         current=SimpleNamespace(steps=[{'checkpoint':{'active':{'remote_claim':successor}}}])
         token=task_authority_context.set(ctx)
         self.addCleanup(task_authority_context.reset,token)
-        with patch.object(rc,'historical',return_value=(self.origin,old,payload,candidate,tests,self.claim)),              patch.object(self.store,'get_execution_by_key',return_value=current),              patch.object(rc,'git',return_value=COMMIT):
+        with patch.object(rc,'historical',return_value=(self.origin,old,payload,candidate,tests,self.claim,['tests/test_knowledge.py'])),              patch.object(self.store,'get_execution_by_key',return_value=current),              patch.object(rc,'git',return_value=COMMIT):
             key=ctx['effect']+':native'
             out=rc.recover(ROOT,self.store,self.origin,worktree,coding,key)
             self.assertEqual(out['implementation']['trace']['ai_invocations'],0)
             self.assertEqual(out['testing']['output'],tests)
+            self.assertEqual(out['testing']['test_targets'],['tests/test_knowledge.py'])
             with self.assertRaisesRegex(ValueError,'retained_reviewed_origin_mismatch'):
                 rc.recover(ROOT,self.store,{**self.origin,'candidate_fingerprint':'f'*64},worktree,coding,key)
             child['limits']={**zero,'max_provider_invocations':1}
@@ -184,11 +185,12 @@ class RecoveryTests(unittest.TestCase):
             {**coding,'worktree_path':str(candidate),'task_id':TASK},
             {'output':{'status':'succeeded','task_id':TASK,'execution_id':EXEC,'ai_invocations':1,
              'changed_files':[{'path':'code.py','sha256':hashlib.sha256((candidate/'code.py').read_bytes()).hexdigest()}]}})
-        insert(effect+':native:test','skill-testing-execute_retained',{'workspace_root':str(candidate),'task_id':TASK},
+        insert(effect+':native:test','skill-testing-execute_retained',{'workspace_root':str(candidate),'task_id':TASK,'test_targets':['tests/test_knowledge.py']},
             {'output':{'status':'passed','record_ref':ref,'evidence_record':record}})
         before=self.db.read_bytes()
         with patch.object(rc,'validate_candidate_test_run',return_value={'status':'eligible'}):
-            proof,*_=rc.historical(repo,self.store,OLD)
+            proof,*_,targets=rc.historical(repo,self.store,OLD)
+            self.assertEqual(targets,['tests/test_knowledge.py'])
             self.assertEqual(proof['candidate_fingerprint'],fp)
             self.assertEqual(before,self.db.read_bytes())
             (candidate/'code.py').write_text('tampered\n')
@@ -218,11 +220,12 @@ class RecoveryTests(unittest.TestCase):
         def fake_git(root,*args):
             if args[:2]==('worktree','add'):Path(args[4]).mkdir();return ''
             return COMMIT
-        with patch.object(rc,'historical',return_value=(self.origin,old,payload,candidate,{},self.claim)),              patch.object(rc,'git',side_effect=fake_git),patch.object(rc,'verify_checkout',return_value=True),              patch.object(rc,'source_fingerprint',return_value={'digest':HASH}),              patch('engine.task_claims.inspect_claim',return_value=self.claim),              patch('engine.planning.load_planning_baseline'),              patch('engine.planning.evaluate_definition_of_ready',return_value=SimpleNamespace(dor_passed=True,status='ready')),              patch.object(rc.sys,'executable',str(interpreter)):
+        with patch.object(rc,'historical',return_value=(self.origin,old,payload,candidate,{},self.claim,['tests/test_knowledge.py'])),              patch.object(rc,'git',side_effect=fake_git),patch.object(rc,'verify_checkout',return_value=True),              patch.object(rc,'source_fingerprint',return_value={'digest':HASH}),              patch('engine.task_claims.inspect_claim',return_value=self.claim),              patch('engine.planning.load_planning_baseline'),              patch('engine.planning.evaluate_definition_of_ready',return_value=SimpleNamespace(dor_passed=True,status='ready')),              patch.object(rc.sys,'executable',str(interpreter)):
             result=rc.preview(ROOT,OLD,duration=600)
         b=json.loads(Path(result['preview_path']).read_text());parent=b['parent'];plan=b['plans'][TASK];child=plan['task_envelope']
         self.assertFalse(b['approvals_issued'])
         self.assertFalse(result['claim_transferred'])
+        self.assertEqual(result['postcheck_targets'],['tests/test_knowledge.py'])
         self.assertNotIn('execution_plan_mode',parent)
         self.assertEqual(plan['input']['retained_origin'],self.origin)
         self.assertEqual(plan['input']['max_ai_invocations'],0)

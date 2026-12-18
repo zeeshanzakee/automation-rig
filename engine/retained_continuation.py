@@ -158,6 +158,13 @@ def historical(root, store, old_session, *, new_key=None):
         require(file.resolve(strict=True)==file and file.is_file()
                 and hashlib.sha256(file.read_bytes()).hexdigest()==item['sha256'],
                 'retained_implementation_bytes_changed')
+    # The Noah evidence schema does not retain test_targets. Read them from
+    # the original completed registered input, which is included in receipt_digest.
+    targets=t.task['input'].get('test_targets')
+    require(isinstance(targets,list) and bool(targets)
+            and all(isinstance(item,str) and re.fullmatch(r'tests/[A-Za-z0-9_./-]+\.py',item)
+                    and '..' not in Path(item).parts for item in targets)
+            and len(set(targets))==len(targets),'retained_postcheck_targets_invalid')
     source=source_fingerprint(path); record=tests['evidence_record']; ref=tests['record_ref']
     evidence=path/ref
     require(t.task['input']['workspace_root']==str(path) and t.task['input']['task_id']==tid
@@ -187,7 +194,7 @@ def historical(root, store, old_session, *, new_key=None):
            'accounting_digest':accounting(store,key,coding['execution_id'],expiry),
            'receipt_digest':digest({'worktree':w.task,'candidate':candidate,'implementation':impl,
                                     'implementation_input':i.task['input'],'test':tests,'test_input':t.task['input']})}
-    return proof,env,payload,candidate,tests,claim
+    return proof,env,payload,candidate,tests,claim,list(targets)
 
 
 def recover(root, store, origin, worktree, coding, new_key):
@@ -207,7 +214,7 @@ def recover(root, store, origin, worktree, coding, new_key):
                 and all(c['scope'].get('tool_id')!='ai.execute_coding_task' and not c['permission'].startswith('ai.')
                         for c in envelope['capabilities']),
                 'retained_zero_provider_authority_required')
-    proof,old,payload,candidate,tests,claim=historical(root,store,origin['old_session'],new_key=new_key)
+    proof,old,payload,candidate,tests,claim,targets=historical(root,store,origin['old_session'],new_key=new_key)
     require(origin==proof and ctx['task_id']==payload['worktree']['backlog_id']
             and parent['session_id']!=old['session_id']
             and parent['initial_baseline_sha']==old['initial_baseline_sha']
@@ -229,7 +236,7 @@ def recover(root, store, origin, worktree, coding, new_key):
     return {'status':'candidate_tested','task_id':ctx['task_id'],
             'preparation':{'candidate':candidate},
             'implementation':{'trace':{'ai_invocations':0}},
-            'testing':{'output':tests}}
+            'testing':{'output':tests,'test_targets':targets}}
 
 
 def transferred_claim(root, coordination, task_id, session_id, origin, feature_branch):
@@ -263,7 +270,7 @@ def preview(root, old_session, *, duration=10800):
     database=shared_state_database(root)
     require(database.is_file() and not database.is_symlink(),'retained_ledger_missing')
     store=ExecutionStateStore(database)
-    origin,old,payload,candidate,tests,claim=historical(root,store,old_session)
+    origin,old,payload,candidate,tests,claim,targets=historical(root,store,old_session)
     tid=payload['worktree']['backlog_id']; coordination=old['coordination']
     observed=inspect_claim(root,coordination['remote'],tid)
     require(observed and all(observed.get(k)==claim[k] for k in ('commit','session_id','machine_id','feature_branch')),
@@ -343,7 +350,7 @@ def preview(root, old_session, *, duration=10800):
             'origin':origin,'controller_commit':controller,'source':str(source),'candidate':candidate['worktree_path'],
             'preview_path':str(folder/'preview.json'),'parent_digest':bundle['parent_approval']['envelope_fingerprint'],
             'child_digest':bundle['child_approvals'][tid]['envelope_fingerprint'],'expires_at':parent['expires_at'],
-            'provider_budget':parent['limits'],'approvals_issued':False,'claim_transferred':False,'provider_invocations':0}
+            'postcheck_targets':targets,'provider_budget':parent['limits'],'approvals_issued':False,'claim_transferred':False,'provider_invocations':0}
 
 
 if __name__=='__main__':
