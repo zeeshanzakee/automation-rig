@@ -43,6 +43,10 @@ def test_native_subscription_through_noah(checkouts, monkeypatch, complete):
     assert (interpreter.parent.parent/'pyvenv.cfg').is_file(), 'run regression in the project virtualenv'
     assert interpreter.resolve() == Path(sys._base_executable).resolve(), 'use a symlink-based virtualenv for native provisioning'
     shutil.copytree(Path(__file__).resolve().parents[1]/"engine", root/"engine", ignore=shutil.ignore_patterns("__pycache__"), dirs_exist_ok=True)
+    # The synthetic CLI creates a new indexer; the real project may already
+    # have implemented it. Remove only the copied preimage in this fixture.
+    (root/'engine/knowledge/indexer.py').unlink(missing_ok=True)
+    assert not (root/'tests/test_knowledge.py').exists()
     specpath = root/'rig-build/requirements/test_specifications.json'
     specs = json.loads(specpath.read_text())
     spec = next(s for s in specs['items'] if s['id']=='TST-RIG-0002.5')

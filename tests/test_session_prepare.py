@@ -6,6 +6,7 @@ import os
 import pytest
 from engine.session_prepare import preview,write_preview,validate_pending_input
 from engine.grants import envelope_fingerprint
+from engine.backlog import flatten_items
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -19,6 +20,19 @@ def checkouts(tmp_path,monkeypatch):
     # Only committed/planned source inputs and local contracts are needed for this preview.
     for name in ['rig-build','governance','config','contracts','tools','agents','skills','workflows']:
         shutil.copytree(ROOT/name,primary/name,ignore=shutil.ignore_patterns('__pycache__','.venv'))
+    # The fresh-story scenario must not inherit the live project's lifecycle.
+    # Change ONLY the copied backlog in this disposable fixture, before Git
+    # creates its controller/source worktrees. Keep the canonical task contract.
+    backlog_path=primary/'rig-build/backlog.json'
+    backlog=json.loads(backlog_path.read_text())
+    matches=[item for item in flatten_items(backlog) if item['id']=='RIG-0002.5']
+    assert len(matches)==1, 'fixture requires the canonical RIG-0002.5 contract'
+    task=matches[0]
+    task['status']='proposed'
+    task['evidence_status']='not_run'
+    for field in ('evidence_ref','implementation_evidence_ref'):
+        task.pop(field,None)
+    backlog_path.write_text(json.dumps(backlog,indent=2)+'\n')
     shutil.copy2(ROOT/'AGENTS.md',primary/'AGENTS.md')
     (primary/'engine').mkdir();shutil.copy2(ROOT/'engine/vector.py',primary/'engine/vector.py')
     git(primary,'init');git(primary,'add','.');git(primary,'-c','user.name=Test','-c','user.email=test@invalid','commit','-m','base')
