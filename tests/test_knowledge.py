@@ -17,9 +17,15 @@ class MemoryCollection:
         self.deletes = []
 
     def get(self, *, include):
-        assert include == ['metadatas']
-        return {'ids': list(self.records),
-                'metadatas': [dict(row['metadata']) for row in self.records.values()]}
+        assert set(include) <= {'metadatas', 'documents', 'embeddings'}
+        result = {'ids': list(self.records)}
+        if 'metadatas' in include:
+            result['metadatas'] = [dict(row['metadata']) for row in self.records.values()]
+        if 'documents' in include:
+            result['documents'] = [row['document'] for row in self.records.values()]
+        if 'embeddings' in include:
+            result['embeddings'] = [row['embedding'] for row in self.records.values()]
+        return result
 
     def upsert(self, *, ids, documents, embeddings, metadatas):
         assert len(ids) == len(documents) == len(embeddings) == len(metadatas) == 1
@@ -120,14 +126,17 @@ def test_rebuild_matches_authoritative_manifest(rig):
     sync_index('alpha', [source(), source('stale')], access_context=rig.access)
     target = rig.collections['project_alpha']
     target.records['one']['embedding'] = [0.0, 0.0]
+    target.records['one']['document'] = 'corrupted'
     rig.calls.clear()
     manifest = [source('two', 'new', ref='notes/two.md'), source()]
     result = rebuild_index('alpha', manifest, access_context=rig.access)
+    assert result['status'] == 'verified'
     assert result['ids'] == sorted(item.source_id for item in manifest)
     assert result['deleted'] == ['stale']
     assert result['upserted'] == ['one', 'two']
     assert rig.calls == ['original', 'new']
     assert target.records['one']['embedding'] == [8.0, 1.0]
+    assert target.records['one']['document'] == 'original'
     assert {key: row['metadata']['source_ref'] for key, row in target.records.items()} == {
         item.source_id: item.source_ref for item in manifest}
 
@@ -140,6 +149,131 @@ def test_rebuild_detects_silent_write_failure(rig, monkeypatch):
         rebuild_index('alpha', [source()], access_context=rig.access)
     assert failure.value.reason_code == 'index_manifest_mismatch'
     assert failure.value.details['missing'] == ['one']
+
+
+@pytest.mark.parametrize('field, corrupted', [
+    ('document', 'corrupted'),
+    ('embedding', [0.0, 0.0]),
+])
+def test_rebuild_rejects_dropped_upsert_with_matching_metadata(rig, monkeypatch, field, corrupted):
+    """RIG-0002.8: persisted IDs and metadata alone cannot prove a rebuild."""
+    sync_index('alpha', [source()], access_context=rig.access)
+    target = rig.collections['project_alpha']
+    row = target.records['one']
+    metadata = dict(row['metadata'])
+    row[field] = corrupted
+    attempted = []
+    monkeypatch.setattr(target, 'upsert', lambda **kwargs: attempted.extend(kwargs['ids']))
+    rig.calls.clear()
+    with pytest.raises(IndexSyncError) as failure:
+        rebuild_index('alpha', [source()], access_context=rig.access)
+    assert attempted == ['one']
+    assert rig.calls == ['original']
+    assert row['metadata'] == metadata
+    assert failure.value.reason_code == 'index_manifest_mismatch'
+    assert failure.value.details == {'missing': [], 'unexpected': [], 'mismatched': ['one']}
+
+
+@pytest.mark.parametrize('field, value', [
+    ('documents', None), ('documents', []), ('documents', [None]),
+    ('documents', ['wrong']), ('documents', [b'original']),
+    ('embeddings', None), ('embeddings', []), ('embeddings', [None]),
+    ('embeddings', [[8.0]]), ('embeddings', [[8.0, 1.0, 0.0]]),
+    ('embeddings', [[8.0, float('nan')]]),
+    ('embeddings', [[float('inf'), 1.0]]),
+    ('embeddings', [[8.0, True]]), ('embeddings', [[8.0, '1.0']]),
+    ('embeddings', [[8.01, 1.0]]),
+])
+def test_rejects_invalid_persisted_content(rig, monkeypatch, field, value):
+    sync_index('alpha', [], access_context=rig.access)
+    target = rig.collections['project_alpha']
+    read = target.get
+
+    def faulty_read(*, include):
+        result = read(include=include)
+        if field in include:
+            result[field] = value
+        return result
+
+    monkeypatch.setattr(target, 'get', faulty_read)
+    with pytest.raises(IndexSyncError) as failure:
+        sync_index('alpha', [source()], access_context=rig.access)
+    assert failure.value.reason_code == 'index_manifest_mismatch'
+    assert failure.value.details['mismatched'] == ['one']
+
+
+def test_verification_read_error_is_structured(rig, monkeypatch):
+    sync_index('alpha', [source()], access_context=rig.access)
+    target = rig.collections['project_alpha']
+    read = target.get
+
+    def unavailable(*, include):
+        if 'documents' in include:
+            raise OSError('private backend details')
+        return read(include=include)
+
+    monkeypatch.setattr(target, 'get', unavailable)
+    with pytest.raises(IndexSyncError) as failure:
+        rebuild_index('alpha', [source()], access_context=rig.access)
+    assert failure.value.reason_code == 'index_sync_failed'
+    assert failure.value.details == {'stage': 'verification'}
+
+
+def test_array_readback_allows_rounding_and_reordered_ids(rig, monkeypatch):
+    sync_index('alpha', [], access_context=rig.access)
+    target = rig.collections['project_alpha']
+    read = target.get
+
+    class Array:
+        def __init__(self, values):
+            self.values = values
+
+        def tolist(self):
+            return self.values
+
+        def __bool__(self):
+            raise ValueError('ambiguous array truth value')
+
+    def array_read(*, include):
+        result = read(include=include)
+        if 'embeddings' in include:
+            for values in result.values():
+                values.reverse()
+            result['embeddings'] = Array([[x + 1e-7, y] for x, y in result['embeddings']])
+        return result
+
+    monkeypatch.setattr(target, 'get', array_read)
+    result = rebuild_index('alpha', [source(), source('two', 'new')], access_context=rig.access)
+    assert result['status'] == 'verified'
+    assert result['ids'] == ['one', 'two']
+
+
+def test_unchanged_corrupt_document_fails_without_embedding(rig):
+    sync_index('alpha', [source()], access_context=rig.access)
+    target = rig.collections['project_alpha']
+    target.records['one']['document'] = 'wrong'
+    rig.calls.clear()
+    with pytest.raises(IndexSyncError) as failure:
+        sync_index('alpha', [source()], access_context=rig.access)
+    assert failure.value.reason_code == 'index_manifest_mismatch'
+    assert failure.value.details['mismatched'] == ['one']
+    assert rig.calls == []
+
+
+def test_mutating_backend_cannot_change_expected_embedding(rig, monkeypatch):
+    sync_index('alpha', [], access_context=rig.access)
+    target = rig.collections['project_alpha']
+    write = target.upsert
+
+    def corrupt_write(**kwargs):
+        kwargs['embeddings'][0][0] = 0.0
+        write(**kwargs)
+
+    monkeypatch.setattr(target, 'upsert', corrupt_write)
+    with pytest.raises(IndexSyncError) as failure:
+        sync_index('alpha', [source()], access_context=rig.access)
+    assert failure.value.reason_code == 'index_manifest_mismatch'
+    assert failure.value.details['mismatched'] == ['one']
 
 
 def test_reference_change_does_not_reembed(rig):
