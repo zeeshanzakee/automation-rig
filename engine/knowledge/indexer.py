@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+import math
 from typing import Any
 
 from engine import vector
@@ -44,8 +45,7 @@ def _manifest(scope: str, sources: list[Source] | tuple[Source, ...]) -> dict[st
     return records
 
 
-def _snapshot(target: Any, scope: str) -> dict[str, dict[str, Any]]:
-    result = target.get(include=['metadatas'])
+def _snapshot(result: Any, scope: str) -> dict[str, dict[str, Any]]:
     if not isinstance(result, dict):
         raise IndexSyncError('invalid_index_snapshot')
     ids, metadata = result.get('ids'), result.get('metadatas')
@@ -60,6 +60,60 @@ def _snapshot(target: Any, scope: str) -> dict[str, dict[str, Any]]:
     return records
 
 
+def _rows(value: Any, count: int) -> list | tuple | None:
+    """Normalise list and array-backed Chroma results without array truth tests."""
+    if callable(getattr(value, 'tolist', None)):
+        value = value.tolist()
+    if not isinstance(value, (list, tuple)) or len(value) != count:
+        return None
+    return value
+
+
+def _embedding_matches(value: Any, expected: tuple[float, ...]) -> bool:
+    values = _rows(value, len(expected))
+    if values is None:
+        return False
+    # Allow float32 storage rounding, including small values near zero.
+    try:
+        return all(
+            isinstance(actual, (int, float)) and not isinstance(actual, bool)
+            and math.isfinite(actual)
+            and math.isclose(actual, wanted, rel_tol=1e-6, abs_tol=1e-8)
+            for actual, wanted in zip(values, expected)
+        )
+    except OverflowError:
+        return False
+
+
+def _verify(target: Any, scope: str, manifest: dict[str, Source],
+            expected: dict[str, dict[str, Any]],
+            embeddings: dict[str, tuple[float, ...]]) -> list[str]:
+    include = ['metadatas', 'documents']
+    if embeddings:
+        include.append('embeddings')
+    result = target.get(include=include)
+    actual = _snapshot(result, scope)
+    documents = _rows(result.get('documents'), len(actual))
+    vectors = _rows(result.get('embeddings'), len(actual)) if embeddings else None
+    missing = sorted(expected.keys() - actual.keys())
+    unexpected = sorted(actual.keys() - expected.keys())
+    mismatched = []
+    # Snapshot insertion order follows the backend's IDs, which may be unsorted.
+    for position, (source_id, fields) in enumerate(actual.items()):
+        if source_id not in expected:
+            continue
+        if (any(fields.get(key) != value for key, value in expected[source_id].items())
+                or documents is None or not isinstance(documents[position], str)
+                or documents[position] != manifest[source_id].text
+                or (source_id in embeddings and (vectors is None or not _embedding_matches(
+                    vectors[position], embeddings[source_id])))):
+            mismatched.append(source_id)
+    if missing or unexpected or mismatched:
+        raise IndexSyncError('index_manifest_mismatch', missing=missing,
+                             unexpected=unexpected, mismatched=sorted(mismatched))
+    return sorted(actual)
+
+
 def sync_index(
     scope: str,
     sources: list[Source] | tuple[Source, ...],
@@ -70,6 +124,7 @@ def sync_index(
     """Reconcile one complete scope. An empty manifest removes all its records.
 
     Callers must supply a trusted access context and serialize writers per scope.
+    Verify every document and every newly computed embedding after persistence.
     Rebuild regenerates every embedding and verifies the persisted manifest.
     """
     try:
@@ -88,8 +143,9 @@ def sync_index(
         stage = 'collection'
         target = vector.collection(scope, access_context=access_context, embedding_identity=identity)
         stage = 'snapshot'
-        existing = _snapshot(target, scope)
+        existing = _snapshot(target.get(include=['metadatas']), scope)
         expected = {}
+        embeddings = {}
         upserted = []
         refreshed = []
         unchanged = []
@@ -108,7 +164,7 @@ def sync_index(
                                    if key != 'source_ref'):
                 if previous.get('source_ref') != source.source_ref:
                     stage = 'metadata_update'
-                    target.update(ids=[source_id], metadatas=[fields])
+                    target.update(ids=[source_id], metadatas=[dict(fields)])
                     refreshed.append(source_id)
                 else:
                     unchanged.append(source_id)
@@ -117,9 +173,11 @@ def sync_index(
             embedding, actual_identity = vector._embedding(config, source.text)
             if actual_identity != identity:
                 raise IndexSyncError('embedding_identity_changed')
+            # Preserve the expected values independently of mutable backend inputs.
+            embeddings[source_id] = tuple(embedding)
             stage = 'upsert'
             target.upsert(ids=[source_id], documents=[source.text], embeddings=[embedding],
-                          metadatas=[fields])
+                          metadatas=[dict(fields)])
             upserted.append(source_id)
 
         deleted = sorted(existing.keys() - manifest.keys())
@@ -127,16 +185,7 @@ def sync_index(
             stage = 'delete'
             target.delete(ids=deleted, where={'scope': scope})
         stage = 'verification'
-        actual = _snapshot(target, scope)
-        missing = sorted(expected.keys() - actual.keys())
-        unexpected = sorted(actual.keys() - expected.keys())
-        mismatched = sorted(
-            source_id for source_id in expected.keys() & actual.keys()
-            if any(actual[source_id].get(key) != value for key, value in expected[source_id].items())
-        )
-        if missing or unexpected or mismatched:
-            raise IndexSyncError('index_manifest_mismatch', missing=missing,
-                                 unexpected=unexpected, mismatched=mismatched)
+        verified_ids = _verify(target, scope, manifest, expected, embeddings)
     except IndexSyncError:
         raise
     except vector.EmbeddingRejected as exc:
@@ -146,7 +195,7 @@ def sync_index(
     except Exception as exc:
         # Backend exception types vary. Keep source text and provider details out of reports.
         raise IndexSyncError('index_sync_failed', stage=stage) from exc
-    return {'status': 'verified', 'scope': scope, 'ids': sorted(actual),
+    return {'status': 'verified', 'scope': scope, 'ids': verified_ids,
             'upserted': upserted, 'metadata_updated': refreshed,
             'unchanged': unchanged, 'deleted': deleted}
 
