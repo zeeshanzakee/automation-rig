@@ -1886,22 +1886,26 @@
         {
           "id": "TST-RIG-0002.6-01",
           "input_or_setup": "exact hit",
-          "expected": "zero vector call"
+          "expected": "zero vector call",
+          "pytest_node_id": "tests.test_knowledge::test_retriever_exact_hit_does_not_query_vectors"
         },
         {
           "id": "TST-RIG-0002.6-02",
           "input_or_setup": "no exact hit",
-          "expected": "fallback"
+          "expected": "fallback",
+          "pytest_node_id": "tests.test_knowledge::test_retriever_no_exact_hit_falls_back_to_vectors"
         },
         {
           "id": "TST-RIG-0002.6-03",
           "input_or_setup": "inaccessible source",
-          "expected": "excluded"
+          "expected": "excluded",
+          "pytest_node_id": "tests.test_knowledge::test_retriever_excludes_inaccessible_sources"
         },
         {
           "id": "TST-RIG-0002.6-04",
           "input_or_setup": "empty",
-          "expected": "no invented result"
+          "expected": "no invented result",
+          "pytest_node_id": "tests.test_knowledge::test_retriever_empty_results_do_not_invent_sources"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -2012,22 +2016,26 @@
         {
           "id": "TST-RIG-0003.3-01",
           "input_or_setup": "valid backlog edit",
-          "expected": "event"
+          "expected": "event",
+          "pytest_node_id": "tests.test_monitor_replay::test_reconciliation_valid_backlog_edit_emits_event"
         },
         {
           "id": "TST-RIG-0003.3-02",
           "input_or_setup": "invalid JSON",
-          "expected": "retained projection"
+          "expected": "retained projection",
+          "pytest_node_id": "tests.test_monitor_replay::test_reconciliation_invalid_json_retains_last_valid_projection"
         },
         {
           "id": "TST-RIG-0003.3-03",
           "input_or_setup": "duplicate notification",
-          "expected": "one change"
+          "expected": "one change",
+          "pytest_node_id": "tests.test_monitor_replay::test_reconciliation_duplicate_notification_emits_one_change"
         },
         {
           "id": "TST-RIG-0003.3-04",
           "input_or_setup": "changed executable",
-          "expected": "not activated"
+          "expected": "not activated",
+          "pytest_node_id": "tests.test_monitor_replay::test_reconciliation_executable_change_does_not_activate"
         }
       ],
       "execution_status": "not_run_current_source",
