@@ -333,7 +333,7 @@ def transferred_claim(root, coordination, task_id, session_id, origin, feature_b
     return {'status':'acquired',**observed}
 
 
-def preview(root, old_session, *, duration=10800):
+def preview(root, old_session, *, duration=10800, postmerge_successor=None):
     """Create a clean source at the old seed, preview fresh authority only."""
     from engine.session_prepare import validate_pending_input,write_preview
     from engine.operator_session import approval_preview,validate_envelope
@@ -346,7 +346,11 @@ def preview(root, old_session, *, duration=10800):
     database=shared_state_database(root)
     require(database.is_file() and not database.is_symlink(),'retained_ledger_missing')
     store=ExecutionStateStore(database)
-    origin,old,payload,candidate,tests,claim,targets=historical(root,store,old_session)
+    if postmerge_successor is None:
+        origin,old,payload,candidate,tests,claim,targets=historical(root,store,old_session)
+    else:
+        from engine.postmerge_recovery import derive
+        origin,old,payload,candidate,tests,claim,targets=derive(root,store,old_session,postmerge_successor)
     tid=payload['worktree']['backlog_id']; coordination=old['coordination']
     observed=inspect_claim(root,coordination['remote'],tid)
     require(observed and all(observed.get(k)==claim[k] for k in ('commit','session_id','machine_id','feature_branch')),
@@ -396,7 +400,11 @@ def preview(root, old_session, *, duration=10800):
         ('operator_runtime','registered_workflow_runtime',('process.execute',))):
         for tool in tools:
             require(manifests[tool]['status']=='active','retained_tool_inactive:'+tool)
+            if postmerge_successor is not None and tool in {'git.merge','delivery.activate_story','delivery.refine_source'}:
+                continue
             for perm in manifests[tool]['permissions']:
+                if postmerge_successor is not None and tool=='quality.evaluate_rules' and perm!='filesystem.read':
+                    continue
                 add(principal,wf,perm,operation_scope(parent,child,tid,tool,perm),'task')
     for perm in manifests['delivery.refine_source']['permissions']:
         add('delivery','david.refine_session',perm,operation_scope(parent,parent,tid,'delivery.refine_source',perm))
@@ -413,16 +421,20 @@ def preview(root, old_session, *, duration=10800):
         decisions_ref=f'rig-build/builds/{tid.split(".")[0]}/evidence/{sid}-decisions.json')
     new['worktree']['repository_path']=str(source)
     new['integration'].update(repository_path=str(source),target_path=str(integration))
+    if postmerge_successor is not None:
+        new.pop('retained_origin',None)
+        new['postmerge_origin']=origin
+        new['integration']['workspace_type']='reconciliation-'+sid
     plan={'workflow_id':'engineering_story','input':new,'next_source_root':str(integration),
           'task_envelope':child,'provisioning_approval_ref':sid+'-0-install'}
     parent['execution_plans'][tid]={'path':str(plan_path),'sha256':hashlib.sha256((json.dumps(plan,indent=2)+'\n').encode()).hexdigest()}
     require(validate_pending_input(new,root,source,old['initial_baseline_sha']),'retained_input_contract_invalid')
     validate_envelope(parent,root);validate_envelope(child,root)
-    bundle={'status':'retained_preview','parent':parent,'plans':{tid:plan},
+    bundle={'status':'postmerge_preview' if postmerge_successor is not None else 'retained_preview','parent':parent,'plans':{tid:plan},
             'provider_approval_previews':{},'parent_approval':approval_preview(parent,root),
             'child_approvals':{tid:approval_preview(child,root)},'approvals_issued':False}
     folder=write_preview(bundle,root)
-    return {'status':'retained_continuation_preview_written','session_id':sid,'old_session':old_session,
+    return {'status':'postmerge_continuation_preview_written' if postmerge_successor is not None else 'retained_continuation_preview_written','session_id':sid,'old_session':old_session,
             'origin':origin,'controller_commit':controller,'source':str(source),'candidate':candidate['worktree_path'],
             'preview_path':str(folder/'preview.json'),'parent_digest':bundle['parent_approval']['envelope_fingerprint'],
             'child_digest':bundle['child_approvals'][tid]['envelope_fingerprint'],'expires_at':parent['expires_at'],

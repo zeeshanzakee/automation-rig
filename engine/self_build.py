@@ -1150,7 +1150,10 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                                 if envelope.get('continue_independent_when_blocked') is True:
                                     cp['excluded'][task_id]='owner_plan_contract_invalid:'+task_id;save();continue
                                 return stop('owner_plan_contract_invalid:'+task_id)
-                        origin=plan.get('input',{}).get('retained_origin')
+                        origins=plan.get('input',{})
+                        if 'retained_origin' in origins and 'postmerge_origin' in origins:
+                            return stop('retained_origin_conflict:'+task_id)
+                        origin=origins.get('postmerge_origin',origins.get('retained_origin'))
                         if origin is not None and (envelope.get('execution_plan_mode')=='owner_managed'
                                 or descriptor is None or not envelope.get('coordination')
                                 or observed_plan_digest!=descriptor['sha256']):
@@ -1417,6 +1420,23 @@ def execute_engineering_story(payload, *, state_store, idempotency_key, checkpoi
             # engineering effect or consumes a new provider generation.
             time.sleep(0.02)
     try:
+        postmerge=payload.get('postmerge_origin')
+        if postmerge is not None:
+            from engine.postmerge_recovery import authorised, preparation, SUCCESSOR_FP
+            from engine.evidence import source_fingerprint
+            targets=authorised(root,state_store,payload,idempotency_key)
+            if checkpoint['phase']=='engineering':
+                result=preparation(root,state_store,payload,idempotency_key,invoke,targets)
+                checkpoint['engineering_result']=result
+                checkpoint['phase']='reconciliation';save_checkpoint()
+            if checkpoint['phase'] in {'reconciliation','metadata_commit','completed'}:
+                recovery=checkpoint['engineering_result']
+                if (recovery.get('postmerge_origin')!=postmerge or recovery.get('merge_replayed') is not False
+                        or recovery.get('integration_path')!=payload['integration']['target_path']
+                        or source_fingerprint(Path(recovery['integration_path']))['digest']!=SUCCESSOR_FP):
+                    return finish('blocked','postmerge_reconciliation_source_changed')
+            else:
+                return finish('blocked','postmerge_checkpoint_phase_invalid')
         if checkpoint['phase']=='engineering':
             # First discover actual test evidence through the existing coordinator.
             # Its child keys are stable, so this never replays completed effects.
