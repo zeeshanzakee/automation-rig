@@ -7478,7 +7478,7 @@
           "id": "RIG-0002.5",
           "parent_id": "RIG-0002",
           "title": "Incremental index synchronisation",
-          "status": "active",
+          "status": "verified",
           "type": "implementation",
           "dispatchable": true,
           "release": "0.1",
@@ -7559,7 +7559,7 @@
           ],
           "design_approval": "approved_intent",
           "readiness": "requires_local_DOR_check",
-          "evidence_status": "not_run",
+          "evidence_status": "verified_current_source",
           "preconditions": [
             "Required predecessor evidence is current and applicable",
             "Current worktree and source scope match this item",
@@ -7591,7 +7591,8 @@
           "non_functional_requirement_refs": [
             "NFR-013"
           ],
-          "priority_group": "release_backlog"
+          "priority_group": "release_backlog",
+          "evidence_ref": "rig-build/builds/RIG-0002/evidence/accepted-RIG-0002.5-148e76282b70184640c693562f6c33975e2cb8693734a2c0d780ce77732f39a3.json"
         },
         {
           "id": "RIG-0002.6",
