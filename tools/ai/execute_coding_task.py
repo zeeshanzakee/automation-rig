@@ -36,6 +36,35 @@ _INPUT_SCHEMA = {"type": "object", "properties": {"prompt": {"type": "string"}},
                  "required": ["prompt"], "additionalProperties": False}
 
 
+PROPOSAL_SCHEMA = {"type": "object", "properties": {
+                "changes": {"type": "array", "items": {"type": "object", "properties": {
+                    "path": {"type": "string"}, "previous_sha256": {"type": ["string", "null"]},
+                    "content": {"type": "string"}}, "required": ["path", "previous_sha256", "content"],
+                    "additionalProperties": False}}, "summary": {"type": "string"}},
+                "required": ["changes", "summary"], "additionalProperties": False}
+
+def proposal_prompt(prompt, files):
+    """Construct the same structured request for preview and execution."""
+    try:
+        task = json.loads(prompt)
+    except (ValueError, TypeError):
+        task = {"task": prompt}
+    if not isinstance(task, dict):
+        task = {"task": prompt}
+    if "source_context" in task:
+        context_files = {entry["path"]: entry["sha256"] for entry in task["source_context"]["files"]}
+        if any(file["path"] not in context_files or context_files[file["path"]] != file["previous_sha256"] for file in files):
+            raise ValueError("coding_context_edit_state_changed")
+    task["proposal_contract"] = {
+        "instruction": "Return a nonempty changes array with full UTF-8 file contents. "
+        "For a new file use previous_sha256 null; for an existing file copy the supplied hash. "
+        "Do not write files or run tests yourself: the trusted Rig publishes the proposal and Noah runs tests. "
+        "If unable to implement, return an empty changes array and explain in summary; the task will stop.",
+        "files": files,
+    }
+    return json.dumps(task, ensure_ascii=False, separators=(",", ":"))
+
+
 def _path_in_worktree(worktree: Path, relative: object) -> Path | None:
     if (not isinstance(relative, str) or not relative or "\\" in relative or "\x00" in relative):
         return None
@@ -47,8 +76,11 @@ def _path_in_worktree(worktree: Path, relative: object) -> Path | None:
         current = current / part
         if current.is_symlink():
             return None
-    parent = current.parent.resolve(strict=True)
+    parent = current.parent.resolve(strict=False)
     if not parent.is_relative_to(worktree):
+        return None
+    if any(not ancestor.is_dir() for ancestor in current.parents
+           if ancestor != worktree and ancestor.is_relative_to(worktree) and ancestor.exists()):
         return None
     resolved = parent / current.name
     if resolved.exists() and (resolved.is_symlink() or not resolved.is_file()):
@@ -57,7 +89,7 @@ def _path_in_worktree(worktree: Path, relative: object) -> Path | None:
 
 
 @contextmanager
-def _edit_parent(worktree: Path, relative: str):
+def _edit_parent(worktree: Path, relative: str, *, create: bool = False):
     """Pin a validated parent without following a replaced directory link."""
     if worktree.is_symlink() or worktree.resolve(strict=True) != worktree:
         raise ValueError("worktree_changed")
@@ -68,6 +100,11 @@ def _edit_parent(worktree: Path, relative: str):
         flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
         descriptors.append(os.open(worktree, flags))
         for part in Path(relative).parts[:-1]:
+            if create:
+                try:
+                    os.mkdir(part, mode=0o700, dir_fd=descriptors[-1])
+                except FileExistsError:
+                    pass
             descriptors.append(os.open(part, flags, dir_fd=descriptors[-1]))
         identities = tuple((os.fstat(fd).st_dev, os.fstat(fd).st_ino) for fd in descriptors)
         yield descriptors[-1], Path(relative).name, identities
@@ -300,12 +337,7 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
             "max_input_tokens": model_spec["max_input_tokens"],
             "max_output_tokens": model_spec["max_output_tokens"],
             "billing_type": billing_type, "input_schema": _INPUT_SCHEMA,
-            "output_schema": {"type": "object", "properties": {
-                "changes": {"type": "array", "items": {"type": "object", "properties": {
-                    "path": {"type": "string"}, "previous_sha256": {"type": ["string", "null"]},
-                    "content": {"type": "string"}}, "required": ["path", "previous_sha256", "content"],
-                    "additionalProperties": False}}, "summary": {"type": "string"}},
-                "required": ["changes", "summary"], "additionalProperties": False}
+            "output_schema": PROPOSAL_SCHEMA
         }}}}
         if selection.transport == "cli":
             capabilities[provider_name]["models"][payload["model"]]["max_context_bytes"] = max_context_bytes
@@ -352,6 +384,12 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
             scope = scope_map.get(permission)
             if not isinstance(scope, Mapping) or not getattr(checker(permission, scope), "allowed", False):
                 return {**base, "error_code": "permission_denied"}
+        # Prepare only exact authorised parent paths, after permission checks.
+        # Descriptor-relative creation refuses symlinks and non-directories.
+        if deterministic is None:
+            for relative in allowed:
+                with _edit_parent(worktree, relative, create=True):
+                    pass
         originals = {relative: _edit_state(worktree, relative) for relative in allowed}
         if deterministic is not None:
             # Only an explicit, unique, existing-file replacement is deterministic.
@@ -391,6 +429,15 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
                 return {**base, "error_code": gateway.reason_code or "transport_unavailable"}
             if gateway is None:
                 return {**base, "error_code": "provider_unavailable_or_inactive"}
+            # The provider proposes full replacement bytes, not filesystem edits.
+            # Supply the trusted pre-invocation hashes so the read-only model does
+            # not need a shell command to compute them (null means a new file).
+            try:
+                prompt = proposal_prompt(payload["task_prompt"], [
+                    {"path": relative, "previous_sha256": originals[relative][2],
+                     "exists": originals[relative][1] is not None} for relative in sorted(allowed)])
+            except (ValueError, TypeError, KeyError):
+                return {**base, "error_code": "coding_context_edit_state_changed"}
             request = {
                 "execution_id": payload["execution_id"], "provider": payload["provider"], "model": payload["model"],
                 "transport": getattr(getattr(gateway, "transport_selection", None), "transport", "api"),
@@ -399,7 +446,7 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
                 "task_id": payload["task_id"], "reason": payload["reason"], "approval_id": payload["approval_id"],
                 "cancellation_token": payload["cancellation_token"], "edit_scope": payload["edit_scope"],
                 "context_refs": [{"ref": f"backlog:{task_id}", "resource_scope": f"task:{task_id}"}],
-                "input": {"prompt": payload["task_prompt"]}, "budget": payload["budget"],
+                "input": {"prompt": prompt}, "budget": payload["budget"],
             }
             result = gateway.invoke(request)
             base["usage"] = _public_usage(result.usage)
@@ -428,7 +475,13 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
             if not isinstance(content, str):
                 return {**base, "status": "failed", "usage": base["usage"],
                         "error_code": "provider_change_content_invalid"}
-            staged.append((relative, content.encode("utf-8"), original[3]))
+            encoded = content.encode("utf-8")
+            # Identical bytes do not constitute an implementation effect.
+            if original[2] == hashlib.sha256(encoded).hexdigest():
+                continue
+            staged.append((relative, encoded, original[3]))
+        if not staged:
+            return {**base, "status": "failed", "error_code": "implementation_no_changes"}
         temporary = []
         changed = base["changed_files"]
         with ExitStack() as parents:

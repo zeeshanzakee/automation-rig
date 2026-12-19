@@ -212,6 +212,42 @@
     "initial_baseline_sha": {
       "type": "string",
       "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "controller_commit": {
+      "type": "string",
+      "pattern": "^(?:[a-f0-9]{40}|[a-f0-9]{64})$"
+    },
+    "live_priority_ref": {
+      "type": "string",
+      "pattern": "^refs/heads/[A-Za-z0-9][A-Za-z0-9._/-]*$"
+    },
+    "approval_mode": {
+      "const": "envelope"
+    },
+    "execution_plan_mode": {
+      "const": "owner_managed"
+    },
+    "coordination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "remote",
+        "machine_id"
+      ],
+      "properties": {
+        "remote": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "machine_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+        },
+        "canonical_ref": {
+          "type": "string",
+          "pattern": "^refs/heads/[A-Za-z0-9][A-Za-z0-9._/-]*$"
+        }
+      }
     }
   },
   "required": [
@@ -246,6 +282,18 @@
             "maxItems": 1
           }
         }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "controller_commit"
+        ]
+      },
+      "then": {
+        "required": [
+          "initial_baseline_sha"
+        ]
       }
     }
   ]

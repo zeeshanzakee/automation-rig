@@ -106,11 +106,20 @@ class AIGateway:
             result = self._invoke_with_execution_budget(request)
             usage = result.usage if isinstance(result.usage, Mapping) else {}
             attempted = result.invocation_count > 0
+            # Subscription telemetry can have no monetary amount. The verified
+            # CLI-only subscription route has zero *metered API* exposure, not
+            # zero actual subscription cost. Preserve the latter as unknown.
+            subscription_no_metered_charge = (
+                attempted and result.status == 'succeeded'
+                and usage.get('billing_type') == 'subscription'
+                and usage.get('cost_amount') is None
+                and usage.get('cost_currency') is None)
             store.settle_session_effect(session_id,key,
                 input_tokens=usage.get('input_tokens') if attempted else 0,
                 output_tokens=usage.get('output_tokens') if attempted else 0,
                 cost_microusd=None if attempted else 0,
-                ambiguous=attempted and result.status != 'succeeded')
+                ambiguous=attempted and result.status != 'succeeded',
+                subscription_no_metered_charge=subscription_no_metered_charge)
             return result
         except Exception:
             store.settle_session_effect(session_id,key,input_tokens=None,output_tokens=None,cost_microusd=None,ambiguous=True)
@@ -407,13 +416,17 @@ class AIGateway:
                 max_output_tokens=output_cap, idempotency_key=f"{execution_id}:{invocation_count}",
                 cancellation_token=request["cancellation_token"],
             )
-        except Exception:
+        except Exception as error:
             self._finish_usage(event, "failed", None, duration_ms=int((time.monotonic() - attempt_started) * 1000))
             with self._lock:
                 # A transport timeout can mean that the provider completed the
                 # generation. Do not retry until its exposure is reconciled.
                 self._blocked.add(execution_id)
-            return GatewayResult("failed", reason_code="provider_outcome_unknown", execution_id=execution_id,
+            reason_code = "provider_outcome_unknown"
+            if request.get("transport") == "cli":
+                from providers.codex_cli import safe_cli_failure_code
+                reason_code = safe_cli_failure_code(error) or reason_code
+            return GatewayResult("failed", reason_code=reason_code, execution_id=execution_id,
                                  invocation_count=invocation_count)
         if not isinstance(response, Mapping) or not isinstance(response.get("output"), Mapping):
             self._finish_usage(event, "failed", response.get("usage") if isinstance(response, Mapping) else None,

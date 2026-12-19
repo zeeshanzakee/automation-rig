@@ -337,11 +337,22 @@ class DurableBudgetStore:
             enqueue_event(c,'continuation.budget_reserved','rig-build',{'session_id':session_id,'effect_key':effect_key,**values})
             c.commit();return {'session_id':session_id,'effect_key':effect_key,'reservation_json':encoded,'settled':0,'actual_json':None,'reused':False}
 
-    def settle_session_effect(self, session_id: str, effect_key: str, *, input_tokens, output_tokens, cost_microusd, ambiguous=False):
-        """Retain unknown actual usage and block further effects until reconciled."""
+    def settle_session_effect(self, session_id: str, effect_key: str, *, input_tokens, output_tokens, cost_microusd, ambiguous=False,
+            subscription_no_metered_charge=False):
+        """Retain actual usage; distinguish proven subscription-only exposure.
+
+        The trusted gateway may identify a successful subscription-only CLI
+        effect. Actual subscription monetary cost remains null; the metered
+        exposure is zero. Unknown token totals and overages still block.
+        """
         actual={'input_tokens':input_tokens,'output_tokens':output_tokens,'cost_microusd':cost_microusd,'ambiguous':ambiguous}
-        if type(ambiguous) is not bool or any(v is not None and (type(v) is not int or v<0) for v in [input_tokens,output_tokens,cost_microusd]):
+        if (type(ambiguous) is not bool or type(subscription_no_metered_charge) is not bool
+                or any(v is not None and (type(v) is not int or v<0) for v in [input_tokens,output_tokens,cost_microusd])):
             raise BudgetStoreError('session_usage_invalid')
+        if subscription_no_metered_charge:
+            if ambiguous or cost_microusd is not None or not effect_key.startswith('provider:'):
+                raise BudgetStoreError('subscription_settlement_invalid')
+            actual.update(billing_type='subscription',metered_exposure_microusd=0)
         encoded=self._budget_key(actual)
         with closing(self._connect()) as c:
             c.execute('BEGIN IMMEDIATE')
@@ -351,7 +362,10 @@ class DurableBudgetStore:
                 if old['actual_json']!=encoded:raise BudgetStoreError('session_usage_mutation')
                 c.commit();return
             reserved=json.loads(old['reservation_json'])
-            unknown=ambiguous or any(v is None for v in [input_tokens,output_tokens,cost_microusd])
+            if subscription_no_metered_charge and (reserved['invocations'] != 1 or reserved['cost_microusd'] != 0):
+                raise BudgetStoreError('subscription_settlement_invalid')
+            unknown=(ambiguous or input_tokens is None or output_tokens is None
+                     or (cost_microusd is None and not subscription_no_metered_charge))
             overflow=any(actual[k] is not None and actual[k]>reserved[k] for k in ['input_tokens','output_tokens','cost_microusd'])
             c.execute('UPDATE continuation_reservations SET settled=1,actual_json=? WHERE session_id=? AND effect_key=?',(encoded,session_id,effect_key))
             if unknown or overflow:c.execute('UPDATE continuation_budgets SET unknown=1 WHERE session_id=?',(session_id,))

@@ -714,7 +714,7 @@ def test_candidate_david_self_skill_runs_registered_read_only_tool(tmp_path, mon
 
 
 @pytest.fixture
-def idris_offline(tmp_path, monkeypatch):
+def idris_offline(tmp_path, monkeypatch, request):
     """Actual registered binding with disposable manifests, grants and ledger."""
     import hashlib
     import subprocess
@@ -774,7 +774,8 @@ def idris_offline(tmp_path, monkeypatch):
         'task_prompt':'Change module.py','reason':'Novel change','approval_id':'fixture-idris',
         'cancellation_token':'fixture-cancel','edit_scope':['module.py'],'transport_mode':'cli_only',
         'budget':{'max_invocations':1,'max_input_tokens':1024,'max_output_tokens':256,'timeout_seconds':60,
-                  'max_retries':0,'max_local_context_bytes':1024},'deterministic_edit':None}
+                  # Approve the complete enriched proposal contract, not only the prompt.
+                  'max_retries':0,'max_local_context_bytes':getattr(request, 'param', 4096)},'deterministic_edit':None}
     approval=ApprovalStore(state/'state/approvals.db')
     assert approval.record({'approval_ref':payload['approval_id'],'principal':'development','action':'ai.execute_coding',
         'approval_kind':'workflow_continuation','resource':{'execution_id':payload['execution_id'],
@@ -831,6 +832,16 @@ def test_idris_registered_novel_path(idris_offline):
     assert (x['repository']/'module.py').read_text()=='before\n'
     with sqlite3.connect(x['state']/'state/rig.db') as connection:
         assert connection.execute('select generation_attempts,in_flight from ai_budget_executions').fetchone()==(1,0)
+
+
+@pytest.mark.parametrize('idris_offline', [1024], indirect=True)
+def test_idris_registered_context_budget_denies_without_call(idris_offline):
+    x=idris_offline; result=x['run']()
+    assert result['status']=='blocked', result
+    assert result['output']['implement']['error_code']=='cli_local_context_limit_exceeded'
+    assert result['trace']['ai_invocations']==0 and x['calls']==[]
+    assert (x['candidate']/'module.py').read_text()=='before\n'
+    assert (x['repository']/'module.py').read_text()=='before\n'
 
 
 @pytest.mark.parametrize('missing',['budget','edit_scope'])

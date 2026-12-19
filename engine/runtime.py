@@ -96,7 +96,8 @@ def _operate(request, *, state_store: ExecutionStateStore, permission_check, rep
                 cp=record.steps[0].get('checkpoint',{});active=cp.get('active') or {}
                 result['execution']['session']={'completed_task_ids':cp.get('completed',[]),
                     'active_task_id':active.get('task_id'),'phase':active.get('phase'),
-                    'reason_code':cp.get('reason_code'),'excluded':cp.get('excluded',{})}
+                    'reason_code':cp.get('reason_code'),'excluded':cp.get('excluded',{}),
+                    **{k:cp[k] for k in ('priority_revision','priority_warning') if k in cp}}
             return result
         if op in {'pause','cancel'}:
             updated = state_store.request_pause(record.execution_id) if op == 'pause' else state_store.request_cancellation(record.execution_id)
@@ -166,8 +167,14 @@ def _engineering_story_runtime(workflow, request, record, *, state_store, permis
     payload=record.task.get('input') if record else request.get('input')
     if schema is None or not Draft202012Validator(schema,registry=_contract_registry(schemas)).is_valid(payload):
         return blocked('engineering_story_input_invalid')
+    from engine.operation_authority import task_authority_context
+    authority=task_authority_context.get()
+    controller_commit=authority['parent'].get('controller_commit') if authority else None
+    if controller_commit:
+        from engine.git_source_identity import verify_checkout
+        if not verify_checkout(root,controller_commit):return blocked('trusted_controller_commit_changed')
     pins={'workflow':hashlib.sha256(json.dumps(workflow,sort_keys=True).encode()).hexdigest(),
-          'trusted_source':source_fingerprint(root)['digest'],'host_executor':'1.0.0'}
+          'trusted_source':controller_commit or source_fingerprint(root)['digest'],'host_executor':'1.0.0'}
     if record:
         if record.registry_versions!=pins:return blocked('trusted_story_runtime_changed')
         if record.status=='completed':return record.steps[-1]['checkpoint']['output']

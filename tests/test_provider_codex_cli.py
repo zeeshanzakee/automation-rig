@@ -228,3 +228,37 @@ def test_min01_legacy_nested_usage_and_event_compatibility():
     assert CodexCLIAdapter._usage("\n".join(lines)) == {
         "input_tokens": 7, "output_tokens": 3,
         "cached_tokens": 4, "reasoning_tokens": 1}
+
+
+@pytest.mark.parametrize('status,reason,output,truncated,expected', [
+    ('denied', 'policy_denied', '', False, 'cli_process_policy_denied'),
+    ('denied', 'permission_revoked', '', False, 'cli_process_permission_revoked'),
+    ('timed_out', 'timeout', '', False, 'cli_execution_outcome_unknown'),
+    ('timed_out', 'timeout', '{"type":"error","message":"private synthetic text"}', False, 'cli_timeout_after_provider_error_event'),
+    ('timed_out', 'timeout', '{"type":"turn.failed","error":{"message":"private synthetic text"}}', False, 'cli_timeout_after_provider_turn_failed'),
+    ('timed_out', 'timeout', '{"type":"error","message":"private synthetic text"}', True, 'cli_execution_outcome_unknown'),
+    ('failed', 'stdin_delivery_failed', '', False, 'cli_process_stdin_delivery_failed'),
+    ('failed', 'process_failed', '{"type":"turn.failed","error":{"message":"private synthetic text"}}', False, 'cli_provider_turn_failed'),
+    ('failed', 'process_failed', '{"type":"error","message":"private synthetic text"}', False, 'cli_provider_error_event'),
+    ('failed', 'process_failed', '{"type":"item.completed","item":{"text":"private synthetic text"}}', False, 'cli_process_process_failed'),
+    ('succeeded', 'allowed', '', True, 'cli_process_output_truncated'),
+    ('succeeded', 'allowed', '', False, 'cli_structured_output_unavailable'),
+])
+def test_native_cli_failure_codes_are_sanitised_and_artifacts_cleaned(tmp_path, monkeypatch, status, reason, output, truncated, expected):
+    from engine.process import ProcessPolicy, ProcessResult
+    from providers.codex_cli import safe_cli_failure_code
+    executable = tmp_path / 'codex'
+    executable.write_text('#!/bin/sh\nexit 99\n')
+    executable.chmod(0o700)
+    policy = ProcessPolicy(tmp_path, (tmp_path,), {str(executable): [[]]}, frozenset(), lambda _: None)
+    monkeypatch.setattr('providers.codex_cli.run_process', lambda *a, **k: ProcessResult(
+        status, reason, 0 if status == 'succeeded' else 1, output, truncated))
+    adapter = CodexCLIAdapter(executable=str(executable), worktree=tmp_path,
+        process_policy_factory=lambda *_: policy)
+    with pytest.raises((CLIExecutionError, TimeoutError)) as exc:
+        adapter.invoke({'input': {'prompt': 'synthetic private prompt'}, 'edit_scope': ['a.py'],
+                        'output_schema': {'type': 'object'}}, model='subscription-default',
+                       timeout_seconds=10, max_output_tokens=10, idempotency_key='fixture', cancellation_token='cancel')
+    assert safe_cli_failure_code(exc.value) == expected
+    assert 'private' not in str(exc.value)
+    assert not _artifact_directory(tmp_path.resolve(), 'fixture').exists()

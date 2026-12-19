@@ -7478,7 +7478,7 @@
           "id": "RIG-0002.5",
           "parent_id": "RIG-0002",
           "title": "Incremental index synchronisation",
-          "status": "proposed",
+          "status": "verified",
           "type": "implementation",
           "dispatchable": true,
           "release": "0.1",
@@ -7506,8 +7506,11 @@
           ],
           "files_to_read": [
             "AGENTS.md",
+            "governance/constitution.md",
             "governance/decisions/README.md",
             "rig-build/requirements/functional.json",
+            "rig-build/requirements/non-functional.json",
+            "engine/vector.py",
             "engine/knowledge/indexer.py",
             "tests/test_knowledge.py"
           ],
@@ -7556,7 +7559,7 @@
           ],
           "design_approval": "approved_intent",
           "readiness": "requires_local_DOR_check",
-          "evidence_status": "not_run",
+          "evidence_status": "verified_current_source",
           "preconditions": [
             "Required predecessor evidence is current and applicable",
             "Current worktree and source scope match this item",
@@ -7588,7 +7591,8 @@
           "non_functional_requirement_refs": [
             "NFR-013"
           ],
-          "priority_group": "release_backlog"
+          "priority_group": "release_backlog",
+          "evidence_ref": "rig-build/builds/RIG-0002/evidence/accepted-RIG-0002.5-148e76282b70184640c693562f6c33975e2cb8693734a2c0d780ce77732f39a3.json"
         },
         {
           "id": "RIG-0002.6",
@@ -7712,6 +7716,78 @@
           "audit_principle_decision_trace": [
             "**Principles/decisions:** PRN-053\u2013057; SD-011/019\u2013021/031/047/073."
           ]
+        },
+        {
+          "id": "RIG-0002.8",
+          "parent_id": "RIG-0002",
+          "title": "Reject false vector rebuild verification after lost writes",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "Idris",
+          "priority": "P0",
+          "epic_ref": "EP-0002",
+          "description": "IR-01 confirmed in independently reviewed live RIG-0002.5 candidate; fix in the original two-file scope before any acceptance. This record tracks the finding, not a second independently dispatchable implementation.",
+          "source_reference": "Independent review of candidate 28b69a183172fe6550565d70c87ec574f15f0667bb5e4dec40c798c5b296df5d; owner confirmed both fault-injection failures on 2026-12-18.",
+          "related_backlog_refs": [
+            "RIG-0002.5"
+          ],
+          "dependencies": [],
+          "target_milestone": "MS-0.1",
+          "target_release": "REL-0.1",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Resolve within RIG-0002.5 before its quality gate; refine execution and test mappings before dispatch. No change to historical acceptance or gate criteria.",
+          "acceptance_criteria": [
+            "Read persisted documents and compare against authoritative source text/hash; reject missing or mismatched content.",
+            "Read persisted embeddings for rebuilt or newly embedded records and compare with computed vectors using defined numeric tolerance; reject missing, wrong dimensions, non-finite values and mismatches; handle real Chroma return types.",
+            "Return structured index_manifest_mismatch instead of verified on both independently reproduced lost-upsert cases; do not report false success.",
+            "Preserve unchanged-valid-source no-reembedding, reference-only updates, authorised scoped deletion, model identity and all four original acceptance cases.",
+            "Add executable regression cases for both existing-record corruption scenarios, successful rebuild and readback failures; run independent fault injection, fresh Noah evidence, applicable isolated real Chroma verification and full regression before acceptance."
+          ],
+          "exclusions": [
+            "Unrelated edits, new vector client, live production collection writes, old receipt reuse, unapproved invocation or permission changes"
+          ],
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S2",
+            "priority": "P0",
+            "signature": "Rebuild reports verified after silently lost upsert leaves corrupted document or embedding with matching IDs and metadata",
+            "scope": [
+              "engine/knowledge/indexer.py",
+              "tests/test_knowledge.py"
+            ],
+            "affected_refs": [
+              "RIG-0002.5",
+              "REQ-021",
+              "REQ-005",
+              "NFR-013"
+            ],
+            "evidence_refs": [
+              "urn:sha256:176515316794ca22993d001d92bad71a5784c3f9b1d4ac2d8d65c95f69a420ed",
+              "urn:sha256:f61b71393c1f078dc3973613257171e32a493aaa9f8bb53c1bc04b48e03e6617",
+              "urn:sha256:7c5a848f9cff036bb2cc6d3d9c5d66e90c249d0abb12b41401afb10495df739f"
+            ],
+            "impact": "False assurance of authoritative rebuild integrity; no evidence of corruption in live ChromaDB.",
+            "reproduction": "Run rig-0002-5-independent-rebuild-check.py against fingerprint 28b69a183172fe6550565d70c87ec574f15f0667bb5e4dec40c798c5b296df5d; both doc and embedding cases return rebuild_false_success after dropped upsert.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-18T05:15:35.988545+00:00",
+                "action": "register",
+                "note": "Independent deterministic reproduction and owner-confirmed Step 76; no remediation or quality approval issued.",
+                "evidence_ref": "urn:sha256:f61b71393c1f078dc3973613257171e32a493aaa9f8bb53c1bc04b48e03e6617"
+              }
+            ],
+            "remediation_requirements": [
+              "Read persisted documents and compare against authoritative source text/hash; reject missing or mismatched content.",
+              "Read persisted embeddings for rebuilt or newly embedded records and compare with computed vectors using defined numeric tolerance; reject missing, wrong dimensions, non-finite values and mismatches; handle real Chroma return types.",
+              "Return structured index_manifest_mismatch instead of verified on both independently reproduced lost-upsert cases; do not report false success.",
+              "Preserve unchanged-valid-source no-reembedding, reference-only updates, authorised scoped deletion, model identity and all four original acceptance cases.",
+              "Add executable regression cases for both existing-record corruption scenarios, successful rebuild and readback failures; run independent fault injection, fresh Noah evidence, applicable isolated real Chroma verification and full regression before acceptance."
+            ]
+          }
         }
       ],
       "legacy_parent_dependencies": [],
@@ -21150,6 +21226,75 @@
             "governance/decisions/README.md",
             "rig-build/backlog.json"
           ]
+        },
+        {
+          "id": "RIG-0007.29",
+          "parent_id": "RIG-0007",
+          "title": "Make development-loop regression fixtures independent of live lifecycle and implemented files",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "Noah",
+          "priority": "P0",
+          "epic_ref": "EP-0007",
+          "description": "Step 93 reported ten false-negative regression outcomes after the genuine RIG-0002.5 task became active. The disposable preview fixture inherited the active task state, and the synthetic native CLI fixture inherited the already-implemented indexer. The production readiness and new-file guards behaved correctly. Step 94 verified the two-file fixture correction in isolation (16/16). Track this test-infrastructure defect separately from the knowledge indexer defect RIG-0002.8; do not dispatch a new coding generation or close this defect before independent review and current full regression.",
+          "source_reference": "Step 93 original regression and Step 94 isolated diagnostic evidence, 2026-12-19; original source 808f0e62ef44b974fa261e06148a4a0774041a7fd3a3fe167df9b81c2d94134b; tested fixture-only diagnostic source ec64bb5e90dcff267075473d517018726b0c1f3274ef847cc32d0e6f804386de.",
+          "related_backlog_refs": [
+            "RIG-0007"
+          ],
+          "dependencies": [],
+          "target_milestone": "MS-0.1.1-SELF",
+          "target_release": "REL-0.1.1",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Commissioning blocker for sustainable development-loop regression. Proposed tracking entry only; no change to existing milestone closure, task acceptance, or dispatch scope.",
+          "acceptance_criteria": [
+            "Seed fresh-story status and evidence fields only inside the disposable test checkout; preserve all canonical task contracts and live lifecycle metadata.",
+            "Ensure the synthetic CLI new-file preimage is absent only inside the disposable test checkout; preserve the integrated knowledge indexer and its tests.",
+            "All sixteen test nodes in the two affected suites pass, including blocked-task, missing-authority, missing-test, timeout and completed-replay scenarios.",
+            "The full unfiltered regression passes with the original collection inventory, current exact source fingerprint, zero skips or failures and independent evidence review."
+          ],
+          "exclusions": [
+            "Changes to production readiness, provider or merge guards",
+            "Changes to the existing RIG-0002.5 contract or RIG-0002.8 disposition",
+            "Historical receipt mutation, unapproved acceptance or publication",
+            "Real provider generation"
+          ],
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S3",
+            "priority": "P0",
+            "signature": "Synthetic regression fixtures inherit live story activation and existing implementation files, blocking fresh-story preview and new-file simulation",
+            "scope": [
+              "tests/test_session_prepare.py",
+              "tests/test_subscription_native_cycle.py"
+            ],
+            "affected_refs": [
+              "RIG-0007",
+              "RIG-0002.5"
+            ],
+            "evidence_refs": [
+              "urn:sha256:ba5fc5d83a9f7edf4c1b56e52c761774e140528b0a5e441e5658be5220454735",
+              "urn:sha256:73b471b515917f22169c030acf50cf64de352e3c4808d4602013d7005cedb802"
+            ],
+            "impact": "Ten false-negative full regression failures block independent acceptance. No evidence that the production readiness gate or integrated indexer is defective from these failures.",
+            "reproduction": "Run the unchanged Step 93 suite on the exact integrated active RIG-0002.5 source. The two suites share a copied live backlog, causing no_eligible_tasks_for_preview. The synthetic CLI also requires absence of the newly integrated indexer. Step 94 verifies both fixture repairs using the actual active lifecycle.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-19T10:25:37Z",
+                "action": "register",
+                "note": "Confirmed by completed Step 94 diagnostic; proposal for separately owner-reviewed backlog registration. No whole-task acceptance or defect closure.",
+                "evidence_ref": "urn:sha256:73b471b515917f22169c030acf50cf64de352e3c4808d4602013d7005cedb802"
+              }
+            ],
+            "remediation_requirements": [
+              "Explicitly seed the synthetic lifecycle and new-file preimage in disposable fixtures only.",
+              "Preserve the canonical story, implementation, claim, provider accounting and quality receipts.",
+              "Verify unchanged production guards, all sixteen targeted cases and a passing full integrated regression before defect closure."
+            ]
+          }
         }
       ],
       "legacy_parent_dependencies": [
@@ -22684,7 +22829,8 @@
             "tests/test_usage.py"
           ],
           "implementation_steps": [
-            "Aggregate unique invocation attempts by time/project/agent/skill/provider/model; account cached/reasoning inclusion semantics; currency and price version, subscription distinct; missing remains unknown."
+            "Aggregate unique invocation attempts by time/project/agent/skill/provider/model; account cached/reasoning inclusion semantics; currency and price version, subscription distinct; missing remains unknown.",
+            "Reconcile and implement the linked requirements and acceptance scenarios in docs/CONTINUOUS_DEV_AND_DI.md; this external increment is not full acceptance."
           ],
           "input_contract": "Read the task-specific input/setup in linked test cases and applicable existing schema; use typed structured data, reject unsupported input.",
           "output_contract": "Return or persist the exact expected observable result in each linked test case; include structured failures and no fabricated success.",
@@ -22692,7 +22838,8 @@
             "duplicate invocation => counted once",
             "nested cache count => not doubled",
             "unknown => unknown",
-            "scope query => central only"
+            "scope query => central only",
+            "Correlate route selection and actual invocation by unique attempt, task, agent, machine, requested/actual provider and model, logical profile, score, policy version, retry and billing; unknown cost is null, no workspace-level AI costs."
           ],
           "acceptance_criteria_refs": [
             "AC-RIG-0008.6"
@@ -22845,14 +22992,17 @@
             "tests/test_ai_gateway.py"
           ],
           "implementation_steps": [
-            "Choose cheapest suitable authorised model from measured/configured capability registry; enforce budget and retry reservation; deterministic fallback with reason; reject unenforceable mandatory ceilings."
+            "Choose cheapest suitable authorised model from measured/configured capability registry; enforce budget and retry reservation; deterministic fallback with reason; reject unenforceable mandatory ceilings.",
+            "Reconcile and implement the linked requirements and acceptance scenarios in docs/CONTINUOUS_DEV_AND_DI.md; this external increment is not full acceptance."
           ],
           "input_contract": "Read the task-specific input/setup in linked test cases and applicable existing schema; use typed structured data, reject unsupported input.",
           "output_contract": "Return or persist the exact expected observable result in each linked test case; include structured failures and no fabricated success.",
           "acceptance_criteria": [
             "cheap model unsuitable => next suitable",
             "unknown capability => unavailable",
-            "exhausted budget => stop"
+            "exhausted budget => stop",
+            "Central deterministic select_model function and configurable complexity factors, critical override, agent routing and machine-local model mapping; owner task-and-agent overrides; no LLM-based routing.",
+            "Validation-aware retry recommendations classify environmental/security/permission failures separately; model upgrade or provider substitution requires owner approval by default and finite retry budget."
           ],
           "acceptance_criteria_refs": [
             "AC-RIG-0008.7"
@@ -24172,14 +24322,17 @@
             "tests/test_monitor_views.py"
           ],
           "implementation_steps": [
-            "Render real persisted projections for portfolio, live trace, agent/skill/tool and daily token analytics; filters and drilldown use unique invocations; no fabricated data."
+            "Render real persisted projections for portfolio, live trace, agent/skill/tool and daily token analytics; filters and drilldown use unique invocations; no fabricated data.",
+            "Reconcile and implement the linked requirements and acceptance scenarios in docs/CONTINUOUS_DEV_AND_DI.md; this external increment is not full acceptance."
           ],
           "input_contract": "Read the task-specific input/setup in linked test cases and applicable existing schema; use typed structured data, reject unsupported input.",
           "output_contract": "Return or persist the exact expected observable result in each linked test case; include structured failures and no fabricated success.",
           "acceptance_criteria": [
             "empty ledger => unavailable/empty",
             "filter by agent => matches aggregate",
-            "event update => no full reload"
+            "event update => no full reload",
+            "DI central view displays deterministic/LLM ratios, profile and provider distribution, requested versus actual model, complexity and reason codes, per-agent/task/machine/day tokens, retry and escalation history, subscription versus metered cost.",
+            "DI exposes pending model upgrade/provider change/budget decisions, validation evidence, proposed route and approval scope; authorised approve/reject/defer via separate mutation endpoint or CLI; no fabricated approval or automatic grant."
           ],
           "acceptance_criteria_refs": [
             "AC-RIG-0009.1"
@@ -24433,14 +24586,16 @@
             "tests/test_monitor_views.py"
           ],
           "implementation_steps": [
-            "Show requirements/traceability gaps, board/register/dependencies, milestones and roadmap from local artefacts; independent launch; read-only until command API authorised."
+            "Show requirements/traceability gaps, board/register/dependencies, milestones and roadmap from local artefacts; independent launch; read-only until command API authorised.",
+            "Reconcile and implement the linked requirements and acceptance scenarios in docs/CONTINUOUS_DEV_AND_DI.md; this external increment is not full acceptance."
           ],
           "input_contract": "Read the task-specific input/setup in linked test cases and applicable existing schema; use typed structured data, reject unsupported input.",
           "output_contract": "Return or persist the exact expected observable result in each linked test case; include structured failures and no fabricated success.",
           "acceptance_criteria": [
             "gap fixture => visible",
             "backlog edit => incremental update",
-            "central usage => absent"
+            "central usage => absent",
+            "Workspace DI shows active story, pending priorities, canonical priority revision and blockers; owner reprioritisation through separately authorised Git-backed mutations; pending items reorder without cancelling unaffected active work."
           ],
           "acceptance_criteria_refs": [
             "AC-RIG-0009.3"
@@ -24677,7 +24832,8 @@
             "tests/test_metrics.py"
           ],
           "implementation_steps": [
-            "Compute explicit denominators and comparable cohorts; distinguish deterministic/external/embedding/generative; unknown or zero denominator => unavailable; no duplicate hierarchy totals."
+            "Compute explicit denominators and comparable cohorts; distinguish deterministic/external/embedding/generative; unknown or zero denominator => unavailable; no duplicate hierarchy totals.",
+            "Reconcile and implement the linked requirements and acceptance scenarios in docs/CONTINUOUS_DEV_AND_DI.md; this external increment is not full acceptance."
           ],
           "input_contract": "Read the task-specific input/setup in linked test cases and applicable existing schema; use typed structured data, reject unsupported input.",
           "output_contract": "Return or persist the exact expected observable result in each linked test case; include structured failures and no fabricated success.",
@@ -24686,7 +24842,8 @@
             "mixed embedding => non-generative not deterministic",
             "same event => once",
             "Reconcile minimum correlated versioned telemetry and central usage/report join before first real call, advanced dashboard and analytics remain in existing milestone; coordinate with RIG-0004.12.",
-            "Derive delivery friction and refinement effectiveness metrics from canonical backlog and execution history; central-only AI token/cost attribution; unknown denominators remain null."
+            "Derive delivery friction and refinement effectiveness metrics from canonical backlog and execution history; central-only AI token/cost attribution; unknown denominators remain null.",
+            "Define deterministic-operation ratio denominator (eligible completed operation attempts), escalation rate, model retry outcome, claim collision and queue wait metrics; report unknown denominators as null."
           ],
           "acceptance_criteria_refs": [
             "AC-RIG-0009.5"
@@ -31272,7 +31429,8 @@
             "SD-067",
             "SD-068",
             "SD-070",
-            "SD-072"
+            "SD-072",
+            "SD-074"
           ],
           "scope": [
             "engine/cli.py",
@@ -31350,7 +31508,15 @@
             "tests/test_delivery.py",
             "tests/test_intake.py",
             "tests/test_native_registered_remediation.py",
-            "tests/test_registry.py"
+            "tests/test_registry.py",
+            "engine/git_source_identity.py",
+            "engine/operator_session.py",
+            "engine/permissions.py",
+            "contracts/permission-grant.v1.schema.json",
+            "tests/test_git_source_identity.py",
+            "tests/test_operator_session.py",
+            "docs/DEVOPS_SUCCESSOR.md",
+            "governance/decisions/README.md"
           ],
           "files_to_read": [
             "AGENTS.md",
@@ -31433,7 +31599,14 @@
             "tests/test_delivery.py",
             "tests/test_intake.py",
             "tests/test_native_registered_remediation.py",
-            "tests/test_registry.py"
+            "tests/test_registry.py",
+            "engine/git_source_identity.py",
+            "engine/operator_session.py",
+            "engine/permissions.py",
+            "contracts/permission-grant.v1.schema.json",
+            "tests/test_git_source_identity.py",
+            "tests/test_operator_session.py",
+            "docs/DEVOPS_SUCCESSOR.md"
           ],
           "files_to_modify": [
             "engine/cli.py",
@@ -31511,7 +31684,15 @@
             "tests/test_delivery.py",
             "tests/test_intake.py",
             "tests/test_native_registered_remediation.py",
-            "tests/test_registry.py"
+            "tests/test_registry.py",
+            "engine/git_source_identity.py",
+            "engine/operator_session.py",
+            "engine/permissions.py",
+            "contracts/permission-grant.v1.schema.json",
+            "tests/test_git_source_identity.py",
+            "tests/test_operator_session.py",
+            "docs/DEVOPS_SUCCESSOR.md",
+            "governance/decisions/README.md"
           ],
           "implementation_steps": [
             "Extend engine/self_build.py; do not add a parallel agent engine.",
@@ -31519,7 +31700,8 @@
             "Use registered David, Idris, Noah, Solomon and Git paths; apply native readiness, evidence and lifecycle CAS.",
             "Persist parent/child checkpoints, unique idempotency, cancellation and precise stop reasons; do not replay ambiguous effects.",
             "Keep unimplemented broad prerequisites proposed and preserve all restoration obligations.",
-            "No live provider, grant mutation, main/stable mutation, promotion or deployment."
+            "No live provider, grant mutation, main/stable mutation, promotion or deployment.",
+            "Reconcile and implement the linked requirements and acceptance scenarios in docs/CONTINUOUS_DEV_AND_DI.md; this external increment is not full acceptance."
           ],
           "input_contract": "Versioned host request with unique idempotency key, exact source fingerprint, finite milestone/task allowlist, maximum stories, invocation/wall-clock/provider budgets, route and approval fingerprint. Reject unknown fields and mismatches.",
           "output_contract": "Durable parent session and per-story checkpoints; explicit completed, blocked, cancelled or budget-exhausted state with exact reason. No model-narrated lifecycle success.",
@@ -31535,7 +31717,10 @@
             "Keep mandatory human approvals and independent quality gates enforced; never infer or manufacture them.",
             "Protect isolated candidates, main and stable; require separate integration/promotion authority and retain rollback capability.",
             "Preserve restoration obligations, historical evidence and unknown/provider accounting, including RIG-0008.6 reconciliation_required.",
-            "Stop durably on empty work, incomplete input, denial, blocked milestone, budget/time exhaustion, cancellation, failed evidence, scope change, or required human judgement."
+            "Stop durably on empty work, incomplete input, denial, blocked milestone, budget/time exhaustion, cancellation, failed evidence, scope change, or required human judgement.",
+            "Prepare native task/session plans from canonical eligible tasks, machine model routing and finite owner-reviewed authority; no fabricated independent decisions.",
+            "Coordinated machines atomically claim task ownership before dispatch; a collision selects unrelated eligible work; unavailable remote never silently falls back; claims retained until published integration or explicit abandonment.",
+            "Validation-aware model decision pauses only the affected task; human-approved retry/provider switch resumes from reconciled evidence within amended finite budget."
           ],
           "acceptance_criteria_refs": [
             "AC-RIG-0020.5"
@@ -31613,6 +31798,12 @@
               ],
               "required_evidence": "Full-diagnostic representative JUnit; grouped affected-module JUnit; final unfiltered native comprehensive JUnit; exact before/after source manifests and diff; registry/planning results; updated independent delta assessment request.",
               "disposition": "Correct only test fixtures and their activation inventory assertions. No production code, schema strictness, active registration, permission, historical acceptance, or task lifecycle state changes. Keep RIG-0020.5 proposed pending independent assessment and operational gates."
+            },
+            {
+              "finding": "Owner-directed external DevOps successor amendment: use optional Git commit identity for controller and authoritative integration checkout; project pending priority from a committed canonical owner ref; allow private owner-managed pending plans; one owner approval per exact operational envelope with exact capability checks; retain historical evidence, candidate scope, independent quality and integration gates.",
+              "source": "System-owner direction 2026-12-16; docs/DEVOPS_SUCCESSOR.md",
+              "classification": "Architectural replacement candidate, not a temporary exemption or acceptance claim",
+              "disposition": "Keep proposed. Independent review, real macOS registered provider execution, automatic plan construction, controller handover and full regression remain outstanding. Record and assess Homebrew admin trust and concurrent file-publication assumptions before activation."
             }
           ],
           "exclusions": [
@@ -31945,14 +32136,16 @@
             "tests/test_monitor_views.py"
           ],
           "implementation_steps": [
-            "Derive defect severity/disposition/age and branch/worktree/merge status from authoritative records; display approvals and conflicts, no direct mutation."
+            "Derive defect severity/disposition/age and branch/worktree/merge status from authoritative records; display approvals and conflicts, no direct mutation.",
+            "Reconcile and implement the linked requirements and acceptance scenarios in docs/CONTINUOUS_DEV_AND_DI.md; this external increment is not full acceptance."
           ],
           "input_contract": "Read the task-specific input/setup in linked test cases and applicable existing schema; use typed structured data, reject unsupported input.",
           "output_contract": "Return or persist the exact expected observable result in each linked test case; include structured failures and no fabricated success.",
           "acceptance_criteria": [
             "deferred => open",
             "unresolved conflict => visible",
-            "merged candidate => verification status"
+            "merged candidate => verification status",
+            "DI shows task claim machine/session, feature branch/base commit, acquisition and last observed heartbeat/age where available, claim conflicts, orphaned or stale claims and publication/release state; no automatic stealing; separately authorised recovery."
           ],
           "acceptance_criteria_refs": [
             "AC-RIG-0022.1"
@@ -34620,6 +34813,67 @@
             "governance/decisions/README.md",
             "rig-build/backlog.json"
           ]
+        },
+        {
+          "id": "RIG-0024.24",
+          "parent_id": "RIG-0024",
+          "title": "Machine-local configuration store and unified execution policy",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "feature",
+          "work_classification": "improvement",
+          "owner": "Aharon and Idris",
+          "priority": "P0",
+          "epic_ref": "EP-0024",
+          "description": "As the Rig owner, I want one validated machine-local configuration store and a single resolved execution policy so I can configure runtime services, supported LLMs and execution limits without editing code, Git-tracked defaults or commissioning scripts. Support up to five hours per provider invocation, with a separately approved longer session envelope. Extend, rather than duplicate, RIG-0024.13 configuration management and RIG-0008.7 routing.",
+          "source_reference": "Owner request during live commissioning, 2026-12-18; 300-second timeout and duplicated operational configuration identified as commissioning constraints.",
+          "related_backlog_refs": [
+            "RIG-0024.13",
+            "RIG-0024.21",
+            "RIG-0008.7",
+            "RIG-0002.4",
+            "RIG-0001.45",
+            "RIG-0001.47"
+          ],
+          "target_milestone": "MS-0.1.1-SELF",
+          "target_release": "REL-0.1.1",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Propose prioritisation immediately after the first small live story and before sustained autonomous development; owner to confirm allocation through normal planning. No change to existing milestone gates or historical acceptance.",
+          "dependencies": [],
+          "design_approval": "proposed; implementation and exact operational policy require review",
+          "acceptance_criteria": [
+            "One versioned, validated configuration resolver owns machine-local operational values; documented precedence and provenance; repository contains safe defaults and constitutional ceilings only. All consumers use the same resolved policy.",
+            "Support per-agent, per-model, per-task and default timeout configuration up to 18000 seconds per provider invocation; separately bounded session duration with allowance for preparation, testing and cleanup. Network tunnel, process, adapter and workflow deadlines never exceed the approved envelope or reset on reconnect/retry. A short connection timeout remains separate.",
+            "Expose machine identity, workspace/interpreter/CLI locations, SQLite state/approval/usage database paths, ChromaDB endpoint and collection/embedding settings, dashboard ports, and other local service locations; validate paths, connectivity, scopes and ownership without silent relocation or data loss.",
+            "Maintain machine-local supported provider/model inventory, CLI versus API transport, subscription versus metered billing, capability/availability, logical Luna/Sol/Astra mappings, agent/task overrides, escalation modes, retry/approval and cost/token/concurrency budgets. No assumed availability, paid fallback or automatic escalation without exact authority.",
+            "Store API credentials in macOS Keychain or equivalent protected secret backend, not plaintext JSON, source, logs, telemetry or provider prompts. Configuration holds secret references only; use dedicated CLI authentication and least-privilege credential access. Reject invalid permissions, aliases and candidate mutation.",
+            "Provide local setup/config show-redacted, validate, set, migrate, rollback and drift reporting; owner-authorised changes only. Support restart and a second machine with different local settings without changing Git-tracked source. Preserve existing databases, model inventory, approvals, historical accounting and evidence.",
+            "Bind effective non-secret policy fingerprint and version to each reviewed preview and operating envelope; changes cannot extend running or expired authority; missing/invalid configuration fails closed. No blanket security gate waiver or rewriting old approvals.",
+            "Positive and negative automated tests exercise five-hour policy propagation using a fake clock, short and long deadlines, expiry/cancellation, insufficient session time, secret redaction, configuration precedence, drift, restart and migration; actual host validation and independent review before activation."
+          ],
+          "exclusions": [
+            "Live credential values in Git, backlog, reports or prompt context",
+            "Unapproved provider activation, paid API use or permission expansion",
+            "Automatic timeout changes to existing sessions",
+            "Migration or relocation of existing state without explicit owner approval",
+            "Unrelated feature development or stable promotion"
+          ],
+          "expected_evidence": [
+            "Versioned schema, redacted effective configuration and migration plan",
+            "Canonical acceptance and test specifications with executable node mappings following requirements refinement",
+            "Deterministic fault-injection, full local regression and actual-host verification",
+            "Independent security and engineering review; source and effective-policy fingerprints"
+          ],
+          "definition_of_done": {
+            "required": [
+              "Linked acceptance and test contracts refined and approved",
+              "All applicable tests and actual-host gates passed",
+              "No credential leakage or silent policy relaxation",
+              "No unauthorised activation or stable promotion"
+            ]
+          },
+          "evidence_status": "not_run"
         }
       ]
     }

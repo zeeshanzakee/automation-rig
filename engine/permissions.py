@@ -94,6 +94,12 @@ def _well_formed_grant(grant: Any) -> bool:
         return False
     if "approval_ref" in grant and (not isinstance(grant["approval_ref"], str) or not grant["approval_ref"]):
         return False
+    inherited=grant.get('envelope_approval')
+    if inherited is not None and (not isinstance(inherited,Mapping)
+            or set(inherited)!={'resource','session_id','path'} or inherited.get('resource')!='runtime_grants'
+            or any(not isinstance(v,str) or not v for v in inherited.values())
+            or not grant.get('approval_ref')):
+        return False
     return validity.get("not_before") is None or _timestamp(validity.get("not_before")) is not None
 
 
@@ -223,18 +229,34 @@ def evaluate_permission(
         return _decision(False, "approval_store_unavailable")
     if approval_refs and (not isinstance(fingerprint, str) or not fingerprint):
         return _decision(False, "approval_context_mismatch")
-    for approval_ref in approval_refs:
-        reason = _check_approval(
-            approval_repository,
-            approval_ref,
-            principal=principal,
-            action=permission,
-            resource=scope,
-            fingerprint=fingerprint,
-            now=request_time,
-        )
-        if reason is not None:
-            return _decision(False, reason)
+    # An operator may approve one exact envelope instead of every capability.
+    # The validated runtime grant store checks each inherited grant against the
+    # corresponding immutable envelope receipt; the evaluator still checks the
+    # live approval and exact operation scope on every use.
+    checked = set()
+    for grants in active_allows.values():
+        for grant in grants:
+            approval_ref = grant.get('approval_ref')
+            if approval_ref is None:
+                continue
+            inherited = grant.get('envelope_approval')
+            if inherited is not None:
+                if (not isinstance(inherited, Mapping) or set(inherited)!={'resource','session_id','path'}
+                        or inherited.get('resource')!='runtime_grants'
+                        or grant.get('provenance')!=f'operator envelope {fingerprint}'
+                        or not str(grant.get('grant_id','')).startswith(f'envelope-{fingerprint}-')):
+                    return _decision(False,'approval_context_mismatch')
+                approval_principal, approval_action, approval_scope = 'operator_runtime','filesystem.write',inherited
+            else:
+                approval_principal, approval_action, approval_scope = principal,permission,scope
+            key=(approval_ref,approval_principal,approval_action,tuple(sorted(approval_scope.items())))
+            if key in checked:
+                continue
+            checked.add(key)
+            reason = _check_approval(approval_repository,approval_ref,principal=approval_principal,
+                action=approval_action,resource=approval_scope,fingerprint=fingerprint,now=request_time)
+            if reason is not None:
+                return _decision(False, reason)
 
     binding = None
     if approval_refs and fingerprint is not None:

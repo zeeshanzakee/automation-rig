@@ -5,6 +5,7 @@ from pathlib import Path
 import socket
 import sys
 import threading
+import time
 import venv
 
 import pytest
@@ -195,6 +196,12 @@ print("confined")
 
     result = run_process(_request(script, candidate, timeout=8), policy=policy)
 
+    if sys.platform != "darwin":
+        assert (result.status, result.reason_code, result.exit_code) == (
+            "blocked_environment", "candidate_isolation_unavailable", None)
+        assert not xml.exists()
+        assert before == {p: hashlib.sha256(p.read_bytes()).digest() for p in targets + databases}
+        return
     assert (result.status, result.output) == ("succeeded", "confined\n")
     assert xml.read_text() == "<testsuites/>"
     assert before == {p: hashlib.sha256(p.read_bytes()).digest() for p in targets + databases}
@@ -252,6 +259,14 @@ print('auth-scoped-network-denied')
 
     result = run_process(_request(script, candidate, timeout=8), policy=policy)
 
+    if sys.platform != "darwin":
+        assert (result.status, result.reason_code, result.exit_code) == (
+            "blocked_environment", "candidate_isolation_unavailable", None)
+        assert not output.exists()
+        assert auth_file.read_text() == '{"synthetic_fixture_only":true}'
+        assert operator_auth.read_text() == '{"operator_session_fixture":true}'
+        assert unrelated.read_text() == "unrelated synthetic secret"
+        return
     assert (result.status, result.output) == ("succeeded", "auth-scoped-network-denied\n"), result
     assert output.read_text() == "<testsuites/>"
     assert auth_file.read_text() == '{"synthetic_refresh_fixture":true}'
@@ -280,6 +295,7 @@ def test_provider_connect_proxy_relays_tls_bytes_without_inspection():
     client, proxy_client = socket.socketpair()
     proxy_upstream, upstream = socket.socketpair()
     proxy = object.__new__(ProviderConnectProxy)
+    proxy._deadline = time.monotonic() + 10
     proxy._stop = threading.Event()
     def relay():
         proxy._relay(proxy_client, proxy_upstream)
@@ -301,6 +317,7 @@ def test_provider_connect_proxy_accepts_approved_host_and_tunnels_unchanged_byte
     from engine.candidate_isolation import ProviderConnectProxy
 
     proxy = object.__new__(ProviderConnectProxy)
+    proxy._deadline = time.monotonic() + 10
     proxy._stop = threading.Event()
     proxy._active = set()
     proxy._lock = threading.Lock()
@@ -366,6 +383,12 @@ print('pinned-proxy-only')
         result = run_process(_request(script, candidate, timeout=8), policy=policy)
     finally:
         other_listener.close()
+    if sys.platform != "darwin":
+        assert (result.status, result.reason_code, result.exit_code) == (
+            "blocked_environment", "candidate_isolation_unavailable", None)
+        assert not output.exists()
+        assert auth.read_text() == '{"synthetic_fixture_only":true}'
+        return
     assert (result.status, result.output) == ("succeeded", "pinned-proxy-only\n"), result
     assert output.read_text() == "<testsuites/>"
 
@@ -582,3 +605,109 @@ def test_running_process_stops_when_its_permission_is_revoked(tmp_path):
     assert result.status=='denied',result
     assert result.reason_code=='permission_revoked'
     assert not (workspace/'forbidden').exists()
+
+
+def test_provider_node_launcher_requires_explicit_host_configuration(tmp_path, monkeypatch):
+    from engine.candidate_isolation import _provider_launcher
+    launcher = tmp_path / 'codex'
+    launcher.write_text('#!/usr/bin/env node\n')
+    monkeypatch.delenv('RIG_CODEX_NODE_EXECUTABLE', raising=False)
+    with pytest.raises(ValueError, match='candidate_node_executable_unavailable'):
+        _provider_launcher([str(launcher), 'login', 'status'], set(), tmp_path / 'candidate')
+
+
+def test_provider_node_launcher_rejects_candidate_interpreter(tmp_path, monkeypatch):
+    from engine.candidate_isolation import _provider_launcher
+    launcher = tmp_path / 'codex'
+    launcher.write_text('#!/usr/bin/env node\n')
+    candidate = tmp_path / 'candidate'
+    candidate.mkdir()
+    node = candidate / 'node'
+    node.write_text('fake')
+    node.chmod(0o700)
+    monkeypatch.setenv('RIG_CODEX_NODE_EXECUTABLE', str(node))
+    with pytest.raises(ValueError, match='candidate_node_executable_invalid'):
+        _provider_launcher([str(launcher)], set(), candidate)
+
+
+@pytest.mark.parametrize("path,mode,uid,gid,expected", [
+    ("/opt/homebrew/Cellar", 0o40775, 501, 80, True),
+    ("/opt/homebrew/lib", 0o40775, 501, 80, True),
+    ("/opt/homebrew/lib", 0o40777, 501, 80, False),
+    ("/opt/homebrew/lib", 0o40775, 502, 80, False),
+    ("/opt/homebrew/lib", 0o40775, 501, 81, False),
+    ("/other/lib", 0o40775, 501, 80, False),
+    ("/opt/homebrew/lib", 0o100775, 501, 80, False),
+])
+def test_provider_node_launcher_homebrew_permissions(monkeypatch, path, mode, uid, gid, expected):
+    import grp
+    import os
+    from types import SimpleNamespace
+    from pathlib import Path
+    from engine.candidate_isolation import _provider_path_permissions_safe
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, 'getuid', lambda: 501)
+        patch.setattr(grp, 'getgrnam', lambda name: SimpleNamespace(gr_gid=80))
+        patch.setattr(Path, 'stat', lambda self: SimpleNamespace(st_mode=mode, st_uid=uid, st_gid=gid))
+        assert _provider_path_permissions_safe(Path(path)) is expected
+
+
+def test_provider_tunnel_uses_shared_absolute_deadline_not_65_second_lifetime(monkeypatch):
+    """Exercise a >65-second simulated stream without external network or sleep."""
+    from types import SimpleNamespace
+    from engine import candidate_isolation
+
+    clock = [100.0]
+    monkeypatch.setattr(candidate_isolation, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
+    proxy = object.__new__(candidate_isolation.ProviderConnectProxy)
+    proxy._deadline = 400.0
+    proxy._stop = threading.Event()
+
+    class Peer:
+        def __init__(self):
+            self.sent = []
+            self.timeouts = []
+        def settimeout(self, value):
+            self.timeouts.append(value)
+        def recv(self, _size):
+            return b'opaque TLS bytes'
+        def sendall(self, data):
+            self.sent.append(data)
+
+    a, b = Peer(), Peer()
+    events = iter((170.0, 399.0, 400.0))
+    def readable(_reads, _writes, _errors, timeout):
+        assert 0 < timeout <= .25
+        clock[0] = next(events)
+        return [a], [], []
+    monkeypatch.setattr(candidate_isolation, 'select', SimpleNamespace(select=readable))
+    proxy._relay(a, b)
+    assert b.sent == [b'opaque TLS bytes', b'opaque TLS bytes']
+    assert b.timeouts == [230.0, 1.0]
+    assert clock[0] == proxy._deadline
+    # Another CONNECT at the same invocation deadline cannot restart the clock.
+    proxy._relay(a, b)
+    assert len(b.sent) == 2
+
+
+def test_process_passes_one_deadline_to_isolation_and_does_not_launch_after_expiry(tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+    import engine.process as process_module
+
+    script = _write_script(tmp_path, 'never.py', 'raise AssertionError("unexpected launch")\n')
+    clock = [100.0]
+    monkeypatch.setattr(process_module, 'time', SimpleNamespace(monotonic=lambda: clock[0]))
+    seen = []
+    class SlowIsolation:
+        @contextmanager
+        def prepare(self, command, cwd, *, deadline_monotonic):
+            seen.append(deadline_monotonic)
+            clock[0] = deadline_monotonic
+            yield command, {}
+    monkeypatch.setattr(process_module.subprocess, 'Popen', lambda *_a, **_k: pytest.fail('expired process launched'))
+    result = run_process(_request(script, tmp_path, timeout=300),
+                         policy=replace(_policy(tmp_path, script), candidate_isolation=SlowIsolation()))
+    assert seen == [400.0]
+    assert (result.status, result.reason_code, result.exit_code) == ('timed_out', 'timeout', None)

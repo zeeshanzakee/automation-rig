@@ -1850,22 +1850,26 @@
         {
           "id": "TST-RIG-0002.5-01",
           "input_or_setup": "unchanged hash",
-          "expected": "no embed"
+          "expected": "no embed",
+          "pytest_node_id": "tests.test_knowledge::test_unchanged_hash_does_not_embed"
         },
         {
           "id": "TST-RIG-0002.5-02",
           "input_or_setup": "changed",
-          "expected": "one update"
+          "expected": "one update",
+          "pytest_node_id": "tests.test_knowledge::test_changed_source_updates_once"
         },
         {
           "id": "TST-RIG-0002.5-03",
           "input_or_setup": "deleted",
-          "expected": "scoped deletion"
+          "expected": "scoped deletion",
+          "pytest_node_id": "tests.test_knowledge::test_deleted_source_removes_only_scoped_records"
         },
         {
           "id": "TST-RIG-0002.5-04",
           "input_or_setup": "rebuilt IDs",
-          "expected": "expected"
+          "expected": "expected",
+          "pytest_node_id": "tests.test_knowledge::test_rebuild_matches_authoritative_manifest"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -1882,22 +1886,26 @@
         {
           "id": "TST-RIG-0002.6-01",
           "input_or_setup": "exact hit",
-          "expected": "zero vector call"
+          "expected": "zero vector call",
+          "pytest_node_id": "tests.test_knowledge::test_retriever_exact_hit_does_not_query_vectors"
         },
         {
           "id": "TST-RIG-0002.6-02",
           "input_or_setup": "no exact hit",
-          "expected": "fallback"
+          "expected": "fallback",
+          "pytest_node_id": "tests.test_knowledge::test_retriever_no_exact_hit_falls_back_to_vectors"
         },
         {
           "id": "TST-RIG-0002.6-03",
           "input_or_setup": "inaccessible source",
-          "expected": "excluded"
+          "expected": "excluded",
+          "pytest_node_id": "tests.test_knowledge::test_retriever_excludes_inaccessible_sources"
         },
         {
           "id": "TST-RIG-0002.6-04",
           "input_or_setup": "empty",
-          "expected": "no invented result"
+          "expected": "no invented result",
+          "pytest_node_id": "tests.test_knowledge::test_retriever_empty_results_do_not_invent_sources"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -2008,22 +2016,26 @@
         {
           "id": "TST-RIG-0003.3-01",
           "input_or_setup": "valid backlog edit",
-          "expected": "event"
+          "expected": "event",
+          "pytest_node_id": "tests.test_monitor_replay::test_reconciliation_valid_backlog_edit_emits_event"
         },
         {
           "id": "TST-RIG-0003.3-02",
           "input_or_setup": "invalid JSON",
-          "expected": "retained projection"
+          "expected": "retained projection",
+          "pytest_node_id": "tests.test_monitor_replay::test_reconciliation_invalid_json_retains_last_valid_projection"
         },
         {
           "id": "TST-RIG-0003.3-03",
           "input_or_setup": "duplicate notification",
-          "expected": "one change"
+          "expected": "one change",
+          "pytest_node_id": "tests.test_monitor_replay::test_reconciliation_duplicate_notification_emits_one_change"
         },
         {
           "id": "TST-RIG-0003.3-04",
           "input_or_setup": "changed executable",
-          "expected": "not activated"
+          "expected": "not activated",
+          "pytest_node_id": "tests.test_monitor_replay::test_reconciliation_executable_change_does_not_activate"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -2834,7 +2846,7 @@
     },
     {
       "id": "TST-RIG-0005.15",
-      "title": "Bind request.parse \u2014 Parse structured request",
+      "title": "Bind request.parse — Parse structured request",
       "requirement_ref": "REQ-062",
       "backlog_ref": "RIG-0005.15",
       "acceptance_criteria_ref": "AC-RIG-0005.15",
@@ -2871,7 +2883,7 @@
     },
     {
       "id": "TST-RIG-0005.16",
-      "title": "Bind request.classify \u2014 Classify structured request",
+      "title": "Bind request.classify — Classify structured request",
       "requirement_ref": "REQ-062",
       "backlog_ref": "RIG-0005.16",
       "acceptance_criteria_ref": "AC-RIG-0005.16",
@@ -2908,7 +2920,7 @@
     },
     {
       "id": "TST-RIG-0005.17",
-      "title": "Bind request.check_completeness \u2014 Validate request completeness",
+      "title": "Bind request.check_completeness — Validate request completeness",
       "requirement_ref": "REQ-062",
       "backlog_ref": "RIG-0005.17",
       "acceptance_criteria_ref": "AC-RIG-0005.17",
@@ -2945,7 +2957,7 @@
     },
     {
       "id": "TST-RIG-0005.18",
-      "title": "Bind workspace.discover \u2014 Discover authorised workspace targets",
+      "title": "Bind workspace.discover — Discover authorised workspace targets",
       "requirement_ref": "REQ-062",
       "backlog_ref": "RIG-0005.18",
       "acceptance_criteria_ref": "AC-RIG-0005.18",
@@ -2982,7 +2994,7 @@
     },
     {
       "id": "TST-RIG-0005.19",
-      "title": "Bind workspace.resolve \u2014 Resolve authorised workspace target",
+      "title": "Bind workspace.resolve — Resolve authorised workspace target",
       "requirement_ref": "REQ-062",
       "backlog_ref": "RIG-0005.19",
       "acceptance_criteria_ref": "AC-RIG-0005.19",
@@ -3537,7 +3549,7 @@
     },
     {
       "id": "TST-RIG-0007.11",
-      "title": "Register minimum Noah path \u2014 testing.run",
+      "title": "Register minimum Noah path — testing.run",
       "requirement_ref": "REQ-045",
       "backlog_ref": "RIG-0007.11",
       "acceptance_criteria_ref": "AC-RIG-0007.11",
@@ -3569,7 +3581,7 @@
     },
     {
       "id": "TST-RIG-0007.12",
-      "title": "Register minimum Solomon path \u2014 quality.evaluate_rules",
+      "title": "Register minimum Solomon path — quality.evaluate_rules",
       "requirement_ref": "REQ-045",
       "backlog_ref": "RIG-0007.12",
       "acceptance_criteria_ref": "AC-RIG-0007.12",
@@ -4219,6 +4231,11 @@
           "id": "TST-RIG-0008.6-04",
           "input_or_setup": "scope query",
           "expected": "central only"
+        },
+        {
+          "id": "TST-RIG-0008.6-05",
+          "input_or_setup": "subscription and metered attempts with cached/reasoning usage and duplicate events",
+          "expected": "central-only unique attempt analytics; no double counts or invented cost"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4246,6 +4263,16 @@
           "id": "TST-RIG-0008.7-03",
           "input_or_setup": "exhausted budget",
           "expected": "stop"
+        },
+        {
+          "id": "TST-RIG-0008.7-04",
+          "input_or_setup": "same structured task, agent, inventory, policy and budget twice",
+          "expected": "identical decisions, zero LLM calls; unavailable or unauthorised model rejected"
+        },
+        {
+          "id": "TST-RIG-0008.7-05",
+          "input_or_setup": "functional validation failure, provider unavailable, security failure, exhausted budget",
+          "expected": "upgrade/provider decision pending; non-model failure no escalation; exhausted retry budget requires explicit extension"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4372,6 +4399,16 @@
           "id": "TST-RIG-0009.1-03",
           "input_or_setup": "event update",
           "expected": "no full reload"
+        },
+        {
+          "id": "TST-RIG-0009.1-04",
+          "input_or_setup": "real correlated usage and routing events plus empty ledger",
+          "expected": "central filters and drilldown reconcile with authoritative unique attempts; unavailable metrics shown as unknown"
+        },
+        {
+          "id": "TST-RIG-0009.1-05",
+          "input_or_setup": "pending model decision then explicit owner resolution",
+          "expected": "SSE updates queue and status; unauthorised mutation rejected; decision history retained; unaffected tasks continue"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4426,6 +4463,11 @@
           "id": "TST-RIG-0009.3-03",
           "input_or_setup": "central usage",
           "expected": "absent"
+        },
+        {
+          "id": "TST-RIG-0009.3-04",
+          "input_or_setup": "owner commits priority change during live feature work",
+          "expected": "visible queue updates on next scheduling boundary; single authoritative backlog; read-only initial UI and no workspace AI costs"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4485,6 +4527,11 @@
           "id": "TST-RIG-0009.5-AUD-012",
           "input_or_setup": "Reconcile minimum correlated versioned telemetry and central usage/report join before first real call, advanced dashboard and analytics remain in existing milestone; coordinate with RIG-0004.12.",
           "expected": "Applicable approved scope verified with actual evidence; unresolved prerequisites remain explicit."
+        },
+        {
+          "id": "TST-RIG-0009.5-05",
+          "input_or_setup": "duplicate, failed, missing and mixed operation events",
+          "expected": "deduplicated explicit denominators; no false zero or generative/deterministic confusion"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4633,7 +4680,7 @@
     },
     {
       "id": "TST-RIG-0011.3",
-      "title": "Register minimum Moshe path \u2014 release.build_manifest",
+      "title": "Register minimum Moshe path — release.build_manifest",
       "requirement_ref": "REQ-045",
       "backlog_ref": "RIG-0011.3",
       "acceptance_criteria_ref": "AC-RIG-0011.3",
@@ -4928,7 +4975,7 @@
     },
     {
       "id": "TST-RIG-0017.3",
-      "title": "Register minimum Idris path \u2014 git.merge",
+      "title": "Register minimum Idris path — git.merge",
       "requirement_ref": "REQ-045",
       "backlog_ref": "RIG-0017.3",
       "acceptance_criteria_ref": "AC-RIG-0017.3",
@@ -5239,6 +5286,11 @@
           "id": "TST-RIG-0022.1-03",
           "input_or_setup": "merged candidate",
           "expected": "verification status"
+        },
+        {
+          "id": "TST-RIG-0022.1-04",
+          "input_or_setup": "simultaneous claim and remote outage or stale claim",
+          "expected": "only one owner; unknown/stale states explicit; release only after publication or explicit abandonment"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -6214,6 +6266,21 @@
           "input_or_setup": "Actual process starts under a finite permission, which is revoked before its delayed side effect",
           "expected": "Terminate the running process, retain denial and prevent the delayed effect",
           "pytest_node_id": "tests.test_process::test_running_process_stops_when_its_permission_is_revoked"
+        },
+        {
+          "id": "TST-RIG-0020.5-36",
+          "input_or_setup": "eligible canonical task and configured CLI inventory",
+          "expected": "plan preview generates valid local contracts and no grants; three real consecutive stories remain mandatory"
+        },
+        {
+          "id": "TST-RIG-0020.5-37",
+          "input_or_setup": "two simultaneous machines and interrupted claim recovery",
+          "expected": "one winner, no stale takeover or silent standalone fallback; recover exact machine/session"
+        },
+        {
+          "id": "TST-RIG-0020.5-38",
+          "input_or_setup": "failed validation and human escalation",
+          "expected": "durable awaiting decision and separate applicable gateway authority; unaffected eligible tasks continue"
         }
       ],
       "execution_status": "not_run_current_source",

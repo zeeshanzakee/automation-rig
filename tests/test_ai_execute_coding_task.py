@@ -135,7 +135,8 @@ def test_build_gateway_uses_production_selector_and_durable_api_accounting(tmp_p
         'resource':{'execution_id':p['execution_id'],'provider':p['provider'],'model':p['model'],'workflow_id':p['workflow_id'],'workspace_id':p['workspace_id'],'task_id':p['task_id'],'edit_scope':json.dumps(tuple(p['edit_scope']),separators=(',',':')),'transport':'api'},
         'fingerprint':'a'*64,'source_fingerprint':'a'*64,'target_fingerprint':'a'*64,'approved_by':'human-operator','rationale':'Disposable API transport integration fixture only','created_at':'2020-01-01T00:00:00Z','expires_at':'2099-01-01T00:00:00Z'})
     result=coding_tool.run(p,context)
-    assert result['status']=='succeeded',json.dumps(result)
+    assert (result['status'],result['error_code'])==('failed','implementation_no_changes'),json.dumps(result)
+    assert result['ai_invocations']==1 and result['usage']['input_tokens']==10
     assert calls==['count','invoke']
     import sqlite3
     with sqlite3.connect(state/'state/rig.db') as connection:
@@ -424,3 +425,66 @@ def test_publication_rechecks_parent_binding_after_reading_original(tmp_path,mon
     assert not coding_tool._edit_unchanged(worktree,'src/module.py',expected)
     assert (tmp_path/'moved-src/module.py').read_text()=='before\n'
     assert (outside/'module.py').read_text()=='before\n'
+
+
+def test_publication_creates_missing_scoped_parent(tmp_path, monkeypatch):
+    worktree, payload, context = _publication_case(tmp_path, monkeypatch)
+    payload['edit_scope'] = ['new/nested/module.py']
+    response = GatewayResult('succeeded', output={'summary':'new','changes':[{'path':'new/nested/module.py','previous_sha256':None,'content':'new\n'}]}, usage={}, execution_id='e', invocation_count=1)
+    monkeypatch.setattr(coding_tool, '_build_gateway', lambda *_: MockGateway(response))
+    assert coding_tool.run(payload, context)['status'] == 'succeeded'
+    assert (worktree/'new/nested/module.py').read_text() == 'new\n'
+
+def test_missing_parent_creation_rejects_symlink(tmp_path):
+    worktree = (tmp_path/'candidate').resolve()
+    worktree.mkdir()
+    outside = tmp_path/'outside'
+    outside.mkdir()
+    (worktree/'new').symlink_to(outside, target_is_directory=True)
+    assert coding_tool._path_in_worktree(worktree, 'new/nested/module.py') is None
+    assert not (outside/'nested').exists()
+
+
+@pytest.mark.parametrize("response_kind", ["empty", "identical", "changed"])
+def test_nonempty_material_change_contract(tmp_path, monkeypatch, response_kind):
+    repository = tmp_path / "repo"
+    repository.mkdir()
+    candidate = tmp_path / "candidate"
+    (candidate / "src").mkdir(parents=True)
+    target = candidate / "src/module.py"
+    target.write_text("before\n")
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    changes = [] if response_kind == "empty" else [{"path": "src/module.py",
+        "previous_sha256": digest, "content": "before\n" if response_kind == "identical" else "after\n"}]
+    gateway = MockGateway(GatewayResult("succeeded", output={"changes": changes, "summary": "fixture"},
+        usage={"input_tokens": 10, "output_tokens": 2}, invocation_count=1))
+    monkeypatch.setattr(coding_tool, "_build_gateway", lambda *_: gateway)
+    context = {"_trusted_permission_scopes": _permissions(),
+               "_trusted_permission_check": lambda *_: PermissionDecision(True, "allowed")}
+    result = coding_tool.run(_payload(repository, candidate), context)
+    assert result["ai_invocations"] == 1 and result["usage"]["output_tokens"] == 2
+    proposal = json.loads(gateway.requests[0]["input"]["prompt"])["proposal_contract"]
+    assert proposal["files"] == [{"path": "src/module.py", "previous_sha256": digest, "exists": True}]
+    if response_kind == "changed":
+        assert result["status"] == "succeeded" and target.read_text() == "after\n"
+    else:
+        assert (result["status"], result["error_code"], result["changed_files"]) == ("failed", "implementation_no_changes", [])
+        assert target.read_text() == "before\n"
+
+
+def test_materialised_context_edit_hash_mismatch_denies_before_provider(tmp_path, monkeypatch):
+    repository = tmp_path / 'repo'; repository.mkdir()
+    worktree = tmp_path / 'candidate'; (worktree / 'src').mkdir(parents=True)
+    target = worktree / 'src/module.py'; target.write_text('local change\n')
+    payload = _payload(repository, worktree)
+    payload['task_prompt'] = json.dumps({'source_context': {'files': [
+        {'path': 'src/module.py', 'sha256': hashlib.sha256(b'committed\n').hexdigest(),
+         'kind': 'full', 'content': 'committed\n'}]}})
+    gateway = MockGateway(None)
+    monkeypatch.setattr(coding_tool, '_build_gateway', lambda *_: gateway)
+    context = {'_trusted_permission_scopes': _permissions(),
+               '_trusted_permission_check': lambda *_: PermissionDecision(True, 'allowed')}
+    result = coding_tool.run(payload, context)
+    assert result['error_code'] == 'coding_context_edit_state_changed'
+    assert result['ai_invocations'] == 0 and gateway.requests == []
+    assert target.read_text() == 'local change\n'

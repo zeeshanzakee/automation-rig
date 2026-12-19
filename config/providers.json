@@ -13,7 +13,7 @@
   },
   "providers": {
     "openai": {
-      "enabled": false,
+      "enabled": true,
       "status": "candidate_mock_verified_pending_runtime_grant",
       "transports": {
         "api": {
@@ -61,10 +61,10 @@
         },
         "subscription-default": {
           "billing_type": "subscription",
-          "max_input_tokens": 1024,
-          "max_output_tokens": 256,
-          "max_timeout_seconds": 60,
-          "max_context_bytes": 1024,
+          "max_input_tokens": 30000,
+          "max_output_tokens": 12000,
+          "max_timeout_seconds": 300,
+          "max_context_bytes": 65536,
           "transport_only": "cli"
         }
       },

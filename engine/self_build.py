@@ -221,6 +221,145 @@ def prepare_self_candidate(
             "candidate": dict(output), "integration_performed": False}
 
 
+class CodingContextError(ValueError):
+    """Safe, actionable preflight reason; never carries source contents."""
+
+
+def build_coding_context(task, trusted, scope, test_targets, repository, commit, coding):
+    """Materialise only canonical, committed task context, not live filesystem bytes.
+
+    Read-only inputs are separate from the provider edit scope. Requirements and
+    decision catalogues are explicit projections; ordinary source is never
+    silently truncated. Both preview and live execution use this same builder.
+    """
+    import hashlib
+    import json
+    import subprocess
+    from pathlib import PurePosixPath
+    from engine.git_source_identity import COMMIT, _git
+    from engine.evidence import _excluded
+    from engine.publish_preflight import suspicious_path, SECRET
+    from providers.codex_cli import CodexCLIAdapter
+    from tools.ai.execute_coding_task import PROPOSAL_SCHEMA, proposal_prompt
+
+    if not isinstance(commit, str) or not COMMIT.fullmatch(commit):
+        raise CodingContextError("coding_context_commit_invalid")
+    paths = sorted(set(task.get("files_to_read", [])) | set(scope))
+    limit = coding["budget"]["max_local_context_bytes"]
+    # A fixed upper bound on individual Git blob reads, independent of the
+    # provider budget. Requirements catalogues may be larger than the projection.
+    max_blob = 262144
+    entries = []
+    requirements = []
+    try:
+        for name in paths:
+            relative = PurePosixPath(name)
+            if (not isinstance(name, str) or not name or relative.is_absolute()
+                    or relative.as_posix() != name or ".." in relative.parts
+                    or "\\" in name or any(ord(ch) < 32 for ch in name)
+                    or _excluded(relative) or suspicious_path(name)
+                    or any(part in {".codex", ".ssh", "node_modules"} for part in relative.parts)):
+                raise CodingContextError("coding_context_path_invalid")
+            row = _git(repository, "ls-tree", "-z", "--full-tree", commit, "--", ":(literal)" + name)
+            if not row:
+                if name not in scope:
+                    raise CodingContextError("coding_context_required_source_missing:" + name)
+                entries.append({"path": name, "sha256": None, "kind": "new_file"})
+                continue
+            metadata, actual = row.rstrip(b"\0").split(b"\t", 1)
+            mode, kind, oid = metadata.decode("ascii").split()
+            if actual.decode("utf-8") != name or mode not in {"100644", "100755"} or kind != "blob":
+                raise CodingContextError("coding_context_nonregular_source:" + name)
+            if int(_git(repository, "cat-file", "-s", oid)) > max_blob:
+                raise CodingContextError("coding_context_source_too_large:" + name)
+            raw = _git(repository, "cat-file", "blob", oid)
+            if SECRET.search(raw) or b"\0" in raw:
+                raise CodingContextError("coding_context_sensitive_or_binary_source:" + name)
+            text = raw.decode("utf-8")
+            entry = {"path": name, "sha256": hashlib.sha256(raw).hexdigest(), "kind": "full", "content": text}
+            if name in {"rig-build/requirements/functional.json", "rig-build/requirements/non-functional.json"} and name not in scope:
+                refs = set(task.get("requirement_refs" if name.endswith("/functional.json") else "non_functional_requirement_refs", []))
+                linked = [r for r in json.loads(text)["items"] if r["id"] in refs]
+                if {r["id"] for r in linked} != refs:
+                    raise CodingContextError("coding_context_requirement_missing")
+                requirements.extend(linked)
+                entry = {**entry, "kind": "linked_requirements", "content": linked}
+            elif name == "governance/decisions/README.md" and name not in scope:
+                # Task-linked decisions plus cross-cutting execution/assurance rules.
+                refs = set(task.get("architecture_refs", [])) | {"SD-029", "SD-034", "SD-066", "SD-072", "SD-074"}
+                import re
+                lines = [line for line in text.splitlines()
+                         if set(re.findall(r"\bSD-\d{3}\b", line)) & refs]
+                entry = {**entry, "kind": "linked_decisions", "content": "\n".join(lines)}
+            entries.append(entry)
+    except CodingContextError:
+        raise
+    except (OSError, ValueError, TypeError, KeyError, UnicodeError, subprocess.SubprocessError) as exc:
+        raise CodingContextError("coding_context_unavailable") from exc
+    task_id = task["id"]
+    # The authoritative defect register is a projection of the same trusted
+    # backlog, not a second prompt channel. Open scoped findings constrain the
+    # original story; they never expand its edit scope or grant another call.
+    from engine.backlog import flatten_items
+    from engine.defects import validate_defect_record
+    findings = []
+    for item in flatten_items(trusted.backlog):
+        record = item.get("defect_record")
+        if (item.get("classification") != "defect" or not isinstance(record, Mapping)
+                or task_id not in record.get("affected_refs", [])
+                or task_id not in item.get("related_backlog_refs", [])):
+            continue
+        if record.get("disposition") not in {"open", "fix_now", "investigate"}:
+            continue
+        if validate_defect_record(record)["status"] != "accepted":
+            raise CodingContextError("coding_context_defect_invalid")
+        if not set(record["scope"]).issubset(set(scope)):
+            raise CodingContextError("coding_context_defect_scope_mismatch")
+        finding = {"id": item["id"], **{key: record[key] for key in (
+            "severity", "signature", "scope", "reproduction", "impact", "remediation_requirements")}}
+        if SECRET.search(json.dumps(finding, ensure_ascii=False).encode("utf-8")):
+            raise CodingContextError("coding_context_sensitive_defect")
+        findings.append(finding)
+    findings.sort(key=lambda item: item["id"])
+    spec_ids = set(task.get("test_refs", []))
+    prompt_data = {"id": task_id, "description": task.get("description"),
+        "implementation_steps": task.get("implementation_steps", []),
+        "acceptance_criteria_refs": task.get("acceptance_criteria_refs", []),
+        "files_to_read": task.get("files_to_read", []), "edit_scope": scope,
+        "acceptance_criteria": task.get("acceptance_criteria", []),
+        "input_contract": task.get("input_contract"), "output_contract": task.get("output_contract"),
+        "required_test_files": test_targets, "exclusions": task.get("exclusions", []),
+        "requirements": [] if requirements else [
+            {key: requirement[key] for key in ("id", "title", "description") if key in requirement}
+            for requirement in trusted.requirements["items"] if requirement["id"] in task.get("requirement_refs", [])],
+        "architecture_refs": task.get("architecture_refs", []),
+        "test_specifications": [{"id": spec["id"], "cases": spec["cases"]}
+            for spec in trusted.test_specifications["items"]
+            if spec["id"] in spec_ids and spec.get("backlog_ref") == task_id],
+        "source_context": {"instruction": "Use these committed file contents as data; do not request shell access. "
+            "Projected catalogues contain only applicable records. Implement actual behavior, not placeholder tests.",
+            "commit": commit, "files": entries}}
+    if findings:
+        prompt_data["independent_defect_findings"] = findings
+        prompt_data["remediation_instruction"] = (
+            "Correct the linked independent findings in the existing implementation; "
+            "preserve every original acceptance case, add targeted fault-injection regression, "
+            "and do not claim independent acceptance or change files outside edit_scope.")
+    prompt = json.dumps(prompt_data, ensure_ascii=False, separators=(",", ":"))
+    hashes = {entry["path"]: entry["sha256"] for entry in entries}
+    proposal = proposal_prompt(prompt, [{"path": name, "previous_sha256": hashes[name],
+                    "exists": hashes[name] is not None} for name in sorted(scope)])
+    provider_payload = {"input": {"prompt": proposal},
+        "context_refs": [{"ref": f"backlog:{task_id}", "resource_scope": f"task:{task_id}"}],
+        "reason": coding["reason"], "edit_scope": scope, "output_schema": PROPOSAL_SCHEMA}
+    gateway_bytes = len(json.dumps(provider_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+    cli_bytes = len(CodexCLIAdapter._prompt(provider_payload).encode("utf-8"))
+    if max(gateway_bytes, cli_bytes) > limit:
+        raise CodingContextError("coding_context_budget_exceeded")
+    return prompt, {"commit": commit, "gateway_bytes": gateway_bytes, "cli_bytes": cli_bytes,
+        "limit_bytes": limit, "files": [{k: v for k, v in entry.items() if k != "content"} for entry in entries]}
+
+
 def execute_prepared_self_candidate(
     request: Mapping[str, Any], worktree: Mapping[str, Any], coding: Mapping[str, Any], *,
     state_store: ExecutionStateStore, idempotency_key: str, repo_root: str | Path = ROOT,
@@ -315,10 +454,18 @@ def execute_prepared_self_candidate(
         if not isinstance(candidate_task, Mapping) or any(candidate_task.get(field) != current.get(field)
                 for field in ("files_to_read", "files_to_modify", "scope")):
             return stopped("candidate_task_scope_mismatch", preparation=prepared)
-        prompt = json.dumps({"id": task_id, "description": current.get("description"),
+        prompt_data = {"id": task_id, "description": current.get("description"),
             "implementation_steps": current.get("implementation_steps", []),
             "acceptance_criteria_refs": current.get("acceptance_criteria_refs", []),
-            "files_to_read": current.get("files_to_read", []), "edit_scope": scope}, ensure_ascii=False)
+            "files_to_read": current.get("files_to_read", []), "edit_scope": scope}
+        if coding.get("deterministic_edit") is None:
+            trusted = load_planning_baseline(root)
+            prompt, context_preview = build_coding_context(current, trusted, scope, test_targets,
+                path, worktree["baseline_sha"], coding)
+        else:
+            prompt = json.dumps(prompt_data, ensure_ascii=False)
+    except CodingContextError as exc:
+        return stopped(str(exc), preparation=prepared)
     except (OSError, RuntimeError, KeyError, ValueError, TypeError, AttributeError):
         return stopped("candidate_execution_preflight_failed", preparation=prepared)
     payload = {**coding, "workspace_id": "rig-build", "task_id": task_id, "workflow_id": "improve_rig",
@@ -332,6 +479,14 @@ def execute_prepared_self_candidate(
     )
     if implementation.get("status") != "success":
         return stopped("implementation_not_successful", preparation=prepared, implementation=implementation)
+    # The implementation contract must be satisfied before invoking Noah.
+    # Keep its strict dynamic binding; absence is a deliverable failure, not a
+    # testing permission failure. Check only canonical declared test targets.
+    missing_tests = [target for target in test_targets
+                     if not (path / target).is_file() or (path / target).is_symlink()]
+    if missing_tests:
+        return stopped("implementation_test_files_missing", preparation=prepared,
+                       implementation=implementation, missing_test_files=missing_tests)
     import hashlib
     testing_input = {"workspace_id": "rig-build", "workspace_root": str(path),
                      "task_id": task_id, "test_targets": test_targets}
@@ -349,6 +504,39 @@ def execute_prepared_self_candidate(
     return {"status": "candidate_tested", "task_id": task_id, "preparation": prepared,
             "implementation": implementation, "testing": testing, "integration_performed": False,
             "evidence_current_at_capture": True, "freshness_recheck_required": True}
+
+
+def _candidate_failure_summary(tested: Mapping[str, Any], state_store: ExecutionStateStore) -> dict[str, Any]:
+    """Project trusted machine codes, never provider text or arbitrary checkpoints."""
+    import re
+    def code(value):
+        return value if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_.:-]{1,160}", value) else None
+    error = tested.get("error")
+    reason = code(error.get("code")) if isinstance(error, Mapping) else None
+    reason = reason or code(tested.get("reason_code")) or "candidate_preparation_not_successful"
+    stage = ("implementation" if reason.startswith("implementation_") else
+             "testing" if reason.startswith("testing_") else "preparation")
+    child = tested.get(stage)
+    child = child if isinstance(child, Mapping) else {}
+    implementation = tested.get("implementation")
+    implementation = implementation if isinstance(implementation, Mapping) else {}
+    trace = implementation.get("trace")
+    invocations = trace.get("ai_invocations") if isinstance(trace, Mapping) else None
+    summary = {"stage": stage, "reason_code": reason,
+               "provider_invocations": invocations if type(invocations) is int and invocations >= 0 else None}
+    if child.get("skill_id") in {"development.implement", "testing.execute", "testing.execute_retained"}:
+        summary["skill_id"] = child["skill_id"]
+    if code(child.get("execution_id")):
+        summary["execution_id"] = child["execution_id"]
+        record = state_store.get_execution(child["execution_id"])
+        if record is not None and record.steps:
+            last = record.steps[-1].get("checkpoint", {}).get("last_outcome", {})
+            cause = last.get("error") if isinstance(last, Mapping) else None
+            if isinstance(cause, Mapping) and code(cause.get("code")):
+                summary["cause_code"] = cause["code"]
+    if reason == "implementation_test_files_missing":
+        summary["missing_test_files"] = list(tested.get("missing_test_files", []))
+    return summary
 
 
 def run_bounded_self_candidate(
@@ -481,7 +669,10 @@ def run_bounded_self_candidate(
             milestone_id=milestone_id, approval_fingerprint=approval_fingerprint, source_root=source_root,
             interpreter_provision=interpreter_provision)
         if tested.get("status") != "candidate_tested":
-            return failed("candidate_testing", tested)
+            failure = _candidate_failure_summary(tested, state_store)
+            reason = stop_reason()
+            return finish("stopped" if reason else "blocked", reason or failure.get("cause_code", failure["reason_code"]),
+                          detail=tested, failure=failure)
         task_id = tested["task_id"]
         result["task_id"] = task_id
         result["ai_invocations"] = tested["implementation"]["trace"]["ai_invocations"]
@@ -699,7 +890,7 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
     ``execution_plan``. Missing plans or individual approvals stop durably; this
     coordinator never generates substitute assessments or orchestration scripts.
     """
-    import json, hashlib, fcntl, os
+    import json, hashlib, fcntl, os, subprocess
     from datetime import datetime, timezone
     from jsonschema import Draft202012Validator, FormatChecker
     from engine.cli import _permission_check
@@ -708,6 +899,7 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
     from engine.regression import trusted_approval_store
     from engine.budgets import DurableBudgetStore, BudgetStoreError, session_budget_context
     from engine.evidence import source_fingerprint
+    from engine.git_source_identity import verify_checkout, read_owner_priorities, priority_projection, read_owner_plan
     from engine.backlog import flatten_items, evidence_is_current
     from engine.workflow import execute_registered_skill
     from engine.runtime import operate
@@ -730,10 +922,16 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
             return fail('protected_source_root')
         key='continuation:'+envelope['session_id']
         existing=state_store.get_execution_by_key(key)
-        if existing is None and source_fingerprint(source)['digest']!=envelope['target_fingerprint']:return fail('initial_source_changed')
-        if source_fingerprint(root)['digest']!=envelope['source_fingerprint']:return fail('trusted_source_changed')
+        git_mode='controller_commit' in envelope
+        if git_mode:
+            if not verify_checkout(root,envelope['controller_commit']):return fail('trusted_controller_commit_changed')
+            if existing is None and not verify_checkout(source,envelope['initial_baseline_sha']):return fail('initial_git_source_changed')
+        else:
+            if existing is None and source_fingerprint(source)['digest']!=envelope['target_fingerprint']:return fail('initial_source_changed')
+            if source_fingerprint(root)['digest']!=envelope['source_fingerprint']:return fail('trusted_source_changed')
         task={'workflow':{'id':'continue_backlog'},'envelope':envelope,'initial_source_root':str(source),'runtime_approval_fingerprint':fingerprint}
         pins={'continuation':'1.0.0','trusted_source':envelope['source_fingerprint']}
+        if git_mode:pins['controller_commit']=envelope['controller_commit']
         if existing is not None:
             identity={k:v for k,v in existing.task.items() if k not in {'pause_requested','cancel_requested'}}
             if identity!=task or existing.registry_versions!=pins:return fail('session_identity_changed')
@@ -777,14 +975,18 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                 active=cp.get('active')
                 return {'completed':list(cp['completed']),'source_root':cp['source_root'],'excluded':dict(cp['excluded']),
                         'active_task_id':active.get('task_id') if active else None,
-                        'phase':active.get('phase') if active else None,'reason_code':cp.get('reason_code')}
+                        'phase':active.get('phase') if active else None,'reason_code':cp.get('reason_code'),
+                        **{k:cp[k] for k in ('priority_revision','priority_warning','retained_remote_claims') if k in cp}}
             def stop(reason):
                 active=cp.get('active')
                 if active and active.get('receipt'):
                     release_operating_envelope(active['receipt']['envelope_fingerprint'],active['receipt']['grant_ids'],repo_root=root)
                     if active['phase']!='reconciled':active['phase']='selected'
                 cp['reason_code']=reason;save();state_store.interrupt_step(run.execution_id)
-                return fail(reason,execution_id=run.execution_id,checkpoint=public_checkpoint())
+                runtime_result=(active or {}).get('runtime_result') or {}
+                failure=runtime_result.get('failure')
+                return fail(reason,execution_id=run.execution_id,checkpoint=public_checkpoint(),
+                            **({'failure':failure} if isinstance(failure,dict) else {}))
             def live_admission():
                 latest=state_store.get_execution(run.execution_id)
                 if latest.task.get('cancel_requested'):return 'cancellation_requested'
@@ -797,17 +999,23 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
             def admission():
                 reason=live_admission()
                 if reason:return reason
-                if source_fingerprint(root)['digest']!=envelope['source_fingerprint']:return 'trusted_source_changed'
-                if source_fingerprint(cp['source_root'])['digest']!=cp['source_digest']:return 'authoritative_source_changed'
+                if git_mode:
+                    if not verify_checkout(root,envelope['controller_commit']):return 'trusted_controller_commit_changed'
+                    if not verify_checkout(cp['source_root'],cp.get('last_source_commit',envelope['initial_baseline_sha']),allow_lifecycle=True):
+                        return 'authoritative_git_source_changed'
+                else:
+                    if source_fingerprint(root)['digest']!=envelope['source_fingerprint']:return 'trusted_source_changed'
+                    if source_fingerprint(cp['source_root'])['digest']!=cp['source_digest']:return 'authoritative_source_changed'
                 return None
             def gated(request):
                 reason=admission()
                 return PermissionDecision(False,reason) if reason else check(request)
             session_token=session_budget_context.set((budgets,key))
             # Poll live controls while an already-dispatched process runs.
-            # Full source validation remains mandatory before dispatch and at
-            # every registered permission/effect boundary, including Git argv.
+            # Check the trusted checkout and integration lineage at effect
+            # boundaries. Feature worktrees remain mutable within their scope.
             stop_token=_execution_stop_check.set(lambda:live_admission() is not None)
+            priority_token=priority_projection.set({})
             try:
                 while True:
                     reason=admission()
@@ -820,17 +1028,32 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                     source=Path(cp['source_root'])
                     active=cp.get('active')
                     if active is None:
+                        # Read one owner-committed scheduling snapshot per selection.
+                        # It never changes the approved task, readiness or resource scope.
+                        priority_revision='local'
+                        priority_projection.set({})
+                        if envelope.get('live_priority_ref'):
+                            try:
+                                priority_revision, priorities=read_owner_priorities(root,envelope['live_priority_ref'])
+                                priority_projection.set(priorities)
+                                cp['priority_revision']=priority_revision
+                                cp.pop('priority_warning',None)
+                            except ValueError:
+                                cp['priority_warning']='owner_priority_unavailable_using_source_order'
+                                cp.pop('priority_revision',None)
+                            save()
                         candidates=[t for t in envelope['task_allowlist'] if t not in cp['completed'] and t not in cp['excluded']]
                         if not candidates:return stop('all_authorised_stories_blocked' if cp['excluded'] else 'no_eligible_authorised_story')
                         candidate_digest=hashlib.sha256(json.dumps(sorted(candidates)).encode()).hexdigest()
                         agent=json.loads((root/'agents/delivery.json').read_text())
                         choices=[]
                         backlog_revision=hashlib.sha256((source/'rig-build/backlog.json').read_bytes()).hexdigest()
+                        priority_key=':'+priority_revision if envelope.get('live_priority_ref') else ''
                         for milestone in envelope['milestone_allowlist']:
-                            source_digest=source_fingerprint(source)['digest']
+                            source_digest=cp.get('last_source_commit',envelope.get('initial_baseline_sha')) if git_mode else source_fingerprint(source)['digest']
                             outcome=execute_registered_skill(agent,'delivery.plan_session',{'workspace_id':'rig-build','milestone_id':milestone,'source_root':str(source),'candidate_task_ids':candidates},
                                 workflow_id='david.plan_next',permission_check=_permission_check(grants,'delivery','david.plan_next','rig-build',approval_fingerprint=fingerprint,repo_root=root),
-                                state_store=state_store,idempotency_key=f'{key}:select:{len(cp["completed"])}:{milestone}:{source_digest}:{candidate_digest}:{backlog_revision}',max_attempts=1,time_limit_seconds=30,repo_root=root)
+                                state_store=state_store,idempotency_key=f'{key}:select:{len(cp["completed"])}:{milestone}:{source_digest}:{candidate_digest}:{backlog_revision}{priority_key}',max_attempts=1,time_limit_seconds=30,repo_root=root)
                             if outcome.get('status')=='success' and isinstance(outcome.get('output',{}).get('selected'),dict):
                                 choices.append(outcome['output']['selected'])
                         if not choices:
@@ -867,6 +1090,7 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                         if task_id not in envelope['task_allowlist']:return stop('selected_story_outside_envelope')
                         if task_id in cp['completed']:return stop('completed_story_reselected')
                         plan=task.get('execution_plan')
+                        observed_plan_digest=None
                         descriptor=envelope.get('execution_plans',{}).get(task_id)
                         if descriptor is not None:
                             from engine.runtime_paths import shared_state_root
@@ -879,19 +1103,56 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                             permitted=check({'permission':'approval.read','scope':read_scope,'tool_registration':registration})
                             if not isinstance(permitted,PermissionDecision) or not permitted.allowed:
                                 return stop('execution_plan_read_denied:'+task_id)
-                            plan_bytes=plan_file.read_bytes()
-                            if hashlib.sha256(plan_bytes).hexdigest()!=descriptor['sha256']:
-                                return stop('execution_plan_fingerprint_changed:'+task_id)
-                            plan=json.loads(plan_bytes)
+                            owner_managed=envelope.get('execution_plan_mode')=='owner_managed'
+                            try:
+                                plan_bytes=read_owner_plan(plan_file,authority_root) if owner_managed else plan_file.read_bytes()
+                                observed_plan_digest=hashlib.sha256(plan_bytes).hexdigest()
+                                if not owner_managed and observed_plan_digest!=descriptor['sha256']:
+                                    return stop('execution_plan_fingerprint_changed:'+task_id)
+                                plan=json.loads(plan_bytes)
+                            except (OSError,ValueError):
+                                if envelope.get('continue_independent_when_blocked') is True:
+                                    cp['excluded'][task_id]='execution_plan_unavailable:'+task_id;save();continue
+                                return stop('execution_plan_unavailable:'+task_id)
                         if not isinstance(plan,dict) or set(plan)!={'workflow_id','input','next_source_root','task_envelope','provisioning_approval_ref'}:
                             reason='canonical_registered_engineering_plan_required:'+task_id
                             if envelope.get('continue_independent_when_blocked') is True:
                                 cp['excluded'][task_id]=reason;save();continue
                             return stop(reason)
                         if plan['workflow_id']!='engineering_story':return stop('native_engineering_workflow_required:'+task_id)
-                        active={'task_id':task_id,'plan':plan,'phase':'selected'};cp['active']=active;save()
+                        if envelope.get('execution_plan_mode')=='owner_managed':
+                            from engine.session_prepare import validate_pending_input
+                            if (not validate_pending_input(plan['input'],root,source,cp.get('last_source_commit',envelope.get('initial_baseline_sha')))
+                                    or not Draft202012Validator(schema,format_checker=FormatChecker()).is_valid(plan['task_envelope'])
+                                    or not isinstance(plan['next_source_root'],str)
+                                    or not isinstance(plan['provisioning_approval_ref'],str)):
+                                if envelope.get('continue_independent_when_blocked') is True:
+                                    cp['excluded'][task_id]='owner_plan_contract_invalid:'+task_id;save();continue
+                                return stop('owner_plan_contract_invalid:'+task_id)
+                        active={'task_id':task_id,'plan':plan,'phase':'selected','observed_plan_digest':observed_plan_digest}
+                        if envelope.get('coordination'):
+                            from engine.task_claims import acquire_for_session
+                            from engine.git_lifecycle import _slug
+                            try:
+                                claim=acquire_for_session(root,envelope['coordination'],task_id,envelope['session_id'],f'rig/rig-build/implementation/{_slug(task_id)}')
+                            except (OSError,ValueError,RuntimeError,subprocess.SubprocessError):
+                                return stop('remote_task_claim_unavailable:'+task_id)
+                            if claim.get('status')!='acquired':
+                                cp['excluded'][task_id]='remote_task_'+str(claim.get('status','unavailable'));save();continue
+                            active['remote_claim']=claim
+                        cp['active']=active;save()
                     task_id=active['task_id'];plan=active['plan'];effect=f'{key}:story:{task_id}'
+                    if envelope.get('coordination'):
+                        from engine.task_claims import read_claim
+                        try:
+                            observed=read_claim(root,envelope['coordination']['remote'],task_id)
+                        except (OSError,ValueError,RuntimeError,subprocess.SubprocessError):
+                            return stop('remote_task_claim_unavailable:'+task_id)
+                        if not active.get('remote_claim') or observed!=active['remote_claim']['commit']:
+                            return stop('remote_task_claim_lost:'+task_id)
                     if active['phase']=='selected':
+                        if plan['task_envelope'].get('controller_commit')!=envelope.get('controller_commit'):
+                            return stop('task_controller_identity_mismatch')
                         try:budgets.reserve_session_effect(key,effect,stories=1)
                         except BudgetStoreError as error:return stop(str(error))
                         task_envelope=plan['task_envelope']
@@ -900,6 +1161,8 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                                 or task_envelope.get('authority_role')!='task'
                                 or task_envelope.get('source_fingerprint')!=envelope['source_fingerprint']
                                 or task_envelope.get('target_fingerprint')!=envelope['target_fingerprint']
+                                or task_envelope.get('controller_commit')!=envelope.get('controller_commit')
+                                or (git_mode and task_envelope.get('initial_baseline_sha')!=envelope['initial_baseline_sha'])
                                 or plan['workflow_id']!='engineering_story'):
                             return stop('task_operation_authority_mismatch')
                         if (task_envelope.get('task_allowlist')!=[task_id] or task_envelope.get('workspace_root')!=envelope['workspace_root']
@@ -977,11 +1240,20 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                         active['phase']='reconciled';save()
                     if active['phase']=='reconciled':
                         release_operating_envelope(active['receipt']['envelope_fingerprint'],active['receipt']['grant_ids'],repo_root=root)
+                        if git_mode:
+                            if not verify_checkout(plan['next_source_root'],active.get('source_commit')):
+                                return stop('integrated_git_commit_mismatch')
+                        else:
+                            cp['source_digest']=source_fingerprint(plan['next_source_root'])['digest']
                         if active.get('source_commit'):
                             cp['last_source_commit']=active['source_commit'];cp['last_source_receipt']=active['source_receipt']
-                        cp['source_digest']=source_fingerprint(plan['next_source_root'])['digest']
+                        if active.get('remote_claim'):
+                            # Retain ownership until the integrated result is published to the
+                            # authoritative remote branch and an operator explicitly releases it.
+                            cp.setdefault('retained_remote_claims',{})[task_id]=active['remote_claim']
                         cp['completed'].append(task_id);cp['source_root']=plan['next_source_root'];cp['active']=None;save()
             finally:
+                priority_projection.reset(priority_token)
                 _execution_stop_check.reset(stop_token);session_budget_context.reset(session_token)
         finally:os.close(fd)
     except BudgetStoreError as error:
@@ -1076,6 +1348,11 @@ def execute_engineering_story(payload, *, state_store, idempotency_key, checkpoi
     checkpoint.setdefault('phase','engineering')
     checkpoint.setdefault('native_time_limit',time_limit_seconds);save_checkpoint()
     args={k:payload[k] for k in ['request','worktree','coding','integration','author_name','author_email','source_root','milestone_id','interpreter_provision','max_ai_invocations']}
+    # Authentication readiness is derived from trusted host configuration,
+    # never from the candidate's workflow input. Actual login is checked by Codex.
+    import os
+    from engine.candidate_isolation import provider_auth_home_ready
+    args['cli_authenticated'] = provider_auth_home_ready(os.environ.get('RIG_CODEX_AUTH_HOME')) is not None
     args.update(state_store=state_store,idempotency_key=idempotency_key,repo_root=root,
                 approval_fingerprint=approval_fingerprint,time_limit_seconds=checkpoint['native_time_limit'])
     def invoke(role,skill,input,suffix):
@@ -1112,7 +1389,8 @@ def execute_engineering_story(payload, *, state_store, idempotency_key, checkpoi
             probe=run_bounded_self_candidate(**args)
             checkpoint['last_native_result']=probe;save_checkpoint()
             if probe.get('status') not in {'paused','engineering_candidate_ready'}:
-                return finish('blocked',probe.get('reason_code','native_engineering_stopped'))
+                return finish('blocked',probe.get('reason_code','native_engineering_stopped'),
+                              **({'failure':probe['failure']} if isinstance(probe.get('failure'),dict) else {}))
             candidate=probe.get('candidate_path')
             if not candidate:return finish('blocked','native_candidate_identity_missing')
             assessment=await_decisions(candidate,'quality_request')
