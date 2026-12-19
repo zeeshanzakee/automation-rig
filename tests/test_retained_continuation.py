@@ -43,7 +43,8 @@ class RecoveryTests(unittest.TestCase):
         with sqlite3.connect(self.db) as c:
             c.executescript("""
               CREATE TABLE continuation_budgets(session_id TEXT PRIMARY KEY, expires_at REAL,
-                unknown INTEGER, invocations INTEGER, stories INTEGER);
+                unknown INTEGER, invocations INTEGER, stories INTEGER, input_tokens INTEGER DEFAULT 0,
+                output_tokens INTEGER DEFAULT 0,cost_microusd INTEGER DEFAULT 0,limits_json TEXT);
               CREATE TABLE continuation_reservations(session_id TEXT,effect_key TEXT,
                 settled INTEGER, actual_json TEXT,reservation_json TEXT);
               CREATE TABLE ai_budget_executions(execution_id TEXT,generation_attempts INTEGER,
@@ -51,7 +52,7 @@ class RecoveryTests(unittest.TestCase):
               CREATE TABLE ai_execution_leases(execution_id TEXT);
               CREATE TABLE usage_event_keys(event_key TEXT,payload_json TEXT);
             """)
-            c.execute('INSERT INTO continuation_budgets VALUES (?,?,?,?,?)',(KEY,self.expiry,0,1,1))
+            c.execute('INSERT INTO continuation_budgets(session_id,expires_at,unknown,invocations,stories) VALUES (?,?,?,?,?)',(KEY,self.expiry,0,1,1))
             actual=dict(ambiguous=False,billing_type='subscription',metered_exposure_microusd=0,input_tokens=20604,output_tokens=5881)
             c.execute('INSERT INTO continuation_reservations VALUES (?,?,?,?,?)',
                       (KEY,'provider:'+EXEC,1,json.dumps(actual),json.dumps({'invocations':1})))
@@ -91,6 +92,30 @@ class RecoveryTests(unittest.TestCase):
                     c.execute('UPDATE ai_budget_executions SET in_flight=0')
                     c.execute('DELETE FROM ai_execution_leases')
                     c.execute("UPDATE continuation_reservations SET settled=1 WHERE effect_key LIKE 'provider:%'")
+
+    def test_expired_zero_provider_accounting_is_read_only_and_fails_closed(self):
+        key='continuation:'+NEW
+        effect=key+':story:'+TASK
+        with sqlite3.connect(self.db) as c:
+            limits=dict(max_stories=1,max_provider_invocations=0,max_input_tokens=0,
+                        max_output_tokens=0,max_cost_microusd=0)
+            c.execute('INSERT INTO continuation_budgets(session_id,expires_at,unknown,invocations,stories,limits_json) VALUES (?,?,?,?,?,?)',
+                      (key,self.expiry,0,0,1,json.dumps(limits)))
+            c.execute('INSERT INTO continuation_reservations VALUES (?,?,?,?,?)',
+                      (key,effect,0,None,json.dumps(dict(stories=1,invocations=0,input_tokens=0,output_tokens=0,cost_microusd=0))))
+        before=self.db.read_bytes()
+        d=rc.zero_handover_accounting(self.store,key,effect,self.expiry)
+        self.assertEqual(d,rc.zero_handover_accounting(self.store,key,effect,self.expiry))
+        self.assertEqual(before,self.db.read_bytes())
+        with sqlite3.connect(self.db) as c:
+            c.execute('INSERT INTO ai_execution_leases VALUES (?)',(NEW+'-0',))
+        with self.assertRaisesRegex(ValueError,'retained_handover_provider_effect_present'):
+            rc.zero_handover_accounting(self.store,key,effect,self.expiry)
+        with sqlite3.connect(self.db) as c:
+            c.execute('DELETE FROM ai_execution_leases')
+            c.execute('UPDATE continuation_budgets SET invocations=1 WHERE session_id=?',(key,))
+        with self.assertRaisesRegex(ValueError,'retained_handover_accounting_not_zero'):
+            rc.zero_handover_accounting(self.store,key,effect,self.expiry)
 
     def test_native_authority_required(self):
         with self.assertRaisesRegex(ValueError,'retained_native_authority_required'):
@@ -165,7 +190,7 @@ class RecoveryTests(unittest.TestCase):
         payload={'worktree':worktree,'coding':coding}
         env={'session_id':OLD,'expires_at':datetime.fromtimestamp(self.expiry,timezone.utc).isoformat(),
              'coordination':self.coord,'controller_commit':baseline,'task_allowlist':[TASK],
-             'worktree_root':str(candidate.parent),'initial_baseline_sha':baseline}
+             'worktree_root':str(candidate.parent),'initial_baseline_sha':baseline,'target_fingerprint':HASH}
         parent_cp={'active':{'task_id':TASK,'phase':'selected','remote_claim':self.claim,'resolved_input':payload},
                    'completed':[],'reason_code':'independent_quality_approval_required:'+TASK}
         effect=KEY+':story:'+TASK
@@ -193,6 +218,45 @@ class RecoveryTests(unittest.TestCase):
             self.assertEqual(targets,['tests/test_knowledge.py'])
             self.assertEqual(proof['candidate_fingerprint'],fp)
             self.assertEqual(before,self.db.read_bytes())
+            # The adopted session keeps the original worktree, code and Noah
+            # receipts, with its own expired zero-provider story reservation.
+            newkey='continuation:'+NEW
+            neweffect=newkey+':story:'+TASK
+            limits=dict(max_stories=1,max_provider_invocations=0,max_input_tokens=0,
+                        max_output_tokens=0,max_cost_microusd=0,paid_api_fallback=False)
+            adopted_env={**env,'session_id':NEW,'limits':limits,'capabilities':[]}
+            successor={**self.claim,'session_id':NEW,'commit':'c'*40}
+            adopted={**payload,'retained_origin':proof,'max_ai_invocations':0}
+            adopted_last={**last,'retained_origin':proof,'ai_invocations':0}
+            adopted_cp={**parent_cp,'active':{**parent_cp['active'],
+                'remote_claim':successor,'resolved_input':adopted,
+                'plan':{'task_envelope':adopted_env}}}
+            insert(newkey,'continue_backlog',{},adopted_cp,'interrupted',envelope=adopted_env)
+            insert(neweffect,'engineering_story',adopted,
+                   {'phase':'engineering','last_native_result':adopted_last},'interrupted')
+            insert(neweffect+':native:bounded','bounded',{}, {},'interrupted')
+            with sqlite3.connect(self.db) as c:
+                c.execute('INSERT INTO continuation_budgets(session_id,expires_at,unknown,invocations,stories,limits_json) VALUES (?,?,?,?,?,?)',
+                          (newkey,self.expiry,0,0,1,json.dumps(limits)))
+                c.execute('INSERT INTO continuation_reservations VALUES (?,?,?,?,?)',
+                          (newkey,neweffect,0,None,json.dumps(dict(stories=1,invocations=0,input_tokens=0,output_tokens=0,cost_microusd=0))))
+            actual_git=rc.git
+            def claim_git(root,*args):
+                if args==('rev-parse',successor['commit']+'^'):return COMMIT
+                return actual_git(root,*args)
+            with patch.object(rc,'git',side_effect=claim_git):
+                newproof,*_,newtargets=rc.historical(repo,self.store,NEW)
+                self.assertEqual(newproof['old_session'],NEW)
+                self.assertEqual(newproof['old_claim_commit'],successor['commit'])
+                self.assertEqual(newproof['candidate_fingerprint'],fp)
+                self.assertEqual(newproof['test_execution_id'],proof['test_execution_id'])
+                self.assertEqual(newtargets,targets)
+                self.assertNotEqual(newproof['accounting_digest'],proof['accounting_digest'])
+                with self.assertRaisesRegex(ValueError,'retained_handover_cycle_or_depth'):
+                    rc.historical(repo,self.store,NEW,_seen=(NEW,))
+                insert(neweffect+':native:quality:fixture','quality',{}, {},'completed')
+                with self.assertRaisesRegex(ValueError,'retained_handover_already_advanced'):
+                    rc.historical(repo,self.store,NEW)
             (candidate/'code.py').write_text('tampered\n')
             with self.assertRaisesRegex(ValueError,'retained_implementation_bytes_changed'):
                 rc.historical(repo,self.store,OLD)

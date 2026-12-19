@@ -89,8 +89,59 @@ def accounting(store, key, provider_execution, expected_expiry):
         return digest({'session':dict(b),'provider_reservation':dict(p),'invocation':dict(entry),'usage':usage})
 
 
-def historical(root, store, old_session, *, new_key=None):
+def zero_handover_accounting(store, key, effect, expiry):
+    """No provider effects in an expired adopted session; preserve its own ledger."""
+    uri=Path(store.database).resolve(strict=True).as_uri()+'?mode=ro'
+    with closing(sqlite3.connect(uri,uri=True,timeout=10)) as c:
+        c.row_factory=sqlite3.Row
+        b=c.execute('SELECT * FROM continuation_budgets WHERE session_id=?',(key,)).fetchone()
+        require(b is not None and b['expires_at']==expiry
+                and b['expires_at']<datetime.now(timezone.utc).timestamp() and b['stories']==1
+                and all(b[k]==0 for k in ('invocations','input_tokens','output_tokens','cost_microusd','unknown')),
+                'retained_handover_accounting_not_zero')
+        limits=json.loads(b['limits_json'])
+        require(limits.get('max_stories')==1 and all(limits.get(k)==0 for k in
+                ('max_provider_invocations','max_input_tokens','max_output_tokens','max_cost_microusd')),
+                'retained_handover_budget_not_zero')
+        rows=c.execute('SELECT * FROM continuation_reservations WHERE session_id=? ORDER BY effect_key',(key,)).fetchall()
+        require(len(rows)==1 and rows[0]['effect_key']==effect and rows[0]['settled']==0
+                and json.loads(rows[0]['reservation_json'])==dict(stories=1,invocations=0,input_tokens=0,output_tokens=0,cost_microusd=0),
+                'retained_handover_reservation_invalid')
+        # Original provider accounting remains separately proven by the recursive
+        # origin. No provider invocation is assigned to this adopted session.
+        prefix=key.removeprefix('continuation:')+'-'
+        for table in ('ai_budget_executions','ai_execution_leases'):
+            require(not c.execute('SELECT 1 FROM '+table+' WHERE substr(execution_id,1,?)=?',(len(prefix),prefix)).fetchone(),
+                    'retained_handover_provider_effect_present')
+        for row in c.execute('SELECT payload_json FROM usage_event_keys'):
+            require(not str(json.loads(row[0]).get('execution_id','')).startswith(prefix),
+                    'retained_handover_provider_usage_present')
+        return digest({'session':dict(b),'reservation':dict(rows[0])})
+
+
+def _quiescent_native_effects(store,key,effect):
+    with closing(sqlite3.connect(Path(store.database).resolve().as_uri()+'?mode=ro',uri=True)) as c:
+        prefix=key+':'
+        rows=c.execute('SELECT idempotency_key,status,current_step FROM executions WHERE substr(idempotency_key,1,?)=?',
+                       (len(prefix),prefix)).fetchall()
+    require(all(row[1] in {'completed','interrupted','pending'} and row[2] is None for row in rows),
+            'retained_old_effect_not_quiescent')
+    prefix=effect+':native:'
+    return [row[0][len(prefix):] for row in rows if row[0].startswith(prefix)]
+
+
+def _zero_authority(env):
+    return (all(env['limits'].get(k)==0 for k in
+            ('max_provider_invocations','max_input_tokens','max_output_tokens','max_cost_microusd'))
+            and env['limits'].get('paid_api_fallback') is False
+            and all(c['scope'].get('tool_id')!='ai.execute_coding_task' and not c['permission'].startswith('ai.')
+                    for c in env['capabilities']))
+
+
+def historical(root, store, old_session, *, new_key=None, _seen=()):
+
     """Derive adoption identity exclusively from trusted historical records and live bytes."""
+    require(old_session not in _seen and len(_seen)<32,'retained_handover_cycle_or_depth')
     require(re.fullmatch(r'[A-Za-z0-9_-]{1,100}',old_session) is not None,'retained_session_invalid')
     require(Path(store.database).resolve()==shared_state_database(root).resolve(),'retained_ledger_mismatch')
     key='continuation:'+old_session
@@ -118,11 +169,43 @@ def historical(root, store, old_session, *, new_key=None):
     ncp=native.steps[0]['checkpoint'];last=ncp.get('last_native_result',{})
     require(ncp.get('phase')=='engineering' and last.get('status')=='paused'
             and last.get('reason_code')=='independent_quality_approval_required'
-            and last.get('ai_invocations')==1 and not last.get('integration_performed'),
+            and not last.get('integration_performed'),
             'retained_native_quality_boundary_invalid')
     payload=native.task['input']
     require(payload==active['resolved_input'],'retained_plan_identity_changed')
     original=payload['worktree'];coding=payload['coding']
+    # Recover an expired zero-provider pre-quality adoption recursively. Do
+    # not mistake the adoption for a new implementation or new Noah capture.
+    prior=payload.get('retained_origin')
+    if prior is not None:
+        require(isinstance(prior,dict) and last.get('retained_origin')==prior
+                and last.get('ai_invocations')==0 and payload.get('max_ai_invocations')==0
+                and _zero_authority(env) and _zero_authority(active['plan']['task_envelope']),
+                'retained_handover_origin_invalid')
+        require(all(k=='bounded' for k in _quiescent_native_effects(store,key,effect)),
+                'retained_handover_already_advanced')
+        original_proof,prior_env,prior_payload,candidate,tests,prior_claim,targets=historical(
+            root,store,prior['old_session'],new_key=new_key,_seen=(*_seen,old_session))
+        require(prior==original_proof and env['initial_baseline_sha']==prior_env['initial_baseline_sha']
+                and env['target_fingerprint']==prior_env['target_fingerprint']
+                and env['coordination']==prior_env['coordination']
+                and coding==prior_payload['coding']
+                and {k:v for k,v in original.items() if k!='repository_path'}==
+                    {k:v for k,v in prior_payload['worktree'].items() if k!='repository_path'}
+                and claim['feature_branch']==prior_claim['feature_branch']
+                and git(root,'rev-parse',claim['commit']+'^')==prior_claim['commit']
+                and last.get('candidate_path')==candidate['worktree_path']
+                and last.get('source_fingerprint')==prior['candidate_fingerprint']
+                and last.get('test_evidence_ref')==prior['test_evidence_ref'],
+                'retained_handover_lineage_mismatch')
+        zero=zero_handover_accounting(store,key,effect,expiry)
+        proof={**original_proof,'old_session':old_session,'old_execution_id':old.execution_id,
+               'native_execution_id':native.execution_id,'old_claim_commit':claim['commit'],
+               'accounting_digest':digest({'prior':original_proof['accounting_digest'],'zero_handover':zero}),
+               'receipt_digest':digest({'prior':original_proof,'parent_envelope':env,
+                                        'native_input':payload,'native_result':last,'claim':claim})}
+        return proof,env,payload,candidate,tests,claim,targets
+    require(last.get('ai_invocations')==1,'retained_original_provider_receipt_required')
     w, candidate=completed(store,effect+':native:worktree','skill-delivery-prepare_worktree')
     i, impl=completed(store,effect+':native:implement','skill-development-implement')
     t, tests=completed(store,effect+':native:test','skill-testing-execute_retained')
@@ -175,17 +258,10 @@ def historical(root, store, old_session, *, new_key=None):
             and validate_candidate_test_run(path,root,tid,record,source=source)['status']=='eligible',
             'retained_noah_evidence_invalid')
     # A pre-quality origin must have no original quality/commit/merge effects.
-    with closing(sqlite3.connect(Path(store.database).resolve().as_uri()+'?mode=ro',uri=True)) as c:
-        prefix=key+':'
-        rows=c.execute('SELECT idempotency_key,status,current_step FROM executions WHERE substr(idempotency_key,1,?)=?',
-                       (len(prefix),prefix)).fetchall()
-        require(all(row[1] in {'completed','interrupted','pending'} and row[2] is None for row in rows),
-                'retained_old_effect_not_quiescent')
-        prefix=effect+':native:'
-        later=[row for row in rows if row[0].startswith(prefix)]
-    require(not any(row[0][len(effect+':native:'):].split(':')[0] in
+    require(not any(k.split(':')[0] in
                     {'quality','stage','commit','integration-worktree','merge','postcheck','reconcile','metadata'}
-                    for row in later),'retained_origin_already_advanced')
+                    for k in _quiescent_native_effects(store,key,effect)),
+            'retained_origin_already_advanced')
     proof={'old_session':old_session,'old_execution_id':old.execution_id,
            'native_execution_id':native.execution_id,'worktree_execution_id':w.execution_id,
            'implementation_execution_id':i.execution_id,'test_execution_id':t.execution_id,
