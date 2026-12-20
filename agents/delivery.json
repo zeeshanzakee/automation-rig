@@ -18,7 +18,11 @@
     "delivery.plan_session",
     "delivery.activate_story",
     "delivery.prepare_interpreter",
-    "delivery.refine_source"
+    "delivery.refine_source",
+    "common.read_artefact",
+    "common.compare_artefacts",
+    "common.validate_contract",
+    "common.persist_artefact"
   ],
   "scope": "assigned_workspace",
   "status": "active",
@@ -30,6 +34,9 @@
     "delivery.refine_source",
     "delivery.activate_story",
     "delivery.prepare_interpreter",
-    "delivery.reconcile_story"
+    "delivery.reconcile_story",
+    "common.read_artefact",
+    "common.compare_artefacts",
+    "common.validate_contract"
   ]
 }

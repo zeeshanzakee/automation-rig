@@ -1,7 +1,19 @@
 {
   "id": "filesystem.atomic_write",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
-  "entrypoint": null
+  "entrypoint": "tools.filesystem.common:atomic_write",
+  "permissions": [
+    "filesystem.read",
+    "filesystem.write",
+    "filesystem.create"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "filesystem",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
 }

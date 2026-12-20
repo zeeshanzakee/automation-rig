@@ -80,18 +80,18 @@ class RecoveryTests(unittest.TestCase):
                        'UPDATE ai_budget_executions SET in_flight=1',
                        "INSERT INTO ai_execution_leases VALUES ('trial-fixture-0')",
                        "UPDATE continuation_reservations SET settled=0 WHERE effect_key LIKE 'provider:%'"):
-            with self.subTest(update=update):
-                with sqlite3.connect(self.db) as c:
-                    c.execute('BEGIN')
-                    c.execute(update)
-                    c.commit()
-                with self.assertRaises(ValueError):
-                    rc.accounting(self.store,KEY,EXEC,self.expiry)
-                with sqlite3.connect(self.db) as c:
-                    c.execute('UPDATE continuation_budgets SET unknown=0')
-                    c.execute('UPDATE ai_budget_executions SET in_flight=0')
-                    c.execute('DELETE FROM ai_execution_leases')
-                    c.execute("UPDATE continuation_reservations SET settled=1 WHERE effect_key LIKE 'provider:%'")
+            # Keep one pytest/JUnit testcase per collected test method.
+            with sqlite3.connect(self.db) as c:
+                c.execute('BEGIN')
+                c.execute(update)
+                c.commit()
+            with self.assertRaises(ValueError):
+                rc.accounting(self.store,KEY,EXEC,self.expiry)
+            with sqlite3.connect(self.db) as c:
+                c.execute('UPDATE continuation_budgets SET unknown=0')
+                c.execute('UPDATE ai_budget_executions SET in_flight=0')
+                c.execute('DELETE FROM ai_execution_leases')
+                c.execute("UPDATE continuation_reservations SET settled=1 WHERE effect_key LIKE 'provider:%'")
 
     def test_expired_zero_provider_accounting_is_read_only_and_fails_closed(self):
         key='continuation:'+NEW

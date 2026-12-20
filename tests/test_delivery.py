@@ -328,8 +328,12 @@ def test_delivery_agent_resolves_only_verified_read_only_skill():
         "delivery.plan_session", "delivery.refine_source", "delivery.activate_story",
         "delivery.prepare_interpreter", "delivery.reconcile_story",
     }
+    common_read_only_skills = {
+        "common.read_artefact", "common.compare_artefacts", "common.validate_contract",
+    }
     assert historical_skills <= resolved_ids
-    assert resolved_ids - historical_skills == activation_inventory
+    assert resolved_ids - historical_skills == activation_inventory | common_read_only_skills
+    assert "common.persist_artefact" not in resolved_ids
     assert [binding["tool"]["id"] for binding in resolved["delivery.prepare_worktree"]["bindings"]] == ["git.worktree"]
     assert [binding["tool"]["id"] for binding in resolved["delivery.manage_backlog"]["bindings"]] == ["delivery.select_next"]
     assert [binding["tool"]["id"] for binding in resolved["delivery.plan_self"]["bindings"]] == ["delivery.select_next_self"]

@@ -1,11 +1,105 @@
 {
   "id": "common.persist_artefact",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "non_generative",
   "proposed_tool_sequence": [
     "schema.validate",
     "filesystem.atomic_write"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "note": "Deterministic Wave 1 binding; runtime permission grants remain separate.",
+  "input_schema_id": "https://automation-rig.local/contracts/common-persist-artefact-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/tool-filesystem-atomic_write-output.v1.schema.json",
+  "bindings": [
+    {
+      "id": "validate",
+      "tool_id": "schema.validate",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/tool-schema-validate-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/tool-schema-validate-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "schema_id": {
+          "from_input": true,
+          "path": [
+            "schema_id"
+          ]
+        },
+        "data": {
+          "from_input": true,
+          "path": [
+            "data"
+          ]
+        }
+      },
+      "output_mapping": {
+        "valid": [
+          "valid"
+        ],
+        "issues": [
+          "issues"
+        ],
+        "error": [
+          "error"
+        ]
+      }
+    },
+    {
+      "id": "persist",
+      "tool_id": "filesystem.atomic_write",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/tool-filesystem-atomic_write-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/tool-filesystem-atomic_write-output.v1.schema.json",
+      "depends_on": [
+        "validate"
+      ],
+      "input_mapping": {
+        "workspace_root": {
+          "from_input": true,
+          "path": [
+            "workspace_root"
+          ]
+        },
+        "path": {
+          "from_input": true,
+          "path": [
+            "path"
+          ]
+        },
+        "data": {
+          "from_input": true,
+          "path": [
+            "data"
+          ]
+        },
+        "expected_sha256": {
+          "from_input": true,
+          "path": [
+            "expected_sha256"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "sha256": [
+          "sha256"
+        ],
+        "bytes": [
+          "bytes"
+        ],
+        "changed": [
+          "changed"
+        ]
+      },
+      "predicate": {
+        "from_step": "validate",
+        "path": [
+          "valid"
+        ],
+        "equals": true
+      }
+    }
+  ]
 }

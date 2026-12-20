@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/tool-core-generate_id-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "namespace": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "value": {}
+  },
+  "required": [
+    "namespace",
+    "value"
+  ],
+  "additionalProperties": false
+}

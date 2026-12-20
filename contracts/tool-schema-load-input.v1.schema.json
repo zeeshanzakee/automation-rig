@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/tool-schema-load-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "schema_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    }
+  },
+  "required": [
+    "schema_id"
+  ],
+  "additionalProperties": false
+}

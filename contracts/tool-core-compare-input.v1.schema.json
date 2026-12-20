@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/tool-core-compare-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "left": {},
+    "right": {}
+  },
+  "required": [
+    "left",
+    "right"
+  ],
+  "additionalProperties": false
+}

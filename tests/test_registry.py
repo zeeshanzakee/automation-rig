@@ -55,7 +55,8 @@ def test_registry_contracts_and_references_are_valid():
         "delivery.activate_story", "delivery.reconcile_story", "delivery.refine_source",
         "environment.provision_interpreter", "process.execute",
     }
-    approved_active = historical_approved_active | approved_activation_inventory
+    wave1_candidate_inventory = {'core.hash', 'core.generate_id', 'core.resolve_references', 'core.evaluate_rules', 'filesystem.metadata', 'core.compare', 'core.merge', 'schema.load', 'filesystem.discover', 'core.deduplicate', 'core.timestamp', 'filesystem.read', 'schema.validate_references', 'filesystem.atomic_write'}
+    approved_active = historical_approved_active | approved_activation_inventory | wave1_candidate_inventory
     assert {tool_id for tool_id, status in statuses.items() if status == "active"} == approved_active
     assert all(status == "planned" for tool_id, status in statuses.items() if tool_id not in approved_active)
     agent = json.loads((ROOT / "agents/delivery.json").read_text())
@@ -402,11 +403,16 @@ def test_schema_reviewed_declarations_match_catalogue_vocabulary_and_effects():
     for tool_id, (permissions, effects, recovery) in SCHEMA_REVIEW.items():
         manifest = json.loads((ROOT / "tools/schema/manifests" / f"{tool_id.split('.', 1)[1]}.json").read_text())
         assert manifest["id"] == tool_id
-        expected_status = "active" if tool_id == "schema.validate" else "planned"
+        expected_status = "planned" if tool_id == "schema.migrate" else "active"
         assert manifest["status"] == expected_status
+        # Preserve the historical reviewed candidate mapping. The implemented
+        # reference validator takes supplied structured data only: it performs
+        # no filesystem reads and must not acquire the proposed read grant.
         assert permissions == candidates[tool_id]
         assert set(permissions) <= set(vocabulary)
-        assert manifest["permissions"] == permissions
+        expected_permissions = [] if tool_id == "schema.validate_references" else permissions
+        assert manifest["permissions"] == expected_permissions
+        assert set(expected_permissions) <= set(vocabulary)
         assert manifest["side_effects"] == effects
         assert manifest["recovery"] == recovery
         assert validate_tool_manifest(manifest) == []

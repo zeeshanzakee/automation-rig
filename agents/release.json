@@ -10,9 +10,15 @@
     "release.verify",
     "release.rollback",
     "release.prepare_candidate_manifest",
-    "release.prepare_integrated_manifest"
+    "release.prepare_integrated_manifest",
+    "common.read_artefact",
+    "common.compare_artefacts",
+    "common.validate_contract",
+    "common.persist_artefact"
   ],
   "scope": "assigned_workspace",
   "status": "active",
-  "active_skills": ["release.prepare_integrated_manifest"]
+  "active_skills": [
+    "release.prepare_integrated_manifest"
+  ]
 }

@@ -29,6 +29,20 @@ _TOOL_OUTPUT_SCHEMA_ID = "https://automation-rig.local/contracts/tool-schema-val
 # Manifest entrypoints are data, not import instructions. A tool can run only
 # when this source-controlled table pins its version and complete binding.
 _TRUSTED_BINDINGS: dict[str, dict[str, Any]] = {
+    'core.hash': {'version': '1.0.0', 'entrypoint': 'tools.core.common:hash_value', 'module': 'tools.core.common', 'source_file': 'tools/core/common.py', 'function': 'hash_value', 'input_schema_id': 'https://automation-rig.local/contracts/tool-core-hash-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-core-hash-output.v1.schema.json', 'permissions': [], 'side_effects': [], 'recovery': 'none'},
+    'core.generate_id': {'version': '1.0.0', 'entrypoint': 'tools.core.common:generate_id', 'module': 'tools.core.common', 'source_file': 'tools/core/common.py', 'function': 'generate_id', 'input_schema_id': 'https://automation-rig.local/contracts/tool-core-generate_id-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-core-generate_id-output.v1.schema.json', 'permissions': [], 'side_effects': [], 'recovery': 'none'},
+    'core.timestamp': {'version': '1.0.0', 'entrypoint': 'tools.core.common:timestamp', 'module': 'tools.core.common', 'source_file': 'tools/core/common.py', 'function': 'timestamp', 'input_schema_id': 'https://automation-rig.local/contracts/tool-core-timestamp-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-core-timestamp-output.v1.schema.json', 'permissions': [], 'side_effects': [], 'recovery': 'none'},
+    'core.compare': {'version': '1.0.0', 'entrypoint': 'tools.core.common:compare', 'module': 'tools.core.common', 'source_file': 'tools/core/common.py', 'function': 'compare', 'input_schema_id': 'https://automation-rig.local/contracts/tool-core-compare-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-core-compare-output.v1.schema.json', 'permissions': [], 'side_effects': [], 'recovery': 'none'},
+    'core.deduplicate': {'version': '1.0.0', 'entrypoint': 'tools.core.common:deduplicate', 'module': 'tools.core.common', 'source_file': 'tools/core/common.py', 'function': 'deduplicate', 'input_schema_id': 'https://automation-rig.local/contracts/tool-core-deduplicate-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-core-deduplicate-output.v1.schema.json', 'permissions': [], 'side_effects': [], 'recovery': 'none'},
+    'core.merge': {'version': '1.0.0', 'entrypoint': 'tools.core.common:merge', 'module': 'tools.core.common', 'source_file': 'tools/core/common.py', 'function': 'merge', 'input_schema_id': 'https://automation-rig.local/contracts/tool-core-merge-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-core-merge-output.v1.schema.json', 'permissions': [], 'side_effects': [], 'recovery': 'none'},
+    'core.resolve_references': {'version': '1.0.0', 'entrypoint': 'tools.core.common:resolve_references', 'module': 'tools.core.common', 'source_file': 'tools/core/common.py', 'function': 'resolve_references', 'input_schema_id': 'https://automation-rig.local/contracts/tool-core-resolve_references-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-core-resolve_references-output.v1.schema.json', 'permissions': [], 'side_effects': [], 'recovery': 'none'},
+    'core.evaluate_rules': {'version': '1.0.0', 'entrypoint': 'tools.core.common:evaluate_rules', 'module': 'tools.core.common', 'source_file': 'tools/core/common.py', 'function': 'evaluate_rules', 'input_schema_id': 'https://automation-rig.local/contracts/tool-core-evaluate_rules-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-core-evaluate_rules-output.v1.schema.json', 'permissions': [], 'side_effects': [], 'recovery': 'none'},
+    'schema.load': {'version': '1.0.0', 'entrypoint': 'tools.schema.common:load', 'module': 'tools.schema.common', 'source_file': 'tools/schema/common.py', 'function': 'load', 'input_schema_id': 'https://automation-rig.local/contracts/tool-schema-load-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-schema-load-output.v1.schema.json', 'permissions': ['filesystem.read'], 'side_effects': [], 'recovery': 'none'},
+    'schema.validate_references': {'version': '1.0.0', 'entrypoint': 'tools.schema.common:validate_references', 'module': 'tools.schema.common', 'source_file': 'tools/schema/common.py', 'function': 'validate_references', 'input_schema_id': 'https://automation-rig.local/contracts/tool-schema-validate_references-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-schema-validate_references-output.v1.schema.json', 'permissions': [], 'side_effects': [], 'recovery': 'none'},
+    'filesystem.read': {'version': '1.0.0', 'entrypoint': 'tools.filesystem.common:read', 'module': 'tools.filesystem.common', 'source_file': 'tools/filesystem/common.py', 'function': 'read', 'input_schema_id': 'https://automation-rig.local/contracts/tool-filesystem-read-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-filesystem-read-output.v1.schema.json', 'permissions': ['filesystem.read'], 'side_effects': [], 'recovery': 'none', 'scope_resolver': 'common_filesystem'},
+    'filesystem.metadata': {'version': '1.0.0', 'entrypoint': 'tools.filesystem.common:metadata', 'module': 'tools.filesystem.common', 'source_file': 'tools/filesystem/common.py', 'function': 'metadata', 'input_schema_id': 'https://automation-rig.local/contracts/tool-filesystem-metadata-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-filesystem-metadata-output.v1.schema.json', 'permissions': ['filesystem.read'], 'side_effects': [], 'recovery': 'none', 'scope_resolver': 'common_filesystem'},
+    'filesystem.discover': {'version': '1.0.0', 'entrypoint': 'tools.filesystem.common:discover', 'module': 'tools.filesystem.common', 'source_file': 'tools/filesystem/common.py', 'function': 'discover', 'input_schema_id': 'https://automation-rig.local/contracts/tool-filesystem-discover-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-filesystem-discover-output.v1.schema.json', 'permissions': ['filesystem.discover'], 'side_effects': [], 'recovery': 'none', 'scope_resolver': 'common_filesystem'},
+    'filesystem.atomic_write': {'version': '1.0.0', 'entrypoint': 'tools.filesystem.common:atomic_write', 'module': 'tools.filesystem.common', 'source_file': 'tools/filesystem/common.py', 'function': 'atomic_write', 'input_schema_id': 'https://automation-rig.local/contracts/tool-filesystem-atomic_write-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-filesystem-atomic_write-output.v1.schema.json', 'permissions': ['filesystem.read', 'filesystem.write', 'filesystem.create'], 'side_effects': [{'resource_kind': 'filesystem', 'reversibility': 'manual_reconciliation'}], 'recovery': 'manual_reconciliation', 'scope_resolver': 'common_filesystem'},
     "schema.validate": {
         "version": "1.0.0",
         "entrypoint": "tools.schema.validate:run",
@@ -1383,12 +1397,15 @@ def dispatch_tool(
     scope_resolver = trusted.get("scope_resolver")
     supported_scope_resolvers = {
         "git_worktree", "testing_run", "git_stage", "git_commit", "quality_assess",
-        "git_merge", "release_manifest", "ai_coding_task", "delivery_plan", "workspace_provision", "delivery_ready", "delivery_reconcile", "delivery_activate", "interpreter_provision",
+        "git_merge", "release_manifest", "ai_coding_task", "delivery_plan", "workspace_provision", "delivery_ready", "delivery_reconcile", "delivery_activate", "interpreter_provision", "common_filesystem",
     }
     if scope_resolver is not None and scope_resolver not in supported_scope_resolvers:
         result = _outcome(status="denied", tool_id=tool_id, error_code="binding_not_allowed", error_message="Trusted dynamic scope resolver is unsupported", evidence=evidence)
         return result if outcome_validator.is_valid(result) else _outcome(status="failed", tool_id=None, error_code="schema_registry_unavailable")
-    if scope_resolver == "interpreter_provision":
+    if scope_resolver == "common_filesystem":
+        from tools.filesystem.common import permission_scopes
+        dynamic_scopes = permission_scopes(invocation["payload"], trusted["permissions"])
+    elif scope_resolver == "interpreter_provision":
         dynamic_scopes = _interpreter_provision_scopes(invocation["payload"])
     elif scope_resolver == "git_worktree":
         dynamic_scopes = _git_worktree_permission_scopes(invocation["payload"])
@@ -1433,7 +1450,7 @@ def dispatch_tool(
         if isinstance(task_id, str) and re.fullmatch(r"RIG-[0-9]{4}\.[0-9]+", task_id):
             scope = {"resource": "backlog_task", "workspace_id": "rig-build", "task_id": task_id}
             dynamic_scopes = {p: dict(scope) for p in trusted["permissions"]}
-    if scope_resolver in {"interpreter_provision", "delivery_activate", "delivery_reconcile", "delivery_ready", "git_worktree", "testing_run", "git_stage", "git_commit", "quality_assess", "git_merge", "release_manifest", "ai_coding_task", "delivery_plan", "workspace_provision"}:
+    if scope_resolver in {"common_filesystem", "interpreter_provision", "delivery_activate", "delivery_reconcile", "delivery_ready", "git_worktree", "testing_run", "git_stage", "git_commit", "quality_assess", "git_merge", "release_manifest", "ai_coding_task", "delivery_plan", "workspace_provision"}:
         if dynamic_scopes is None:
             result = _outcome(status="denied", tool_id=tool_id, error_code="binding_not_allowed", error_message="Trusted dynamic resource scope is invalid", evidence=evidence)
             return result if outcome_validator.is_valid(result) else _outcome(status="failed", tool_id=None, error_code="schema_registry_unavailable")
@@ -1486,7 +1503,7 @@ def dispatch_tool(
         def trusted_permission_check(permission: str, scope: Mapping[str, str]) -> PermissionDecision:
             if not callable(permission_check):
                 return PermissionDecision(False, "policy_unavailable")
-            if scope_resolver == "delivery_plan" and permission not in registration_for_callback["permissions"]:
+            if scope_resolver in {"delivery_plan", "common_filesystem"} and permission not in registration_for_callback["permissions"]:
                 return PermissionDecision(False, "permission_not_declared")
             try:
                 decision = permission_check({

@@ -35,6 +35,12 @@ def test_catalogue():
         'intake.parse', 'intake.classify', 'intake.resolve_target', 'intake.validate',
         'release.prepare_integrated_manifest',
     } | {'delivery.activate_story', 'delivery.plan_session', 'delivery.prepare_interpreter', 'delivery.reconcile_story', 'delivery.refine_source'}
+    # Wave 1 registers four reusable common skills. Persistence is registered
+    # but is not activated for any agent or granted runtime authority.
+    approved_active |= {
+        'common.read_artefact', 'common.compare_artefacts',
+        'common.validate_contract', 'common.persist_artefact',
+    }
     assert {s['id'] for s in skills if s['status']=='active'} == approved_active
     assert all(s['status']=='planned' for s in skills if s['id'] not in approved_active)
 
