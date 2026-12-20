@@ -13,7 +13,7 @@ import subprocess
 import sys
 from uuid import uuid4
 from jsonschema import Draft202012Validator
-from engine.backlog import flatten_items
+from engine.dependency_queue import goal_candidates
 from engine.evidence import source_fingerprint
 from engine.git_source_identity import verify_checkout
 from engine.operation_authority import POLICY, operation_scope
@@ -53,7 +53,7 @@ def _private_write(path, data):
 
 
 def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids, routing, duration=3600,
-            priority_ref=None, remote=None, standalone=False, canonical_ref='refs/heads/main', session_id=None, author_name, author_email, max_context_bytes):
+            priority_ref=None, remote=None, standalone=False, canonical_ref='refs/heads/main', session_id=None, author_name, author_email, max_context_bytes, external_commit=None):
     """Build an exact finite preview. Routing decisions are not provider approvals.
 
     `routing` is a task-id keyed selection from the owner-reviewed MRE output;
@@ -75,40 +75,41 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
     sid=session_id or uuid4().hex
     if not re.fullmatch(r'[A-Za-z0-9_-]{1,60}',sid):raise ValueError('invalid_session_id')
     baseline=load_planning_baseline(source)
-    by_id={t['id']:t for t in flatten_items(dict(baseline.backlog))}
-    eligible=[];blocked={}
-    for tid in task_ids:
-        task=by_id.get(tid,{})
-        readiness=evaluate_definition_of_ready(baseline,tid,source)
-        if not readiness.dor_passed or readiness.status not in {'proposed','ready'} or task.get('milestone_ref')!=milestone or task.get('subtasks'):
-            blocked[tid]=asdict(readiness);continue
-        eligible.append(task)
+    readiness={tid:evaluate_definition_of_ready(baseline,tid,source) for tid in task_ids}
+    eligible,deferred=goal_candidates(dict(baseline.backlog),task_ids,readiness,milestone)
+    eligible_ids={task['id'] for task in eligible}
+    blocked={tid:asdict(result) for tid,result in readiness.items() if tid not in eligible_ids}
     ranked=order_candidates(eligible,load_priority_groups(source),_release_sequence(baseline))
     if not ranked:raise ValueError('no_eligible_tasks_for_preview')
+    if external_commit is not None and (len(task_ids)!=1 or len(ranked)!=1 or deferred):
+        raise ValueError('external_change_requires_one_currently_eligible_story')
     manifests={m['id']:m for p in root.glob('tools/*/manifests/*.json') for m in [json.loads(p.read_text())]}
     config=json.loads((root/'config/providers.json').read_text())
     # Native CLI generation passes an exact canonical executable to the live
     # process guard. Bind that configured executable into the reviewed envelope
     # now, not after an invocation budget has already been reserved.
-    cli_config=config.get('providers',{}).get('openai',{}).get('transports',{}).get('cli',{})
-    cli_name=cli_config.get('executable','codex')
-    cli_path=shutil.which(cli_name) if isinstance(cli_name,str) and cli_name else None
-    if not cli_path:
-        raise ValueError('approved_cli_executable_unavailable')
-    cli=Path(cli_path).resolve(strict=True)
-    if (not cli.is_file() or not os.access(cli,os.X_OK)
-            or cli.name.casefold() in {'sh','bash','zsh','fish','pwsh','powershell'}
-            or any(cli.is_relative_to(p) for p in (root,source,trees))):
-        raise ValueError('approved_cli_executable_invalid')
-    # This native implementation supports the existing one-invocation CLI path only.
+    executables=[str(interpreter.resolve()),str(Path(shutil.which('git')).resolve())]
+    if external_commit is None:
+        cli_config=config.get('providers',{}).get('openai',{}).get('transports',{}).get('cli',{})
+        cli_name=cli_config.get('executable','codex')
+        cli_path=shutil.which(cli_name) if isinstance(cli_name,str) and cli_name else None
+        if not cli_path:
+            raise ValueError('approved_cli_executable_unavailable')
+        cli=Path(cli_path).resolve(strict=True)
+        if (not cli.is_file() or not os.access(cli,os.X_OK)
+                or cli.name.casefold() in {'sh','bash','zsh','fish','pwsh','powershell'}
+                or any(cli.is_relative_to(p) for p in (root,source,trees))):
+            raise ValueError('approved_cli_executable_invalid')
+        # This native implementation supports the existing one-invocation CLI path only.
+        executables.append(str(cli))
     plans_dir=shared_state_root(root)/'plans'/sid
     common={'workspace_id':'rig-build','source_fingerprint':source_fingerprint(root)['digest'],'target_fingerprint':source_fingerprint(source)['digest'],
       'controller_commit':controller,'initial_baseline_sha':baseline_sha,'expires_at':(datetime.now(timezone.utc)+timedelta(seconds=duration)).isoformat(),
       'workspace_root':str(workspace),'worktree_root':str(trees),'milestone_allowlist':[milestone],
-      'operation_authority':POLICY,'approved_executables':list(dict.fromkeys([str(interpreter.resolve()),str(Path(shutil.which('git')).resolve()),str(cli)])),
+      'operation_authority':POLICY,'approved_executables':list(dict.fromkeys(executables)),
       'stop_conditions':['expiry','revocation','invalid_evidence'],'approval_mode':'envelope'}
     parent={**common,'session_id':sid,'authority_role':'session','task_allowlist':[t['id'] for t in ranked],
-            'execution_plans':{},'execution_plan_mode':'owner_managed','capabilities':[],'continue_independent_when_blocked':True}
+            'execution_plans':{},'capabilities':[],'continue_independent_when_blocked':True}
     if priority_ref:parent['live_priority_ref']=priority_ref
     if remote is None and not standalone and 'origin' in _git(root,'remote').splitlines():remote='origin'
     if remote:
@@ -123,22 +124,28 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
     plans={};provider_previews={};context_previews={};total_in=total_out=0
     for index,task in enumerate(ranked):
         tid=task['id'];suffix=f'{sid}-{index}'
-        r=routing.get(tid,{})
-        if r.get('decision')!='execute' or r.get('approval_required') or r.get('task_id')!=tid or r.get('agent_id')!='idris':raise ValueError('reviewed_development_route_required:'+tid)
-        m=r['selected'];provider=m['provider'];model=m['model']
-        spec=config['providers'].get(provider,{})
-        limits=spec.get('models',{}).get(model,{})
-        if provider!='openai' or m['transport']!='cli' or m['billing']!='subscription' or not spec.get('enabled') or not spec.get('transports',{}).get('cli',{}).get('enabled') or not limits or limits.get('requires_separate_authorization'):
-            raise ValueError('native_cli_route_unavailable:'+tid)
-        requested=r.get('invocation_budget',{})
-        if set(requested)!={'max_input_tokens','max_output_tokens','timeout_seconds'} or any(type(v) is not int or v<1 for v in requested.values()):raise ValueError('exact_route_budget_required:'+tid)
-        coding_budget={'max_invocations':1,'max_input_tokens':min(requested['max_input_tokens'],m['max_input_tokens'],limits['max_input_tokens']),
-                       'max_output_tokens':min(requested['max_output_tokens'],m['max_output_tokens'],limits['max_output_tokens']),
-                       'timeout_seconds':min(requested['timeout_seconds'],m['max_seconds'],limits.get('max_timeout_seconds',600),duration),
-                       'max_retries':0,'max_local_context_bytes':min(max_context_bytes,limits.get('max_context_bytes',max_context_bytes),config['budget_policy']['max_cli_context_bytes'])}
-        if any(v<1 for k,v in coding_budget.items() if k!='max_retries') or any(coding_budget[k]!=v for k,v in requested.items()):raise ValueError('invalid_provider_budget')
-        total_in+=coding_budget['max_input_tokens'];total_out+=coding_budget['max_output_tokens']
-        edit_scope=task.get('files_to_modify',[])
+        from engine.external_change import compile_change, ZERO_BUDGET
+        external=None
+        if external_commit is not None:
+            external=compile_change(source,baseline_sha,external_commit,task['files_to_modify'])
+            provider,model,coding_budget='external','git',dict(ZERO_BUDGET)
+        else:
+            r=routing.get(tid,{})
+            if r.get('decision')!='execute' or r.get('approval_required') or r.get('task_id')!=tid or r.get('agent_id')!='idris':raise ValueError('reviewed_development_route_required:'+tid)
+            m=r['selected'];provider=m['provider'];model=m['model']
+            spec=config['providers'].get(provider,{})
+            limits=spec.get('models',{}).get(model,{})
+            if provider!='openai' or m['transport']!='cli' or m['billing']!='subscription' or not spec.get('enabled') or not spec.get('transports',{}).get('cli',{}).get('enabled') or not limits or limits.get('requires_separate_authorization'):
+                raise ValueError('native_cli_route_unavailable:'+tid)
+            requested=r.get('invocation_budget',{})
+            if set(requested)!={'max_input_tokens','max_output_tokens','timeout_seconds'} or any(type(v) is not int or v<1 for v in requested.values()):raise ValueError('exact_route_budget_required:'+tid)
+            coding_budget={'max_invocations':1,'max_input_tokens':min(requested['max_input_tokens'],m['max_input_tokens'],limits['max_input_tokens']),
+                           'max_output_tokens':min(requested['max_output_tokens'],m['max_output_tokens'],limits['max_output_tokens']),
+                           'timeout_seconds':min(requested['timeout_seconds'],m['max_seconds'],limits.get('max_timeout_seconds',600),duration),
+                           'max_retries':0,'max_local_context_bytes':min(max_context_bytes,limits.get('max_context_bytes',max_context_bytes),config['budget_policy']['max_cli_context_bytes'])}
+            if any(v<1 for k,v in coding_budget.items() if k!='max_retries') or any(coding_budget[k]!=v for k,v in requested.items()):raise ValueError('invalid_provider_budget')
+            total_in+=coding_budget['max_input_tokens'];total_out+=coding_budget['max_output_tokens']
+        edit_scope=[c['path'] for c in external['changes']] if external else task.get('files_to_modify',[])
         if not edit_scope or any(not isinstance(p,str) or PurePosixPath(p).is_absolute() or '..' in PurePosixPath(p).parts for p in edit_scope):raise ValueError('invalid_canonical_edit_scope')
         if not any(p.startswith('tests/') and p.endswith('.py') for p in task.get('files_to_read',[])+edit_scope):raise ValueError('canonical_test_scope_required')
         # The retained-test gate requires exact passing pytest node identities.
@@ -157,6 +164,7 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
             for tool in tools:
                 if manifests[tool]['status']!='active':raise ValueError('registered_tool_inactive:'+tool)
                 for perm in manifests[tool]['permissions']:
+                    if external and tool=='ai.execute_coding_task' and perm not in {'filesystem.read','filesystem.write','filesystem.create'}:continue
                     c=cap(role,wf,perm,operation_scope(parent,child,tid,tool,perm),'task')
                     child['capabilities'].append({**c,'approval_ref':f'{suffix}-cap-{len(child["capabilities"])}'})
         for perm in manifests['delivery.refine_source']['permissions']:
@@ -165,30 +173,38 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
         if candidate.exists() or integration.exists():raise ValueError('worktree_target_exists')
         wt={'workspace_id':'rig-build','workspace_type':'implementation','backlog_id':tid,'workspace_root':str(workspace),
             'repository_path':str(source),'worktree_root':str(trees),'target_path':str(candidate),'baseline_sha':'$session.baseline_sha'}
-        coding={'execution_id':suffix,'provider':provider,'model':model,'reason':'Owner-reviewed deterministic model route',
-                'approval_id':f'{suffix}-provider','cancellation_token':suffix,'edit_scope':edit_scope,'transport_mode':'cli_only',
-                'budget':coding_budget,'deterministic_edit':None}
+        coding={'execution_id':suffix,'provider':provider,'model':model,'reason':'Owner-reviewed external Git commit' if external else 'Owner-reviewed deterministic model route',
+                'approval_id':f'{suffix}-external' if external else f'{suffix}-provider','cancellation_token':suffix,'edit_scope':edit_scope,'transport_mode':'cli_only',
+                'budget':coding_budget,'deterministic_edit':external}
         from engine.self_build import build_coding_context
         targets=sorted({p for field in ('files_to_read','files_to_modify') for p in task.get(field,[])
                         if p.startswith('tests/') and p.endswith('.py')})
-        _,context_previews[tid]=build_coding_context(task,load_planning_baseline(root),edit_scope,targets,
-            source,baseline_sha,coding)
+        if external:
+            context_previews[tid]={'status':'external_git_zero_provider','baseline_commit':external['baseline_commit'],
+                                   'origin_commit':external['origin_commit'],'changed_files':edit_scope,
+                                   'provider_prompt_bytes':0,'external_token_usage':None}
+        elif tid in deferred:
+            context_previews[tid]={'status':'deferred_until_dependencies_verified',
+                                   'dependencies':deferred[tid]}
+        else:
+            _,context_previews[tid]=build_coding_context(task,load_planning_baseline(root),edit_scope,targets,
+                source,baseline_sha,coding)
         payload={'request':{'request_id':suffix,'intent':'rig_build','workspace_id':'rig-build'},'worktree':wt,
                  'integration':{**wt,'workspace_type':'integration','target_path':str(integration)},'coding':coding,'source_root':'$session.source_root',
                  'milestone_id':milestone,'author_name':author_name,'author_email':author_email,
                  'interpreter_provision':{'approved_interpreter':str(interpreter),'expected_config_sha256':hashlib.sha256(cfg.read_bytes()).hexdigest()},
-                 'max_ai_invocations':1,'decisions_ref':f'rig-build/builds/{tid.split(".")[0]}/evidence/{suffix}-decisions.json','approval_wait_seconds':0}
+                 'max_ai_invocations':0 if external else 1,'decisions_ref':f'rig-build/builds/{tid.split(".")[0]}/evidence/{suffix}-decisions.json','approval_wait_seconds':0}
         if not validate_pending_input(payload,root,source,baseline_sha):raise ValueError('native_input_contract_invalid:'+tid)
         plan={'workflow_id':'engineering_story','input':payload,'next_source_root':str(integration),'task_envelope':child,'provisioning_approval_ref':f'{suffix}-install'}
         plans[tid]=plan
-        provider_previews[tid]={'approval_ref':coding['approval_id'],'principal':'development','action':'ai.execute_coding',
+        if not external:provider_previews[tid]={'approval_ref':coding['approval_id'],'principal':'development','action':'ai.execute_coding',
             'resource':{'execution_id':suffix,'provider':provider,'model':model,'workflow_id':'improve_rig','workspace_id':'rig-build','task_id':tid,
                         'edit_scope':json.dumps(edit_scope,separators=(',',':')),'transport':'cli','budget':json.dumps(coding_budget,sort_keys=True,separators=(',',':'))}}
         path=plans_dir/f'{tid}.json';cap('operator_runtime','registered_workflow_runtime','approval.read',{'resource':'execution_plan','workspace_id':'rig-build','task_id':tid,'path':str(path)})
-    parent['limits']={'max_stories':len(ranked),'max_duration_seconds':duration,'max_provider_invocations':len(ranked),'max_input_tokens':total_in,'max_output_tokens':total_out,'max_cost_microusd':0,'paid_api_fallback':False,'max_retries':0}
+    parent['limits']={'max_stories':len(ranked),'max_duration_seconds':duration,'max_provider_invocations':len(provider_previews),'max_input_tokens':total_in,'max_output_tokens':total_out,'max_cost_microusd':0,'paid_api_fallback':False,'max_retries':0}
     for tid,plan in plans.items():
         child=plan['task_envelope'];budget=plan['input']['coding']['budget']
-        child['limits']={**parent['limits'],'max_stories':1,'max_provider_invocations':1,'max_input_tokens':budget['max_input_tokens'],'max_output_tokens':budget['max_output_tokens']}
+        child['limits']={**parent['limits'],'max_stories':1,'max_provider_invocations':budget['max_invocations'],'max_input_tokens':budget['max_input_tokens'],'max_output_tokens':budget['max_output_tokens']}
         validate_envelope(child,root)
         content=(json.dumps(plan,indent=2)+'\n').encode();parent['execution_plans'][tid]={'path':str(plans_dir/f'{tid}.json'),'sha256':hashlib.sha256(content).hexdigest()}
     for src in [str(source)]+[p['next_source_root'] for p in plans.values()]:
@@ -197,7 +213,7 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
             if perm=='delivery.plan':scope['milestone_id']=milestone
             cap('delivery','david.plan_next',perm,scope)
     validate_envelope(parent,root)
-    return {'status':'preview','parent':parent,'plans':plans,'provider_approval_previews':provider_previews,'coding_context_previews':context_previews,'readiness_blockers':blocked,'parent_approval':approval_preview(parent,root),
+    return {'status':'preview','parent':parent,'plans':plans,'provider_approval_previews':provider_previews,'coding_context_previews':context_previews,'readiness_blockers':blocked,'deferred_dependencies':deferred,'parent_approval':approval_preview(parent,root),
             'child_approvals':{tid:approval_preview(p['task_envelope'],root) for tid,p in plans.items()},'approvals_issued':False}
 
 
@@ -220,14 +236,15 @@ def write_preview(bundle,root):
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
-    for key in ('source','workspace','trees','interpreter','routing'):p.add_argument('--'+key,type=Path,required=True)
+    for key in ('source','workspace','trees','interpreter'):p.add_argument('--'+key,type=Path,required=True)
+    route=p.add_mutually_exclusive_group(required=True);route.add_argument('--routing',type=Path);route.add_argument('--external-commit')
     p.add_argument('--milestone',required=True);p.add_argument('--task',action='append',required=True)
     p.add_argument('--author-name',required=True);p.add_argument('--author-email',required=True)
     p.add_argument('--duration',type=int,default=3600);p.add_argument('--max-context-bytes',type=int,required=True)
     p.add_argument('--priority-ref');mode=p.add_mutually_exclusive_group();mode.add_argument('--remote');mode.add_argument('--standalone',action='store_true');p.add_argument('--canonical-ref',default='refs/heads/main');p.add_argument('--write',action='store_true');a=p.parse_args(argv)
     root=Path(__file__).resolve().parents[1]
     try:
-        b=preview(root,a.source,a.workspace,a.trees,a.interpreter,milestone=a.milestone,task_ids=a.task,routing=json.loads(a.routing.read_text()),
+        b=preview(root,a.source,a.workspace,a.trees,a.interpreter,milestone=a.milestone,task_ids=a.task,routing=json.loads(a.routing.read_text()) if a.routing else {},external_commit=a.external_commit,
                   duration=a.duration,priority_ref=a.priority_ref,remote=a.remote,standalone=a.standalone,canonical_ref=a.canonical_ref,author_name=a.author_name,author_email=a.author_email,max_context_bytes=a.max_context_bytes)
         if a.write:print(json.dumps({'status':'preview_written','path':str(write_preview(b,root)),'approvals_issued':False}))
         else:print(json.dumps(b,indent=2))

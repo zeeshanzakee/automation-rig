@@ -90,10 +90,10 @@ def test_session_cannot_enable_paid_transport_as_fallback(tmp_path):
 
 @pytest.mark.parametrize('usage,adapter_error,expected_unknown,expected_status',[
     ({'input_tokens': 7, 'output_tokens': 5}, None, 0, 'succeeded'),
-    ({'input_tokens': None, 'output_tokens': 5}, None, 1, 'succeeded'),
-    ({'input_tokens': 101, 'output_tokens': 5}, None, 1, 'succeeded'),
-    ({'input_tokens': 7, 'output_tokens': 31}, None, 1, 'succeeded'),
-    ({'input_tokens': 7, 'output_tokens': 5, 'cost_amount': '0.01', 'cost_currency': 'USD'}, None, 1, 'succeeded'),
+    ({'input_tokens': None, 'output_tokens': 5}, None, 1, 'failed'),
+    ({'input_tokens': 101, 'output_tokens': 5}, None, 0, 'failed'),
+    ({'input_tokens': 7, 'output_tokens': 31}, None, 0, 'failed'),
+    ({'input_tokens': 7, 'output_tokens': 5, 'cost_amount': '0.01', 'cost_currency': 'USD'}, None, 1, 'failed'),
     ({}, TimeoutError('unknown provider outcome'), 1, 'failed'),
 ])
 def test_subscription_session_settlement_preserves_cost_and_enforces_exposure(tmp_path, usage, adapter_error, expected_unknown, expected_status):
@@ -121,7 +121,13 @@ def test_subscription_session_settlement_preserves_cost_and_enforces_exposure(tm
         row=connection.execute('SELECT settled,actual_json FROM continuation_reservations WHERE session_id=? AND effect_key=?',('session','provider:exec-1')).fetchone()
     actual=json.loads(row['actual_json'])
     assert row['settled']==1 and actual['cost_microusd'] is None
-    if expected_unknown==0:
+    if result.reason_code=='session_known_budget_overrun':
+        snapshot=s.session_snapshot('session')
+        assert snapshot['accounting_state']=='known_overrun' and snapshot['known_overruns']
+        assert actual['metered_exposure_microusd']==0 and not actual['ambiguous']
+        with pytest.raises(BudgetStoreError,match='session_known_budget_overrun'):
+            s.reserve_session_effect('session','non-provider-followup',stories=1)
+    elif expected_unknown==0:
         assert actual['metered_exposure_microusd']==0 and actual['billing_type']=='subscription'
         assert result.usage['cost_amount'] is None and result.usage['cost_currency'] is None
         assert [e for k,e in calls if k=='usage' and e['status']=='succeeded'][0]['cost_amount'] is None
@@ -138,3 +144,23 @@ def test_subscription_settlement_cannot_relabel_metered_reservation(tmp_path):
     with pytest.raises(BudgetStoreError,match='subscription_settlement_invalid'):
         s.settle_session_effect('session','provider:metered',input_tokens=1,output_tokens=1,cost_microusd=None,subscription_no_metered_charge=True)
     assert s.session_snapshot('session')['pending_provider_effects']==['provider:metered']
+
+
+def test_real_step101_reported_usage_is_a_known_breach_not_unknown(tmp_path):
+    limits={**LIMITS,'max_input_tokens':32768,'max_output_tokens':8192,'max_cost_microusd':0}
+    s=DurableBudgetStore(tmp_path/'state.sqlite','fixture');s.begin_session('session',limits,4102444800)
+    s.reserve_session_effect('session','provider:step101',invocations=1,input_tokens=16384,output_tokens=4096)
+    kwargs=dict(input_tokens=14722,output_tokens=6416,cost_microusd=None,subscription_no_metered_charge=True)
+    s.settle_session_effect('session','provider:step101',**kwargs)
+    s.settle_session_effect('session','provider:step101',**kwargs)
+    view=s.session_snapshot('session')
+    assert view['unknown']==0 and view['accounting_state']=='known_overrun'
+    assert view['known_overruns']==[{'effect_key':'provider:step101','excess':{'output_tokens':2320}}]
+    assert view['actual_reported']['input_tokens']==14722 and view['actual_reported']['output_tokens']==6416
+    assert view['reserved_exposure']['output_tokens']==4096 and view['charged_exposure']['output_tokens']==6416
+    # Simulate the legacy misclassified flag. Read-only projection must not rewrite it.
+    with s._connect() as c:c.execute("UPDATE continuation_budgets SET unknown=1 WHERE session_id='session'")
+    assert s.session_snapshot('session')['accounting_state']=='known_overrun'
+    assert s.session_snapshot('session')['unknown']==1
+    with pytest.raises(BudgetStoreError,match='known_budget_overrun'):
+        s.reserve_session_effect('session','provider:next',invocations=1)

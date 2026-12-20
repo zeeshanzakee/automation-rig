@@ -246,7 +246,15 @@ def build_coding_context(task, trusted, scope, test_targets, repository, commit,
 
     if not isinstance(commit, str) or not COMMIT.fullmatch(commit):
         raise CodingContextError("coding_context_commit_invalid")
-    paths = sorted(set(task.get("files_to_read", [])) | set(scope))
+    paths = set(task.get("files_to_read", [])) | set(scope)
+    if task.get("requirement_refs"):
+        paths.add("rig-build/requirements/functional.json")
+    if task.get("non_functional_requirement_refs"):
+        paths.add("rig-build/requirements/non-functional.json")
+    selections=task.get("coding_context_selection", {})
+    if not isinstance(selections,Mapping) or not set(selections).issubset(paths):
+        raise CodingContextError("coding_context_selection_invalid")
+    paths=sorted(paths)
     limit = coding["budget"]["max_local_context_bytes"]
     # A fixed upper bound on individual Git blob reads, independent of the
     # provider budget. Requirements catalogues may be larger than the projection.
@@ -266,6 +274,7 @@ def build_coding_context(task, trusted, scope, test_targets, repository, commit,
             if not row:
                 if name not in scope:
                     raise CodingContextError("coding_context_required_source_missing:" + name)
+                if name in selections:raise CodingContextError("coding_context_selection_new_file")
                 entries.append({"path": name, "sha256": None, "kind": "new_file"})
                 continue
             metadata, actual = row.rstrip(b"\0").split(b"\t", 1)
@@ -293,6 +302,19 @@ def build_coding_context(task, trusted, scope, test_targets, repository, commit,
                 lines = [line for line in text.splitlines()
                          if set(re.findall(r"\bSD-\d{3}\b", line)) & refs]
                 entry = {**entry, "kind": "linked_decisions", "content": "\n".join(lines)}
+            if name in selections:
+                if not name.endswith('.py') or entry['kind']!='full':
+                    raise CodingContextError('coding_context_selection_invalid')
+                try:
+                    from engine.coding_context import project_python
+                    projection=project_python(text,selections[name])
+                    if projection['mode']=='append_only' and name not in scope:
+                        raise ValueError('coding_context_append_requires_edit_scope')
+                    if projection['mode']=='interfaces' and name in scope:
+                        raise ValueError('coding_context_interfaces_read_only')
+                    entry={**entry,'kind':'python_'+projection['mode'],'content':projection}
+                except (ValueError,SyntaxError) as exc:
+                    raise CodingContextError('coding_context_selection_invalid:'+name) from exc
             entries.append(entry)
     except CodingContextError:
         raise
@@ -324,7 +346,7 @@ def build_coding_context(task, trusted, scope, test_targets, repository, commit,
         findings.append(finding)
     findings.sort(key=lambda item: item["id"])
     spec_ids = set(task.get("test_refs", []))
-    prompt_data = {"id": task_id, "description": task.get("description"),
+    prompt_data = {"proposal_contract_version":2,"id": task_id, "description": task.get("description"),
         "implementation_steps": task.get("implementation_steps", []),
         "acceptance_criteria_refs": task.get("acceptance_criteria_refs", []),
         "files_to_read": task.get("files_to_read", []), "edit_scope": scope,
@@ -359,7 +381,12 @@ def build_coding_context(task, trusted, scope, test_targets, repository, commit,
     if max(gateway_bytes, cli_bytes) > limit:
         raise CodingContextError("coding_context_budget_exceeded")
     return prompt, {"commit": commit, "gateway_bytes": gateway_bytes, "cli_bytes": cli_bytes,
-        "limit_bytes": limit, "files": [{k: v for k, v in entry.items() if k != "content"} for entry in entries]}
+        "limit_bytes": limit,
+        "estimated_cli_input_tokens": (cli_bytes+3)//4,
+        "estimate_method": "UTF-8 bytes / 4, local text only; not provider tokenization or overhead",
+        "files": [{**{k: v for k, v in entry.items() if k != "content"},
+                   "content_bytes":len(json.dumps(entry.get('content',''),ensure_ascii=False,separators=(',',':')).encode('utf-8'))}
+                  for entry in entries]}
 
 
 def execute_prepared_self_candidate(
@@ -460,6 +487,12 @@ def execute_prepared_self_candidate(
             "implementation_steps": current.get("implementation_steps", []),
             "acceptance_criteria_refs": current.get("acceptance_criteria_refs", []),
             "files_to_read": current.get("files_to_read", []), "edit_scope": scope}
+        from engine.external_change import is_external, native_external_authority, compile_change, ZERO_BUDGET
+        external=coding.get("deterministic_edit")
+        if is_external(external):
+            if (not native_external_authority(task_id,external) or coding.get("budget")!=ZERO_BUDGET or external["baseline_commit"]!=worktree["baseline_sha"]
+                    or external!=compile_change(planning_root,worktree["baseline_sha"],external["origin_commit"],scope)):
+                return stopped("external_git_change_mismatch", preparation=prepared)
         if coding.get("deterministic_edit") is None:
             trusted = load_planning_baseline(root)
             prompt, context_preview = build_coding_context(current, trusted, scope, test_targets,
@@ -587,8 +620,11 @@ def run_bounded_self_candidate(
     if not all(isinstance(value, Mapping) for value in (request, worktree, coding, integration)):
         return finish("rejected", "invalid_execution_input")
     budget = coding.get("budget")
+    from engine.external_change import is_external, ZERO_BUDGET
+    external=is_external(coding.get("deterministic_edit"))
     if (not isinstance(budget, Mapping) or type(budget.get("max_invocations")) is not int
-            or budget["max_invocations"] != 1 or budget.get("max_retries") != 0
+            or (external and (budget!=ZERO_BUDGET or max_ai_invocations!=0 or retained_origin is not None))
+            or (not external and budget["max_invocations"] != 1) or budget.get("max_retries") != 0
             or (max_ai_invocations == 0 and retained_origin is None and not isinstance(coding.get("deterministic_edit"), Mapping))
             or (retained_origin is not None and max_ai_invocations != 0)):
         return finish("stopped", "invocation_budget_exhausted")
@@ -965,6 +1001,8 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
         except BlockingIOError:
             os.close(fd);return fail('session_writer_active',execution_id=run.execution_id)
         try:
+            from engine.session_retirement import retirement
+            if retirement(state_store.database,envelope['session_id']):return fail('session_retired',execution_id=run.execution_id)
             limits={k:envelope['limits'].get(k,0) for k in ['max_stories','max_duration_seconds','max_provider_invocations','max_input_tokens','max_output_tokens','max_cost_microusd']}
             budgets=DurableBudgetStore(state_store.database,'continuation-runtime')
             expiry=datetime.fromisoformat(envelope['expires_at'].replace('Z','+00:00')).timestamp()
@@ -997,7 +1035,7 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                 return {'completed':list(cp['completed']),'source_root':cp['source_root'],'excluded':dict(cp['excluded']),
                         'active_task_id':active.get('task_id') if active else None,
                         'phase':active.get('phase') if active else None,'reason_code':cp.get('reason_code'),
-                        **{k:cp[k] for k in ('priority_revision','priority_warning','retained_remote_claims') if k in cp}}
+                        **{k:cp[k] for k in ('priority_revision','priority_warning','retained_remote_claims','waiting_dependencies') if k in cp}}
             def stop(reason):
                 active=cp.get('active')
                 if active and active.get('receipt'):
@@ -1065,6 +1103,11 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                             save()
                         candidates=[t for t in envelope['task_allowlist'] if t not in cp['completed'] and t not in cp['excluded']]
                         if not candidates:return stop('all_authorised_stories_blocked' if cp['excluded'] else 'no_eligible_authorised_story')
+                        from engine.dependency_queue import pending_dependencies
+                        waiting=pending_dependencies(json.loads((source/'rig-build/backlog.json').read_text()),candidates)
+                        cp['waiting_dependencies']=waiting
+                        candidates=[tid for tid in candidates if tid not in waiting]
+                        if not candidates:return stop('waiting_for_dependencies')
                         candidate_digest=hashlib.sha256(json.dumps(sorted(candidates)).encode()).hexdigest()
                         agent=json.loads((root/'agents/delivery.json').read_text())
                         choices=[]
@@ -1386,7 +1429,8 @@ def execute_engineering_story(payload, *, state_store, idempotency_key, checkpoi
     # never from the candidate's workflow input. Actual login is checked by Codex.
     import os
     from engine.candidate_isolation import provider_auth_home_ready
-    args['cli_authenticated'] = provider_auth_home_ready(os.environ.get('RIG_CODEX_AUTH_HOME')) is not None
+    from engine.external_change import is_external
+    args['cli_authenticated'] = not is_external(payload['coding'].get('deterministic_edit')) and provider_auth_home_ready(os.environ.get('RIG_CODEX_AUTH_HOME')) is not None
     if 'retained_origin' in payload:
         args['retained_origin']=payload['retained_origin']
         args['cli_authenticated']=False
@@ -1506,8 +1550,11 @@ def execute_engineering_story(payload, *, state_store, idempotency_key, checkpoi
                 approval_fingerprint=approval_fingerprint,repo_root=root)
             if committed.get('status')!='committed':return finish('blocked',committed.get('reason_code','metadata_commit_stopped'))
             checkpoint['commit']=committed;checkpoint['phase']='completed';save_checkpoint()
+        origin=payload['coding'].get('deterministic_edit')
+        provenance={'external_origin':{'commit':origin['origin_commit'],'baseline_commit':origin['baseline_commit'],
+                                       'rig_provider_invocations':0,'external_token_usage':None}} if is_external(origin) else {}
         return finish('success','native_engineering_lifecycle_completed',task_id=task_id,source_root=str(source),
                       commit_sha=checkpoint['commit']['commit_sha'],metadata_commit_execution_id=checkpoint['commit']['commit_execution_id'],
-                      reconciliation_execution_id=checkpoint['reconciliation_execution_id'])
+                      reconciliation_execution_id=checkpoint['reconciliation_execution_id'],**provenance)
     except (OSError,ValueError,TypeError,KeyError,RuntimeError) as error:
         return finish('blocked',str(error) if isinstance(error,ValueError) else 'engineering_story_reconciliation_required')

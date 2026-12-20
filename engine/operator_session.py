@@ -1,7 +1,8 @@
 """Local owner interface to the registered continuation runtime.
 
 Only a trusted host operator runs this module. It never creates independent
-quality, merge, provider-use or release approvals. No agent tool binds to it.
+quality, merge, acceptance or release approvals. Exact provider-use approvals
+require explicit human confirmation. No agent tool binds to it.
 """
 from __future__ import annotations
 
@@ -79,6 +80,9 @@ def run_session(envelope, source_root, *, approval_ref, root=ROOT):
         raise ValueError('session_envelope_required')
     source_root=Path(source_root).resolve(strict=True)
     db=shared_state_database(root)
+    from engine.session_retirement import retirement
+    if db.is_file() and retirement(db,envelope['session_id']):
+        return {'status':'blocked','reason_code':'session_retired'}
     state=ExecutionStateStore(db)
     approvals=trusted_approval_store(root)
     if approvals is None:raise ValueError('approval_store_unavailable')
@@ -87,6 +91,7 @@ def run_session(envelope, source_root, *, approval_ref, root=ROOT):
     try:
         try:fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:return {'status':'blocked','reason_code':'operator_session_writer_active'}
+        if retirement(db,envelope['session_id']):return {'status':'blocked','reason_code':'session_retired'}
         receipt=provision_operating_envelope(envelope,approval_ref=approval_ref,approval_store=approvals,repo_root=root)
         result=None
         try:
@@ -113,9 +118,11 @@ def session_status(session_id, root=ROOT):
     if record is None:return {'status':'not_found'}
     cp=record.steps[0].get('checkpoint',{}) if record.steps else {}
     active=cp.get('active') or {}
-    return {'status':record.status,'execution_id':record.execution_id,'completed':cp.get('completed',[]),
+    from engine.session_retirement import retirement
+    retired=retirement(shared_state_database(root),session_id)
+    return {'status':'retired' if retired else record.status,'historical_status':record.status,'retirement':retired,'execution_id':record.execution_id,'completed':cp.get('completed',[]),
             'active_task_id':active.get('task_id'),'phase':active.get('phase'),'reason_code':cp.get('reason_code'),
-            'excluded':cp.get('excluded',{}),'priority_revision':cp.get('priority_revision'),
+            'excluded':cp.get('excluded',{}),'waiting_dependencies':cp.get('waiting_dependencies',{}),'priority_revision':cp.get('priority_revision'),
             'priority_warning':cp.get('priority_warning'),'active_remote_claim':active.get('remote_claim'),
             'retained_remote_claims':cp.get('retained_remote_claims',{}),
             'failure':(active.get('runtime_result') or {}).get('failure')}
@@ -141,6 +148,11 @@ def main(argv=None):
     approve=sub.add_parser('approve');approve.add_argument('envelope',type=Path)
     approve.add_argument('--approval-ref',required=True);approve.add_argument('--approved-by',required=True)
     approve.add_argument('--confirm-digest',required=True)
+    goal=sub.add_parser('approve-goal');goal.add_argument('preview',type=Path)
+    goal.add_argument('--approved-by',required=True);goal.add_argument('--confirm-digest',required=True)
+    sub.add_parser('retire-preview').add_argument('session_id')
+    retire=sub.add_parser('retire');retire.add_argument('session_id')
+    retire.add_argument('--execution-id',required=True);retire.add_argument('--approved-by',required=True)
     for command in ('run','resume'):
         p=sub.add_parser(command);p.add_argument('envelope',type=Path)
         p.add_argument('--source-root',type=Path,required=True);p.add_argument('--approval-ref',required=True)
@@ -151,13 +163,20 @@ def main(argv=None):
         if args.command=='preview':result=approval_preview(load_envelope(args.envelope))
         elif args.command=='approve':result=approve_envelope(load_envelope(args.envelope),approval_ref=args.approval_ref,
              approved_by=args.approved_by,confirm_digest=args.confirm_digest)
+        elif args.command in {'retire-preview','retire'}:
+            from engine.session_retirement import preview_retirement, retire
+            db=shared_state_database(ROOT)
+            result=preview_retirement(db,args.session_id) if args.command=='retire-preview' else retire(db,args.session_id,args.execution_id,args.approved_by)
+        elif args.command=='approve-goal':
+            from engine.goal_authority import approve_goal
+            result=approve_goal(args.preview,args.approved_by,args.confirm_digest,ROOT)
         elif args.command in {'run','resume'}:result=run_session(load_envelope(args.envelope),args.source_root,approval_ref=args.approval_ref)
         elif args.command=='status':result=session_status(args.session_id)
         else:result=control_session(args.session_id,args.command)
         print(json.dumps(result,indent=2))
         return 2 if result.get('status') in {'blocked','failed','denied','rejected','not_found'} else 0
-    except (ValueError,OSError,RuntimeError,KeyError) as exc:
-        print(json.dumps({'status':'blocked','reason_code':exc.code if isinstance(exc,GrantStoreError) else type(exc).__name__}),file=sys.stderr)
+    except (ValueError,OSError,RuntimeError,KeyError,TypeError) as exc:
+        print(json.dumps({'status':'blocked','reason_code':exc.code if isinstance(exc,GrantStoreError) else str(exc) if isinstance(exc,ValueError) else type(exc).__name__}),file=sys.stderr)
         return 2
 
 

@@ -289,22 +289,71 @@ class DurableBudgetStore:
             row=c.execute('SELECT * FROM continuation_budgets WHERE session_id=?',(session_id,)).fetchone()
             if row['limits_json']!=encoded or row['expires_at']!=expires_at:
                 c.rollback();raise BudgetStoreError('session_budget_mutation')
-            c.commit();return dict(row)
+            result=self._session_usage_view(c,row)
+            c.commit();return result
 
     def session_snapshot(self, session_id: str) -> dict:
         with closing(self._connect()) as c:
             row=c.execute('SELECT * FROM continuation_budgets WHERE session_id=?',(session_id,)).fetchone()
             if row is None:raise BudgetStoreError('session_budget_missing')
-            result=dict(row)
-            pending=c.execute('SELECT effect_key,reservation_json FROM continuation_reservations WHERE session_id=? AND settled=0',(session_id,)).fetchall()
-            result['pending_provider_effects']=[r['effect_key'] for r in pending if json.loads(r['reservation_json'])['invocations']>0]
-            return result
+            return self._session_usage_view(c,row)
+
+    @classmethod
+    def inspect_session(cls, database: str | Path, session_id: str) -> dict:
+        """Owner-side read-only projection, including historical settled rows."""
+        with closing(sqlite3.connect(Path(database).resolve(strict=True).as_uri()+'?mode=ro',uri=True)) as c:
+            c.row_factory=sqlite3.Row
+            row=c.execute('SELECT * FROM continuation_budgets WHERE session_id=?',(session_id,)).fetchone()
+            if row is None:raise BudgetStoreError('session_budget_missing')
+            return cls._session_usage_view(c,row)
+
+    @staticmethod
+    def _session_usage_view(c, row):
+        """Project immutable reservations/settlements without rewriting hitherto recorded exposure."""
+        result=dict(row)
+        fields=('input_tokens','output_tokens','cost_microusd')
+        actual={k:0 for k in fields}; excess={k:0 for k in fields}
+        missing=set(); pending=[]; overruns=[]; unknown=[]
+        for effect in c.execute('SELECT * FROM continuation_reservations WHERE session_id=? ORDER BY effect_key',(row['session_id'],)):
+            reserved=json.loads(effect['reservation_json'])
+            if not reserved['invocations']:
+                continue
+            key=effect['effect_key']
+            if not effect['settled']:
+                pending.append(key); missing.update(fields); continue
+            reported=json.loads(effect['actual_json'])
+            known=not reported.get('ambiguous',True)
+            values={k:reported.get(k) for k in fields}
+            if reported.get('billing_type')=='subscription' and reported.get('metered_exposure_microusd')==0:
+                values['cost_microusd']=0  # metered exposure, NOT subscription monetary cost
+            for k,value in values.items():
+                if type(value) is not int or value<0:
+                    missing.add(k);known=False;continue
+                actual[k]+=value
+                excess[k]+=max(0,value-reserved[k])
+            if not known:
+                unknown.append(key)
+            breach={k:values[k]-reserved[k] for k in fields if type(values[k]) is int and values[k]>reserved[k]}
+            if known and breach:overruns.append({'effect_key':key,'excess':breach})
+        # Existing sessions may have used unknown=1 for a known overrun. Keep
+        # the stored flag/settlements intact; distinguish their evidence here.
+        state=('unknown' if unknown or (row['unknown'] and not overruns)
+               else 'known_overrun' if overruns else 'pending' if pending else 'settled')
+        result.update(accounting_state=state,known_overruns=overruns,unknown_provider_effects=unknown,
+                      pending_provider_effects=pending,
+                      actual_reported={k:(None if k in missing else actual[k]) for k in ('input_tokens','output_tokens')},
+                      actual_metered_exposure_microusd=None if 'cost_microusd' in missing else actual['cost_microusd'],
+                      reserved_exposure={k:row[k] for k in fields},
+                      charged_exposure={k:row[k]+excess[k] for k in fields})
+        return result
 
     @staticmethod
     def _session_check(row):
         if row is None:raise BudgetStoreError('session_budget_missing')
         limits=json.loads(row['limits_json'])
-        if row['unknown']:raise BudgetStoreError('session_accounting_reconciliation_required')
+        state=row.get('accounting_state') if isinstance(row,dict) else None
+        if state=='known_overrun':raise BudgetStoreError('session_known_budget_overrun')
+        if state=='unknown' or (state is None and row['unknown']):raise BudgetStoreError('session_accounting_reconciliation_required')
         if time.time()>=min(row['expires_at'],row['started_at']+limits['max_duration_seconds']):
             raise BudgetStoreError('session_expired')
         return limits
@@ -323,14 +372,16 @@ class DurableBudgetStore:
         with closing(self._connect()) as c:
             c.execute('BEGIN IMMEDIATE')
             row=c.execute('SELECT * FROM continuation_budgets WHERE session_id=?',(session_id,)).fetchone()
-            limits=self._session_check(row)
+            if row is None:raise BudgetStoreError('session_budget_missing')
+            view=self._session_usage_view(c,row)
+            limits=self._session_check(view)
             old=c.execute('SELECT * FROM continuation_reservations WHERE session_id=? AND effect_key=?',(session_id,effect_key)).fetchone()
             if old:
                 if old['reservation_json']!=encoded:raise BudgetStoreError('session_reservation_mutation')
                 c.commit();return {**dict(old),'reused':True}
             for column,value in values.items():
                 limit='max_provider_invocations' if column=='invocations' else 'max_'+column
-                if row[column]+value>limits[limit]:raise BudgetStoreError('session_budget_exhausted:'+column)
+                if view['charged_exposure'].get(column,row[column])+value>limits[limit]:raise BudgetStoreError('session_budget_exhausted:'+column)
             c.execute('INSERT INTO continuation_reservations(session_id,effect_key,reservation_json) VALUES(?,?,?)',(session_id,effect_key,encoded))
             c.execute('''UPDATE continuation_budgets SET stories=stories+?,invocations=invocations+?,input_tokens=input_tokens+?,
                       output_tokens=output_tokens+?,cost_microusd=cost_microusd+? WHERE session_id=?''',(*values.values(),session_id))
@@ -343,7 +394,7 @@ class DurableBudgetStore:
 
         The trusted gateway may identify a successful subscription-only CLI
         effect. Actual subscription monetary cost remains null; the metered
-        exposure is zero. Unknown token totals and overages still block.
+        exposure is zero. Unknown token totals and known overages still block separately.
         """
         actual={'input_tokens':input_tokens,'output_tokens':output_tokens,'cost_microusd':cost_microusd,'ambiguous':ambiguous}
         if (type(ambiguous) is not bool or type(subscription_no_metered_charge) is not bool
@@ -368,6 +419,6 @@ class DurableBudgetStore:
                      or (cost_microusd is None and not subscription_no_metered_charge))
             overflow=any(actual[k] is not None and actual[k]>reserved[k] for k in ['input_tokens','output_tokens','cost_microusd'])
             c.execute('UPDATE continuation_reservations SET settled=1,actual_json=? WHERE session_id=? AND effect_key=?',(encoded,session_id,effect_key))
-            if unknown or overflow:c.execute('UPDATE continuation_budgets SET unknown=1 WHERE session_id=?',(session_id,))
+            if unknown:c.execute('UPDATE continuation_budgets SET unknown=1 WHERE session_id=?',(session_id,))
             enqueue_event(c,'continuation.usage_settled','rig-build',{'session_id':session_id,'effect_key':effect_key,**actual,'exceeded_reservation':overflow})
             c.commit()

@@ -32,6 +32,16 @@ def checkouts(tmp_path,monkeypatch):
     task['evidence_status']='not_run'
     for field in ('evidence_ref','implementation_evidence_ref'):
         task.pop(field,None)
+    # The synthetic fresh story is not a commissioning exercise. Isolate
+    # platform defects affecting it but requiring edits outside this story;
+    # leave the real backlog and the in-scope defect/remediation tests intact.
+    for item in flatten_items(backlog):
+        record=item.get('defect_record') or {}
+        if (task['id'] in record.get('affected_refs',[]) and task['id'] in item.get('related_backlog_refs',[])
+                and not set(record['scope']).issubset(task['files_to_modify'])):
+            assert len(record['affected_refs'])>1 and len(item['related_backlog_refs'])>1
+            record['affected_refs'].remove(task['id'])
+            item['related_backlog_refs'].remove(task['id'])
     backlog_path.write_text(json.dumps(backlog,indent=2)+'\n')
     shutil.copy2(ROOT/'AGENTS.md',primary/'AGENTS.md')
     (primary/'engine').mkdir();shutil.copy2(ROOT/'engine/vector.py',primary/'engine/vector.py')
@@ -54,7 +64,7 @@ def test_real_canonical_preview_and_protected_write(checkouts):
     root,source,workspace,trees,interpreter,state=checkouts
     tid='RIG-0002.5'
     bundle=preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},
-                   session_id='fixture',author_name='Fixture',author_email='test@invalid',max_context_bytes=32768)
+                   session_id='fixture',author_name='Fixture',author_email='test@invalid',max_context_bytes=65536)
     parent=bundle['parent'];plan=bundle['plans'][tid]
     assert parent['task_allowlist']==[tid] and parent['limits']['max_provider_invocations']==1
     assert parent['approval_mode']=='envelope' and bundle['approvals_issued'] is False
@@ -64,7 +74,7 @@ def test_real_canonical_preview_and_protected_write(checkouts):
     assert bundle['parent_approval']['envelope_fingerprint']==envelope_fingerprint(parent)
     assert not state.exists()
     ctx=bundle['coding_context_previews'][tid]
-    assert 0 < ctx['cli_bytes'] <= ctx['gateway_bytes'] <= 32768
+    assert 0 < ctx['cli_bytes'] <= ctx['gateway_bytes'] <= 65536
     assert {f['path']:f['kind'] for f in ctx['files']}['engine/vector.py']=='full'
     assert {f['path']:f['kind'] for f in ctx['files']}['rig-build/requirements/functional.json']=='linked_requirements'
     dest=write_preview(bundle,root)
@@ -76,7 +86,7 @@ def test_real_canonical_preview_and_protected_write(checkouts):
 def test_blocked_task_not_promoted(checkouts):
     root,source,workspace,trees,interpreter,state=checkouts
     with pytest.raises(ValueError,match='no_eligible_tasks_for_preview'):
-        preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=['RIG-0002.6'],routing={'RIG-0002.6':route('RIG-0002.6')},author_name='Fixture',author_email='test@invalid',max_context_bytes=32768)
+        preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=['RIG-0002.6'],routing={'RIG-0002.6':route('RIG-0002.6')},author_name='Fixture',author_email='test@invalid',max_context_bytes=65536)
     assert not state.exists()
 
 
@@ -86,7 +96,7 @@ def test_preview_binds_cli_to_native_exact_process_guard(checkouts):
     from providers.codex_cli import build_exec_argv
     root,source,workspace,trees,interpreter,state=checkouts
     tid='RIG-0002.5'
-    bundle=preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},session_id='fixture',author_name='Fixture',author_email='test@invalid',max_context_bytes=32768)
+    bundle=preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},session_id='fixture',author_name='Fixture',author_email='test@invalid',max_context_bytes=65536)
     parent=bundle['parent'];child=bundle['plans'][tid]['task_envelope']
     cli=str(Path(shutil.which('codex')).resolve())
     assert cli in parent['approved_executables'] and cli in child['approved_executables']
@@ -120,7 +130,7 @@ def test_preview_rejects_missing_cli_before_issuing_authority(checkouts,monkeypa
     monkeypatch.setattr(shutil,'which',lambda name:None if name=='codex' else original(name))
     tid='RIG-0002.5'
     with pytest.raises(ValueError,match='approved_cli_executable_unavailable'):
-        preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},author_name='Fixture',author_email='test@invalid',max_context_bytes=32768)
+        preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},author_name='Fixture',author_email='test@invalid',max_context_bytes=65536)
     assert not state.exists()
 
 
@@ -137,7 +147,7 @@ def test_preview_rejects_unmapped_mandatory_test_before_provider_authority(check
     git(root,'-c','user.name=Test','-c','user.email=test@invalid','commit','-m','fixture-only missing test mapping')
     git(source,'merge','--ff-only',git(root,'rev-parse','HEAD'))
     with pytest.raises(ValueError,match='mandatory_test_mapping_missing:'+tid):
-        preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},author_name='Fixture',author_email='test@invalid',max_context_bytes=32768)
+        preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],routing={tid:route(tid)},author_name='Fixture',author_email='test@invalid',max_context_bytes=65536)
     assert not state.exists()
 
 

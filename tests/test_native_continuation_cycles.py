@@ -35,7 +35,8 @@ def git(repo,*args):
 
 
 @pytest.fixture
-def native_session(runtime,monkeypatch):
+def native_session(runtime,monkeypatch,request):
+    external_first=getattr(request,"param",False)
     root,store,_,_=runtime
     import engine.registry as registry
     import engine.foundation as foundation
@@ -75,10 +76,28 @@ def native_session(runtime,monkeypatch):
             files_to_read=[f'engine/story{index}.py',f'tests/test_story{index}.py'],
             files_to_modify=[f'engine/story{index}.py',f'tests/test_story{index}.py'],
             acceptance_criteria=[f'Isolated fixture story {index} changes before to after and passes its real test.'])
+        # Give later stories higher priority, but dependency admission must
+        # wait for each predecessor's actual verified lifecycle commit.
+        task['priority']=f'P{2-index}'
+        if index:task['dependencies']=list(dict.fromkeys([*task['dependencies'],ids[index-1]]))
         (repo/'engine').mkdir(exist_ok=True);(repo/'tests').mkdir(exist_ok=True)
         (repo/f'engine/story{index}.py').write_text('value = "before"\n')
         (repo/f'tests/test_story{index}.py').write_text(f'from pathlib import Path\ndef test_change():\n    assert Path("engine/story{index}.py").read_text() == \'value = "after"\\n\'\n')
     write(root/'rig-build/backlog.json',backlog)
+    dependency_path=root/'rig-build/delivery/dependencies.json'
+    dependencies=json.loads(dependency_path.read_text())
+    for dep in dependencies['items']:
+        if dep.get('backlog_ref') in ids:
+            dep['depends_on']=next(t['dependencies'] for t in flatten_items(backlog) if t['id']==dep['backlog_ref'])
+    write(dependency_path,dependencies)
+    from engine.planning import derive_milestone_closures
+    milestones_path=root/'rig-build/delivery/milestones.json'
+    milestones=json.loads(milestones_path.read_text())
+    closures,issues=derive_milestone_closures(backlog,milestones)
+    assert not issues,issues
+    for milestone in milestones['items']:
+        milestone['dependency_closure_refs']=list(closures[milestone['id']])
+    write(milestones_path,milestones)
     requirements=json.loads((root/'rig-build/requirements/functional.json').read_text())
     criteria=json.loads((root/'rig-build/requirements/acceptance_criteria.json').read_text())
     specs=json.loads((root/'rig-build/requirements/test_specifications.json').read_text())
@@ -110,6 +129,18 @@ def native_session(runtime,monkeypatch):
     git(repo,'init','-q');git(repo,'checkout','-qb','rig/fixture-source');git(repo,'add','.')
     git(repo,'-c','user.name=Fixture','-c','user.email=fixture@example.invalid','commit','-qm','isolated fixture')
     baseline=git(repo,'rev-parse','HEAD')
+    external=None
+    if external_first:
+        # A real external Git commit based on the original source, with
+        # independent code and test bytes. The source checkout stays clean.
+        contribution=workspace/'external'
+        git(repo,'worktree','add','-b','external-fixture',str(contribution))
+        (contribution/'engine/story0.py').write_text('value = "after"\n')
+        with (contribution/'tests/test_story0.py').open('a') as f:f.write('\n# externally contributed test\n')
+        git(contribution,'add','engine/story0.py','tests/test_story0.py')
+        git(contribution,'-c','user.name=External','-c','user.email=external@example.invalid','commit','-qm','external implementation')
+        from engine.external_change import compile_change
+        external=compile_change(repo,baseline,git(contribution,'rev-parse','HEAD'),['engine/story0.py','tests/test_story0.py'])
     git(root,'init','-q')
     # Registry bytes are immutable after this point. Cache validation only for
     # this frozen test registry; production revalidation remains unchanged.
@@ -154,6 +185,7 @@ def native_session(runtime,monkeypatch):
         for role,wf,toolids in catalogs:
             for toolid in toolids:
                 for permission in manifests[toolid]['permissions']:
+                    if external_first and index==0 and toolid=='ai.execute_coding_task' and permission not in {'filesystem.read','filesystem.write','filesystem.create'}:continue
                     catalog=cap(role,wf,permission,operation_scope(parent,child,tid,toolid,permission),'task')
                     child['capabilities'].append({**catalog,'approval_ref':f'task-{index}-{len(child["capabilities"])}'})
         for permission in manifests['delivery.refine_source']['permissions']:
@@ -165,6 +197,10 @@ def native_session(runtime,monkeypatch):
           'approval_id':'unused','cancellation_token':'fixture','edit_scope':[f'engine/story{index}.py'],'transport_mode':'cli_only',
           'budget':{'max_invocations':1,'max_input_tokens':1024,'max_output_tokens':256,'timeout_seconds':60,'max_retries':0,'max_local_context_bytes':1024},
           'deterministic_edit':{'previous_sha256':hashlib.sha256(b'value = "before"\n').hexdigest(),'before':'before','after':'after'}}
+        if external_first and index==0:
+            from engine.external_change import ZERO_BUDGET
+            coding.update(provider='external',model='git',edit_scope=[c['path'] for c in external['changes']],
+                          budget=dict(ZERO_BUDGET),deterministic_edit=external)
         payload={'request':{'request_id':f'fixture-{index}','intent':'rig_build','workspace_id':'rig-build'},'worktree':worktree,
           'integration':{**worktree,'workspace_type':'integration','target_path':str(integration)},'coding':coding,
           'source_root':'$session.source_root','milestone_id':'MS-0.2','author_name':'Fixture','author_email':'fixture@example.invalid',
@@ -331,6 +367,22 @@ def test_three_native_coordinator_cycles_and_durable_completed_recovery(native_s
     replay=continue_backlog(envelope,repo,state_store=ExecutionStateStore(store.database),repo_root=root)
     with sqlite3.connect(store.database) as db:assert db.execute('SELECT COUNT(*) FROM executions').fetchone()[0]==count_before
     assert replay['status']=='completed' and replay['checkpoint']['completed']==envelope['task_allowlist']
+
+
+@pytest.mark.parametrize('native_session',[True],indirect=True)
+def test_external_commit_through_native_development_loop(native_session):
+    # Use the same independent fixture assessor, real registered skills, Git
+    # publication, postmerge testing and lifecycle acceptance as Step 108B.
+    test_three_native_coordinator_cycles_and_durable_completed_recovery(native_session)
+    _,store,envelope,_,plans,_,_=native_session
+    from engine.external_change import is_external
+    assert is_external(plans[0]['input']['coding']['deterministic_edit'])
+    result=Path(plans[-1]['next_source_root'])/'tests/test_story0.py'
+    assert result.read_text().endswith('# externally contributed test\n')
+    key='continuation:'+envelope['session_id']+':story:'+envelope['task_allowlist'][0]+':native:implement'
+    record=store.get_execution_by_key(key)
+    assert record.status=='completed'
+    assert record.task['input']['deterministic_edit']['origin_commit']==plans[0]['input']['coding']['deterministic_edit']['origin_commit']
 
 
 def session_control(fixture,operation):

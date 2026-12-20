@@ -412,7 +412,7 @@ def test_prepared_candidate_registered_idris_and_noah_retains_full_evidence(tmp_
             assert self._process_policy_factory is not None
             calls.append(payload)
             return {'output':{'summary':'mocked external provider','changes':[{'path':edit,
-                'previous_sha256':previous,'content':'value = "after"\n'}]},'usage':{}}
+                'previous_sha256':previous,'edits':[{'before':'value = "before"\n','after':'value = "after"\n'}]}]},'usage':{}}
         monkeypatch.setattr(CodexCLIAdapter,'invoke',external_provider)
         monkeypatch.setattr(OpenAIResponsesAdapter,'invoke',lambda *a,**k:pytest.fail('API fallback attempted'))
     for role, skill, tool in (('development','development/implement','ai/execute_coding_task'),

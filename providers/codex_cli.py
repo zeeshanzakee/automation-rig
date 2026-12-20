@@ -164,7 +164,8 @@ class CodexCLIAdapter:
                  runner: Callable[..., Any] | None = None, environment: Mapping[str, str] | None = None,
                  cancellation_check: Callable[[str], bool] | None = None,
                  process_policy_factory: Callable[[list[str], Path, tuple[Path, ...]], ProcessPolicy] | None = None,
-                 max_context_bytes: int = 131072):
+                 max_context_bytes: int = 131072,
+                 proposal_retainer: Callable[..., Any] | None = None):
         resolved = shutil.which(executable) if not Path(executable).is_absolute() else executable
         if not resolved:
             raise CLIUnavailable("codex_executable_unavailable")
@@ -183,6 +184,7 @@ class CodexCLIAdapter:
         if isinstance(max_context_bytes, bool) or not isinstance(max_context_bytes, int) or max_context_bytes <= 0:
             raise ValueError("cli_context_limit_invalid")
         self.max_context_bytes = max_context_bytes
+        self._proposal_retainer = proposal_retainer
         self._cancellation_check = cancellation_check or (lambda _token: False)
         # Preserve the existing authenticated CLI session; credentials are
         # neither inspected nor copied into telemetry or arguments.
@@ -316,6 +318,10 @@ class CodexCLIAdapter:
             if returncode != 0:
                 raise CLIExecutionError(_failed_event_code(stdout) or "cli_execution_failed")
             output = _read_private_json(output_path, self.worktree)
-            usage = self._usage(stdout)
-            return {"output": dict(output), "usage": {**usage, "cost_amount": None, "cost_currency": None},
-                    "outcome": "succeeded", "transport": "cli"}
+            usage = {**self._usage(stdout),"cost_amount":None,"cost_currency":None}
+            retained=True
+            if self._proposal_retainer is not None:
+                try:self._proposal_retainer(idempotency_key,dict(output),usage,payload)
+                except Exception:retained=False
+            return {"output": dict(output), "usage": usage,
+                    "outcome": "succeeded", "transport": "cli", **({"retention_failed":True} if not retained else {})}

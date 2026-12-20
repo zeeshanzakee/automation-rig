@@ -1057,12 +1057,14 @@ def _ai_coding_permission_scopes(payload: Mapping[str, Any]) -> dict[str, dict[s
         if payload.get("deterministic_edit") is not None:
             # Exact deterministic replacement consumes only the declared file grants.
             # The same candidate Git/path checks above apply to both routes.
-            if len(paths) != 1 or not write_paths:
+            from engine.external_change import is_external
+            external = is_external(payload["deterministic_edit"])
+            if not external and (len(paths) != 1 or not write_paths):
                 return None
             return {
                 "filesystem.read": {"resource": "filesystem", "workspace_id": "rig-build", "paths": json.dumps(sorted(paths), separators=(",", ":"))},
                 "filesystem.write": {"resource": "filesystem", "workspace_id": "rig-build", "paths": json.dumps(sorted(write_paths), separators=(",", ":"))},
-                "filesystem.create": {"resource": "filesystem", "workspace_id": "rig-build", "paths": "[]"},
+                "filesystem.create": {"resource": "filesystem", "workspace_id": "rig-build", "paths": json.dumps(sorted(create_paths), separators=(",", ":")) if external else "[]"},
             }
         provider = payload["provider"]
         model = payload["model"]
