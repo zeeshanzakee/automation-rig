@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from pathlib import Path
+import sqlite3
+import subprocess
 from typing import Any, Callable, Mapping
 
 from engine.permissions import PermissionDecision
@@ -549,6 +551,7 @@ def run_bounded_self_candidate(
     milestone_id: str | None = None, approval_fingerprint: str | None = None,
     source_root: str | None = None,
     interpreter_provision: Mapping[str, Any] | None = None,
+    retained_origin: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """One isolated candidate; resume by the same key with exact endorsed inputs.
 
@@ -586,7 +589,8 @@ def run_bounded_self_candidate(
     budget = coding.get("budget")
     if (not isinstance(budget, Mapping) or type(budget.get("max_invocations")) is not int
             or budget["max_invocations"] != 1 or budget.get("max_retries") != 0
-            or (max_ai_invocations == 0 and not isinstance(coding.get("deterministic_edit"), Mapping))):
+            or (max_ai_invocations == 0 and retained_origin is None and not isinstance(coding.get("deterministic_edit"), Mapping))
+            or (retained_origin is not None and max_ai_invocations != 0)):
         return finish("stopped", "invocation_budget_exhausted")
     try:
         if (integration.get("workspace_type") != "integration" or integration.get("workspace_id") != "rig-build"
@@ -605,6 +609,8 @@ def run_bounded_self_candidate(
             pinned["input"].update(milestone_id=milestone_id, approval_fingerprint=approval_fingerprint, source_root=source_root)
         if interpreter_provision is not None:
             pinned['input']['interpreter_provision']=dict(interpreter_provision)
+        if retained_origin is not None:
+            pinned['input']['retained_origin']=dict(retained_origin)
         old = state_store.get_execution_by_key(key)
         if old and old.task.get("cancel_requested") is True:
             return finish("stopped", "cancellation_requested", execution_id=old.execution_id)
@@ -664,10 +670,18 @@ def run_bounded_self_candidate(
         return reference, record
     token = _execution_stop_check.set(lambda: stop_reason() is not None)
     try:
-        tested = execute_prepared_self_candidate(request, worktree, coding, state_store=state_store,
-            idempotency_key=idempotency_key, repo_root=root, cli_authenticated=cli_authenticated, retain_evidence=True,
-            milestone_id=milestone_id, approval_fingerprint=approval_fingerprint, source_root=source_root,
-            interpreter_provision=interpreter_provision)
+        if retained_origin is not None:
+            from engine.retained_continuation import recover
+            try:
+                tested = recover(root, state_store, retained_origin, worktree, coding, idempotency_key)
+            except (OSError, ValueError, TypeError, KeyError, RuntimeError, AttributeError, sqlite3.Error, subprocess.SubprocessError) as error:
+                return finish("blocked", "retained_adoption_failed", detail=str(error))
+            result["retained_origin"] = dict(retained_origin)
+        else:
+            tested = execute_prepared_self_candidate(request, worktree, coding, state_store=state_store,
+                idempotency_key=idempotency_key, repo_root=root, cli_authenticated=cli_authenticated, retain_evidence=True,
+                milestone_id=milestone_id, approval_fingerprint=approval_fingerprint, source_root=source_root,
+                interpreter_provision=interpreter_provision)
         if tested.get("status") != "candidate_tested":
             failure = _candidate_failure_summary(tested, state_store)
             reason = stop_reason()
@@ -681,6 +695,8 @@ def run_bounded_self_candidate(
         candidate = tested["preparation"]["candidate"]
         path = Path(candidate["worktree_path"])
         ref, record = retained(tested["testing"]["output"], path, task_id)
+        if retained_origin is not None and not tested["testing"].get("test_targets"):
+            return finish("blocked", "retained_postcheck_targets_missing")
         digest = record["source_fingerprint"]["digest"]
         result.update(candidate_path=str(path), test_evidence_ref=ref, source_fingerprint=digest)
         if quality_request is None or not quality_request.get("assessment_approval_ref"):
@@ -745,8 +761,13 @@ def run_bounded_self_candidate(
         # source must equal the source actually assessed, not arbitrary edits.
         if source_fingerprint(integrated)["digest"] != digest:
             return finish("blocked", "integrated_source_mismatch")
-        targets = tested["testing"]["output"]["evidence_record"]["test_targets"] if "test_targets" in record else None
+        # A retained continuation has no new candidate-test child. Its exact
+        # target list was recovered from the completed original Noah receipt,
+        # bound into the reviewed receipt digest, before any integration effect.
+        targets = tested["testing"].get("test_targets") if retained_origin is not None else record.get("test_targets")
         if targets is None:
+            if retained_origin is not None:
+                return finish("blocked", "retained_postcheck_targets_missing")
             saved = state_store.get_execution_by_key(f"{idempotency_key}:test")
             targets = saved.task["input"]["test_targets"]
         post = invoke("testing", "testing.execute_retained", {"workspace_id": "rig-build", "workspace_root": str(integrated),
@@ -1129,12 +1150,25 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                                 if envelope.get('continue_independent_when_blocked') is True:
                                     cp['excluded'][task_id]='owner_plan_contract_invalid:'+task_id;save();continue
                                 return stop('owner_plan_contract_invalid:'+task_id)
+                        origins=plan.get('input',{})
+                        if 'retained_origin' in origins and 'postmerge_origin' in origins:
+                            return stop('retained_origin_conflict:'+task_id)
+                        origin=origins.get('postmerge_origin',origins.get('retained_origin'))
+                        if origin is not None and (envelope.get('execution_plan_mode')=='owner_managed'
+                                or descriptor is None or not envelope.get('coordination')
+                                or observed_plan_digest!=descriptor['sha256']):
+                            return stop('retained_frozen_plan_required:'+task_id)
                         active={'task_id':task_id,'plan':plan,'phase':'selected','observed_plan_digest':observed_plan_digest}
                         if envelope.get('coordination'):
                             from engine.task_claims import acquire_for_session
                             from engine.git_lifecycle import _slug
                             try:
-                                claim=acquire_for_session(root,envelope['coordination'],task_id,envelope['session_id'],f'rig/rig-build/implementation/{_slug(task_id)}')
+                                branch=f'rig/rig-build/implementation/{_slug(task_id)}'
+                                if origin is not None:
+                                    from engine.retained_continuation import transferred_claim
+                                    claim=transferred_claim(root,envelope['coordination'],task_id,envelope['session_id'],origin,branch)
+                                else:
+                                    claim=acquire_for_session(root,envelope['coordination'],task_id,envelope['session_id'],branch)
                             except (OSError,ValueError,RuntimeError,subprocess.SubprocessError):
                                 return stop('remote_task_claim_unavailable:'+task_id)
                             if claim.get('status')!='acquired':
@@ -1353,6 +1387,9 @@ def execute_engineering_story(payload, *, state_store, idempotency_key, checkpoi
     import os
     from engine.candidate_isolation import provider_auth_home_ready
     args['cli_authenticated'] = provider_auth_home_ready(os.environ.get('RIG_CODEX_AUTH_HOME')) is not None
+    if 'retained_origin' in payload:
+        args['retained_origin']=payload['retained_origin']
+        args['cli_authenticated']=False
     args.update(state_store=state_store,idempotency_key=idempotency_key,repo_root=root,
                 approval_fingerprint=approval_fingerprint,time_limit_seconds=checkpoint['native_time_limit'])
     def invoke(role,skill,input,suffix):
@@ -1383,6 +1420,23 @@ def execute_engineering_story(payload, *, state_store, idempotency_key, checkpoi
             # engineering effect or consumes a new provider generation.
             time.sleep(0.02)
     try:
+        postmerge=payload.get('postmerge_origin')
+        if postmerge is not None:
+            from engine.postmerge_recovery import authorised, preparation, SUCCESSOR_FP
+            from engine.evidence import source_fingerprint
+            targets=authorised(root,state_store,payload,idempotency_key)
+            if checkpoint['phase']=='engineering':
+                result=preparation(root,state_store,payload,idempotency_key,invoke,targets)
+                checkpoint['engineering_result']=result
+                checkpoint['phase']='reconciliation';save_checkpoint()
+            if checkpoint['phase'] in {'reconciliation','metadata_commit','completed'}:
+                recovery=checkpoint['engineering_result']
+                if (recovery.get('postmerge_origin')!=postmerge or recovery.get('merge_replayed') is not False
+                        or recovery.get('integration_path')!=payload['integration']['target_path']
+                        or source_fingerprint(Path(recovery['integration_path']))['digest']!=SUCCESSOR_FP):
+                    return finish('blocked','postmerge_reconciliation_source_changed')
+            else:
+                return finish('blocked','postmerge_checkpoint_phase_invalid')
         if checkpoint['phase']=='engineering':
             # First discover actual test evidence through the existing coordinator.
             # Its child keys are stable, so this never replays completed effects.

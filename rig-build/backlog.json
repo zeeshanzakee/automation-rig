@@ -5316,7 +5316,20 @@
               "source": "RIG-0020.5 native integration review",
               "disposition": "Minimum enabling boundary correction and isolated negative tests; broader provisioning lifecycle obligations remain proposed."
             }
-          ]
+          ],
+          "commissioning_review_proposal": {
+            "status": "proposed_owner_review",
+            "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+            "proposed_priority": "P0",
+            "phase": "C",
+            "delivery_route": "PATCH-FIRST / policy decision",
+            "scope_refinement": "Define owner-reviewed finite milestone policy and delegated exact child authority in registered runtime. No self-issued authority; action, task, workspace, source, provider, edit scope, cost/time, limits and expiry verified at effect boundary. Security/independence must remain non-waivable; no relaxation without explicitly approved canonical decision and restoration if temporary.",
+            "proposed_prerequisites": [
+              "RIG-0001.49",
+              "RIG-0024.24"
+            ],
+            "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
+          }
         },
         {
           "id": "RIG-0001.44",
@@ -6825,6 +6838,188 @@
             }
           ],
           "evidence_ref": "rig-build/builds/RIG-0001/evidence/host-acceptance-supporting-regression-e0d37d2289d5.json"
+        },
+        {
+          "id": "RIG-0001.48",
+          "parent_id": "RIG-0001",
+          "title": "Durable zero-provider handover of reviewed engineering candidates",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "feature",
+          "work_classification": "improvement",
+          "owner": "Aharon and Idris",
+          "priority": "P0",
+          "epic_ref": "EP-0001",
+          "description": "As the Rig owner, I want an expired engineering session to hand over exact retained candidate evidence to a freshly approved finite native continuation without regenerating code, resetting original accounting, or bypassing independent quality, merge and acceptance gates.",
+          "source_reference": "Owner-approved Step 88 recovery following the interrupted live RIG-0002.5 remediation session; no release or lifecycle acceptance implied.",
+          "related_backlog_refs": [
+            "RIG-0001.43",
+            "RIG-0001.47",
+            "RIG-0002.5",
+            "RIG-0002.8",
+            "RIG-0024.24"
+          ],
+          "target_milestone": "MS-0.1.1-SELF",
+          "target_release": "REL-0.1.1",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "First pre-quality handover commissioning and subsequent fault coverage before sustained autonomous development; allocation awaits normal planning.",
+          "dependencies": [],
+          "design_approval": "proposed; boundary proof and remaining acceptance require independent review",
+          "acceptance_criteria": [
+            "Read trusted source-fingerprinted implementation and Noah receipts plus successful settled accounting from the expired session; reject unknown or in-flight effects, stale evidence, and changed candidate or claim identity.",
+            "Fresh finite parent and child approval, frozen plan and direct CAS handoff; no provider authority, no historical modification, no implicit quality/merge/acceptance or release approval.",
+            "Exercise the full native Solomon quality, Idris Git, Noah integrated test and David reconciliation loop; preserve approval separation and publish only by separately authorised policy.",
+            "Extend recovery to repeated expiry and post-quality/commit/merge interruptions, restart, duplicate execution and concurrent claim attempts; verify actual-host negative isolation, exact accounting and full regression before declaring broader support."
+          ],
+          "exclusions": [
+            "Reopening expired authority or editing historical receipts",
+            "Any additional LLM generation or paid fallback during retained handoff",
+            "Automatic claim release or stable promotion",
+            "Skipping mandatory tests or quality gates"
+          ],
+          "expected_evidence": [
+            "Exact source and ledger fingerprints; fresh approved envelope and claim ancestry",
+            "Native receipt trail and independently reviewed test evidence",
+            "Full regression and adverse recovery scenarios for durable production support"
+          ],
+          "definition_of_done": {
+            "required": [
+              "Canonical acceptance and test mappings approved",
+              "Actual native handoff and independent engineering acceptance",
+              "Remaining expiry boundaries, concurrency and regression verified"
+            ]
+          },
+          "evidence_status": "not_run",
+          "commissioning_review_proposal": {
+            "status": "proposed_owner_review",
+            "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+            "proposed_priority": "P0",
+            "phase": "B",
+            "delivery_route": "PATCH-FIRST",
+            "scope_refinement": "Reconcile controller-only original item unchanged into successor; preserve existing post-Noah retained candidate handover and frozen exact approval. Coordinate with new pre-application proposal persistence RIG-0008.18 rather than replacing this broader recovery contract.",
+            "proposed_prerequisites": [
+              "RIG-0001.49",
+              "RIG-0008.18"
+            ],
+            "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
+          }
+        },
+        {
+          "id": "RIG-0001.49",
+          "parent_id": "RIG-0001",
+          "title": "Reconcile trusted controller, canonical source and interrupted claim",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "David / Idris",
+          "priority": "P0",
+          "epic_ref": "EP-0001",
+          "description": "Establish one reviewed successor from both pinned Git lineages. Keep controller code frozen during a session; derive task, contracts and evidence from the current canonical source. Preserve RIG-0002.5 accepted implementation and test fixture repairs, controller-only recovery and RIG-0001.48; preserve RIG-0007.29 and RIG-0002.8 open dispositions. Retire the interrupted RIG-0002.6 attempt only after proving no recoverable effect and explicit owner authority; compare-and-swap remote claim at actual HEAD. Archive Step-specific recovery adapters as historical, not future execution paths.",
+          "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+          "related_backlog_refs": [
+            "RIG-0020.5",
+            "RIG-0001.48",
+            "RIG-0002.5",
+            "RIG-0002.6",
+            "RIG-0002.8",
+            "RIG-0007.29"
+          ],
+          "dependencies": [],
+          "target_milestone": "MS-0.1.1-SELF",
+          "target_release": "REL-0.1.1",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Owner review requested: critical commissioning path before further unattended functional dispatch; do not change existing milestone gates or dependencies without governed refinement.",
+          "scope": [
+            "engine/self_build.py",
+            "engine/retained_continuation.py",
+            "engine/postmerge_recovery.py",
+            "engine/session_prepare.py",
+            "engine/task_claims.py",
+            "rig-build/backlog.json",
+            "tests/test_session_prepare.py",
+            "tests/test_subscription_native_cycle.py",
+            "contracts/engineering-story-input.v1.schema.json"
+          ],
+          "principle_trace": [
+            "PRN-012",
+            "PRN-014",
+            "PRN-023",
+            "PRN-027",
+            "PRN-029",
+            "PRN-030",
+            "SD-008",
+            "SD-034",
+            "SD-072"
+          ],
+          "acceptance_criteria": [
+            "Review actual shared Git ancestry and produce one isolated successor preserving both accepted deltas; verify no accepted story/evidence or existing defect is silently lost.",
+            "Verify exact current canonical revision, live lifecycle change, original provider usage, clean candidate and no local proposal artifact; read-only export is not proof of remote claim release.",
+            "Only after explicit reviewed abandonment or safe handoff, record old-session disposition and release/transfer exact current remote claim via CAS; no new provider invocation; original receipts/usage remain immutable.",
+            "Preview and live planning/context/test mappings use the same canonical source and pin controller version by Git commit for one finite session; future approved controller activation only between sessions.",
+            "Preserve SD-072/SD-074: verified dependency lifecycle is sufficient; routine Git commits, unrelated edits, priority updates and pending-plan edits must not invalidate unrelated historical evidence, restart whole-project verification or require renewed ordinary source approval. No recurring full-tree fingerprint equality at readiness, selection, handoff or routine effect boundaries in Git mode. Exact current evidence and independent gates still apply where required."
+          ],
+          "negative_acceptance_criteria": [
+            "Diverged or changed source, active owner, stale claim, unknown effect, missing evidence or dirty non-lifecycle changes block; no force push, DB rewrite, or automatic claim expiry takeover."
+          ],
+          "expected_evidence": [
+            "Reviewable merge/delta inventory with hashes; exact source and claim receipt; baseline and focused/full regression; existing RIG-0002.5 acceptance reference preserved."
+          ],
+          "exclusions": [
+            "No silent permission, quality, release or constitutional bypass",
+            "No rewriting historical accounting or evidence",
+            "No paid fallback or live provider call without separate finite authority"
+          ],
+          "commissioning_route": "PATCH-FIRST: deterministic reconciliation against actual Git objects; owner reviews exact ancestry and abandonment/transfer.",
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S2",
+            "priority": "P0",
+            "signature": "Controller and canonical source differ after retained-story commissioning",
+            "scope": [
+              "engine/self_build.py",
+              "engine/retained_continuation.py",
+              "engine/postmerge_recovery.py",
+              "engine/session_prepare.py",
+              "engine/task_claims.py",
+              "rig-build/backlog.json",
+              "tests/test_session_prepare.py",
+              "tests/test_subscription_native_cycle.py",
+              "contracts/engineering-story-input.v1.schema.json"
+            ],
+            "affected_refs": [
+              "RIG-0020.5",
+              "RIG-0001.48",
+              "RIG-0002.5",
+              "RIG-0002.6",
+              "RIG-0002.8",
+              "RIG-0007.29"
+            ],
+            "evidence_refs": [
+              "export:rig-step103-commissioning-source-20261220-124202.zip",
+              "execution:f570bc17-704c-4420-b5de-ff7c504754c1"
+            ],
+            "impact": "Unreviewed source succession can lose recovery code, a backlog entry, accepted implementation or fixture repairs.",
+            "reproduction": "Step 103: controller contains retained_continuation.py, postmerge_recovery.py and RIG-0001.48; canonical contains engine/knowledge/indexer.py, test_knowledge.py, RIG-0007.29 and verified RIG-0002.5. Candidate clean, no temporary proposal directory.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-20T01:42:02Z",
+                "action": "register",
+                "note": "Proposed registration based on Step 101-103. No closure or approval.",
+                "evidence_ref": "export:rig-step103-commissioning-source-20261220-124202.zip"
+              }
+            ],
+            "remediation_requirements": [
+              "Review actual shared Git ancestry and produce one isolated successor preserving both accepted deltas; verify no accepted story/evidence or existing defect is silently lost.",
+              "Verify exact current canonical revision, live lifecycle change, original provider usage, clean candidate and no local proposal artifact; read-only export is not proof of remote claim release.",
+              "Only after explicit reviewed abandonment or safe handoff, record old-session disposition and release/transfer exact current remote claim via CAS; no new provider invocation; original receipts/usage remain immutable.",
+              "Preview and live planning/context/test mappings use the same canonical source and pin controller version by Git commit for one finite session; future approved controller activation only between sessions.",
+              "Preserve SD-072/SD-074: verified dependency lifecycle is sufficient; routine Git commits, unrelated edits, priority updates and pending-plan edits must not invalidate unrelated historical evidence, restart whole-project verification or require renewed ordinary source approval. No recurring full-tree fingerprint equality at readiness, selection, handoff or routine effect boundaries in Git mode. Exact current evidence and independent gates still apply where required."
+            ]
+          }
         }
       ],
       "legacy_parent_dependencies": [],
@@ -7715,7 +7910,22 @@
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
             "**Principles/decisions:** PRN-053\u2013057; SD-011/019\u2013021/031/047/073."
-          ]
+          ],
+          "commissioning_review_proposal": {
+            "status": "proposed_owner_review",
+            "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+            "proposed_priority": "P0",
+            "phase": "D",
+            "delivery_route": "ADAM only after commissioning blockers",
+            "scope_refinement": "Retain original story and dependency on verified RIG-0002.5. After exact claim reconciliation, propose scoped separate tests/test_knowledge_retriever.py and exact updated Noah mandatory mappings plus relevant public vector interface. Preserve all indexing tests. Use first comparable live benchmark and count actual tokens; do not silently resubmit failed attempt.",
+            "proposed_prerequisites": [
+              "RIG-0008.15",
+              "RIG-0008.16",
+              "RIG-0008.17",
+              "RIG-0008.18"
+            ],
+            "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
+          }
         },
         {
           "id": "RIG-0002.8",
@@ -7787,6 +7997,18 @@
               "Preserve unchanged-valid-source no-reembedding, reference-only updates, authorised scoped deletion, model identity and all four original acceptance cases.",
               "Add executable regression cases for both existing-record corruption scenarios, successful rebuild and readback failures; run independent fault injection, fresh Noah evidence, applicable isolated real Chroma verification and full regression before acceptance."
             ]
+          },
+          "commissioning_review_proposal": {
+            "status": "proposed_owner_review",
+            "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+            "proposed_priority": "P0",
+            "phase": "A",
+            "delivery_route": "Independent evidence review",
+            "scope_refinement": "Maintain original defect open until explicit independent review links real ChromaDB verification and accepted story evidence; no automatic closure from RIG-0002.5 verified status alone.",
+            "proposed_prerequisites": [
+              "RIG-0001.49"
+            ],
+            "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
           }
         }
       ],
@@ -14163,7 +14385,21 @@
             "governance/constitution.md",
             "governance/decisions/README.md",
             "rig-build/backlog.json"
-          ]
+          ],
+          "commissioning_review_proposal": {
+            "status": "proposed_owner_review",
+            "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+            "proposed_priority": "P0",
+            "phase": "C",
+            "delivery_route": "ADAM/MARY/DAVID after patch-first readiness",
+            "scope_refinement": "Keep dependency closure canonical. On accepted reconciliation, recalculate only affected downstream readiness using verified dependency semantics (SD-072); verify requirement, behaviour, exact pytest mappings, scope and approvals; generate deterministic mappings from approved test specifications where possible, otherwise Mary/Noah refine. Do not turn all dependency-satisfied stories ready blindly. Preserve original mandatory obligations when decomposing story.",
+            "proposed_prerequisites": [
+              "RIG-0001.49",
+              "RIG-0008.16",
+              "RIG-0008.17"
+            ],
+            "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
+          }
         }
       ],
       "legacy_parent_dependencies": [],
@@ -15996,7 +16232,20 @@
               "required_follow_up": "Complete and approve the registered process runtime contract, entrypoint, permissions, expiry/revocation checks and native integration tests before lifecycle verification.",
               "observed_in": "Continuation candidate review 2026-12-14"
             }
-          ]
+          ],
+          "commissioning_review_proposal": {
+            "status": "proposed_owner_review",
+            "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+            "proposed_priority": "P0",
+            "phase": "C",
+            "delivery_route": "PATCH-FIRST",
+            "scope_refinement": "Re-use active operational control interfaces; run pause, cancel, expiry, denial, independent blocked work, known overrun and replay tests against same native coordinator. No unsolicited auto-approval or shell workaround; preserve live status and receipts.",
+            "proposed_prerequisites": [
+              "RIG-0008.15",
+              "RIG-0008.18"
+            ],
+            "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
+          }
         },
         {
           "release": "0.1.1",
@@ -17151,7 +17400,19 @@
               "source": "RIG-0020.5 session integration engineering",
               "disposition": "implementation discovery; preserve original acceptance and lifecycle; follow up in current consolidated candidate"
             }
-          ]
+          ],
+          "commissioning_review_proposal": {
+            "status": "proposed_owner_review",
+            "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+            "proposed_priority": "P0",
+            "phase": "C",
+            "delivery_route": "PATCH-FIRST",
+            "scope_refinement": "Use existing registered workflow engine with one checkpointed coordinator; finite declarative predicates and stable effect IDs. No parallel shadow workflow engine; no resetting accepted effects to selected by default; durable exception and independent-work handling. Preserve CR-018.",
+            "proposed_prerequisites": [
+              "RIG-0008.18"
+            ],
+            "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
+          }
         },
         {
           "id": "RIG-0005.22",
@@ -21294,6 +21555,18 @@
               "Preserve the canonical story, implementation, claim, provider accounting and quality receipts.",
               "Verify unchanged production guards, all sixteen targeted cases and a passing full integrated regression before defect closure."
             ]
+          },
+          "commissioning_review_proposal": {
+            "status": "proposed_owner_review",
+            "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+            "proposed_priority": "P0",
+            "phase": "A",
+            "delivery_route": "PATCH-FIRST proof / independent review",
+            "scope_refinement": "Retain canonical fixture-only correction and open defect disposition. Review current source-sensitive full regression and original fixture evidence before any closure; do not rerun historical tests solely to satisfy unrelated dependencies.",
+            "proposed_prerequisites": [
+              "RIG-0001.49"
+            ],
+            "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
           }
         }
       ],
@@ -21721,7 +21994,20 @@
               "provenance": "RIG-0008.6-953c8b2e8aef4075955a61faf4d3cdaa",
               "governance_note": "Requires design/authority review against CR-031 and existing unknown-outcome stop rules before implementation or any use. Do not treat proposal as existing supported API."
             }
-          ]
+          ],
+          "commissioning_review_proposal": {
+            "status": "proposed_owner_review",
+            "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+            "proposed_priority": "P0",
+            "phase": "B",
+            "delivery_route": "PATCH-FIRST",
+            "scope_refinement": "Confirm supported enforcement capabilities per transport; unsupported CLI output cap remains soft/reserved, not a guaranteed hard cap. No new paid fallback; do not change existing restoration obligations or historic approved limits. Measure provider overhead using only separately approved calls, and let owner choose alternate authorised low-overhead transport if benchmark fails.",
+            "proposed_prerequisites": [
+              "RIG-0008.16",
+              "RIG-0008.17"
+            ],
+            "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
+          }
         },
         {
           "id": "RIG-0008.11",
@@ -22948,6 +23234,18 @@
             "incident_ref": "rig-build/builds/RIG-0008/evidence/SELF-20261213-provider-incident-reconciliation.json",
             "execution_id": "RIG-0008.6-953c8b2e8aef4075955a61faf4d3cdaa",
             "approval_ref": "self-min01-allocation-306f63df4635421c9dd008ba4ca2602d"
+          },
+          "commissioning_review_proposal": {
+            "status": "proposed_owner_review",
+            "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+            "proposed_priority": "P0",
+            "phase": "B",
+            "delivery_route": "PATCH-FIRST",
+            "scope_refinement": "Reconcile central accounting from immutable invocation/attempt events; preserve null subscription monetary cost, reported reasoning/cache inclusion, reserved vs actual, known overrun vs unknown, unique attempt deduplication. Do not claim blocked story complete solely from RIG-0008.15.",
+            "proposed_prerequisites": [
+              "RIG-0008.15"
+            ],
+            "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
           }
         },
         {
@@ -23303,7 +23601,21 @@
                 "governed coding"
               ]
             }
-          ]
+          ],
+          "commissioning_review_proposal": {
+            "status": "proposed_owner_review",
+            "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+            "proposed_priority": "P0",
+            "phase": "B",
+            "delivery_route": "PATCH-FIRST",
+            "scope_refinement": "Derive route from compiled capsule size, expected edit/output, provider overhead estimate and locally authorised inventory; no 1-token probe followed by filling cap. Use cheapest eligible capable profile, unavailable cap capability explicit, no paid fallback without approval. Plan exact bounds before admission; use calibrated low-token target and pause for escalation.",
+            "proposed_prerequisites": [
+              "RIG-0008.15",
+              "RIG-0008.16",
+              "RIG-0024.24"
+            ],
+            "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
+          }
         },
         {
           "id": "RIG-0008.8",
@@ -24254,6 +24566,351 @@
             ]
           },
           "evidence_ref": "rig-build/builds/MS-0.1.1-SELF/evidence/lifecycle-native-RIG-0008.14-6b12be1af829.json"
+        },
+        {
+          "id": "RIG-0008.15",
+          "parent_id": "RIG-0008",
+          "title": "Distinguish known token overrun from unknown provider accounting",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "Idris",
+          "priority": "P0",
+          "epic_ref": "EP-0008",
+          "description": "Separate reserved exposure, actual reported usage, known budget breach and genuinely unknown/ambiguous outcome. Keep immutable original reservation/actuals and separate append-only remediation receipt. Route effect denial with precise reason rather than generic permission_denied. Subscription cost remains unknown/null while authorised metered exposure is zero.",
+          "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+          "related_backlog_refs": [
+            "RIG-0008.6",
+            "RIG-0008.7",
+            "RIG-0008.10",
+            "RIG-0020.5",
+            "RIG-0002.6"
+          ],
+          "dependencies": [
+            "RIG-0001.49",
+            "RIG-0008.2"
+          ],
+          "target_milestone": "MS-0.1.1-SELF",
+          "target_release": "REL-0.1.1",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Owner review requested: critical commissioning path before further unattended functional dispatch; do not change existing milestone gates or dependencies without governed refinement.",
+          "scope": [
+            "engine/budgets.py",
+            "engine/ai_gateway.py",
+            "engine/self_build.py",
+            "tests/test_session_budgets.py",
+            "tests/test_ai_gateway.py"
+          ],
+          "principle_trace": [
+            "PRN-006",
+            "PRN-013",
+            "PRN-014",
+            "PRN-020",
+            "PRN-027",
+            "PRN-049",
+            "SD-034"
+          ],
+          "acceptance_criteria": [
+            "Replay exact fixture 16,384/4,096 reservation and 14,722/6,416 actual with subscription cost null, ambiguous=false. Persist 2,320 output overrun as known breach; preserve all actuals, disallow unapproved application and further calls.",
+            "Known overrun has distinct reason and machine-readable exposure; missing tokens or ambiguous provider effect stays unknown and fail-closed. Reconcile via append-only authorised receipt, not UPDATE of prior session.",
+            "Account cumulative actual and reservations distinctly without double counting; new execution cannot exceed newly authorised finite limits; duplicate settlement is idempotent."
+          ],
+          "negative_acceptance_criteria": [
+            "Unknown telemetry, paid fallback, duplicate attempt, changed usage or expired authority never release budget or start another call."
+          ],
+          "expected_evidence": [
+            "Exact regression fixture; before/after ledger snapshot; no-provider tests of reboot, cancellation and replay; central-only usage telemetry."
+          ],
+          "exclusions": [
+            "No silent permission, quality, release or constitutional bypass",
+            "No rewriting historical accounting or evidence",
+            "No paid fallback or live provider call without separate finite authority"
+          ],
+          "commissioning_route": "PATCH-FIRST: deterministic SQLite and gateway correction; no live generation.",
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S2",
+            "priority": "P0",
+            "signature": "Known token output overrun sets unknown=1 and blocks implementation with permission_denied",
+            "scope": [
+              "engine/budgets.py",
+              "engine/ai_gateway.py",
+              "engine/self_build.py",
+              "tests/test_session_budgets.py",
+              "tests/test_ai_gateway.py"
+            ],
+            "affected_refs": [
+              "RIG-0008.6",
+              "RIG-0008.7",
+              "RIG-0008.10",
+              "RIG-0020.5",
+              "RIG-0002.6"
+            ],
+            "evidence_refs": [
+              "export:rig-step103-commissioning-source-20261220-124202.zip",
+              "execution:f570bc17-704c-4420-b5de-ff7c504754c1"
+            ],
+            "impact": "Provider succeeded but completed story count remained zero and proposal was not applied.",
+            "reproduction": "Step 102 exact settled row: 14722 input, 6416 output, 4096 reserved, no leases; engine/budgets.py settle_session_effect sets unknown for either overflow or missing usage.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-20T01:42:02Z",
+                "action": "register",
+                "note": "Proposed registration based on Step 101-103. No closure or approval.",
+                "evidence_ref": "export:rig-step103-commissioning-source-20261220-124202.zip"
+              }
+            ],
+            "remediation_requirements": [
+              "Replay exact fixture 16,384/4,096 reservation and 14,722/6,416 actual with subscription cost null, ambiguous=false. Persist 2,320 output overrun as known breach; preserve all actuals, disallow unapproved application and further calls.",
+              "Known overrun has distinct reason and machine-readable exposure; missing tokens or ambiguous provider effect stays unknown and fail-closed. Reconcile via append-only authorised receipt, not UPDATE of prior session.",
+              "Account cumulative actual and reservations distinctly without double counting; new execution cannot exceed newly authorised finite limits; duplicate settlement is idempotent."
+            ]
+          }
+        },
+        {
+          "id": "RIG-0008.16",
+          "parent_id": "RIG-0008",
+          "title": "Compile minimum necessary task context deterministically",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "technical_debt",
+          "owner": "Aharon / Idris",
+          "priority": "P0",
+          "epic_ref": "EP-0008",
+          "description": "Compile current canonical story into a hash-pinned capsule: relevant edited symbols and public interfaces, exact linked requirements including NFRs, constraints, mandatory test cases, relevant fixtures and independent findings. Treat code as data. Explicit symbol references or deterministic AST span/dependency closure; never silently truncate, infer permissions, or include unrelated files. Large/ambiguous scope routes to Mary for decomposition or explicit review.",
+          "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+          "related_backlog_refs": [
+            "RIG-0020.5",
+            "RIG-0008.7",
+            "RIG-0024.24",
+            "RIG-0002.6"
+          ],
+          "dependencies": [
+            "RIG-0001.49",
+            "RIG-0008.1"
+          ],
+          "target_milestone": "MS-0.1.1-SELF",
+          "target_release": "REL-0.1.1",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Owner review requested: critical commissioning path before further unattended functional dispatch; do not change existing milestone gates or dependencies without governed refinement.",
+          "scope": [
+            "engine/self_build.py",
+            "engine/coding_context.py",
+            "engine/session_prepare.py",
+            "engine/model_routing.py",
+            "providers/codex_cli.py",
+            "tests/test_coding_context.py",
+            "tests/test_session_prepare.py"
+          ],
+          "principle_trace": [
+            "PRN-001",
+            "PRN-002",
+            "PRN-003",
+            "PRN-017",
+            "PRN-020",
+            "PRN-021",
+            "PRN-054",
+            "NFR-004",
+            "SD-010",
+            "SD-033"
+          ],
+          "acceptance_criteria": [
+            "Preview and live use one pure compiler pinned to canonical commit, hashes, exact references and scope. Deterministically select relevant source with complete required interfaces, linked decisions and applicable NFRs; no arbitrary semantic guesses.",
+            "Keep full file content only when necessary (new/small files or explicit approved fallback); never auto-expand context, drop mandatory cases or expose sensitive files.",
+            "Report local bytes per component and estimated tokens (with provenance); reconcile actual provider-reported usage separately. Initial proposed benchmark for comparable small stories: 8-12 KiB local, 4-6k actual input, >=50% aggregate actual token reduction versus current 21,138 when workload is equivalent; treat thresholds as review targets, not unconditional hard CLI guarantees.",
+            "For RIG-0002.6, review moving retrieval tests to a separate new module, retaining all 35 existing indexing cases for Noah; keep current exact mandatory mappings until reviewed migration after claim reconciliation."
+          ],
+          "negative_acceptance_criteria": [
+            "Reject source/hash drift, inaccessible symbol, missing requirement/test, symlink/secret, unsupported encoding, context overflow; no auto substitute or provider call for context classification."
+          ],
+          "expected_evidence": [
+            "Reproduce 24,515 and 23,904-byte fixtures; capsule component manifest, before/after sizes and deterministic equality; negative tests; real matched provider usage only after other gates."
+          ],
+          "exclusions": [
+            "No silent permission, quality, release or constitutional bypass",
+            "No rewriting historical accounting or evidence",
+            "No paid fallback or live provider call without separate finite authority"
+          ],
+          "commissioning_route": "PATCH-FIRST: pure compiler/fixtures; Mary reviews scope refinements before future story dispatch.",
+          "evidence_status": "not_run"
+        },
+        {
+          "id": "RIG-0008.17",
+          "parent_id": "RIG-0008",
+          "title": "Use versioned minimal edit proposals and deterministic application",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "technical_debt",
+          "owner": "Idris",
+          "priority": "P0",
+          "epic_ref": "EP-0008",
+          "description": "Replace universal whole-file regeneration with typed new-file and exact anchored edit operations. Model receives only approved scoped source; trusted Rig verifies previous full-file hash, exact unique anchors and edit scope, reconstructs bytes, syntax checks, stages and atomically applies; Noah runs existing and new tests. Existing historical proposal format continues to be readable only as pinned compatibility; no unsandboxed model write.",
+          "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+          "related_backlog_refs": [
+            "RIG-0008.1",
+            "RIG-0008.9",
+            "RIG-0002.6",
+            "RIG-0020.5"
+          ],
+          "dependencies": [
+            "RIG-0008.16",
+            "RIG-0008.15"
+          ],
+          "target_milestone": "MS-0.1.1-SELF",
+          "target_release": "REL-0.1.1",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Owner review requested: critical commissioning path before further unattended functional dispatch; do not change existing milestone gates or dependencies without governed refinement.",
+          "scope": [
+            "tools/ai/execute_coding_task.py",
+            "engine/ai_gateway.py",
+            "providers/codex_cli.py",
+            "engine/self_build.py",
+            "contracts/ai-execute_coding_task-input.v1.schema.json",
+            "tests/test_ai_execute_coding_task.py",
+            "tests/test_provider_codex_cli.py"
+          ],
+          "principle_trace": [
+            "PRN-001",
+            "PRN-017",
+            "PRN-019",
+            "PRN-020",
+            "PRN-025",
+            "PRN-029",
+            "PRN-030",
+            "NFR-004",
+            "SD-005"
+          ],
+          "acceptance_criteria": [
+            "Define versioned proposal schema with new file content and bounded exact insert/replace/delete operations against committed preimage; whole replacement of existing file only with explicit bounded approval.",
+            "Reject duplicate/overlapping changes, ambiguous anchors, stale hash, invalid path or scope, symlink, secret pattern and excessive postimage; apply all validated changes or preserve original bytes using durable reconciliation.",
+            "Compile syntactically applicable Python before application where possible; preserve unrelated function/test content exactly; test all original mandatory cases and new feature tests with current fingerprint.",
+            "Measure output savings versus full-file response; initial comparable small-story target 1.5-2.5k output based on actual observed 6,416 (soft target)."
+          ],
+          "negative_acceptance_criteria": [
+            "Untrusted malformed proposal, cancellation/expiry mid-effect, second writer, schema mismatch or missing evidence denies mutation; no shell commands or pytest by provider."
+          ],
+          "expected_evidence": [
+            "Scoped-edit positive/negative fixtures; exact pre/postimage hashes; rollback/restart evidence; integration test for existing and new files."
+          ],
+          "exclusions": [
+            "No silent permission, quality, release or constitutional bypass",
+            "No rewriting historical accounting or evidence",
+            "No paid fallback or live provider call without separate finite authority"
+          ],
+          "commissioning_route": "PATCH-FIRST: implement contract/tool path and mock-provider tests without a real LLM.",
+          "evidence_status": "not_run"
+        },
+        {
+          "id": "RIG-0008.18",
+          "parent_id": "RIG-0008",
+          "title": "Retain validated proposals before application and resume without regeneration",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "Idris / Noah",
+          "priority": "P0",
+          "epic_ref": "EP-0008",
+          "description": "Persist a bounded private proposal and tamper-evident receipt before transient CLI cleanup and any later permission revalidation or candidate write. Bind to execution/attempt, Git baseline commit, exact candidate or proposal identity, plan, schema version, allowed edit scope and usage ledger lineage. Retention is not acceptance or permission to apply. Fresh authority and validation of relevant original edit preimages allow deterministic replay without a new generation. Unrelated canonical changes use normal Git integration/conflict checks; do not make a new global source hash an admission condition.",
+          "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+          "related_backlog_refs": [
+            "RIG-0001.48",
+            "RIG-0024.9",
+            "RIG-0020.5",
+            "RIG-0002.6"
+          ],
+          "dependencies": [
+            "RIG-0008.15",
+            "RIG-0008.17"
+          ],
+          "target_milestone": "MS-0.1.1-SELF",
+          "target_release": "REL-0.1.1",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Owner review requested: critical commissioning path before further unattended functional dispatch; do not change existing milestone gates or dependencies without governed refinement.",
+          "scope": [
+            "providers/codex_cli.py",
+            "tools/ai/execute_coding_task.py",
+            "engine/ai_gateway.py",
+            "engine/budgets.py",
+            "engine/state.py",
+            "engine/retained_continuation.py",
+            "tests/test_provider_codex_cli.py",
+            "tests/test_ai_execute_coding_task.py"
+          ],
+          "principle_trace": [
+            "PRN-012",
+            "PRN-013",
+            "PRN-014",
+            "PRN-021",
+            "PRN-027",
+            "PRN-035",
+            "SD-034"
+          ],
+          "acceptance_criteria": [
+            "Validated provider output is written atomically to trusted bounded private state with receipt before cleanup/gated mutation; persist usage and precise outcome; raw/auth log data never copied to dashboards.",
+            "Simulate Step 101 known-success overrun, pause, expiry, revocation and crash before candidate write. Recover exact proposal under fresh finite authority, verify hashes, apply once and invoke zero providers.",
+            "Changed relevant edit preimages, task, schema, claim, scope or proposal content digest block replay; produce reconciliation evidence. No normal-path assumption of recoverability for historical Step 101 candidate (no artifact observed)."
+          ],
+          "negative_acceptance_criteria": [
+            "Unknown/in-flight effects, malformed or tampered receipt, missing artifact, changed preimage, secret content, or denied authority fail closed; no implicit provider retry."
+          ],
+          "expected_evidence": [
+            "Fault injection at persistence/settlement/application boundaries; exact proposal digest; zero-provider recovery; retention/access control and cleanup tests."
+          ],
+          "exclusions": [
+            "No silent permission, quality, release or constitutional bypass",
+            "No rewriting historical accounting or evidence",
+            "No paid fallback or live provider call without separate finite authority"
+          ],
+          "commissioning_route": "PATCH-FIRST: provider-adapter and trusted state persistence; no live generation.",
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S2",
+            "priority": "P0",
+            "signature": "Successful CLI proposal is transient and lost before denied application",
+            "scope": [
+              "providers/codex_cli.py",
+              "tools/ai/execute_coding_task.py",
+              "engine/ai_gateway.py",
+              "engine/budgets.py",
+              "engine/state.py",
+              "engine/retained_continuation.py",
+              "tests/test_provider_codex_cli.py",
+              "tests/test_ai_execute_coding_task.py"
+            ],
+            "affected_refs": [
+              "RIG-0001.48",
+              "RIG-0024.9",
+              "RIG-0020.5",
+              "RIG-0002.6"
+            ],
+            "evidence_refs": [
+              "export:rig-step103-commissioning-source-20261220-124202.zip",
+              "execution:f570bc17-704c-4420-b5de-ff7c504754c1"
+            ],
+            "impact": "A successful billed/subscription invocation may need to be repeated to obtain the same proposal.",
+            "reproduction": "Step 103 candidate clean, temporary_proposal_directories empty; providers/codex_cli.py uses --ephemeral and removes last-message.json directory in finally.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-20T01:42:02Z",
+                "action": "register",
+                "note": "Proposed registration based on Step 101-103. No closure or approval.",
+                "evidence_ref": "export:rig-step103-commissioning-source-20261220-124202.zip"
+              }
+            ],
+            "remediation_requirements": [
+              "Validated provider output is written atomically to trusted bounded private state with receipt before cleanup/gated mutation; persist usage and precise outcome; raw/auth log data never copied to dashboards.",
+              "Simulate Step 101 known-success overrun, pause, expiry, revocation and crash before candidate write. Recover exact proposal under fresh finite authority, verify hashes, apply once and invoke zero providers.",
+              "Changed relevant edit preimages, task, schema, claim, scope or proposal content digest block replay; produce reconciliation evidence. No normal-path assumption of recoverability for historical Step 101 candidate (no artifact observed)."
+            ]
+          }
         }
       ],
       "legacy_parent_dependencies": [
@@ -32073,7 +32730,102 @@
               "The new operational plan references must live in protected external state, not embed their own source fingerprint recursively in the canonical backlog.",
               "Do not treat fixture operator approvals as production authority or use fake lifecycle success."
             ]
+          },
+          "commissioning_review_proposal": {
+            "status": "proposed_owner_review",
+            "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+            "proposed_priority": "P0",
+            "phase": "D",
+            "delivery_route": "PATCH-FIRST coordinator; native Adam after readiness",
+            "scope_refinement": "One owner-reviewed milestone session: deterministic select/refine/claim, context+route, Idris proposal, Noah tests, Solomon independent assessment, authorised candidate integration/postcheck, whole-task acceptance, publish to authorised development ref, release claim, recompute readiness and continue. Derive exact child plans on demand inside finite policy, not externally precomputed per-story files. Owner decisions only where policy requires; Solomon must independently evaluate actual evidence, not merely preapprove or fabricate quality/merge/acceptance. Main/stable and Moshe release always remain separately governed. Complete three real consecutive stories in one or resumed policy-bound native session with no bespoke scripts. External implementation and internally generated changes converge on the same native Noah/Solomon/integration route (RIG-0020.6); ordinary external changes are Git commits, not custom Rig session artifacts. Preserve SD-072/074 without extra whole-repository hash gates. Existing dependencies remain binding unless Mary/Aharon/owner approve independently sufficient, traceable narrower obligations and preserve all remaining scope.",
+            "proposed_prerequisites": [
+              "RIG-0020.6",
+              "RIG-0001.49",
+              "RIG-0008.15",
+              "RIG-0008.16",
+              "RIG-0008.17",
+              "RIG-0008.18",
+              "RIG-0024.24",
+              "RIG-0008.7"
+            ],
+            "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
           }
+        },
+        {
+          "id": "RIG-0020.6",
+          "parent_id": "RIG-0020",
+          "title": "Adopt externally implemented stories through the normal native lifecycle",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "technical_debt",
+          "owner": "David / Idris / Noah",
+          "priority": "P0",
+          "epic_ref": "EP-0020",
+          "description": "Provide one deterministic registered adoption input: workspace and story ID, Git branch/commit (or plain scoped Git patch), normal changed files and tests. Accept external human, Codex, Claude or Copilot implementation with no prerequisite Rig provider execution, implementation receipt, custom export, or exact whole-project fingerprint from when the story was written. Prepare an isolated candidate against current canonical Git lineage; support normal conflict review, current evidence and independent acceptance. Keep all existing SD-072/074 and security gates.",
+          "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+          "related_backlog_refs": [
+            "RIG-0020.5",
+            "RIG-0001.48",
+            "RIG-0004.44"
+          ],
+          "dependencies": [
+            "RIG-0001.49",
+            "RIG-0020.2",
+            "RIG-0020.4"
+          ],
+          "target_milestone": "MS-0.1.1-SELF",
+          "target_release": "REL-0.1.1",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Owner review requested: critical commissioning path before further unattended functional dispatch; do not change existing milestone gates or dependencies without governed refinement.",
+          "scope": [
+            "engine/self_build.py",
+            "engine/session_prepare.py",
+            "engine/git_lifecycle.py",
+            "engine/git_source_identity.py",
+            "engine/task_claims.py",
+            "contracts/engineering-story-input.v1.schema.json",
+            "tests/test_self_build.py",
+            "tests/test_native_continuation_cycles.py"
+          ],
+          "principle_trace": [
+            "PRN-001",
+            "PRN-009",
+            "PRN-013",
+            "PRN-014",
+            "PRN-023",
+            "PRN-025",
+            "PRN-026",
+            "PRN-027",
+            "PRN-030",
+            "PRN-044",
+            "PRN-065",
+            "SD-008",
+            "SD-063",
+            "SD-064",
+            "SD-066",
+            "SD-072",
+            "SD-074"
+          ],
+          "acceptance_criteria": [
+            "Register an externally implemented story using story ID plus ordinary Git commit/branch, or scoped patch applied in isolated worktree. No requirement for an original provider invocation, prior native candidate receipt or old global source fingerprint; no new provider calls just to adopt work.",
+            "Use current Git ancestry, changed-path and conflict checks with atomic claim/authority; permitted scope and current relevant baseline preimages are enforced. If unrelated canonical changes occurred, adopt on current source via normal Git integration and retest relevant current coverage; conflict or material scope change pauses only affected story. External developer may implement but cannot self-approve independent acceptance.",
+            "Noah runs applicable acceptance and regression on exact current candidate/integration; Solomon independently assesses current evidence; David transitions to verified and recalculates readiness; release separate. Persist ordinary provenance (external implementer, commit, results); Rig provider invocations=0, external LLM usage unknown/not measured, never falsely report cost or tokens.",
+            "Acceptance regression: after verified story A, commit unrelated B externally; no invalidation of A or reapproval of unrelated historical evidence. Adopt a new feature and a defect fix externally, both with zero Rig model calls; externally contributed controller change is independently reviewed/tested and activated only between sessions, never hot-swapped. Owner priority/pending plan changes within authority do not invalidate unrelated work."
+          ],
+          "negative_acceptance_criteria": [
+            "Reject unknown/unapproved story or scope, unsafe paths or secrets, conflicting claim, changed active plan, unauthorised merge/stable promotion, unverified evidence, self-approved quality, hidden provider fallback. No repeated whole-tree fingerprint in routine admission, no new global hash chains or duplicate custom manifests."
+          ],
+          "expected_evidence": [
+            "Native test of external branch and patch, candidate/integration receipts with zero provider calls, unchanged prior verified story evidence, negative cases, current integrated regression and independent review."
+          ],
+          "exclusions": [
+            "No silent permission, quality, release or constitutional bypass",
+            "No rewriting historical accounting or evidence",
+            "No paid fallback or live provider call without separate finite authority"
+          ],
+          "commissioning_route": "PATCH-FIRST: reuse registered engineering path with explicit external candidate input, zero LLM, normal Git; no second execution engine.",
+          "evidence_status": "not_run"
         }
       ],
       "dispatchable": false,
@@ -34873,7 +35625,19 @@
               "No unauthorised activation or stable promotion"
             ]
           },
-          "evidence_status": "not_run"
+          "evidence_status": "not_run",
+          "commissioning_review_proposal": {
+            "status": "proposed_owner_review",
+            "source_reference": "Step 103 source export (controller 247dd49e09066a50717569f3729b2f70d8193713, canonical 59b74d019ab6bf423cd9e2591c079a57ba66d0df); Step 101-102 session david-73d9dc8b47b4, 2026-12-20; owner clarification: retain SD-072/SD-074 and support external implementation without excessive fingerprinting.",
+            "proposed_priority": "P0",
+            "phase": "B",
+            "delivery_route": "PATCH-FIRST",
+            "scope_refinement": "Implement smallest approved local policy resolver first: SQLite, ChromaDB, interpreter, CLI paths, provider credential references (not secret values), profiles Luna/Sol/Astra, escalation mode, per-story and cumulative context/output/invocation budgets; configurable deadline up to 18,000s separately from session/connection deadlines; one precedence and provenance. Preserve all broader existing scope as open.",
+            "proposed_prerequisites": [
+              "RIG-0001.49"
+            ],
+            "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
+          }
         }
       ]
     }
