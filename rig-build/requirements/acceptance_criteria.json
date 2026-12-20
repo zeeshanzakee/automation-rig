@@ -2278,6 +2278,22 @@
         "Repeatably return relevant recommendations without provider calls, writes, embeddings or whole-tree hashing."
       ],
       "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0005.24",
+      "title": "Wave 1: shared deterministic foundation",
+      "requirement_ref": "REQ-071",
+      "backlog_ref": "RIG-0005.24",
+      "criteria": [
+        "Core hash, IDs, UTC timestamps, comparison, deduplication, conflict-safe merge and bounded finite rule evaluation; reject invalid operators.",
+        "Resolve explicit IDs only; report ambiguous or missing links without fabrication.",
+        "Load registered schemas only through trusted read permission; reject external/local URL selection.",
+        "Permission-scoped read, metadata, bounded discovery and JSON artefact atomic persistence with exact preimage, stable hash and no overwrite on stale revision.",
+        "Deny traversal, absolute child paths, symlinks, sensitive or protected targets, absent or revoked grants before effect.",
+        "All nine agents declare common skills; only Adam/David read/compare/validate subset enabled; no grant installation or planned agent activation; real deterministic workflow execution.",
+        "Validate the same structured data before atomic persistence; invalid data cannot cause write; independent fixture authorisation."
+      ],
+      "status": "unverified_current_source"
     }
   ]
 }
