@@ -47,6 +47,17 @@ def test_native_subscription_through_noah(checkouts, monkeypatch, complete):
     # have implemented it. Remove only the copied preimage in this fixture.
     (root/'engine/knowledge/indexer.py').unlink(missing_ok=True)
     assert not (root/'tests/test_knowledge.py').exists()
+    from engine.backlog import flatten_items
+    backlog_path = root/'rig-build/backlog.json'
+    backlog = json.loads(backlog_path.read_text())
+    task = next(t for t in flatten_items(backlog) if t['id']==tid)
+    task['coding_context_selection'] = {
+        'engine/vector.py': {
+            'mode':'interfaces',
+            'symbols':['VectorAccessContext','collection','index','search']
+        }
+    }
+    backlog_path.write_text(json.dumps(backlog, indent=2)+'\n')
     specpath = root/'rig-build/requirements/test_specifications.json'
     specs = json.loads(specpath.read_text())
     spec = next(s for s in specs['items'] if s['id']=='TST-RIG-0002.5')
@@ -71,7 +82,7 @@ def test_native_subscription_through_noah(checkouts, monkeypatch, complete):
     elif complete == 'missing-test':
         changes['changes'] = changes['changes'][:1]
     cli.write_text('#!'+str(interpreter)+'\nimport sys,json\nfrom pathlib import Path\n'+
-        'prompt=json.loads(sys.stdin.read())\ntask=json.loads(prompt["task"]["prompt"])\nassert len(task["test_specifications"][0]["cases"])==4\nfiles={f["path"]:f for f in task["source_context"]["files"]}\nassert "def collection(" in files["engine/vector.py"]["content"]\nassert files["engine/knowledge/indexer.py"]["kind"]=="new_file"\nassert {r["id"] for r in files["rig-build/requirements/functional.json"]["content"]}=={"REQ-005","REQ-021"}\nassert set(prompt["edit_scope"])=='+repr(expected_scope)+'\n'+
+        'prompt=json.loads(sys.stdin.read())\ntask=json.loads(prompt["task"]["prompt"])\nassert len(task["test_specifications"][0]["cases"])==4\nfiles={f["path"]:f for f in task["source_context"]["files"]}\nassert files["engine/vector.py"]["kind"]=="python_interfaces"\ninterfaces=files["engine/vector.py"]["content"]\nassert interfaces["implementation_bodies_omitted"] is True\nassert any(i["symbol"]=="collection" and i.get("signature","").startswith("def collection(") for i in interfaces["interfaces"])\nassert files["engine/knowledge/indexer.py"]["kind"]=="new_file"\nassert {r["id"] for r in files["rig-build/requirements/functional.json"]["content"]}=={"REQ-005","REQ-021"}\nassert set(prompt["edit_scope"])=='+repr(expected_scope)+'\n'+
         'Path(sys.argv[sys.argv.index("--output-last-message")+1]).write_text('+repr(json.dumps(changes))+')\n'+
         'print(json.dumps({"type":"turn.completed","usage":{"input_tokens":100,"output_tokens":50}}))\n')
     if complete == 'provider-timeout':

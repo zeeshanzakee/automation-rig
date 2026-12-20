@@ -274,13 +274,21 @@ class IndependentFixtureAssessor:
             self.controlled=True;self.control(self)
             return
         if (index,'quality') not in self.done:
-            refs=list(candidate.glob('rig-build/builds/*/evidence/*json'))
-            reports=[]
-            for file in refs:
-                report=json.loads(file.read_text())
-                if report.get('actor')=='Noah' and report.get('task_id')==tid and report.get('result',{}).get('outcome')=='passed':reports.append((file,report))
-            if not reports:return
-            file,report=reports[-1];fp=source_fingerprint(candidate)['digest'];ref=str(file.relative_to(candidate))
+            # Use the exact completed Noah execution receipt.
+            steps=[step for step in test_run.steps
+                   if step['step_id']=='execute_tests'
+                   and step['status']=='completed']
+            assert len(steps)==1
+            output=steps[0]['checkpoint']['output']
+            ref=output['record_ref']
+            report=output['evidence_record']
+            file=candidate/ref
+            assert json.loads(file.read_text())==report
+            assert report['actor']=='Noah'
+            assert report['task_id']==tid
+            assert report['result']['outcome']=='passed'
+            fp=source_fingerprint(candidate)['digest']
+            assert report['source_fingerprint']['digest']==fp
             checks=[{'check_id':'tests','category':'tests','mandatory':True,'status':'passed','source_fingerprint':fp,'evidence_ref':ref,'summary':'Actual fixture pytest'}]
             for cat in ['contracts','traceability','security','permission','architecture']:
                 artifact=f'rig-build/builds/{tid.split(".")[0]}/evidence/fixture-{index}-{cat}.json'
