@@ -14554,6 +14554,72 @@
             "RIG-0008.16"
           ],
           "source_reference": "Step 111 review proposal; owner approval of this planning change required. No implementation or acceptance asserted."
+        },
+        {
+          "id": "RIG-0004.46",
+          "parent_id": "RIG-0004",
+          "title": "Correct context discovery canonical scope and selector interoperability",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "Idris",
+          "priority": "P0",
+          "epic_ref": "EP-0004",
+          "description": "Independent RIG-0004.45 candidate review reproduced two contract failures despite five passing original Noah tests. Record separately without granting acceptance, modifying prior receipts, or expanding story scope.",
+          "source_reference": "Step 115B independent review; urn:sha256:e96b299bc3a1c21e258207462d5f84b55331e3c800414217061e8083fe465f9d; candidate 6312d98db27c57831e7e0f954ad673c61cc73a0b40159c8b37fc95f9b3e2b16f",
+          "related_backlog_refs": [
+            "RIG-0004.45"
+          ],
+          "dependencies": [],
+          "target_milestone": "MS-0.1.1-SELF",
+          "target_release": "REL-0.1.1",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Commissioning blocker; tracking-only entry. Original RIG-0004.45 remains the sole implementation scope.",
+          "acceptance_criteria": [
+            "Recognise exact canonical files_to_modify and absent authorised edit paths as new-file candidates; preserve declared test mappings without representing absent tests as existing.",
+            "Every emitted selector is compatible with project_python; preserve validated explicit story selectors, distinguish edit/read scope, and surface gaps rather than invalid empty selectors.",
+            "Preserve original five tests and execute two canonical integration regression tests; retain exact evidence and independent review."
+          ],
+          "exclusions": [
+            "Controller or governance modification",
+            "New provider calls or historical evidence mutation",
+            "Acceptance or publication without independent gates"
+          ],
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S3",
+            "priority": "P0",
+            "signature": "Canonical files_to_modify missing from discovery and empty interfaces selectors rejected by project_python",
+            "scope": [
+              "engine/context_discovery.py",
+              "tests/test_context_discovery.py"
+            ],
+            "affected_refs": [
+              "RIG-0004.45"
+            ],
+            "evidence_refs": [
+              "urn:sha256:7261eac479af97e86ff81fdf5a0226236d6012e6e1a43fbd1a2a32399524e195",
+              "urn:sha256:e96b299bc3a1c21e258207462d5f84b55331e3c800414217061e8083fe465f9d"
+            ],
+            "impact": "Mary would miss the exact edit scope and produce rejected context selections, blocking deterministic planning integration.",
+            "reproduction": "Use actual RIG-0004.45 canonical story, approved requirement/test specifications and authorized committed input paths. Original returns empty edit/new-file lists and three compiler-invalid interfaces selectors.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-20T11:39:02.834501Z",
+                "action": "register",
+                "note": "Proposed owner-reviewed defect registration after independent reproduction; closure not asserted.",
+                "evidence_ref": "urn:sha256:e96b299bc3a1c21e258207462d5f84b55331e3c800414217061e8083fe465f9d"
+              }
+            ],
+            "remediation_requirements": [
+              "Recognise exact canonical files_to_modify and absent authorised edit paths as new-file candidates; preserve declared test mappings without representing absent tests as existing.",
+              "Every emitted selector is compatible with project_python; preserve validated explicit story selectors, distinguish edit/read scope, and surface gaps rather than invalid empty selectors.",
+              "Preserve original five tests and execute two canonical integration regression tests; retain exact evidence and independent review."
+            ]
+          }
         }
       ],
       "legacy_parent_dependencies": [],
