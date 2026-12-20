@@ -1,10 +1,50 @@
 {
   "id": "common.read_artefact",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "non_generative",
   "proposed_tool_sequence": [
     "filesystem.read"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "note": "Deterministic Wave 1 binding; runtime permission grants remain separate.",
+  "input_schema_id": "https://automation-rig.local/contracts/tool-filesystem-read-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/tool-filesystem-read-output.v1.schema.json",
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "filesystem.read",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/tool-filesystem-read-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/tool-filesystem-read-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_root": {
+          "from_input": true,
+          "path": [
+            "workspace_root"
+          ]
+        },
+        "path": {
+          "from_input": true,
+          "path": [
+            "path"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "text": [
+          "text"
+        ],
+        "sha256": [
+          "sha256"
+        ],
+        "bytes": [
+          "bytes"
+        ]
+      }
+    }
+  ]
 }

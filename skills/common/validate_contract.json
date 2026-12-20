@@ -1,11 +1,47 @@
 {
   "id": "common.validate_contract",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "non_generative",
   "proposed_tool_sequence": [
-    "schema.load",
     "schema.validate"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "note": "Deterministic Wave 1 binding; runtime permission grants remain separate.",
+  "input_schema_id": "https://automation-rig.local/contracts/tool-schema-validate-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/tool-schema-validate-output.v1.schema.json",
+  "bindings": [
+    {
+      "id": "validate",
+      "tool_id": "schema.validate",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/tool-schema-validate-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/tool-schema-validate-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "schema_id": {
+          "from_input": true,
+          "path": [
+            "schema_id"
+          ]
+        },
+        "data": {
+          "from_input": true,
+          "path": [
+            "data"
+          ]
+        }
+      },
+      "output_mapping": {
+        "valid": [
+          "valid"
+        ],
+        "issues": [
+          "issues"
+        ],
+        "error": [
+          "error"
+        ]
+      }
+    }
+  ]
 }

@@ -18,7 +18,11 @@
     "development.manage_dependencies",
     "development.prepare_changeset",
     "development.integrate_candidate",
-    "development.commit_changeset"
+    "development.commit_changeset",
+    "common.read_artefact",
+    "common.compare_artefacts",
+    "common.validate_contract",
+    "common.persist_artefact"
   ],
   "status": "active",
   "version": "1.0.0"

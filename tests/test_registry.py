@@ -55,7 +55,8 @@ def test_registry_contracts_and_references_are_valid():
         "delivery.activate_story", "delivery.reconcile_story", "delivery.refine_source",
         "environment.provision_interpreter", "process.execute",
     }
-    approved_active = historical_approved_active | approved_activation_inventory
+    wave1_candidate_inventory = {'core.hash', 'core.generate_id', 'core.resolve_references', 'core.evaluate_rules', 'filesystem.metadata', 'core.compare', 'core.merge', 'schema.load', 'filesystem.discover', 'core.deduplicate', 'core.timestamp', 'filesystem.read', 'schema.validate_references', 'filesystem.atomic_write'}
+    approved_active = historical_approved_active | approved_activation_inventory | wave1_candidate_inventory
     assert {tool_id for tool_id, status in statuses.items() if status == "active"} == approved_active
     assert all(status == "planned" for tool_id, status in statuses.items() if tool_id not in approved_active)
     agent = json.loads((ROOT / "agents/delivery.json").read_text())

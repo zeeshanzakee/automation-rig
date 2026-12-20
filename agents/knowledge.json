@@ -10,7 +10,11 @@
     "knowledge.synchronise",
     "knowledge.deduplicate",
     "knowledge.recommend",
-    "knowledge.assess_effectiveness"
+    "knowledge.assess_effectiveness",
+    "common.read_artefact",
+    "common.compare_artefacts",
+    "common.validate_contract",
+    "common.persist_artefact"
   ],
   "scope": "rig_wide",
   "status": "planned"
