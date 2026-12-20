@@ -14452,7 +14452,7 @@
           "id": "RIG-0004.45",
           "parent_id": "RIG-0004",
           "title": "Deterministic engineering context discovery",
-          "status": "proposed",
+          "status": "verified",
           "type": "implementation",
           "dispatchable": true,
           "release": "0.1.1",
@@ -14546,14 +14546,15 @@
             "TST-RIG-0004.45",
             "Existing applicable regression suite"
           ],
-          "evidence_status": "not_run",
+          "evidence_status": "verified_current_source",
           "related_backlog_refs": [
             "RIG-0004.29",
             "RIG-0004.35",
             "RIG-0004.44",
             "RIG-0008.16"
           ],
-          "source_reference": "Step 111 review proposal; owner approval of this planning change required. No implementation or acceptance asserted."
+          "source_reference": "Step 111 review proposal; owner approval of this planning change required. No implementation or acceptance asserted.",
+          "evidence_ref": "rig-build/builds/RIG-0004/evidence/accepted-RIG-0004.45-f508a9ae333da3733cc85959e96b1f760e2f82099331196c93ab6365cd43ba76.json"
         },
         {
           "id": "RIG-0004.46",
