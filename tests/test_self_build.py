@@ -412,7 +412,7 @@ def test_prepared_candidate_registered_idris_and_noah_retains_full_evidence(tmp_
             assert self._process_policy_factory is not None
             calls.append(payload)
             return {'output':{'summary':'mocked external provider','changes':[{'path':edit,
-                'previous_sha256':previous,'content':'value = "after"\n'}]},'usage':{}}
+                'previous_sha256':previous,'edits':[{'before':'value = "before"\n','after':'value = "after"\n'}]}]},'usage':{'input_tokens':100,'output_tokens':50}}
         monkeypatch.setattr(CodexCLIAdapter,'invoke',external_provider)
         monkeypatch.setattr(OpenAIResponsesAdapter,'invoke',lambda *a,**k:pytest.fail('API fallback attempted'))
     for role, skill, tool in (('development','development/implement','ai/execute_coding_task'),
@@ -492,6 +492,10 @@ def test_prepared_candidate_registered_idris_and_noah_retains_full_evidence(tmp_
         target.write_text(test_body)
     (repository/'rig-build').mkdir()
     shutil.copy2(root/'rig-build/backlog.json',repository/'rig-build/backlog.json')
+    if novel:
+        for name in ('AGENTS.md','governance/decisions/README.md','rig-build/requirements/functional.json','rig-build/requirements/non-functional.json'):
+            dst=repository/name;dst.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy2(ROOT/name,dst)
     if completion in ('lifecycle','source-lifecycle','native-environment'):
         # Complete canonical planning context for a disposable acceptance cycle.
         for folder in ('delivery', 'requirements', 'architecture'):
@@ -508,7 +512,7 @@ def test_prepared_candidate_registered_idris_and_noah_retains_full_evidence(tmp_
     monkeypatch.setenv('AUTOMATION_RIG_STATE_DIR',str(tmp_path/'shared-state'))
     # The actual pytest process still runs through ProcessPolicy. This is a
     # portable fixture substitute for the native macOS sandbox, not a production fallback.
-    monkeypatch.setattr(MacOSCandidateIsolation,'prepare',lambda self,command,cwd:nullcontext((command,{})))
+    monkeypatch.setattr(MacOSCandidateIsolation,'prepare',lambda self,command,cwd,*,deadline_monotonic:nullcontext((command,{})))
     coding={'execution_id':'fixture-execution','provider':'openai','model':'subscription-default',
         'reason':'Fixture deterministic edit','approval_id':'not-used-for-deterministic-edit',
         'cancellation_token':'fixture-cancel','edit_scope':[edit],'transport_mode':'cli_only',

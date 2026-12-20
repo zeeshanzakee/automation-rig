@@ -289,9 +289,17 @@ def run_process(
         return _invalid_result("policy_denied")
     command = [str(invocation_executable), *argv[1:]]
     isolation = policy.candidate_isolation
+    # One deadline for isolation setup, provider tunnel and process execution.
+    deadline = time.monotonic() + request["timeout_seconds"]
     try:
-        launch = isolation.prepare(command, cwd) if isolation else nullcontext((command, dict(request["env"])))
+        launch = (isolation.prepare(command, cwd, deadline_monotonic=deadline)
+                  if isolation else nullcontext((command, dict(request["env"]))))
         with launch as (command, environment):
+            if time.monotonic() >= deadline:
+                return ProcessResult("timed_out", "timeout", None, "", False)
+            if ((cancel_event is not None and cancel_event.is_set())
+                    or (cancel_check is not None and _is_cancelled(cancel_check))):
+                return ProcessResult("cancelled", "cancelled", None, "", False)
             try:
                 process = subprocess.Popen(
                     command,
@@ -320,7 +328,6 @@ def run_process(
                 writer = threading.Thread(target=send_input,
                     args=(process.stdin, request["stdin_text"].encode("utf-8")), daemon=True)
                 writer.start()
-            deadline = time.monotonic() + request["timeout_seconds"]
             status = None
             while process.poll() is None:
                 if ((cancel_event is not None and cancel_event.is_set())

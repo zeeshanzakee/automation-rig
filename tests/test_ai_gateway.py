@@ -485,3 +485,29 @@ def test_gateway_durable_unknown_preflight_count_blocks_restart(tmp_path):
     )
     assert second.invoke(request()).reason_code == "budget_reconciliation_required"
     assert second_adapter.count_calls == [] and second_adapter.calls == []
+
+
+def test_cli_gateway_retains_only_known_failure_codes_and_blocks_replay():
+    from providers.codex_cli import CLIExecutionError
+    for error, expected in [
+        (CLIExecutionError('cli_process_permission_revoked'), 'cli_process_permission_revoked'),
+        (CLIExecutionError('cli_provider_turn_failed'), 'cli_provider_turn_failed'),
+        (TimeoutError('cli_execution_outcome_unknown'), 'cli_execution_outcome_unknown'),
+        (CLIExecutionError('cli_timeout_after_provider_error_event'), 'cli_timeout_after_provider_error_event'),
+        (CLIExecutionError('cli_timeout_after_provider_turn_failed'), 'cli_timeout_after_provider_turn_failed'),
+        (CLIExecutionError('private synthetic provider error'), 'provider_outcome_unknown'),
+        (RuntimeError('cli_process_permission_revoked'), 'provider_outcome_unknown'),
+    ]:
+        gateway, adapter, calls = make_gateway(MockAdapter(error=error))
+        gateway._capabilities['mock']['models']['model-1'].update(
+            billing_type='subscription', max_context_bytes=4096)
+        bounded = request(transport='cli', budget={'max_invocations': 1, 'max_input_tokens': 100,
+            'max_output_tokens': 20, 'timeout_seconds': 5, 'max_retries': 0,
+            'max_local_context_bytes': 2048})
+        result = gateway.invoke(bounded)
+        assert (result.status, result.reason_code, result.invocation_count) == ('failed', expected, 1)
+        assert gateway.invoke(bounded).reason_code == 'budget_reconciliation_required'
+        assert len(adapter.calls) == 1
+        failed = [e for k, e in calls if k == 'usage' and e['status'] == 'failed']
+        assert len(failed) == 1 and failed[0]['input_tokens'] is None and failed[0]['output_tokens'] is None
+        assert 'private synthetic' not in json.dumps(result.as_dict()) + json.dumps(failed)

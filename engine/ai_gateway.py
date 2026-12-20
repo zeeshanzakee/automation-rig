@@ -39,6 +39,7 @@ class GatewayResult:
     usage: Mapping[str, int | None] | None = None
     execution_id: str | None = None
     invocation_count: int = 0
+    provider_completed: bool = False
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -106,14 +107,34 @@ class AIGateway:
             result = self._invoke_with_execution_budget(request)
             usage = result.usage if isinstance(result.usage, Mapping) else {}
             attempted = result.invocation_count > 0
+            # Subscription telemetry can have no monetary amount. The verified
+            # CLI-only subscription route has zero *metered API* exposure, not
+            # zero actual subscription cost. Preserve the latter as unknown.
+            subscription_no_metered_charge = (
+                attempted and (result.status == 'succeeded' or result.provider_completed)
+                and usage.get('billing_type') == 'subscription'
+                and usage.get('cost_amount') is None
+                and usage.get('cost_currency') is None)
             store.settle_session_effect(session_id,key,
                 input_tokens=usage.get('input_tokens') if attempted else 0,
                 output_tokens=usage.get('output_tokens') if attempted else 0,
                 cost_microusd=None if attempted else 0,
-                ambiguous=attempted and result.status != 'succeeded')
+                ambiguous=attempted and result.status != 'succeeded' and not result.provider_completed,
+                subscription_no_metered_charge=subscription_no_metered_charge)
+            # The provider may have succeeded despite exceeding the soft CLI
+            # reservation. Its actuals are durable, but its proposal is not
+            # authorized for application or for another invocation.
+            view=store.session_snapshot(session_id)
+            if view['accounting_state']=='known_overrun':
+                return GatewayResult('failed', reason_code='session_known_budget_overrun',
+                    usage=result.usage, execution_id=execution_id, invocation_count=result.invocation_count)
+            if view['accounting_state']=='unknown' and result.status=='succeeded':
+                return GatewayResult('failed',reason_code='session_accounting_reconciliation_required',
+                    usage=result.usage,execution_id=execution_id,invocation_count=result.invocation_count)
             return result
         except Exception:
-            store.settle_session_effect(session_id,key,input_tokens=None,output_tokens=None,cost_microusd=None,ambiguous=True)
+            try:store.settle_session_effect(session_id,key,input_tokens=None,output_tokens=None,cost_microusd=None,ambiguous=True)
+            except BudgetStoreError:pass  # Settled actuals are never overwritten.
             return GatewayResult('failed', reason_code='session_provider_reconciliation_required', execution_id=execution_id)
 
     def _invoke_with_execution_budget(self, request: object) -> GatewayResult:
@@ -150,7 +171,7 @@ class AIGateway:
                     and request.get("transport") == "cli"
                     and isinstance(result.usage, Mapping)
                     and result.usage.get("billing_type") == "subscription")
-                if result.status == "succeeded" and is_subscription_cli:
+                if (result.status == "succeeded" or result.provider_completed) and is_subscription_cli:
                     if not durable.settle_subscription(
                             execution_id,
                             input_tokens=result.usage.get("input_tokens"),
@@ -407,13 +428,17 @@ class AIGateway:
                 max_output_tokens=output_cap, idempotency_key=f"{execution_id}:{invocation_count}",
                 cancellation_token=request["cancellation_token"],
             )
-        except Exception:
+        except Exception as error:
             self._finish_usage(event, "failed", None, duration_ms=int((time.monotonic() - attempt_started) * 1000))
             with self._lock:
                 # A transport timeout can mean that the provider completed the
                 # generation. Do not retry until its exposure is reconciled.
                 self._blocked.add(execution_id)
-            return GatewayResult("failed", reason_code="provider_outcome_unknown", execution_id=execution_id,
+            reason_code = "provider_outcome_unknown"
+            if request.get("transport") == "cli":
+                from providers.codex_cli import safe_cli_failure_code
+                reason_code = safe_cli_failure_code(error) or reason_code
+            return GatewayResult("failed", reason_code=reason_code, execution_id=execution_id,
                                  invocation_count=invocation_count)
         if not isinstance(response, Mapping) or not isinstance(response.get("output"), Mapping):
             self._finish_usage(event, "failed", response.get("usage") if isinstance(response, Mapping) else None,
@@ -475,6 +500,9 @@ class AIGateway:
                 self._blocked.add(execution_id)
             return GatewayResult("failed", reason_code="usage_finalize_failed", usage=usage,
                                  execution_id=execution_id, invocation_count=invocation_count)
+        if response.get('retention_failed') is True:
+            return GatewayResult('failed',reason_code='proposal_retention_failed',usage=usage,
+                execution_id=execution_id,invocation_count=invocation_count,provider_completed=True)
         return GatewayResult("succeeded", output=dict(output), usage=usage, execution_id=execution_id,
                              invocation_count=invocation_count)
 

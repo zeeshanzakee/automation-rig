@@ -23,6 +23,50 @@ class CLIExecutionError(RuntimeError):
     pass
 
 
+# Only stable, provider-adapter-owned codes may cross the gateway boundary.
+# Never forward exception text, stdout, stderr, prompts, or credentials.
+_CLI_FAILURE_CODES = frozenset({
+    "cli_artifact_scope_collision", "cli_artifact_scope_replaced",
+    "cli_structured_output_scope_invalid", "cli_structured_output_permissions_invalid",
+    "cli_structured_output_too_large", "cli_structured_output_invalid",
+    "cli_structured_output_unavailable", "cli_local_context_limit_exceeded",
+    "cli_process_policy_unavailable", "cli_launch_failed", "cli_cancelled_outcome_unknown",
+    "cli_process_invalid_request", "cli_process_policy_unavailable", "cli_process_policy_denied",
+    "cli_process_permission_revoked", "cli_process_candidate_isolation_unavailable",
+    "cli_process_spawn_failed", "cli_process_stdin_delivery_failed", "cli_process_process_failed",
+    "cli_process_output_truncated", "cli_execution_failed",
+    "cli_provider_turn_failed", "cli_provider_error_event",
+    "cli_timeout_after_provider_turn_failed", "cli_timeout_after_provider_error_event",
+})
+
+
+def safe_cli_failure_code(error: Exception) -> str | None:
+    """Classify adapter failures without disclosing arbitrary exception text."""
+    if type(error) in (CLIExecutionError, CLIUnavailable) and len(error.args) == 1:
+        code = error.args[0]
+        if isinstance(code, str) and code in _CLI_FAILURE_CODES:
+            return code
+    if type(error) is TimeoutError and error.args == ("cli_execution_outcome_unknown",):
+        return "cli_execution_outcome_unknown"
+    return None
+
+
+def _failed_event_code(events_text: str) -> str | None:
+    """Recognise finite failure event types, never their message contents."""
+    seen_error = False
+    for line in events_text.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(event, Mapping):
+            if event.get("type") == "turn.failed":
+                return "cli_provider_turn_failed"
+            if event.get("type") == "error":
+                seen_error = True
+    return "cli_provider_error_event" if seen_error else None
+
+
 def _artifact_directory(worktree: Path, idempotency_key: str) -> Path:
     if not isinstance(idempotency_key, str) or not idempotency_key or len(idempotency_key) > 512:
         raise ValueError("cli_idempotency_key_invalid")
@@ -120,7 +164,8 @@ class CodexCLIAdapter:
                  runner: Callable[..., Any] | None = None, environment: Mapping[str, str] | None = None,
                  cancellation_check: Callable[[str], bool] | None = None,
                  process_policy_factory: Callable[[list[str], Path, tuple[Path, ...]], ProcessPolicy] | None = None,
-                 max_context_bytes: int = 131072):
+                 max_context_bytes: int = 131072,
+                 proposal_retainer: Callable[..., Any] | None = None):
         resolved = shutil.which(executable) if not Path(executable).is_absolute() else executable
         if not resolved:
             raise CLIUnavailable("codex_executable_unavailable")
@@ -139,6 +184,7 @@ class CodexCLIAdapter:
         if isinstance(max_context_bytes, bool) or not isinstance(max_context_bytes, int) or max_context_bytes <= 0:
             raise ValueError("cli_context_limit_invalid")
         self.max_context_bytes = max_context_bytes
+        self._proposal_retainer = proposal_retainer
         self._cancellation_check = cancellation_check or (lambda _token: False)
         # Preserve the existing authenticated CLI session; credentials are
         # neither inspected nor copied into telemetry or arguments.
@@ -244,19 +290,38 @@ class CodexCLIAdapter:
                 raise CLIExecutionError("cli_launch_failed") from None
             if self._runner is None:
                 if result.status == "timed_out":
+                    # Report an observed event, not a claim about the cause of
+                    # the timeout. Usage remains ambiguous even if an event
+                    # was received before the process was terminated.
+                    if not result.output_truncated:
+                        signal = _failed_event_code(result.output)
+                        if signal == "cli_provider_turn_failed":
+                            raise CLIExecutionError("cli_timeout_after_provider_turn_failed")
+                        if signal == "cli_provider_error_event":
+                            raise CLIExecutionError("cli_timeout_after_provider_error_event")
                     raise TimeoutError("cli_execution_outcome_unknown")
                 if result.status == "cancelled":
                     raise CLIExecutionError("cli_cancelled_outcome_unknown")
-                if result.status != "succeeded" or result.output_truncated:
+                if result.status != "succeeded":
+                    if result.reason_code == "process_failed" and not result.output_truncated:
+                        signal = _failed_event_code(result.output)
+                        if signal is not None:
+                            raise CLIExecutionError(signal)
                     raise CLIExecutionError("cli_process_" + result.reason_code)
+                if result.output_truncated:
+                    raise CLIExecutionError("cli_process_output_truncated")
                 stdout = result.output
                 returncode = result.exit_code
             else:
                 stdout = result.stdout or ""
                 returncode = result.returncode
             if returncode != 0:
-                raise CLIExecutionError("cli_execution_failed")
+                raise CLIExecutionError(_failed_event_code(stdout) or "cli_execution_failed")
             output = _read_private_json(output_path, self.worktree)
-            usage = self._usage(stdout)
-            return {"output": dict(output), "usage": {**usage, "cost_amount": None, "cost_currency": None},
-                    "outcome": "succeeded", "transport": "cli"}
+            usage = {**self._usage(stdout),"cost_amount":None,"cost_currency":None}
+            retained=True
+            if self._proposal_retainer is not None:
+                try:self._proposal_retainer(idempotency_key,dict(output),usage,payload)
+                except Exception:retained=False
+            return {"output": dict(output), "usage": usage,
+                    "outcome": "succeeded", "transport": "cli", **({"retention_failed":True} if not retained else {})}

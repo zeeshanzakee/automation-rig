@@ -2,6 +2,7 @@ import json
 from copy import deepcopy
 import shutil
 import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -521,6 +522,15 @@ def test_testing_run_candidate_executes_only_task_declared_target_and_records_xm
     result = dispatch.dispatch_tool(invocation, permission_check=_allowed_permission)
 
     assert result["status"] == "success"
+    if sys.platform != "darwin":
+        # Unsupported hosts must not execute an unconfined candidate or report a pass.
+        assert result["result"]["status"] == "blocked_environment"
+        assert result["result"]["reason_code"] == "candidate_isolation_unavailable"
+        assert len(executions) == 1
+        assert executions[0].status == "blocked_environment"
+        assert executions[0].exit_code is None
+        assert not list(runtime_root.glob("rig-build/builds/**/noah-test-run-*.xml"))
+        return
     assert result["result"]["status"] == "passed", (result["result"]["reason_code"], executions)
     assert result["result"]["evidence"]["total_count"] == 1
     assert result["result"]["evidence"]["passed_count"] == 1

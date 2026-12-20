@@ -1,0 +1,72 @@
+{
+  "implementer": "external-correction",
+  "limitations": [
+    "No whole-rig unfiltered regression asserted.",
+    "Owner must independently confirm the technical review and Step 124 result.",
+    "Mary integration not asserted.",
+    "RIG-0004.46 remains open pending separate disposition."
+  ],
+  "provenance": {
+    "applicable_regression": {
+      "passed_count": 105,
+      "provenance": "owner reported Step 124 passing in chat; no JUnit independently captured for this scoped regression",
+      "test_files": [
+        "tests/test_context_discovery.py",
+        "tests/test_token_efficiency.py",
+        "tests/test_evidence.py",
+        "tests/test_git_source_identity.py",
+        "tests/test_preflight_git.py",
+        "tests/test_external_change.py",
+        "tests/test_ai_execute_coding_task.py"
+      ]
+    },
+    "external_origin_commit": "98a2f3d30c7974add89397cd6130e85bb1803c68",
+    "native_merge_commit": "67f6167289d835e9164dd26d3676ddfe66c58c64",
+    "native_merge_execution_id": "35541cb5-3596-4adf-a358-6db2d76dd69a",
+    "native_postcheck_execution_id": "ea3961e8-624b-4649-aa8f-3472a7b17b55",
+    "native_test_evidence_ref": "rig-build/builds/RIG-0004/evidence/noah-test-run-RIG-0004.45-2c09ba59553bd940a4afe6d4.json",
+    "native_test_result": {
+      "blocked_count": 0,
+      "exit_code": 0,
+      "failed_count": 0,
+      "outcome": "passed",
+      "passed_count": 7,
+      "skipped_count": 0,
+      "total_count": 7
+    },
+    "prior_exact_merge_approval": "fc7f664431e048b4ac187d47adaffe78-exact-merge-assessment",
+    "prior_technical_quality_approval": "fc7f664431e048b4ac187d47adaffe78-quality-assessment",
+    "rig_provider_invocations": 0,
+    "session_id": "fc7f664431e048b4ac187d47adaffe78"
+  },
+  "reviewer": "independent-owner-review",
+  "schema_version": "1.0.0",
+  "scope": "Owner independent endorsement of the context discovery story only. Not a whole-rig release, production certification, or defect closure.",
+  "source_fingerprint": "f5ec8a44803fd0a3e3574f2ad90d053404233b426d15b11e84074db0e6ae0d3b",
+  "tasks": [
+    {
+      "acceptance_criteria": [
+        {
+          "backlog_ref": "RIG-0004.45",
+          "criteria": [
+            "Resolve exact linked IDs, symbols, paths and test mappings with source refs; distinguish read and edit scope.",
+            "Report unresolved, ambiguous and new-file candidates without inventing or expanding scope.",
+            "Deny unauthorized paths before blob reads; bound reads, reject sensitive content, never expose secrets or execute imports.",
+            "Return stable deduplicated selectors and explicit gaps within file/byte limits; direct dependencies only.",
+            "Repeatably return relevant recommendations without provider calls, writes, embeddings or whole-tree hashing."
+          ],
+          "id": "AC-RIG-0004.45",
+          "requirement_ref": "REQ-070",
+          "status": "unverified_current_source",
+          "title": "Deterministic engineering context discovery"
+        }
+      ],
+      "scope_digest": "65f188bf1a7f269dd8fbed1cffff0090c130b109ecf850d1cc446ae21c007fc7",
+      "task_id": "RIG-0004.45",
+      "test_refs": [
+        "TST-RIG-0004.45"
+      ],
+      "verdict": "accepted"
+    }
+  ]
+}

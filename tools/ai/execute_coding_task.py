@@ -36,6 +36,99 @@ _INPUT_SCHEMA = {"type": "object", "properties": {"prompt": {"type": "string"}},
                  "required": ["prompt"], "additionalProperties": False}
 
 
+# Both shapes are valid at the transport boundary for historical compatibility.
+# The trusted native v2 prompt decides which operation is admissible per file.
+_CHANGE_BASE={"path":{"type":"string"},"previous_sha256":{"type":["string","null"]}}
+def _change_shape(extra):
+    return {"type":"object","properties":{**_CHANGE_BASE,**extra},
+            "required":[*_CHANGE_BASE,*extra],"additionalProperties":False}
+
+PROPOSAL_SCHEMA={"type":"object","properties":{
+    "changes":{"type":"array","items":{"anyOf":[
+        _change_shape({"content":{"type":"string"}}),
+        _change_shape({"edits":{"type":"array","items":{"type":"object",
+            "properties":{"before":{"type":"string"},"after":{"type":"string"}},
+            "required":["before","after"],"additionalProperties":False}}}),
+        _change_shape({"append":{"type":"string"}})]}},
+    "summary":{"type":"string"}},"required":["changes","summary"],"additionalProperties":False}
+
+
+def proposal_prompt(prompt, files):
+    """Construct the same structured request for preview and execution."""
+    try:
+        task=json.loads(prompt)
+    except (ValueError,TypeError):
+        task={"task":prompt}
+    if not isinstance(task,dict):task={"task":prompt}
+    context_files={}
+    if "source_context" in task:
+        context_files={entry["path"]:entry for entry in task["source_context"]["files"]}
+        if any(file["path"] not in context_files or context_files[file["path"]]["sha256"]!=file["previous_sha256"] for file in files):
+            raise ValueError("coding_context_edit_state_changed")
+    if task.get('proposal_contract_version')==2:
+        files=[{**file,"operation":('create' if not file['exists'] else
+            'append' if context_files[file['path']]['kind']=='python_append_only' else 'anchored_edits')} for file in files]
+        instruction=("Return JSON changes. New files: content and null previous_sha256. Existing files: copy previous_sha256; "
+            "use edits=[{before,after}] with exact, nonempty, unique, nonoverlapping anchors from supplied source; "
+            "empty after deletes the anchor. For append-only files return append (include necessary leading newline); "
+            "do not replace existing files or invent omitted source. Preserve unrelated code and existing tests. "
+            "Do not write or run tests. Return empty changes with reason if unable.")
+    else:
+        instruction=("Return a nonempty changes array with full UTF-8 file contents. "
+            "For a new file use previous_sha256 null; for an existing file copy the supplied hash. "
+            "Do not write files or run tests yourself: the trusted Rig publishes the proposal and Noah runs tests. "
+            "If unable to implement, return an empty changes array and explain in summary; the task will stop.")
+    task['proposal_contract']={"instruction":instruction,"files":files}
+    return json.dumps(task,ensure_ascii=False,separators=(",",":"))
+
+
+def _reconstruct_edit(worktree, relative, original, change, entry):
+    """Reconstruct bounded bytes against pinned preimage; no fuzzy patch application."""
+    from engine.publish_preflight import SECRET
+    if original[2] is None:
+        if set(change)!={'path','previous_sha256','content'} or not isinstance(change['content'],str):
+            raise ValueError('provider_change_content_invalid')
+        encoded=change['content'].encode('utf-8')
+    else:
+        with _edit_parent(worktree,relative) as (parent,name,identities):
+            if identities!=original[0]:raise ValueError('source_changed_during_invocation')
+            fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK,dir_fd=parent)
+            with os.fdopen(fd,'rb') as stream:
+                if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):raise ValueError('source_changed_during_invocation')
+                raw=stream.read(262145)
+        if len(raw)>262144 or hashlib.sha256(raw).hexdigest()!=original[2]:
+            raise ValueError('source_changed_during_invocation')
+        text=raw.decode('utf-8')
+        if entry['kind']=='python_append_only':
+            if set(change)!={'path','previous_sha256','append'} or not isinstance(change['append'],str) or not change['append'].startswith('\n'):
+                raise ValueError('provider_append_invalid')
+            encoded=(text+change['append']).encode('utf-8')
+        else:
+            if set(change)!={'path','previous_sha256','edits'} or not isinstance(change['edits'],list) or not 1<=len(change['edits'])<=64:
+                raise ValueError('provider_anchored_edits_required')
+            ranges=[]
+            disclosed=([v['text'] for v in entry['content']['spans']] if entry['kind']=='python_symbols' else [entry['content']])
+            for edit in change['edits']:
+                if not isinstance(edit,Mapping) or set(edit)!={'before','after'}:raise ValueError('provider_anchor_invalid')
+                before,after=edit['before'],edit['after']
+                if (not isinstance(before,str) or not before or not isinstance(after,str) or before==after
+                        or not any(before in span for span in disclosed) or text.count(before)!=1):
+                    raise ValueError('provider_anchor_invalid')
+                pos=text.index(before)
+                # str.count ignores overlapping occurrences; check those too.
+                if text.find(before,pos+1)!=-1:raise ValueError('provider_anchor_invalid')
+                ranges.append((pos,pos+len(before),after))
+            ranges.sort()
+            if any(prev[1]>curr[0] for prev,curr in zip(ranges,ranges[1:])):raise ValueError('provider_anchor_overlap')
+            for start,end,after in reversed(ranges):text=text[:start]+after+text[end:]
+            encoded=text.encode('utf-8')
+    if len(encoded)>262144 or SECRET.search(encoded) or b'\0' in encoded:raise ValueError('provider_postimage_invalid')
+    if relative.endswith('.py'):
+        try:compile(encoded,relative,'exec')
+        except (ValueError,SyntaxError):raise ValueError('provider_python_syntax_invalid') from None
+    return encoded
+
+
 def _path_in_worktree(worktree: Path, relative: object) -> Path | None:
     if (not isinstance(relative, str) or not relative or "\\" in relative or "\x00" in relative):
         return None
@@ -47,8 +140,11 @@ def _path_in_worktree(worktree: Path, relative: object) -> Path | None:
         current = current / part
         if current.is_symlink():
             return None
-    parent = current.parent.resolve(strict=True)
+    parent = current.parent.resolve(strict=False)
     if not parent.is_relative_to(worktree):
+        return None
+    if any(not ancestor.is_dir() for ancestor in current.parents
+           if ancestor != worktree and ancestor.is_relative_to(worktree) and ancestor.exists()):
         return None
     resolved = parent / current.name
     if resolved.exists() and (resolved.is_symlink() or not resolved.is_file()):
@@ -57,7 +153,7 @@ def _path_in_worktree(worktree: Path, relative: object) -> Path | None:
 
 
 @contextmanager
-def _edit_parent(worktree: Path, relative: str):
+def _edit_parent(worktree: Path, relative: str, *, create: bool = False):
     """Pin a validated parent without following a replaced directory link."""
     if worktree.is_symlink() or worktree.resolve(strict=True) != worktree:
         raise ValueError("worktree_changed")
@@ -68,6 +164,11 @@ def _edit_parent(worktree: Path, relative: str):
         flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
         descriptors.append(os.open(worktree, flags))
         for part in Path(relative).parts[:-1]:
+            if create:
+                try:
+                    os.mkdir(part, mode=0o700, dir_fd=descriptors[-1])
+                except FileExistsError:
+                    pass
             descriptors.append(os.open(part, flags, dir_fd=descriptors[-1]))
         identities = tuple((os.fstat(fd).st_dev, os.fstat(fd).st_ino) for fd in descriptors)
         yield descriptors[-1], Path(relative).name, identities
@@ -272,12 +373,25 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
                     candidate_isolation=isolation,
                 )
 
+            from engine.budgets import session_budget_context
+            session=session_budget_context.get()
+            if session is not None:
+                from engine.proposal_retention import private_state_database
+                if not private_state_database(shared_state_database(ROOT)):
+                    return GatewayResult('denied',reason_code='proposal_retention_database_not_private',execution_id=payload.get('execution_id'))
+            def retain_native(attempt_id,output,usage,request):
+                from engine.proposal_retention import retain_proposal
+                prompt=json.loads(request['input']['prompt'])
+                retain_proposal(shared_state_database(ROOT),session_id=session[1],execution_id=payload['execution_id'],
+                    attempt_id=attempt_id,candidate=worktree,task_id=payload['task_id'],approval_id=payload['approval_id'],
+                    budget=payload['budget'],prompt=prompt,output=output,usage=usage,schema=request['output_schema'])
             adapter = CodexCLIAdapter(
                 executable=str(resolved_executable), worktree=worktree,
                 cancellation_check=(context.get("_trusted_cancel_check")
                                     if callable(context.get("_trusted_cancel_check")) else None),
                 process_policy_factory=process_policy_factory,
                 max_context_bytes=effective_context_limit,
+                proposal_retainer=retain_native if session is not None else None,
             )
             billing_type = "subscription"
         else:
@@ -300,12 +414,7 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
             "max_input_tokens": model_spec["max_input_tokens"],
             "max_output_tokens": model_spec["max_output_tokens"],
             "billing_type": billing_type, "input_schema": _INPUT_SCHEMA,
-            "output_schema": {"type": "object", "properties": {
-                "changes": {"type": "array", "items": {"type": "object", "properties": {
-                    "path": {"type": "string"}, "previous_sha256": {"type": ["string", "null"]},
-                    "content": {"type": "string"}}, "required": ["path", "previous_sha256", "content"],
-                    "additionalProperties": False}}, "summary": {"type": "string"}},
-                "required": ["changes", "summary"], "additionalProperties": False}
+            "output_schema": PROPOSAL_SCHEMA
         }}}}
         if selection.transport == "cli":
             capabilities[provider_name]["models"][payload["model"]]["max_context_bytes"] = max_context_bytes
@@ -345,6 +454,10 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
         if not callable(checker) or not isinstance(scope_map, Mapping):
             return {**base, "error_code": "trusted_permission_context_missing"}
         deterministic = payload.get("deterministic_edit")
+        from engine.external_change import is_external, native_external_authority, ZERO_BUDGET, MAX_CHANGE_BYTES, MAX_FILE_BYTES
+        external = is_external(deterministic)
+        if external and not native_external_authority(task_id,deterministic):
+            return {**base,"error_code":"external_native_authority_required"}
         required = (["filesystem.read", "filesystem.write", "filesystem.create"] if deterministic is not None else
                     ["ai.execute_coding", "ai.invoke", "network.external", "filesystem.read",
                      "filesystem.write", "filesystem.create", "telemetry.publish", "approval.read"])
@@ -352,8 +465,34 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
             scope = scope_map.get(permission)
             if not isinstance(scope, Mapping) or not getattr(checker(permission, scope), "allowed", False):
                 return {**base, "error_code": "permission_denied"}
+        # Prepare only exact authorised parent paths, after permission checks.
+        # Descriptor-relative creation refuses symlinks and non-directories.
+        if deterministic is None or external:
+            for relative in allowed:
+                with _edit_parent(worktree, relative, create=True):
+                    pass
         originals = {relative: _edit_state(worktree, relative) for relative in allowed}
-        if deterministic is not None:
+        native_entries=None
+        if external:
+            from engine.publish_preflight import SECRET
+            import ast
+            changes=deterministic.get("changes")
+            if (payload.get("provider")!="external" or payload.get("model")!="git"
+                    or payload.get("budget")!=ZERO_BUDGET or not isinstance(changes,list)
+                    or not changes or any(not isinstance(c,Mapping) or set(c)!={"path","previous_sha256","content"}
+                                          or not isinstance(c["content"],str) for c in changes)
+                    or len(changes)!=len(allowed) or {c["path"] for c in changes}!=set(allowed)):
+                return {**base,"error_code":"external_change_invalid"}
+            total=0
+            for change in changes:
+                data=change["content"].encode("utf-8");total+=len(data)
+                if len(data)>MAX_FILE_BYTES or total>MAX_CHANGE_BYTES or b"\x00" in data or SECRET.search(data):
+                    return {**base,"error_code":"external_change_content_invalid"}
+                if change["path"].endswith(".py"):
+                    try:ast.parse(change["content"])
+                    except SyntaxError:return {**base,"error_code":"external_change_content_invalid"}
+            base["provider"] = base["model"] = None
+        elif deterministic is not None:
             # Only an explicit, unique, existing-file replacement is deterministic.
             # Failure never silently falls through to the provider.
             if not isinstance(deterministic, Mapping) or len(allowed) != 1:
@@ -391,6 +530,15 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
                 return {**base, "error_code": gateway.reason_code or "transport_unavailable"}
             if gateway is None:
                 return {**base, "error_code": "provider_unavailable_or_inactive"}
+            # Native providers propose anchored operations, not filesystem edits.
+            # Supply the trusted pre-invocation hashes so the read-only model does
+            # not need a shell command to compute them (null means a new file).
+            try:
+                prompt = proposal_prompt(payload["task_prompt"], [
+                    {"path": relative, "previous_sha256": originals[relative][2],
+                     "exists": originals[relative][1] is not None} for relative in sorted(allowed)])
+            except (ValueError, TypeError, KeyError):
+                return {**base, "error_code": "coding_context_edit_state_changed"}
             request = {
                 "execution_id": payload["execution_id"], "provider": payload["provider"], "model": payload["model"],
                 "transport": getattr(getattr(gateway, "transport_selection", None), "transport", "api"),
@@ -399,7 +547,7 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
                 "task_id": payload["task_id"], "reason": payload["reason"], "approval_id": payload["approval_id"],
                 "cancellation_token": payload["cancellation_token"], "edit_scope": payload["edit_scope"],
                 "context_refs": [{"ref": f"backlog:{task_id}", "resource_scope": f"task:{task_id}"}],
-                "input": {"prompt": payload["task_prompt"]}, "budget": payload["budget"],
+                "input": {"prompt": prompt}, "budget": payload["budget"],
             }
             result = gateway.invoke(request)
             base["usage"] = _public_usage(result.usage)
@@ -408,6 +556,9 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
                 return {**base, "status": "failed" if result.status == "failed" else "blocked",
                         "usage": _public_usage(result.usage), "error_code": result.reason_code or "provider_failed"}
             changes = result.output.get("changes")
+            data=json.loads(prompt)
+            if data.get('proposal_contract_version')==2:
+                native_entries={entry['path']:entry for entry in data['source_context']['files']}
         if not isinstance(changes, list) or any(not isinstance(item, Mapping) for item in changes):
             return {**base, "status": "failed", "usage": base["usage"],
                     "error_code": "provider_changes_invalid"}
@@ -424,11 +575,21 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
             if (change.get("previous_sha256") != original[2]
                     or not _edit_unchanged(worktree, relative, original)):
                 return {**base, "status": "blocked", "error_code": "source_changed_during_invocation"}
-            content = change.get("content")
-            if not isinstance(content, str):
-                return {**base, "status": "failed", "usage": base["usage"],
-                        "error_code": "provider_change_content_invalid"}
-            staged.append((relative, content.encode("utf-8"), original[3]))
+            if native_entries is not None:
+                try:encoded=_reconstruct_edit(worktree,relative,original,change,native_entries[relative])
+                except ValueError as exc:return {**base,"status":"failed","error_code":str(exc)}
+            else:
+                content = change.get("content")
+                if not isinstance(content, str):
+                    return {**base, "status": "failed", "usage": base["usage"],
+                            "error_code": "provider_change_content_invalid"}
+                encoded = content.encode("utf-8")
+            # Identical bytes do not constitute an implementation effect.
+            if original[2] == hashlib.sha256(encoded).hexdigest():
+                continue
+            staged.append((relative, encoded, original[3]))
+        if not staged:
+            return {**base, "status": "failed", "error_code": "implementation_no_changes"}
         temporary = []
         changed = base["changed_files"]
         with ExitStack() as parents:

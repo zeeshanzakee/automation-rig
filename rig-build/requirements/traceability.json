@@ -2730,6 +2730,23 @@
         "SD-070",
         "SD-072"
       ]
+    },
+    {
+      "id": "TR-RIG-0004.45",
+      "title": "Deterministic engineering context discovery",
+      "requirement_ref": "REQ-070",
+      "backlog_ref": "RIG-0004.45",
+      "acceptance_criteria_ref": "AC-RIG-0004.45",
+      "test_ref": "TST-RIG-0004.45",
+      "epic_ref": "EP-0004",
+      "milestone_ref": "MS-0.1.1-SELF",
+      "release_ref": "REL-0.1.1",
+      "architecture_refs": [
+        "SD-042",
+        "SD-045",
+        "SD-072",
+        "SD-074"
+      ]
     }
   ]
 }

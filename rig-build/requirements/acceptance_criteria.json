@@ -1069,7 +1069,7 @@
     },
     {
       "id": "AC-RIG-0005.15",
-      "title": "Bind request.parse \u2014 Parse structured request",
+      "title": "Bind request.parse — Parse structured request",
       "requirement_ref": "REQ-062",
       "backlog_ref": "RIG-0005.15",
       "criteria": [
@@ -1083,7 +1083,7 @@
     },
     {
       "id": "AC-RIG-0005.16",
-      "title": "Bind request.classify \u2014 Classify structured request",
+      "title": "Bind request.classify — Classify structured request",
       "requirement_ref": "REQ-062",
       "backlog_ref": "RIG-0005.16",
       "criteria": [
@@ -1097,7 +1097,7 @@
     },
     {
       "id": "AC-RIG-0005.17",
-      "title": "Bind request.check_completeness \u2014 Validate request completeness",
+      "title": "Bind request.check_completeness — Validate request completeness",
       "requirement_ref": "REQ-062",
       "backlog_ref": "RIG-0005.17",
       "criteria": [
@@ -1111,7 +1111,7 @@
     },
     {
       "id": "AC-RIG-0005.18",
-      "title": "Bind workspace.discover \u2014 Discover authorised workspace targets",
+      "title": "Bind workspace.discover — Discover authorised workspace targets",
       "requirement_ref": "REQ-062",
       "backlog_ref": "RIG-0005.18",
       "criteria": [
@@ -1125,7 +1125,7 @@
     },
     {
       "id": "AC-RIG-0005.19",
-      "title": "Bind workspace.resolve \u2014 Resolve authorised workspace target",
+      "title": "Bind workspace.resolve — Resolve authorised workspace target",
       "requirement_ref": "REQ-062",
       "backlog_ref": "RIG-0005.19",
       "criteria": [
@@ -1344,7 +1344,7 @@
     },
     {
       "id": "AC-RIG-0007.11",
-      "title": "Register minimum Noah path \u2014 testing.run",
+      "title": "Register minimum Noah path — testing.run",
       "requirement_ref": "REQ-045",
       "backlog_ref": "RIG-0007.11",
       "criteria": [
@@ -1357,7 +1357,7 @@
     },
     {
       "id": "AC-RIG-0007.12",
-      "title": "Register minimum Solomon path \u2014 quality.evaluate_rules",
+      "title": "Register minimum Solomon path — quality.evaluate_rules",
       "requirement_ref": "REQ-045",
       "backlog_ref": "RIG-0007.12",
       "criteria": [
@@ -1595,7 +1595,8 @@
         "duplicate invocation => counted once",
         "nested cache count => not doubled",
         "unknown => unknown",
-        "scope query => central only"
+        "scope query => central only",
+        "Correlate route selection and actual invocation by unique attempt, task, agent, machine, requested/actual provider and model, logical profile, score, policy version, retry and billing; unknown cost is null, no workspace-level AI costs."
       ],
       "status": "unverified_current_source"
     },
@@ -1607,7 +1608,9 @@
       "criteria": [
         "cheap model unsuitable => next suitable",
         "unknown capability => unavailable",
-        "exhausted budget => stop"
+        "exhausted budget => stop",
+        "Central deterministic select_model function and configurable complexity factors, critical override, agent routing and machine-local model mapping; owner task-and-agent overrides; no LLM-based routing.",
+        "Validation-aware retry recommendations classify environmental/security/permission failures separately; model upgrade or provider substitution requires owner approval by default and finite retry budget."
       ],
       "status": "unverified_current_source"
     },
@@ -1644,7 +1647,9 @@
       "criteria": [
         "empty ledger => unavailable/empty",
         "filter by agent => matches aggregate",
-        "event update => no full reload"
+        "event update => no full reload",
+        "DI central view displays deterministic/LLM ratios, profile and provider distribution, requested versus actual model, complexity and reason codes, per-agent/task/machine/day tokens, retry and escalation history, subscription versus metered cost.",
+        "DI exposes pending model upgrade/provider change/budget decisions, validation evidence, proposed route and approval scope; authorised approve/reject/defer via separate mutation endpoint or CLI; no fabricated approval or automatic grant."
       ],
       "status": "unverified_current_source"
     },
@@ -1668,7 +1673,8 @@
       "criteria": [
         "gap fixture => visible",
         "backlog edit => incremental update",
-        "central usage => absent"
+        "central usage => absent",
+        "Workspace DI shows active story, pending priorities, canonical priority revision and blockers; owner reprioritisation through separately authorised Git-backed mutations; pending items reorder without cancelling unaffected active work."
       ],
       "status": "unverified_current_source"
     },
@@ -1693,7 +1699,8 @@
         "empty denominator => null",
         "mixed embedding => non-generative not deterministic",
         "same event => once",
-        "Reconcile minimum correlated versioned telemetry and central usage/report join before first real call, advanced dashboard and analytics remain in existing milestone; coordinate with RIG-0004.12."
+        "Reconcile minimum correlated versioned telemetry and central usage/report join before first real call, advanced dashboard and analytics remain in existing milestone; coordinate with RIG-0004.12.",
+        "Define deterministic-operation ratio denominator (eligible completed operation attempts), escalation rate, model retry outcome, claim collision and queue wait metrics; report unknown denominators as null."
       ],
       "status": "unverified_current_source"
     },
@@ -1760,7 +1767,7 @@
     },
     {
       "id": "AC-RIG-0011.3",
-      "title": "Register minimum Moshe path \u2014 release.build_manifest",
+      "title": "Register minimum Moshe path — release.build_manifest",
       "requirement_ref": "REQ-045",
       "backlog_ref": "RIG-0011.3",
       "criteria": [
@@ -1885,7 +1892,7 @@
     },
     {
       "id": "AC-RIG-0017.3",
-      "title": "Register minimum Idris path \u2014 git.merge",
+      "title": "Register minimum Idris path — git.merge",
       "requirement_ref": "REQ-045",
       "backlog_ref": "RIG-0017.3",
       "criteria": [
@@ -1992,7 +1999,8 @@
       "criteria": [
         "deferred => open",
         "unresolved conflict => visible",
-        "merged candidate => verification status"
+        "merged candidate => verification status",
+        "DI shows task claim machine/session, feature branch/base commit, acquisition and last observed heartbeat/age where available, claim conflicts, orphaned or stale claims and publication/release state; no automatic stealing; separately authorised recovery."
       ],
       "status": "unverified_current_source"
     },
@@ -2250,7 +2258,24 @@
         "Keep mandatory human approvals and independent quality gates enforced; never infer or manufacture them.",
         "Protect isolated candidates, main and stable; require separate integration/promotion authority and retain rollback capability.",
         "Preserve restoration obligations, historical evidence and unknown/provider accounting, including RIG-0008.6 reconciliation_required.",
-        "Stop durably on empty work, incomplete input, denial, blocked milestone, budget/time exhaustion, cancellation, failed evidence, scope change, or required human judgement."
+        "Stop durably on empty work, incomplete input, denial, blocked milestone, budget/time exhaustion, cancellation, failed evidence, scope change, or required human judgement.",
+        "Prepare native task/session plans from canonical eligible tasks, machine model routing and finite owner-reviewed authority; no fabricated independent decisions.",
+        "Coordinated machines atomically claim task ownership before dispatch; a collision selects unrelated eligible work; unavailable remote never silently falls back; claims retained until published integration or explicit abandonment.",
+        "Validation-aware model decision pauses only the affected task; human-approved retry/provider switch resumes from reconciled evidence within amended finite budget."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0004.45",
+      "title": "Deterministic engineering context discovery",
+      "requirement_ref": "REQ-070",
+      "backlog_ref": "RIG-0004.45",
+      "criteria": [
+        "Resolve exact linked IDs, symbols, paths and test mappings with source refs; distinguish read and edit scope.",
+        "Report unresolved, ambiguous and new-file candidates without inventing or expanding scope.",
+        "Deny unauthorized paths before blob reads; bound reads, reject sensitive content, never expose secrets or execute imports.",
+        "Return stable deduplicated selectors and explicit gaps within file/byte limits; direct dependencies only.",
+        "Repeatably return relevant recommendations without provider calls, writes, embeddings or whole-tree hashing."
       ],
       "status": "unverified_current_source"
     }

@@ -1817,6 +1817,27 @@
       "backlog_refs": [
         "RIG-0020.5"
       ]
+    },
+    {
+      "id": "REQ-070",
+      "title": "Deterministic engineering context discovery",
+      "description": "Recommend bounded exact, scoped context for story refinement from approved linked records and committed source, without LLM use or automatic authority expansion.",
+      "parent_requirement_id": "REQ-025",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-042",
+        "SD-045",
+        "SD-072",
+        "SD-074"
+      ],
+      "epic_ref": "EP-0004",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0004.45"
+      ],
+      "backlog_refs": [
+        "RIG-0004.45"
+      ]
     }
   ]
 }

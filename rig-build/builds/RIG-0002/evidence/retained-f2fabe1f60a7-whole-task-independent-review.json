@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0.0",
+  "reviewer": "independent-source-reviewer-chatgpt",
+  "implementer": "development",
+  "review_date": "2026-12-19",
+  "source_fingerprint": "0b98657c78ec00dc8d57eb2f0e8836c8b71e7eeb119c93b4d4e28abb4b0b252c",
+  "tasks": [
+    {
+      "task_id": "RIG-0002.5",
+      "verdict": "accepted",
+      "scope_digest": "96976409da0859aba2991631df962ea8a6f6ef4b19cfa6cd334b6a88a09f9b6a",
+      "acceptance_criteria_ref": "AC-RIG-0002.5",
+      "test_specification_ref": "TST-RIG-0002.5",
+      "cases": [
+        {
+          "case_id": "TST-RIG-0002.5-01",
+          "criterion": "unchanged hash => no embed",
+          "pytest_node_id": "tests.test_knowledge::test_unchanged_hash_does_not_embed",
+          "verdict": "passed"
+        },
+        {
+          "case_id": "TST-RIG-0002.5-02",
+          "criterion": "changed => one update",
+          "pytest_node_id": "tests.test_knowledge::test_changed_source_updates_once",
+          "verdict": "passed"
+        },
+        {
+          "case_id": "TST-RIG-0002.5-03",
+          "criterion": "deleted => scoped deletion",
+          "pytest_node_id": "tests.test_knowledge::test_deleted_source_removes_only_scoped_records",
+          "verdict": "passed"
+        },
+        {
+          "case_id": "TST-RIG-0002.5-04",
+          "criterion": "rebuilt IDs => expected",
+          "pytest_node_id": "tests.test_knowledge::test_rebuild_matches_authoritative_manifest",
+          "verdict": "passed"
+        }
+      ]
+    }
+  ],
+  "scope": "Independent whole-task assessment of the exact RIG-0002.5 indexer implementation on the Step 95 successor; owner endorsement and registered David reconciliation remain required.",
+  "provenance": {
+    "step97_archive_sha256": "b66426d192149041fbe7bc29a02ad28af7828e0edf593aa08b3f2a503d83223e",
+    "step97_artifact_hashes": {
+      "handoff.json": "b514a9490ae400bbaa6f6bf7eea45a062171849ff0512b78a3a71b2232bbe24f",
+      "noah-record.json": "3f16f67d4bb5c10c78b4c61c946686a4e248646fe1b08aba59d67bde3598e675",
+      "noah-junit.xml": "8e9b4f3b07eaf55fbe5ae2d07dc2298cf53d6d80c5692ea3d220dd9058314608"
+    },
+    "step95_archive_sha256": "6d18ab95bb513a94e32e6b10e36c802e3e498d9388175b8216da2ce312242ff3",
+    "step95_artifact_hashes": {
+      "collected-nodes.json": "46a29b8e74fccd729e85579311eb87a17100029b30da892e9d77a79a2c864481",
+      "collection.log": "a6d208b5994286204fa5b96dc8065ab46b7f61e4a5f4f2c7121a909010e412fd",
+      "fixture-defect-proposal.json": "e64e32b88f8d93d1eec31d9662965814dba2e8e0c68ca6d97e07188cb2d901de",
+      "full-regression-record.json": "0ba6a5e18666d05a6348c8b4743062c03ec75f58c47684b7a0078f1cae546fa7",
+      "full-regression.xml": "de10849cc472c83a580074177b28f4cbf7030b88aa3fb530dafca451aea5f0c3",
+      "owner-preview.json": "51e732e85062d3b3f3c123fb87cf8ce30a57300b4c2710a57e7c3dc0b08af2c9",
+      "regression-preflight.json": "810b86f906dbb99242f70eda2a77987b70f994e7bdaf73e28c5fd46a6e48750d",
+      "regression.log": "35210b619d0f5d9b6989d5f8e5dccbe7e0404b72ed7123bf70ee36241f598f14",
+      "retained-checkpoint-after.json": "e12241313dc8897d177a4d180010681d3be2a24bad54d09bb48fbecd19b5630c",
+      "retained-checkpoint-before.json": "e12241313dc8897d177a4d180010681d3be2a24bad54d09bb48fbecd19b5630c",
+      "successor-identity.json": "1a47816c50d7421b4f75bfc2fa10e35d2d93634cb0455f2fe045d825d34374c9",
+      "successor.diff": "59a7e49bb2aa8577811f1d64cf2af7c2ba7caf588d2581aa5089d3c5675ba1bb",
+      "summary.json": "70cac44f1e9a015de3f894beec218692c8431893e4726069b55f73fdf6650a15"
+    },
+    "step91_technical_review_sha256": "52b1a78ac19fa8a2a4f899eab8a0235ae5ccd6ef1d40ac2ae84eb8ea72cda603",
+    "controller_commit": "28775903560054ed0c6ebb7ed6b1bbbb45cda937",
+    "original_merge_commit": "2d375eb724a38645c579680df98f291972dba1a6",
+    "successor_commit": "68dc1cd41b7aee0c766066a9a962df73a323fe58",
+    "session_id": "retained-f2fabe1f60a7",
+    "native_execution_id": "60fdb342-6f0d-46da-817e-0c1043d19a15",
+    "registered_receipts": {
+      "integration-worktree": {
+        "execution_id": "2c1b3431-ca55-4298-be38-42e63d292b2a",
+        "status": "completed",
+        "output_status": "created"
+      },
+      "integration-interpreter": {
+        "execution_id": "e32acc66-ce23-4c69-a17c-297ee5bae0d6",
+        "status": "completed",
+        "output_status": "created"
+      },
+      "postcheck": {
+        "execution_id": "8ddda2af-8932-4ed6-8d37-79b1bd5f8475",
+        "status": "completed",
+        "output_status": "passed"
+      }
+    },
+    "retained_origin": {
+      "old_session": "retained-2e5ce669cccc",
+      "old_claim_commit": "fca9a4aef9c3a5fcaed7438fbb0843945f3afcf1",
+      "receipt_set_sha256": "fe2dc78ba5576f25c641b6b9f1ecd1e8d561db39afc4c38064a87dbc2021af30",
+      "successor_path": "/Users/mohdzeeshanzakee/AutomationRig/worktrees/step95-fixture-successor-20261219T102537Z-754413c8",
+      "successor_commit": "68dc1cd41b7aee0c766066a9a962df73a323fe58",
+      "source_fingerprint": "0b98657c78ec00dc8d57eb2f0e8836c8b71e7eeb119c93b4d4e28abb4b0b252c",
+      "reviewed_scope_digest": "96976409da0859aba2991631df962ea8a6f6ef4b19cfa6cd334b6a88a09f9b6a",
+      "regression_record_sha256": "0ba6a5e18666d05a6348c8b4743062c03ec75f58c47684b7a0078f1cae546fa7",
+      "accounting_digest": "d4c369c67efaaeda01fef38c731ab277336c92fc01641e1591d39bf013c81e74"
+    },
+    "noah_evidence_ref": "rig-build/builds/RIG-0002/evidence/noah-test-run-RIG-0002.5-4783b9e0f6269f8f47965bcd.json",
+    "noah_junit_ref": "rig-build/builds/RIG-0002/evidence/noah-test-run-RIG-0002.5-4783b9e0f6269f8f47965bcd.xml",
+    "regression_evidence_ref": "rig-build/builds/RIG-0002/evidence/step95-full-regression-20261219T102537Z-754413c8.json",
+    "regression_junit_ref": "rig-build/builds/RIG-0002/evidence/step95-full-regression-20261219T102537Z-754413c8.xml",
+    "regression_source_root": "/Users/mohdzeeshanzakee/AutomationRig/worktrees/step95-fixture-successor-20261219T102537Z-754413c8",
+    "noah_source_root": "/Users/mohdzeeshanzakee/AutomationRig/worktrees/trial-876e6f2dd361-candidates/retained-f2fabe1f60a7-integration",
+    "noah_test_result": {
+      "blocked_count": 0,
+      "exit_code": 0,
+      "failed_count": 0,
+      "outcome": "passed",
+      "passed_count": 35,
+      "skipped_count": 0,
+      "total_count": 35
+    },
+    "full_regression_result": {
+      "exit_code": 0,
+      "total_count": 1056,
+      "passed_count": 1056,
+      "failed_count": 0,
+      "blocked_count": 0,
+      "skipped_count": 0,
+      "outcome": "passed"
+    },
+    "exact_test_source_fingerprint_match": true,
+    "all_35_noah_nodes_in_full_regression": true,
+    "provider_budget": {
+      "stories": 1,
+      "invocations": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cost_microusd": 0,
+      "unknown": 0
+    },
+    "task_file_sha256": {
+      "engine/knowledge/indexer.py": "a4f418c4c22d0618dec68d818119d57adfc5e76deba7ed3d93455b44171b3f8f",
+      "tests/test_knowledge.py": "bea45455022ceb1b1d5c0fc11055e7d1cd362e1e4979a2c131e32365f34116f5",
+      "engine/vector.py": "9114e7b4e2ce726cc9636213b3e966720cb547cdca9be22fb3ffa94d67191201"
+    }
+  },
+  "findings": [
+    "The current implementation and knowledge test file hashes match the prior independently examined Step 91 technical scope; vector adapter bytes are unchanged.",
+    "All four canonical mapped cases were executed and passed. Additional malformed persisted content, scope denial, model mismatch and silent-write regression tests passed.",
+    "The full unfiltered integrated regression had 1,056 actual passing collected cases with zero skips, failed or blocked tests on the exact successor fingerprint; captured before/after/tested source identities agree.",
+    "Noah independently executed the 35 registered story-specific tests afresh on the same source fingerprint; the receipt and original merge/zero-provider lineage were retained.",
+    "Step 84 owner-reported six real ChromaDB cases passed using deterministic fixture embeddings, including scoped delete, rebuild repair and cleanup. This is owner-reported actual local integration evidence, not independent access to that host.",
+    "Within the incremental-indexing leaf scope, typed structured failures, scoped collection/deletion, reference preservation, deterministic change selection and persisted verification satisfy the canonical criteria. No blanket acceptance of parent requirements or unrelated capabilities is implied."
+  ],
+  "limitations": [
+    "This assessment reviews the supplied evidence archives and previously reviewed source; the reviewer has no direct Mac execution access.",
+    "The reviewer authored commissioning recovery and fixture corrections, not Idris\u2019s two-file indexer implementation. This verdict is restricted to RIG-0002.5; it is not independent acceptance of the reviewer-authored controller patch or RIG-0007.29.",
+    "Step 95 full regression covers the successor source, not the newer controller patch. Step 97 focused controller checks and live handoff are separate evidence.",
+    "Production embedding model execution, wider concurrency, release suitability, RIG-0002.6 retrieval and other leaf tasks are outside this verdict.",
+    "RIG-0002.8 and RIG-0007.29 remain open pending separate defect disposition. No publication, release, provider rerun, or whole-milestone acceptance is authorized."
+  ],
+  "approval_issued": false
+}

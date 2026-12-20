@@ -71,3 +71,46 @@ def test_cli_dispatch_binds_exact_provider_destinations_and_process_permission(t
     scopes=dispatch._ai_coding_permission_scopes({**payload,'model':'gpt-6-luna','transport_mode':'api_only'})
     assert scopes['ai.invoke']['transport']=='api'
     assert scopes['ai.execute_coding']['transport']=='api'
+
+
+def test_cli_scope_accepts_exact_new_files_under_missing_parent(tmp_path, monkeypatch):
+    import json
+    from pathlib import Path
+    monkeypatch.delenv('AUTOMATION_RIG_STATE_DIR', raising=False)
+    payload = _payload(tmp_path)
+    payload.update(model='subscription-default', transport_mode='cli_only',
+                   edit_scope=['engine/knowledge/indexer.py', 'src/new_test.py', 'src/module.py'])
+    worktree = Path(payload['worktree_path'])
+    scopes = dispatch._ai_coding_permission_scopes(payload)
+    assert scopes is not None
+    assert json.loads(scopes['filesystem.create']['paths']) == sorted([
+        str(worktree/'engine/knowledge/indexer.py'), str(worktree/'src/new_test.py')])
+    assert json.loads(scopes['filesystem.write']['paths']) == [str(worktree/'src/module.py')]
+    assert json.loads(scopes['filesystem.read']['paths']) == sorted(
+        str(worktree/p) for p in payload['edit_scope'])
+    assert not (worktree/'engine').exists()  # scope resolution is read-only
+    assert not (worktree/'src/new_test.py').exists()
+
+
+def test_cli_new_file_scope_rejects_symlinks_nondirectories_and_traversal(tmp_path, monkeypatch):
+    from pathlib import Path
+    monkeypatch.delenv('AUTOMATION_RIG_STATE_DIR', raising=False)
+    payload = _payload(tmp_path)
+    payload.update(model='subscription-default', transport_mode='cli_only')
+    worktree = Path(payload['worktree_path'])
+    outside = tmp_path/'outside'
+    outside.mkdir()
+    (worktree/'escape').symlink_to(outside, target_is_directory=True)
+    (worktree/'internal').symlink_to(worktree/'src', target_is_directory=True)
+    (worktree/'dangling').symlink_to(outside/'absent', target_is_directory=True)
+    for path in ['escape/new/file.py', 'internal/new/file.py', 'dangling/new/file.py',
+                 'src/module.py/new/file.py', '../outside/new/file.py', str(outside/'file.py'), 'src']:
+        assert dispatch._ai_coding_permission_scopes({**payload, 'edit_scope': [path]}) is None, path
+    assert list(outside.iterdir()) == []
+
+
+def test_deterministic_scope_does_not_authorise_new_file_creation(tmp_path, monkeypatch):
+    monkeypatch.delenv('AUTOMATION_RIG_STATE_DIR', raising=False)
+    payload = _payload(tmp_path)
+    payload.update(edit_scope=['new/nested/file.py'], deterministic_edit={'before':'old','after':'new'})
+    assert dispatch._ai_coding_permission_scopes(payload) is None

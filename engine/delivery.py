@@ -262,6 +262,8 @@ def order_candidates(
     release_sequence: Mapping[str, int],
 ) -> list[dict[str, Any]]:
     """Order already eligible leaves by priority, configured group, release, ID."""
+    from engine.git_source_identity import priority_projection
+    priorities = priority_projection.get()
     group_order = {group: index for index, group in enumerate(priority_groups)}
     ranked: list[tuple[tuple[int, int, int, str], dict[str, Any]]] = []
     for candidate in candidates:
@@ -270,6 +272,11 @@ def order_candidates(
         group = task.get("priority_group")
         release = task.get("release")
         task_id = task.get("id")
+        override = priorities.get(task_id)
+        if override is not None:
+            proposed_match = _PRIORITY.fullmatch(override[0])
+            if proposed_match is not None and override[1] in group_order:
+                match, group = proposed_match, override[1]
         if match is None or group not in group_order or release not in release_sequence or not isinstance(task_id, str):
             continue
         rank = (int(match.group(1)), group_order[group], release_sequence[release], task_id)

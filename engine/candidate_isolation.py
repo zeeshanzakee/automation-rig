@@ -6,6 +6,7 @@ from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
 import json
 import ipaddress
+import math
 import os
 from pathlib import Path
 import platform
@@ -24,7 +25,7 @@ CODEX_PROVIDER_DESTINATIONS = (("auth.openai.com", 443), ("chatgpt.com", 443))
 
 class CandidateIsolation(Protocol):
     def prepare(
-        self, command: list[str], cwd: Path,
+        self, command: list[str], cwd: Path, *, deadline_monotonic: float,
     ) -> AbstractContextManager[tuple[list[str], dict[str, str]]]:
         """Return the enforced argv and clean environment for this invocation."""
         ...
@@ -43,9 +44,14 @@ class ProviderConnectProxy:
     PORT = 443
     MAX_HEADER_BYTES = 8192
     MAX_CONNECTIONS = 16
-    TUNNEL_TIMEOUT = 65.0
 
-    def __init__(self) -> None:
+    def __init__(self, *, deadline_monotonic: float) -> None:
+        # The trusted process runner supplies the same absolute monotonic
+        # deadline that governs the child. A fresh CONNECT must never reset it.
+        if (isinstance(deadline_monotonic, bool) or not isinstance(deadline_monotonic, (int, float))
+                or not math.isfinite(deadline_monotonic) or deadline_monotonic <= time.monotonic()):
+            raise ValueError("provider_deadline_invalid")
+        self._deadline = deadline_monotonic
         self._stop = threading.Event()
         self._active: set[socket.socket] = set()
         self._lock = threading.Lock()
@@ -123,22 +129,29 @@ class ProviderConnectProxy:
                 return None
         return host
 
-    @staticmethod
-    def _connect(host: str) -> socket.socket:
+    def _connect(self, host: str) -> socket.socket:
         try:
             results = socket.getaddrinfo(host, ProviderConnectProxy.PORT, type=socket.SOCK_STREAM)
         except OSError:
             raise OSError("provider_destination_unavailable") from None
         for family, kind, proto, _canon, address in results:
+            upstream = None
             try:
+                remaining = self._deadline - time.monotonic()
+                if self._stop.is_set() or remaining <= 0:
+                    break
                 ip = ipaddress.ip_address(address[0])
                 if not ip.is_global:
                     continue
                 upstream = socket.socket(family, kind, proto)
-                upstream.settimeout(5.0)
+                upstream.settimeout(min(5.0, remaining))
                 upstream.connect(address)
+                if self._stop.is_set() or time.monotonic() >= self._deadline:
+                    raise OSError("provider_deadline_elapsed")
                 return upstream
             except (OSError, ValueError):
+                if upstream is not None:
+                    upstream.close()
                 continue
         raise OSError("provider_destination_unavailable")
 
@@ -146,9 +159,12 @@ class ProviderConnectProxy:
         self._track(client, True)
         upstream: socket.socket | None = None
         try:
-            client.settimeout(3.0)
             request = bytearray()
             while not request.endswith(b"\r\n\r\n") and len(request) <= self.MAX_HEADER_BYTES:
+                remaining = self._deadline - time.monotonic()
+                if self._stop.is_set() or remaining <= 0:
+                    return
+                client.settimeout(min(3.0, remaining))
                 piece = client.recv(1)
                 if not piece:
                     return
@@ -158,7 +174,8 @@ class ProviderConnectProxy:
                 return
             host = self._authority(bytes(request))
             with self._lock:
-                if host is not None and not self._stop.is_set() and self._accepted < self.MAX_CONNECTIONS:
+                if (host is not None and not self._stop.is_set()
+                        and time.monotonic() < self._deadline and self._accepted < self.MAX_CONNECTIONS):
                     self._accepted += 1
                     accepted = True
                 else:
@@ -168,8 +185,10 @@ class ProviderConnectProxy:
                 return
             upstream = self._connect(host)
             self._track(upstream, True)
-            client.settimeout(None)
-            upstream.settimeout(None)
+            remaining = self._deadline - time.monotonic()
+            if self._stop.is_set() or remaining <= 0:
+                return
+            client.settimeout(remaining)
             client.sendall(b"HTTP/1.1 200 Connection Established\r\n\r\n")
             self._relay(client, upstream)
         except (OSError, ValueError):
@@ -187,13 +206,19 @@ class ProviderConnectProxy:
                         pass
 
     def _relay(self, client: socket.socket, upstream: socket.socket) -> None:
-        deadline = time.monotonic() + self.TUNNEL_TIMEOUT
         peers = {client: upstream, upstream: client}
         open_sockets = set(peers)
-        while open_sockets and not self._stop.is_set() and time.monotonic() < deadline:
-            readable, _, _ = select.select(tuple(open_sockets), (), (), 0.25)
+        while open_sockets and not self._stop.is_set():
+            remaining = self._deadline - time.monotonic()
+            if remaining <= 0:
+                return
+            readable, _, _ = select.select(tuple(open_sockets), (), (), min(0.25, remaining))
             for source in readable:
+                remaining = self._deadline - time.monotonic()
+                if self._stop.is_set() or remaining <= 0:
+                    return
                 try:
+                    source.settimeout(remaining)
                     data = source.recv(16384)
                 except OSError:
                     data = b""
@@ -206,6 +231,10 @@ class ProviderConnectProxy:
                         pass
                     continue
                 try:
+                    remaining = self._deadline - time.monotonic()
+                    if self._stop.is_set() or remaining <= 0:
+                        return
+                    target.settimeout(remaining)
                     target.sendall(data)
                 except OSError:
                     open_sockets.clear()
@@ -259,6 +288,49 @@ def provider_auth_home_ready(value: str | Path | None) -> Path | None:
         return None
 
 
+def _provider_path_permissions_safe(path: Path) -> bool:
+    """Allow only the two operator-owned Homebrew admin directories."""
+    import grp
+    import stat
+
+    info = path.stat()
+    if not info.st_mode & 0o022:
+        return True
+    if (path not in {Path("/opt/homebrew/Cellar"), Path("/opt/homebrew/lib")}
+            or not stat.S_ISDIR(info.st_mode) or info.st_mode & 0o002
+            or info.st_uid != os.getuid()):
+        return False
+    try:
+        return info.st_gid == grp.getgrnam("admin").gr_gid
+    except KeyError:
+        return False
+
+
+def _provider_launcher(command: list[str], protected: set[Path], candidate: Path) -> list[str]:
+    """Resolve the npm Codex Node interpreter without inheriting host PATH."""
+    if not command or not Path(command[0]).is_absolute():
+        return command
+    executable = Path(command[0]).resolve(strict=True)
+    with executable.open("rb") as stream:
+        shebang = stream.readline(256).rstrip(b"\r\n")
+    if shebang != b"#!/usr/bin/env node":
+        return command
+    # Explicit host configuration; never search candidate directories or PATH.
+    configured = os.environ.get("RIG_CODEX_NODE_EXECUTABLE")
+    if not configured or not Path(configured).is_absolute():
+        raise ValueError("candidate_node_executable_unavailable")
+    try:
+        node = Path(configured).resolve(strict=True)
+        if (not node.is_file() or not os.access(node, os.X_OK)
+                or any(node.is_relative_to(root) or executable.is_relative_to(root)
+                       for root in (*protected, candidate))
+                or any(not _provider_path_permissions_safe(p) for p in (node, *node.parents, executable, *executable.parents))):
+            raise ValueError("candidate_node_executable_invalid")
+    except OSError:
+        raise ValueError("candidate_node_executable_unavailable") from None
+    return [str(node), str(executable), *command[1:]]
+
+
 @dataclass(frozen=True)
 class MacOSCandidateIsolation:
     """Stable-owned profile with a scratch root and exact candidate/auth paths."""
@@ -271,7 +343,7 @@ class MacOSCandidateIsolation:
     provider_egress: bool = False
 
     @contextmanager
-    def prepare(self, command: list[str], cwd: Path) -> Iterator[tuple[list[str], dict[str, str]]]:
+    def prepare(self, command: list[str], cwd: Path, *, deadline_monotonic: float) -> Iterator[tuple[list[str], dict[str, str]]]:
         launcher = Path("/usr/bin/sandbox-exec")
         if platform.system() != "Darwin" or not launcher.is_file() or launcher.is_symlink():
             raise ValueError("candidate_isolation_unavailable")
@@ -299,6 +371,9 @@ class MacOSCandidateIsolation:
                 or any(candidate.is_relative_to(path) for path in protected)):
             raise ValueError("candidate_isolation_scope_invalid")
 
+        if self.provider_egress:
+            command = _provider_launcher(command, protected, candidate)
+
         outputs = []
         for path in self.writable_outputs:
             if (not path.is_absolute() or path.resolve() != path or path.exists()
@@ -325,7 +400,7 @@ class MacOSCandidateIsolation:
                 "(version 1)", "(allow default)",
                 f"(deny file-write* (require-not (require-any {allowed})))",
             ]
-            proxy = ProviderConnectProxy() if self.provider_egress else None
+            proxy = ProviderConnectProxy(deadline_monotonic=deadline_monotonic) if self.provider_egress else None
             proxy_context = proxy if proxy is not None else _NullContext()
             with proxy_context as proxy_url:
                 if proxy_url:

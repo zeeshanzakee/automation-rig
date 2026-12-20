@@ -1623,6 +1623,61 @@
         "RIG-0005.13",
         "RIG-0005.21"
       ]
+    },
+    {
+      "id": "DEP-RIG-0008.15",
+      "title": "Distinguish known token overrun from unknown provider accounting",
+      "backlog_ref": "RIG-0008.15",
+      "depends_on": [
+        "RIG-0001.49",
+        "RIG-0008.2"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.16",
+      "title": "Compile minimum necessary task context deterministically",
+      "backlog_ref": "RIG-0008.16",
+      "depends_on": [
+        "RIG-0001.49",
+        "RIG-0008.1"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.17",
+      "title": "Use versioned minimal edit proposals and deterministic application",
+      "backlog_ref": "RIG-0008.17",
+      "depends_on": [
+        "RIG-0008.16",
+        "RIG-0008.15"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0008.18",
+      "title": "Retain validated proposals before application and resume without regeneration",
+      "backlog_ref": "RIG-0008.18",
+      "depends_on": [
+        "RIG-0008.15",
+        "RIG-0008.17"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0020.6",
+      "title": "Adopt externally implemented stories through the normal native lifecycle",
+      "backlog_ref": "RIG-0020.6",
+      "depends_on": [
+        "RIG-0001.49",
+        "RIG-0020.2",
+        "RIG-0020.4"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0004.45",
+      "title": "Deterministic engineering context discovery",
+      "backlog_ref": "RIG-0004.45",
+      "depends_on": [
+        "RIG-0004.6",
+        "RIG-0004.43"
+      ]
     }
   ]
 }

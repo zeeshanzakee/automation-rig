@@ -1027,7 +1027,17 @@ def _ai_coding_permission_scopes(payload: Mapping[str, Any]) -> dict[str, dict[s
                 current = current / part
                 if current.is_symlink():
                     return None
-            parent = current.parent.resolve(strict=True)
+            # New files may need new parent directories. Resolve the exact
+            # target without creating anything; reject existing non-directory
+            # ancestors and all symlinks before granting a file scope. The
+            # coding tool creates parents descriptor-relatively after checks.
+            if any(ancestor.exists() and not ancestor.is_dir()
+                   for ancestor in current.parents
+                   if ancestor != worktree and ancestor.is_relative_to(worktree)):
+                return None
+            parent = current.parent.resolve(strict=False)
+            if parent != current.parent:
+                return None
             parent.relative_to(worktree)
             target = parent / current.name
             paths.append(str(target))
@@ -1047,12 +1057,14 @@ def _ai_coding_permission_scopes(payload: Mapping[str, Any]) -> dict[str, dict[s
         if payload.get("deterministic_edit") is not None:
             # Exact deterministic replacement consumes only the declared file grants.
             # The same candidate Git/path checks above apply to both routes.
-            if len(paths) != 1 or not write_paths:
+            from engine.external_change import is_external
+            external = is_external(payload["deterministic_edit"])
+            if not external and (len(paths) != 1 or not write_paths):
                 return None
             return {
                 "filesystem.read": {"resource": "filesystem", "workspace_id": "rig-build", "paths": json.dumps(sorted(paths), separators=(",", ":"))},
                 "filesystem.write": {"resource": "filesystem", "workspace_id": "rig-build", "paths": json.dumps(sorted(write_paths), separators=(",", ":"))},
-                "filesystem.create": {"resource": "filesystem", "workspace_id": "rig-build", "paths": "[]"},
+                "filesystem.create": {"resource": "filesystem", "workspace_id": "rig-build", "paths": json.dumps(sorted(create_paths), separators=(",", ":")) if external else "[]"},
             }
         provider = payload["provider"]
         model = payload["model"]

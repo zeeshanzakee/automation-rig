@@ -95,12 +95,15 @@ def load_grant_store(repo_root: str | Path = ROOT, *, inventory_path: Path | Non
     validator = Draft202012Validator(grant_schema, format_checker=format_checker)
     identifiers: set[str] = set()
     grants: list[Mapping[str, Any]] = []
+    envelope_receipts = {}
     for grant in store["grants"]:
         if not validator.is_valid(grant):
             raise GrantStoreError("grant_invalid")
         if grant["permission"] not in permissions or grant["grant_id"] in identifiers:
             raise GrantStoreError("grant_inventory_invalid")
         identifiers.add(grant["grant_id"])
+        if 'envelope_approval' in grant:
+            _verify_envelope_grant(grant, root, inventory_path, envelope_receipts)
         grants.append(deepcopy(grant))
     return GrantStore(deepcopy(store["authorization"]), tuple(grants))
 
@@ -156,6 +159,45 @@ def envelope_fingerprint(envelope: Mapping[str, Any]) -> str:
     return hashlib.sha256(json.dumps(envelope, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()).hexdigest()
 
 
+def _envelope_grant(envelope, capability, index, digest, approval_ref, path):
+    grant = {**{k:v for k,v in capability.items() if k!='activation'},
+             'grant_id':f'envelope-{digest}-{index}', 'workspace':envelope['workspace_id'],
+             'provenance':f'operator envelope {digest}', 'validity':{'expires_at':envelope['expires_at']}}
+    if envelope.get('approval_mode')=='envelope':
+        grant['approval_ref']=approval_ref
+        grant['envelope_approval']={'resource':'runtime_grants','session_id':envelope['session_id'],'path':str(path)}
+    return grant
+
+
+def _verify_envelope_grant(grant, root, inventory_path, cache):
+    """Only a capability in the exact operator-approved envelope can inherit its approval."""
+    import re
+    try:
+        path=runtime_grant_path(root)
+        if inventory_path is None or Path(inventory_path)!=path:
+            raise ValueError('not_runtime_inventory')
+        match=re.fullmatch(r'envelope-([0-9a-f]{64})-([0-9]+)',grant['grant_id'])
+        if match is None:raise ValueError('invalid_envelope_grant_id')
+        digest,index=match.group(1),int(match.group(2))
+        if digest not in cache:
+            receipt=path.parent/'history'/f'{digest}.json'
+            if receipt.resolve(strict=True)!=receipt or not receipt.is_file():raise ValueError('invalid_envelope_receipt')
+            record=json.loads(receipt.read_text());env=record['envelope']
+            schema=json.loads((root/'contracts/operating-envelope.v1.schema.json').read_text())
+            if (env.get('approval_mode')!='envelope' or envelope_fingerprint(env)!=digest
+                    or not Draft202012Validator(schema,format_checker=FormatChecker()).is_valid(env)):
+                raise ValueError('invalid_envelope_receipt')
+            cache[digest]=record
+        record=cache[digest];env=record['envelope']
+        cap=env['capabilities'][index]
+        if cap.get('activation','session')!=env.get('authority_role','session'):
+            raise ValueError('inactive_envelope_grant')
+        if grant!=_envelope_grant(env,cap,index,digest,record['approval_ref'],path):
+            raise ValueError('envelope_grant_scope_mismatch')
+    except (OSError,ValueError,TypeError,KeyError,IndexError):
+        raise GrantStoreError('envelope_grant_provenance_invalid') from None
+
+
 def provision_operating_envelope(envelope, *, approval_ref, approval_store, repo_root=ROOT):
     """Operator bootstrap only: install exact independently approved finite grants.
 
@@ -181,7 +223,11 @@ def provision_operating_envelope(envelope, *, approval_ref, approval_store, repo
         expiry = datetime.fromisoformat(envelope['expires_at'].replace('Z', '+00:00'))
         if expiry <= now:
             raise GrantStoreError('operating_envelope_expired')
-        if source_fingerprint(root)['digest'] != envelope['source_fingerprint']:
+        if 'controller_commit' in envelope:
+            from engine.git_source_identity import verify_checkout
+            if not verify_checkout(root, envelope['controller_commit']):
+                raise GrantStoreError('operating_envelope_controller_commit_changed')
+        elif source_fingerprint(root)['digest'] != envelope['source_fingerprint']:
             raise GrantStoreError('operating_envelope_source_changed')
         workspace = Path(envelope['workspace_root'])
         worktrees = Path(envelope['worktree_root'])
@@ -226,11 +272,11 @@ def provision_operating_envelope(envelope, *, approval_ref, approval_store, repo
                     or scope.get('workspace_root')!=str(workspace) or scope.get('worktree_root')!=str(worktrees)
                     or scope.get('permission')!=capability['permission']):
                 raise GrantStoreError('operating_envelope_scope_invalid')
-            approved(capability['approval_ref'], capability['principal'], capability['permission'], capability['scope'])
+            if envelope.get('approval_mode')!='envelope':
+                approved(capability['approval_ref'], capability['principal'], capability['permission'], capability['scope'])
             if capability.get('activation','session')!=envelope.get('authority_role','session'):
                 continue
-            grant = {**{k:v for k,v in capability.items() if k!='activation'},'grant_id':f"envelope-{digest}-{index}", 'workspace':envelope['workspace_id'],
-                     'provenance':f"operator envelope {digest}", 'validity':{'expires_at':envelope['expires_at']}}
+            grant = _envelope_grant(envelope,capability,index,digest,approval_ref,path)
             if not validator.is_valid(grant):raise GrantStoreError('operating_envelope_grant_invalid')
             grants.append(grant)
         path.parent.mkdir(parents=True, exist_ok=True)
