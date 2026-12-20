@@ -1669,6 +1669,15 @@
         "RIG-0020.2",
         "RIG-0020.4"
       ]
+    },
+    {
+      "id": "DEP-RIG-0004.45",
+      "title": "Deterministic engineering context discovery",
+      "backlog_ref": "RIG-0004.45",
+      "depends_on": [
+        "RIG-0004.6",
+        "RIG-0004.43"
+      ]
     }
   ]
 }

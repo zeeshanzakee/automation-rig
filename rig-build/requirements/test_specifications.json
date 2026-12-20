@@ -6286,6 +6286,48 @@
       "execution_status": "not_run_current_source",
       "test_type": "unit_and_applicable_integration",
       "procedure": "Disposable state/approval fixtures; real registered workflow with external provider mocked only where required; host execution/comprehensive regression only under applicable exact approvals. Retain JUnit and source/environment fingerprints."
+    },
+    {
+      "id": "TST-RIG-0004.45",
+      "title": "Deterministic engineering context discovery",
+      "backlog_ref": "RIG-0004.45",
+      "requirement_ref": "REQ-070",
+      "acceptance_criteria_ref": "AC-RIG-0004.45",
+      "cases": [
+        {
+          "id": "TST-RIG-0004.45-01",
+          "input_or_setup": "Exact IDs/symbols and committed authorized fixtures",
+          "expected": "Resolve exact linked IDs, symbols, paths and test mappings with source refs; distinguish read and edit scope.",
+          "pytest_node_id": "tests.test_context_discovery::test_exact_links_and_symbols"
+        },
+        {
+          "id": "TST-RIG-0004.45-02",
+          "input_or_setup": "Missing/ambiguous references; intended new file",
+          "expected": "Report unresolved, ambiguous and new-file candidates without inventing or expanding scope.",
+          "pytest_node_id": "tests.test_context_discovery::test_unresolved_and_ambiguous"
+        },
+        {
+          "id": "TST-RIG-0004.45-03",
+          "input_or_setup": "Unauthorized/traversal/symlink/untracked/sensitive/nonregular input",
+          "expected": "Deny unauthorized paths before blob reads; bound reads, reject sensitive content, never expose secrets or execute imports.",
+          "pytest_node_id": "tests.test_context_discovery::test_authorized_committed_sources_only"
+        },
+        {
+          "id": "TST-RIG-0004.45-04",
+          "input_or_setup": "Duplicate direct imports; over-limit input",
+          "expected": "Return stable deduplicated selectors and explicit gaps within file/byte limits; direct dependencies only.",
+          "pytest_node_id": "tests.test_context_discovery::test_bounded_deduplicated_recommendations"
+        },
+        {
+          "id": "TST-RIG-0004.45-05",
+          "input_or_setup": "Repeat same fixture; unrelated changes outside scope",
+          "expected": "Repeatably return relevant recommendations without provider calls, writes, embeddings or whole-tree hashing.",
+          "pytest_node_id": "tests.test_context_discovery::test_zero_provider_repeatability"
+        }
+      ],
+      "execution_status": "not_run_current_source",
+      "test_type": "unit_and_applicable_integration",
+      "procedure": "Run exact fixture tests plus applicable regression with trusted interpreter. No real provider or production state."
     }
   ]
 }

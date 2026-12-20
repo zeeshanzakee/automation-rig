@@ -14400,6 +14400,160 @@
             ],
             "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
           }
+        },
+        {
+          "definition_of_ready": {
+            "required": [
+              "approved requirements and architecture",
+              "satisfied dependencies with current evidence",
+              "bounded scope and concrete cases",
+              "resolved input/output contracts",
+              "passing applicable baseline tests",
+              "required approvals and task capabilities available",
+              "no conflicting human edits"
+            ],
+            "status": "local_validation_required"
+          },
+          "definition_of_done": {
+            "required": [
+              "task acceptance and applicable regression tests pass",
+              "fresh source fingerprints",
+              "required independent or integration gates pass",
+              "no unapproved activation or promotion"
+            ]
+          },
+          "preconditions": [
+            "Required predecessor evidence is current and applicable",
+            "Source scope and linked contracts match this item",
+            "Required permissions and approvals are available",
+            "No unresolved conflicts with human edits"
+          ],
+          "required_permissions_review": "Derive minimum permissions only from approved bindings; do not invent grants.",
+          "expected_evidence": [
+            "Actual focused and applicable regression test results",
+            "Current source/test/config fingerprints and changed-file inventory",
+            "Schema, backlog and traceability validation",
+            "git diff --check"
+          ],
+          "exclusions": [
+            "Unrelated changes",
+            "New grants or permission identifiers",
+            "Unauthorised component activation",
+            "Release promotion, merge, push or tag"
+          ],
+          "stop_conditions": [
+            "Missing approval, requirement or dependency",
+            "A task-required scope differs materially from this record",
+            "A confirmed defect or required capability is unavailable",
+            "Existing user changes would be overwritten"
+          ],
+          "design_approval": "approved_intent",
+          "readiness": "requires_local_DOR_check",
+          "id": "RIG-0004.45",
+          "parent_id": "RIG-0004",
+          "title": "Deterministic engineering context discovery",
+          "status": "proposed",
+          "type": "implementation",
+          "dispatchable": true,
+          "release": "0.1.1",
+          "milestone_ref": "MS-0.1.1-SELF",
+          "epic_ref": "EP-0004",
+          "owner": "Idris",
+          "priority": "P0",
+          "priority_group": "self_development",
+          "description": "Read-only context discovery kernel for Mary; exact links, authorized committed Python symbols, bounded selector recommendations.",
+          "dependencies": [
+            "RIG-0004.6",
+            "RIG-0004.43"
+          ],
+          "requirement_refs": [
+            "REQ-070"
+          ],
+          "non_functional_requirement_refs": [
+            "NFR-013"
+          ],
+          "architecture_refs": [
+            "SD-042",
+            "SD-045",
+            "SD-072",
+            "SD-074"
+          ],
+          "scope": [
+            "engine/context_discovery.py",
+            "tests/test_context_discovery.py"
+          ],
+          "files_to_read": [
+            "AGENTS.md",
+            "governance/decisions/README.md",
+            "engine/coding_context.py",
+            "engine/git_source_identity.py",
+            "engine/publish_preflight.py",
+            "engine/evidence.py",
+            "engine/context_discovery.py",
+            "tests/test_context_discovery.py"
+          ],
+          "files_to_modify": [
+            "engine/context_discovery.py",
+            "tests/test_context_discovery.py"
+          ],
+          "coding_context_selection": {
+            "engine/coding_context.py": {
+              "mode": "interfaces",
+              "symbols": [
+                "project_python"
+              ]
+            },
+            "engine/git_source_identity.py": {
+              "mode": "interfaces",
+              "symbols": [
+                "_git"
+              ]
+            },
+            "engine/publish_preflight.py": {
+              "mode": "interfaces",
+              "symbols": [
+                "suspicious_path"
+              ]
+            },
+            "engine/evidence.py": {
+              "mode": "interfaces",
+              "symbols": [
+                "_excluded"
+              ]
+            }
+          },
+          "implementation_steps": [
+            "Implement discover_context(repo_root, commit, story, approved_requirements, approved_test_specs, authorized_paths, *, max_files=12, max_bytes=65536). Trusted structured inputs; check scope before Git reads. Resolve exact IDs, top-level AST symbols and direct local imports.",
+            "Reuse Git reads, source exclusions and publish secret scanning. Recommend project_python selectors; report unresolved/ambiguous/new-file candidates and limit breaches. Never mutate state or expand authority.",
+            "Five exact pytest nodes in disposable Git fixtures. No Mary wiring, semantic fallback, registration or activation."
+          ],
+          "input_contract": "Trusted repo, commit, canonical story, approved requirement/test records and explicit authorized read paths; positive bounded limits. Classify new files without reading them.",
+          "output_contract": "Sorted status (complete/needs_refinement/blocked), linked IDs, path/symbol refs, selector recommendations, unresolved reasons, bytes/files inspected, read/edit distinction. No raw source or secrets.",
+          "acceptance_criteria": [
+            "Resolve exact linked IDs, symbols, paths and test mappings with source refs; distinguish read and edit scope.",
+            "Report unresolved, ambiguous and new-file candidates without inventing or expanding scope.",
+            "Deny unauthorized paths before blob reads; bound reads, reject sensitive content, never expose secrets or execute imports.",
+            "Return stable deduplicated selectors and explicit gaps within file/byte limits; direct dependencies only.",
+            "Repeatably return relevant recommendations without provider calls, writes, embeddings or whole-tree hashing."
+          ],
+          "acceptance_criteria_refs": [
+            "AC-RIG-0004.45"
+          ],
+          "test_refs": [
+            "TST-RIG-0004.45"
+          ],
+          "required_tests": [
+            "TST-RIG-0004.45",
+            "Existing applicable regression suite"
+          ],
+          "evidence_status": "not_run",
+          "related_backlog_refs": [
+            "RIG-0004.29",
+            "RIG-0004.35",
+            "RIG-0004.44",
+            "RIG-0008.16"
+          ],
+          "source_reference": "Step 111 review proposal; owner approval of this planning change required. No implementation or acceptance asserted."
         }
       ],
       "legacy_parent_dependencies": [],

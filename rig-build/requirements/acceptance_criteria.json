@@ -2264,6 +2264,20 @@
         "Validation-aware model decision pauses only the affected task; human-approved retry/provider switch resumes from reconciled evidence within amended finite budget."
       ],
       "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0004.45",
+      "title": "Deterministic engineering context discovery",
+      "requirement_ref": "REQ-070",
+      "backlog_ref": "RIG-0004.45",
+      "criteria": [
+        "Resolve exact linked IDs, symbols, paths and test mappings with source refs; distinguish read and edit scope.",
+        "Report unresolved, ambiguous and new-file candidates without inventing or expanding scope.",
+        "Deny unauthorized paths before blob reads; bound reads, reject sensitive content, never expose secrets or execute imports.",
+        "Return stable deduplicated selectors and explicit gaps within file/byte limits; direct dependencies only.",
+        "Repeatably return relevant recommendations without provider calls, writes, embeddings or whole-tree hashing."
+      ],
+      "status": "unverified_current_source"
     }
   ]
 }
