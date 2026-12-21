@@ -2789,6 +2789,30 @@
         "SD-072",
         "SD-074"
       ]
+    },
+    {
+      "id": "TR-RIG-0005.27",
+      "title": "Wave 3: shared structured AI, model routing and token accounting",
+      "requirement_ref": "REQ-073",
+      "backlog_ref": "RIG-0005.27",
+      "acceptance_criteria_ref": "AC-RIG-0005.27",
+      "test_ref": "TST-RIG-0005.27",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.2",
+      "release_ref": "REL-0.2",
+      "architecture_refs": [
+        "SD-025",
+        "SD-026",
+        "SD-027",
+        "SD-028",
+        "SD-029",
+        "SD-034",
+        "SD-035",
+        "SD-041",
+        "SD-050",
+        "SD-072",
+        "SD-074"
+      ]
     }
   ]
 }

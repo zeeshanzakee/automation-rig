@@ -1698,6 +1698,24 @@
         "RIG-0005.24",
         "RIG-0004.45"
       ]
+    },
+    {
+      "id": "DEP-RIG-0005.26",
+      "title": "Post-Wave-6 integrated capability acceptance, activation and agent E2E commissioning",
+      "backlog_ref": "RIG-0005.26",
+      "depends_on": [
+        "RIG-0005.24",
+        "RIG-0005.25",
+        "RIG-0005.27"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.27",
+      "title": "Wave 3: shared structured AI, model routing and token accounting",
+      "backlog_ref": "RIG-0005.27",
+      "depends_on": [
+        "RIG-0005.25"
+      ]
     }
   ]
 }

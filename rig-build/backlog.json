@@ -18431,6 +18431,344 @@
             "RIG-0005.24"
           ],
           "source_reference": "Owner-approved six-wave plan; Wave 2 request after Wave 1 externally merged e959b703097bdf845ee3320034011b33f79755eb with full macOS/Linux regression, canonical Wave 1 still proposed. External Git contribution only; native dependencies/acceptance not waived. Existing RIG-0002.6 and RIG-0008.16 remain distinct and pending their own native review, real vector/usage evidence and lifecycle closure."
+        },
+        {
+          "id": "RIG-0005.26",
+          "parent_id": "RIG-0005",
+          "title": "Post-Wave-6 integrated capability acceptance, activation and agent E2E commissioning",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "technical_debt",
+          "owner": "David / Solomon",
+          "priority": "P0",
+          "epic_ref": "EP-0005",
+          "description": "Owner-directed consolidation after all six shared-capability waves. Reconcile externally merged changes against canonical acceptance, retire actual outstanding implementation/commissioning gaps, make verified permitted capabilities available through existing agent/skill/tool definitions, then progress agent-by-agent through end-to-end operational tests. No separate authoritative register or alternative workflow.",
+          "source_reference": "Owner instruction 2026-12-21 following Wave 2 delivery package: keep remaining items tracked; after six waves patch in actual verified completion and availability for respective agents and skills, then review each agent one by one. Wave 1 main e959b703097bdf845ee3320034011b33f79755eb, PR #4, GitHub regression 50699272095 passed 1106 on both macOS/Linux; native acceptance remains pending. Wave 2 main 684b1abcf7df3ca7d924efba3661cffbda805b7d, PR #5, GitHub regression 50723440073 passed 1112 on both macOS/Linux; native acceptance pending. Wave 3 package based on that exact main; external merge and native acceptance separately confirmed.",
+          "related_backlog_refs": [
+            "RIG-0005.24",
+            "RIG-0005.25",
+            "RIG-0004.45",
+            "RIG-0002.6",
+            "RIG-0008.16",
+            "RIG-0005.20",
+            "RIG-0020.5",
+            "RIG-0005.27",
+            "RIG-0008.7",
+            "RIG-0008.8",
+            "RIG-0008.10",
+            "RIG-0008.15",
+            "RIG-0008.17",
+            "RIG-0008.18"
+          ],
+          "dependencies": [
+            "RIG-0005.24",
+            "RIG-0005.25",
+            "RIG-0005.27"
+          ],
+          "target_milestone": "MS-0.2",
+          "target_release": "REL-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "After Wave 6; append actual Wave 3\u20136 story IDs in each subsequent planning patch. Refine into bounded implementation and acceptance leaves before dispatch. No change to existing verified dependencies or milestone closure gates.",
+          "principle_trace": [
+            "PRN-002",
+            "PRN-003",
+            "PRN-023",
+            "PRN-025",
+            "PRN-026",
+            "PRN-027",
+            "PRN-028",
+            "PRN-029",
+            "PRN-033",
+            "PRN-034",
+            "PRN-063",
+            "PRN-065",
+            "PRN-067",
+            "PRN-068",
+            "SD-029",
+            "SD-054",
+            "SD-066",
+            "SD-072",
+            "SD-074"
+          ],
+          "remaining_obligations": [
+            {
+              "wave": 1,
+              "backlog_ref": "RIG-0005.24",
+              "engineering": "externally_merged_ci_passed",
+              "native_acceptance": "pending",
+              "items": [
+                "Reconcile actual external regression artifacts, independent review and source identity using existing lifecycle; retain failed-session historical evidence and exact claim reconciliation.",
+                "Review intended agent/skill bindings for 14 common tools and four common skills. Common write/persistence activation requires domain ownership and explicit write authority; never blanket-enable parallel paths."
+              ]
+            },
+            {
+              "wave": 2,
+              "backlog_ref": "RIG-0005.25",
+              "engineering": "externally_merged_ci_passed",
+              "native_acceptance": "pending",
+              "items": [
+                "Retain actual PR #5 and strict macOS/Linux regression run 50723440073 (1112 each); reconcile native acceptance only against valid evidence.",
+                "Commission genuine scoped ChromaDB semantic fallback and configured local embeddings using the existing backend and grants; no paid/provider fallback unless separately approved.",
+                "Complete RIG-0002.6 and RIG-0008.16 acceptance obligations: exact mandatory existing mappings, real matched provider-token benchmark and actual usage provenance.",
+                "Integrate Mary assessment in her registered agent/skill flow and test task refinement; not yet autonomously activated. Verify intended two common read-only skills for all eligible roles; only Adam/David enabled by Wave 2."
+              ]
+            },
+            {
+              "wave": 3,
+              "backlog_ref": "RIG-0005.27",
+              "engineering": "external_package_prepared_remote_merge_unconfirmed",
+              "native_acceptance": "pending",
+              "items": [
+                "Confirm exact external merge, focused and full macOS/Linux CI and independent owner review; reconcile native acceptance separately.",
+                "Commission existing structured tools with actual trusted provider operation contracts, verified machine inventory, process/endpoint/exact request grants, session budget and approval sources; no live calls or agent activation in Wave 3.",
+                "Map existing planned structured interpretation/generation skills to agent roles and verify each actual E2E lifecycle. No Moshe structured AI requirement currently mapped; deterministic release remains preferred.",
+                "Retain actual provider version provenance and matched context/token benchmark; RIG-0008.10 provider-internal hard caps only if supported. Keep all RIG-0008.7/.8/.15-.18 acceptance pending until own evidence; no duplicate implementation of existing compiler, edit application or retention."
+              ]
+            },
+            {
+              "wave": 4,
+              "engineering": "planned",
+              "items": [
+                "Record exact Wave 4 task IDs, integration/activation gaps and evidence in this same item when planned or delivered."
+              ]
+            },
+            {
+              "wave": 5,
+              "engineering": "planned",
+              "items": [
+                "Record exact Wave 5 task IDs, integration/activation gaps and evidence in this same item when planned or delivered."
+              ]
+            },
+            {
+              "wave": 6,
+              "engineering": "planned",
+              "items": [
+                "Record exact Wave 6 task IDs, platform compatibility gaps and macOS/Linux/Windows regression evidence including actual platform-specific test limitations."
+              ]
+            }
+          ],
+          "acceptance_criteria": [
+            "All wave-specific backlog IDs, actual merged commits, source-scoped regression results, independent review, remaining manual/integration gates and restoration obligations are reconciled through the canonical backlog. Mark only independently evidenced acceptance as verified; preserve pending, blocked and failed states honestly.",
+            "For every delivered capability, trace existing tool manifest status, version and executable binding; skill manifest input/output schemas and mapping; agent declared skills and active_skills; workflow invocation and exact runtime permission resources. Activate only relevant verified capabilities for each role and separately authorise minimum operational grants; distinguish implemented, registered, agent-enabled, permission-ready and E2E-verified.",
+            "Use real end-to-end agent journeys for Adam, Mary, Aharon, David, Idris, Noah, Solomon, Moshe and Khwarizmi in owner-approved sequence, with deterministic-first paths, permitted AI/embedding fallback, explicit negative paths, token telemetry, evidence, resumability and cross-agent handoff coverage. Correct gaps via bounded existing backlog items, not shortcuts.",
+            "Full strict machine-readable integrated regression on macOS, Linux and Windows after Wave 6 with real execution and independent quality review. Normal reviewed Git branch/PR merge and post-integration checks; keep all unresolved gates and control debts traceable.",
+            "Do not reclassify a prospective feature as available on the basis of a manifest alone; availability must reflect executable registered binding plus appropriate role and actual scoped permission, with E2E evidence recorded separately."
+          ],
+          "negative_acceptance_criteria": [
+            "Reject unverified blanket status changes, fabricated evidence, blanket grants, unrelated activation and false cross-platform claims. No governance, approval, security or runtime isolation bypass."
+          ],
+          "expected_evidence": [
+            "Canonical per-wave lifecycle and deferred obligation disposition, exact Git sources and authentic CI/JUnit artifacts, independent assurance and current-source validation.",
+            "Derived agent/skill/tool availability matrix from canonical definitions and trusted runtime grant decisions; no separate authoritative backlog.",
+            "Per-agent positive and negative end-to-end results, actual usage and cross-agent handoffs, retained defect and restoration references."
+          ],
+          "commissioning_route": "Owner-directed external engineering patches through normal protected Git PR. Capture future wave gaps in this same planning record and existing applicable leaf items. Refine and execute independently verified native reconciliation and scoped activation after Wave 6; then review each agent one by one.",
+          "evidence_status": "not_run"
+        },
+        {
+          "definition_of_ready": {
+            "required": [
+              "approved requirements and architecture",
+              "satisfied dependencies with current evidence",
+              "bounded scope and concrete cases",
+              "resolved input/output contracts",
+              "passing applicable baseline tests",
+              "required approvals and task capabilities available",
+              "no conflicting human edits"
+            ],
+            "status": "local_validation_required"
+          },
+          "definition_of_done": {
+            "required": [
+              "task acceptance and applicable regression tests pass",
+              "fresh source fingerprints",
+              "required independent or integration gates pass",
+              "no unapproved activation or promotion"
+            ]
+          },
+          "preconditions": [
+            "Required predecessor evidence is current and applicable",
+            "Source scope and linked contracts match this item",
+            "Required permissions and approvals are available",
+            "No unresolved conflicts with human edits"
+          ],
+          "required_permissions_review": "ai.interpret and ai.generate_structured: exact prepared request digest, workspace/task/workflow/execution/agent/operation/provider/model/transport. ai.invoke, network.external, telemetry.publish, approval.read; process.execute only for CLI. Existing host constrained process/endpoint and artifact policies, independent exact approval and durable budget remain mandatory. No runtime grant or live agent activation.",
+          "expected_evidence": [
+            "Actual focused and applicable regression test results",
+            "Current source/test/config fingerprints and changed-file inventory",
+            "Schema, backlog and traceability validation",
+            "git diff --check"
+          ],
+          "exclusions": [
+            "Live provider authentication or invocation, provider/model IDs or paid configuration changes",
+            "No agent skill activation, parallel gateway, provider fallback or automatic retry",
+            "Real matched token/cost benchmark, provider version provenance, hard CLI cap claims, live host/skill commissioning",
+            "Native acceptance or dependency bypass; Wave 1 and Wave 2 acceptance remains pending"
+          ],
+          "stop_conditions": [
+            "Missing approval, requirement or dependency",
+            "A task-required scope differs materially from this record",
+            "A confirmed defect or required capability is unavailable",
+            "Existing user changes would be overwritten"
+          ],
+          "design_approval": "approved_intent",
+          "readiness": "requires_local_DOR_check",
+          "id": "RIG-0005.27",
+          "parent_id": "RIG-0005",
+          "title": "Wave 3: shared structured AI, model routing and token accounting",
+          "status": "proposed",
+          "type": "implementation",
+          "dispatchable": true,
+          "release": "0.2",
+          "milestone_ref": "MS-0.2",
+          "epic_ref": "EP-0005",
+          "owner": "Idris",
+          "priority": "P1",
+          "priority_group": "release_backlog",
+          "description": "Extend the existing provider-neutral gateway and routing engine; register exact-authority structured interpretation/generation tools; keep actual usage distinct from local payload measurements. No live provider invocation, agent promotion or separate gateway.",
+          "dependencies": [
+            "RIG-0005.25"
+          ],
+          "requirement_refs": [
+            "REQ-073"
+          ],
+          "non_functional_requirement_refs": [
+            "NFR-001",
+            "NFR-002",
+            "NFR-004",
+            "NFR-006",
+            "NFR-010",
+            "NFR-014"
+          ],
+          "architecture_refs": [
+            "SD-025",
+            "SD-026",
+            "SD-027",
+            "SD-028",
+            "SD-029",
+            "SD-034",
+            "SD-035",
+            "SD-041",
+            "SD-050",
+            "SD-072",
+            "SD-074"
+          ],
+          "scope": [
+            "contracts/ai-invocation.v1.schema.json",
+            "contracts/tool-ai-generate_structured-input.v1.schema.json",
+            "contracts/tool-ai-generate_structured-output.v1.schema.json",
+            "contracts/tool-ai-interpret-input.v1.schema.json",
+            "contracts/tool-ai-interpret-output.v1.schema.json",
+            "docs/STRUCTURED_AI.md",
+            "engine/ai_gateway.py",
+            "engine/dispatch.py",
+            "engine/model_routing.py",
+            "engine/usage.py",
+            "engine/workflow.py",
+            "providers/codex_cli.py",
+            "providers/openai_responses.py",
+            "rig-build/architecture/tool-permission-mapping-candidates.json",
+            "tests/test_common_ai.py",
+            "tests/test_registry.py",
+            "tools/ai/manifests/generate_structured.json",
+            "tools/ai/manifests/interpret.json",
+            "tools/ai/structured.py"
+          ],
+          "files_to_read": [
+            "AGENTS.md",
+            "config/model-routing.json",
+            "config/providers.json",
+            "contracts/ai-invocation.v1.schema.json",
+            "contracts/tool-ai-generate_structured-input.v1.schema.json",
+            "contracts/tool-ai-generate_structured-output.v1.schema.json",
+            "contracts/tool-ai-interpret-input.v1.schema.json",
+            "contracts/tool-ai-interpret-output.v1.schema.json",
+            "docs/STRUCTURED_AI.md",
+            "engine/ai_gateway.py",
+            "engine/budgets.py",
+            "engine/coding_context.py",
+            "engine/dispatch.py",
+            "engine/model_routing.py",
+            "engine/permissions.py",
+            "engine/usage.py",
+            "engine/workflow.py",
+            "governance/constitution.md",
+            "governance/decisions/README.md",
+            "providers/codex_cli.py",
+            "providers/openai_responses.py",
+            "rig-build/architecture/tool-permission-mapping-candidates.json",
+            "tests/test_ai_gateway.py",
+            "tests/test_common_ai.py",
+            "tests/test_model_routing.py",
+            "tests/test_provider_codex_cli.py",
+            "tests/test_registry.py",
+            "tests/test_token_efficiency.py",
+            "tools/ai/execute_coding_task.py",
+            "tools/ai/manifests/generate_structured.json",
+            "tools/ai/manifests/interpret.json",
+            "tools/ai/structured.py"
+          ],
+          "files_to_modify": [
+            "contracts/ai-invocation.v1.schema.json",
+            "contracts/tool-ai-generate_structured-input.v1.schema.json",
+            "contracts/tool-ai-generate_structured-output.v1.schema.json",
+            "contracts/tool-ai-interpret-input.v1.schema.json",
+            "contracts/tool-ai-interpret-output.v1.schema.json",
+            "docs/STRUCTURED_AI.md",
+            "engine/ai_gateway.py",
+            "engine/dispatch.py",
+            "engine/model_routing.py",
+            "engine/usage.py",
+            "engine/workflow.py",
+            "providers/codex_cli.py",
+            "providers/openai_responses.py",
+            "rig-build/architecture/tool-permission-mapping-candidates.json",
+            "tests/test_common_ai.py",
+            "tests/test_registry.py",
+            "tools/ai/manifests/generate_structured.json",
+            "tools/ai/manifests/interpret.json",
+            "tools/ai/structured.py"
+          ],
+          "implementation_steps": [
+            "Extend existing Mary discovery kernel NFR linkage and expose read-only assessment in requirements engine. Extend existing David preview/live compiler; no second compiler.",
+            "Retrieve current authoritative Source records by exact ID, structured metadata and deterministic keyword match. Semantic fallback only from trusted host with existing vector.read authority; validate returned identities/hashes against authoritative source records.",
+            "Activate reviewed code.analyse_ast, knowledge.get/search and two existing common skills with closed schemas and explicit exact permissions. No installed grants. Declare skills for nine agents; Adam/David only enabled.",
+            "Run mapped focused regression, full macOS/Linux strict JUnit and review on exact Git PR. Native story remains proposed until valid native acceptance."
+          ],
+          "input_contract": "Existing canonical story/approved linked records/authorized paths and budgets; exact committed path+selector; bounded authoritative Source catalogue and exact project scope. No caller-supplied grants.",
+          "output_contract": "Scoped recommendations and explicit gaps, commit/selector/hash, authoritative ranked source references and mode, verified capsule digest/component bytes. No invented knowledge, implicit permission expansion or provider call.",
+          "acceptance_criteria": [
+            "Both structured operations dispatch through the existing gateway with trusted operation contracts and no source edit scope; exact prepared host request; one bounded invocation and no unprepared execution.",
+            "Deny changed inputs, wrong task/agent/model/route, escalation proposals, revoked or missing grants, approval absence, and cancellation before generation.",
+            "Reject invalid contracts, missing capabilities, forbidden edits, retry/fallback mutation, invalid provider output and replay; no auto-retry.",
+            "CLI uses structured read-only prompt and CLI-only process authority; API payload carries operation; local byte bounds, unknown usage and reported overruns block structured outcomes. No live provider.",
+            "Canonical payload/schema bytes, SHA-256, local token estimate and operation/agent attribution remain separate from real provider input/output/cache/reasoning counts in the central ledger; no raw content in usage metadata.",
+            "Respect configured transport mode, availability, exact capabilities and authorized paid budget. Deterministic path preferred; candidate model identity is not invented; registry valid."
+          ],
+          "acceptance_criteria_refs": [
+            "AC-RIG-0005.27"
+          ],
+          "test_refs": [
+            "TST-RIG-0005.27"
+          ],
+          "required_tests": [
+            "TST-RIG-0005.27",
+            "Existing applicable regression suite; strict JUnit on macOS/Linux"
+          ],
+          "evidence_status": "not_run",
+          "related_backlog_refs": [
+            "RIG-0008.7",
+            "RIG-0008.8",
+            "RIG-0008.10",
+            "RIG-0008.15",
+            "RIG-0008.16",
+            "RIG-0008.17",
+            "RIG-0008.18",
+            "RIG-0005.25",
+            "RIG-0005.26"
+          ],
+          "source_reference": "Owner-approved six-wave plan and explicit Wave 3 request after Wave 2 external merge 684b1abcf7df3ca7d924efba3661cffbda805b7d, PR #5, GitHub run 50723440073, macOS/Linux 1112 passing each. Canonical acceptance pending; external engineering route does not waive native dependencies. Existing RIG-0008 stories retain their own acceptance and live commissioning requirements."
         }
       ],
       "legacy_parent_dependencies": [

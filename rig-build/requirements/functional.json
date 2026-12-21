@@ -1888,6 +1888,34 @@
       "backlog_refs": [
         "RIG-0005.25"
       ]
+    },
+    {
+      "id": "REQ-073",
+      "title": "Wave 3: shared structured AI, model routing and token accounting",
+      "description": "Extend the existing provider-neutral gateway and routing engine; register exact-authority structured interpretation/generation tools; keep actual usage distinct from local payload measurements. No live provider invocation, agent promotion or separate gateway.",
+      "parent_requirement_id": "REQ-049",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-025",
+        "SD-026",
+        "SD-027",
+        "SD-028",
+        "SD-029",
+        "SD-034",
+        "SD-035",
+        "SD-041",
+        "SD-050",
+        "SD-072",
+        "SD-074"
+      ],
+      "epic_ref": "EP-0005",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.27"
+      ],
+      "backlog_refs": [
+        "RIG-0005.27"
+      ]
     }
   ]
 }

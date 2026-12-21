@@ -6430,6 +6430,54 @@
       "execution_status": "not_run_current_source",
       "test_type": "unit_and_applicable_integration",
       "procedure": "Run focused mapped pytest tests and full macOS/Linux strict JUnit regression on exact Git source; independent external review, native acceptance separately."
+    },
+    {
+      "id": "TST-RIG-0005.27",
+      "title": "Wave 3: shared structured AI, model routing and token accounting",
+      "backlog_ref": "RIG-0005.27",
+      "requirement_ref": "REQ-073",
+      "acceptance_criteria_ref": "AC-RIG-0005.27",
+      "cases": [
+        {
+          "id": "TST-RIG-0005.27-01",
+          "input_or_setup": "Isolated mock gateway, registry and routed tool fixture; no real provider or production state",
+          "expected": "Both structured operations dispatch through the existing gateway with trusted operation contracts and no source edit scope; exact prepared host request; one bounded invocation and no unprepared execution.",
+          "pytest_node_id": "tests.test_common_ai.TestCommonAI::test_registered_operations_through_existing_gateway"
+        },
+        {
+          "id": "TST-RIG-0005.27-02",
+          "input_or_setup": "Isolated mock gateway, registry and routed tool fixture; no real provider or production state",
+          "expected": "Deny changed inputs, wrong task/agent/model/route, escalation proposals, revoked or missing grants, approval absence, and cancellation before generation.",
+          "pytest_node_id": "tests.test_common_ai.TestCommonAI::test_denial_and_exact_authority"
+        },
+        {
+          "id": "TST-RIG-0005.27-03",
+          "input_or_setup": "Isolated mock gateway, registry and routed tool fixture; no real provider or production state",
+          "expected": "Reject invalid contracts, missing capabilities, forbidden edits, retry/fallback mutation, invalid provider output and replay; no auto-retry.",
+          "pytest_node_id": "tests.test_common_ai.TestCommonAI::test_schema_and_budget_fail_closed"
+        },
+        {
+          "id": "TST-RIG-0005.27-04",
+          "input_or_setup": "Isolated mock gateway, registry and routed tool fixture; no real provider or production state",
+          "expected": "CLI uses structured read-only prompt and CLI-only process authority; API payload carries operation; local byte bounds, unknown usage and reported overruns block structured outcomes. No live provider.",
+          "pytest_node_id": "tests.test_common_ai.TestCommonAI::test_cli_structured_prompt_and_limits"
+        },
+        {
+          "id": "TST-RIG-0005.27-05",
+          "input_or_setup": "Isolated mock gateway, registry and routed tool fixture; no real provider or production state",
+          "expected": "Canonical payload/schema bytes, SHA-256, local token estimate and operation/agent attribution remain separate from real provider input/output/cache/reasoning counts in the central ledger; no raw content in usage metadata.",
+          "pytest_node_id": "tests.test_common_ai.TestCommonAI::test_local_metrics_are_not_actual_tokens"
+        },
+        {
+          "id": "TST-RIG-0005.27-06",
+          "input_or_setup": "Isolated mock gateway, registry and routed tool fixture; no real provider or production state",
+          "expected": "Respect configured transport mode, availability, exact capabilities and authorized paid budget. Deterministic path preferred; candidate model identity is not invented; registry valid.",
+          "pytest_node_id": "tests.test_common_ai.TestCommonAI::test_routing_inventory_modes_and_actual_capability"
+        }
+      ],
+      "execution_status": "not_run_current_source",
+      "test_type": "unit_and_applicable_integration",
+      "procedure": "Run mandatory focused pytest mappings plus full strict macOS/Linux GitHub regression on exact reviewed source; owner review, native acceptance separately."
     }
   ]
 }
