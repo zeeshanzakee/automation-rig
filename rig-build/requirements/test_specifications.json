@@ -6478,6 +6478,66 @@
       "execution_status": "not_run_current_source",
       "test_type": "unit_and_applicable_integration",
       "procedure": "Run mandatory focused pytest mappings plus full strict macOS/Linux GitHub regression on exact reviewed source; owner review, native acceptance separately."
+    },
+    {
+      "id": "TST-RIG-0005.28",
+      "title": "Wave 4: shared workflow coordination, permission lifecycle and recovery",
+      "backlog_ref": "RIG-0005.28",
+      "requirement_ref": "REQ-074",
+      "acceptance_criteria_ref": "AC-RIG-0005.28",
+      "cases": [
+        {
+          "id": "TST-RIG-0005.28-01",
+          "input_or_setup": "Isolated execution DB, fixture workspaces and exact mock/registered tool or permission records; no production state or provider",
+          "expected": "Duplicate exact execution writer and competing state step refused before dispatch; one actual execution completes.",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_duplicate_execution_writer_and_step_contention"
+        },
+        {
+          "id": "TST-RIG-0005.28-02",
+          "input_or_setup": "Isolated execution DB, fixture workspaces and exact mock/registered tool or permission records; no production state or provider",
+          "expected": "Same or nested workspace and unscoped default block; disjoint reviewed workspace can run within the lowest participating finite concurrency budget.",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_disjoint_workspace_budget_and_default_exclusive"
+        },
+        {
+          "id": "TST-RIG-0005.28-03",
+          "input_or_setup": "Isolated execution DB, fixture workspaces and exact mock/registered tool or permission records; no production state or provider",
+          "expected": "Killed controller releases OS writer but retains scoped reservation; changed identity cannot steal it; exact recovery succeeds; ambiguous non-idempotent effect requires reconciliation.",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_crash_reservation_and_non_idempotent_reconciliation"
+        },
+        {
+          "id": "TST-RIG-0005.28-04",
+          "input_or_setup": "Isolated execution DB, fixture workspaces and exact mock/registered tool or permission records; no production state or provider",
+          "expected": "Finite typed equals/not-equals, ambiguous or unknown mapping rejected; skipped descendants never dispatch and restored outputs remain stable.",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_typed_predicates_and_transitive_skip"
+        },
+        {
+          "id": "TST-RIG-0005.28-05",
+          "input_or_setup": "Isolated execution DB, fixture workspaces and exact mock/registered tool or permission records; no production state or provider",
+          "expected": "Independent pure branch may finish after a persisted failure; dependents skip; native completion remains blocked, default fail-fast and ambiguous-effect stop retained.",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_independent_pure_branch_does_not_accept_failed_work"
+        },
+        {
+          "id": "TST-RIG-0005.28-06",
+          "input_or_setup": "Isolated execution DB, fixture workspaces and exact mock/registered tool or permission records; no production state or provider",
+          "expected": "Common skill requires registered active role, exact manifest pins and existing authority; nested child shares parent slot; fabricated actor and wrong principal denied.",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_registered_common_skill_owner_pins_and_nested_admission"
+        },
+        {
+          "id": "TST-RIG-0005.28-07",
+          "input_or_setup": "Isolated execution DB, fixture workspaces and exact mock/registered tool or permission records; no production state or provider",
+          "expected": "Ordinary release is resumable; independent exact permanent revocation removes only allows, retains denies and prevents old inventory/reprovision from restoring authority.",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_permanent_revocation_prevents_cached_authority_resurrection"
+        },
+        {
+          "id": "TST-RIG-0005.28-08",
+          "input_or_setup": "Isolated execution DB, fixture workspaces and exact mock/registered tool or permission records; no production state or provider",
+          "expected": "Renewal uses separately reviewed exact envelope; old approval cannot extend expiry, broaden scope or replace immutable receipt.",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_renewal_requires_fresh_exact_approval_without_scope_expansion"
+        }
+      ],
+      "execution_status": "not_run_current_source",
+      "test_type": "unit_and_applicable_integration",
+      "procedure": "Run mandatory focused pytest mappings plus full strict macOS/Linux GitHub regression on exact reviewed source; independent owner review, native acceptance separately."
     }
   ]
 }
