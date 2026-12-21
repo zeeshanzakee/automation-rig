@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/tool-filesystem-atomic_write-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "workspace_root": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
+    },
+    "data": {},
+    "expected_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "workspace_root",
+    "path",
+    "data",
+    "expected_sha256"
+  ],
+  "additionalProperties": false
+}

@@ -9,7 +9,11 @@
     "quality.assess_compliance",
     "quality.validate_traceability",
     "quality.review_changes",
-    "quality.evaluate_gate"
+    "quality.evaluate_gate",
+    "common.read_artefact",
+    "common.compare_artefacts",
+    "common.validate_contract",
+    "common.persist_artefact"
   ],
   "scope": "assigned_workspace",
   "status": "active",

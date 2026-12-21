@@ -29,6 +29,21 @@ _SKILL_RESULT_SCHEMA_ID = "https://automation-rig.local/contracts/skill-executio
 # Business success belongs to the pinned tool contract, not its dispatch envelope.
 # A new binding needs an explicit policy before it can advance a workflow.
 _SUCCESS_STATUSES = {
+    'core.hash': {"ok"},
+    'core.generate_id': {"ok"},
+    'core.timestamp': {"ok"},
+    'core.compare': {"ok"},
+    'core.deduplicate': {"ok"},
+    'core.merge': {"ok"},
+    'core.resolve_references': {"ok"},
+    'core.evaluate_rules': {"ok"},
+    'schema.load': {"ok"},
+    'schema.validate_references': {"ok"},
+    'filesystem.read': {"ok"},
+    'filesystem.metadata': {"ok"},
+    'filesystem.discover': {"ok"},
+    'filesystem.atomic_write': {"ok"},
+
     "delivery.transition_ready": {"ready"},
     "delivery.activate_story": {"active"},
     "delivery.refine_source": {"ready"},

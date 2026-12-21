@@ -1,7 +1,12 @@
 {
   "id": "filesystem.discover",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
-  "entrypoint": null
+  "entrypoint": "tools.filesystem.common:discover",
+  "permissions": [
+    "filesystem.discover"
+  ],
+  "side_effects": [],
+  "recovery": "none"
 }

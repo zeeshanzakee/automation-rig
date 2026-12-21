@@ -18007,6 +18007,9 @@
             "skills/common/validate_contract.json",
             "tests/test_common_foundation.py",
             "tests/test_registry.py",
+            "tests/test_retained_continuation.py",
+            "tests/test_delivery.py",
+            "tests/test_foundation.py",
             "tools/core/common.py",
             "tools/core/manifests/compare.json",
             "tools/core/manifests/deduplicate.json",
@@ -18076,6 +18079,9 @@
             "skills/common/validate_contract.json",
             "tests/test_common_foundation.py",
             "tests/test_registry.py",
+            "tests/test_retained_continuation.py",
+            "tests/test_delivery.py",
+            "tests/test_foundation.py",
             "tools/core/common.py",
             "tools/core/manifests/compare.json",
             "tools/core/manifests/deduplicate.json",
@@ -18141,6 +18147,9 @@
             "skills/common/validate_contract.json",
             "tests/test_common_foundation.py",
             "tests/test_registry.py",
+            "tests/test_retained_continuation.py",
+            "tests/test_delivery.py",
+            "tests/test_foundation.py",
             "tools/core/common.py",
             "tools/core/manifests/compare.json",
             "tools/core/manifests/deduplicate.json",
@@ -18184,7 +18193,7 @@
           ],
           "required_tests": [
             "TST-RIG-0005.24",
-            "Existing applicable regression suite"
+            "Existing applicable regression suite; strict JUnit record and declared test-count agreement"
           ],
           "evidence_status": "not_run",
           "related_backlog_refs": [
@@ -18194,7 +18203,7 @@
             "RIG-0004.45",
             "RIG-0001.37"
           ],
-          "source_reference": "Owner approved six-wave common engineering design; Wave 1 implementation request. External candidate not independently accepted. Existing broader review and capability-batch items remain distinct and are not marked verified."
+          "source_reference": "Owner approved six-wave common engineering design; Wave 1 implementation request. External candidate not independently accepted. Existing broader review and capability-batch items remain distinct and are not marked verified. Native retry exposed pytest 9.2 subTest reporting: 53 declared tests, 47 records, zero failures or errors. Correct test structure in the Wave 1 fixture and existing retained-continuation regression; preserve assertions and strict evidence validation. The full regression passed 1104 tests and exposed two stale explicit skill inventories (David and foundation); align only those test assertions with approved Wave 1 registrations. The foundation file also contains real loopback integration tests requiring the owner-host integration environment; do not relax candidate sandbox permissions or accept missing coverage."
         }
       ],
       "legacy_parent_dependencies": [

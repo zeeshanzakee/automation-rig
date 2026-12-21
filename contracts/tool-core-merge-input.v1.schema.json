@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/tool-core-merge-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "left": {
+      "type": "object"
+    },
+    "right": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "left",
+    "right"
+  ],
+  "additionalProperties": false
+}
