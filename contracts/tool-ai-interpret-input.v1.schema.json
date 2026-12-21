@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/tool-ai-interpret-input.v1.schema.json",
+  "allOf": [
+    {
+      "$ref": "https://automation-rig.local/contracts/ai-invocation.v1.schema.json"
+    },
+    {
+      "type": "object",
+      "required": [
+        "operation"
+      ],
+      "properties": {
+        "operation": {
+          "const": "interpret"
+        }
+      }
+    }
+  ]
+}

@@ -99,6 +99,10 @@ def select_model(request: Request, policy: Mapping, machine: tuple[Model, ...], 
     r=request
     if r.agent_id not in AGENTS or not r.task_id or not r.operation or not all(_natural(x) for x in (r.input_tokens,r.output_tokens,r.seconds,r.attempt,budget.invocations,budget.input_tokens,budget.output_tokens,budget.seconds,budget.retries,budget.cost_minor)) or r.attempt<1 or r.seconds<1:
         raise ValueError('invalid_routing_request')
+    if (not isinstance(r.required_capabilities,tuple) or not all(isinstance(c,str) and c for c in r.required_capabilities)
+            or not isinstance(r.failures,tuple) or not all(isinstance(f,str) and f for f in r.failures)
+            or (r.previous is not None and (not isinstance(r.previous,tuple) or len(r.previous)!=3 or not all(isinstance(s,str) and s for s in r.previous)))):
+        raise ValueError('invalid_routing_evidence')
     if any(type(x) is not bool for x in (r.deterministic_available,budget.allow_paid_api)):
         raise ValueError('invalid_routing_flags')
     score,tier=assess_complexity(r.factors,policy)
@@ -134,6 +138,7 @@ def select_model(request: Request, policy: Mapping, machine: tuple[Model, ...], 
     for m in machine:
         if not m.provider or not m.model or m.profile not in PROFILES or m.transport not in {'cli','api','local'} or m.billing not in {'subscription','metered','local'} or not all(_natural(x) for x in (m.max_input_tokens,m.max_output_tokens,m.max_seconds)) or type(m.available) is not bool or type(m.authorised) is not bool:
             raise ValueError('invalid_machine_model')
+        if not isinstance(m.capabilities,tuple) or not all(isinstance(c,str) and c for c in m.capabilities):raise ValueError('invalid_machine_model')
         if not m.available or not m.authorised or PROFILES.index(m.profile)<minimum:continue
         if r.override_profile and m.profile!=r.override_profile:continue
         if r.override_provider and m.provider!=r.override_provider:continue
@@ -196,14 +201,23 @@ def load_machine_models(mapping, provider_config):
     proof of authentication or authority. The gateway remains the effect boundary.
     """
     if not isinstance(mapping,list):raise ValueError('invalid_machine_inventory')
+    mode=provider_config.get('execution_mode','auto')
+    if mode not in {'auto','cli_only','api_only'}:raise ValueError('invalid_execution_mode')
     result=[]
     for row in mapping:
+        if not isinstance(row,Mapping) or not isinstance(row.get('capabilities'),(list,tuple)) or any(not isinstance(c,str) or not c for c in row['capabilities']):
+            raise ValueError('invalid_machine_inventory')
         model=Model(**{**row,'capabilities':tuple(row['capabilities'])})
         provider=provider_config['providers'].get(model.provider,{})
         transport=provider.get('transports',{}).get(model.transport,{})
         spec=provider.get('models',{}).get(model.model)
         if not isinstance(spec,dict) or not provider.get('enabled') or not transport.get('enabled'):continue
-        if provider_config.get('execution_mode')=='cli_only' and model.transport!='cli':continue
+        if mode in {'cli_only','api_only'} and model.transport!=mode.removesuffix('_only'):continue
+        if not all(_natural(n) for n in (model.max_input_tokens,model.max_output_tokens,model.max_seconds)):raise ValueError('invalid_machine_model')
+        if 'capabilities' in spec:
+            declared=spec['capabilities']
+            if not isinstance(declared,list) or any(not isinstance(c,str) or not c for c in declared):raise ValueError('invalid_model_capabilities')
+            model=Model(**{**asdict(model),'capabilities':tuple(c for c in model.capabilities if c in declared)})
         if spec.get('transport_only',model.transport)!=model.transport or spec.get('requires_separate_authorization'):continue
         limits={**asdict(model),'max_input_tokens':min(model.max_input_tokens,spec.get('max_input_tokens',0)),
                 'max_output_tokens':min(model.max_output_tokens,spec.get('max_output_tokens',0)),

@@ -68,6 +68,8 @@ _SUCCESS_STATUSES = {
     "git.merge": set(),  # pending_postcheck is not integration acceptance.
     "release.build_manifest": {"prepared"},
     "ai.execute_coding_task": {"succeeded"},
+    "ai.interpret": {"succeeded"},
+    "ai.generate_structured": {"succeeded"},
 }
 
 

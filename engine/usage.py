@@ -105,6 +105,22 @@ class UsageLedger:
         reason_fingerprint = value.get("reason_fingerprint")
         if isinstance(reason_fingerprint, str) and re.fullmatch(r"[0-9a-f]{64}", reason_fingerprint):
             payload["reason_fingerprint"] = reason_fingerprint
+        # Local measurements are not provider actuals or billing inputs.
+        if value.get("operation") in ("execute_coding_task", "interpret", "generate_structured"):
+            payload["operation"] = value["operation"]
+        if value.get("agent_id") in ("adam", "mary", "aharon", "david", "idris", "noah", "solomon", "moshe", "khwarizmi"):
+            payload["agent_id"] = value["agent_id"]
+        digest = value.get("payload_sha256")
+        if isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest):
+            payload["payload_sha256"] = digest
+        for field in ("local_payload_bytes", "local_schema_bytes", "local_prompt_bytes"):
+            if _tokens(value.get(field)) is not None:
+                payload[field] = value[field]
+        if value.get("local_estimate_method") == "canonical_json_utf8_bytes_div4_ceil":
+            size = payload.get("local_payload_bytes")
+            if size is not None and _tokens(value.get("local_token_estimate")) == (size + 3) // 4:
+                payload["local_token_estimate"] = value["local_token_estimate"]
+                payload["local_estimate_method"] = value["local_estimate_method"]
         return payload
 
     def record(self, value: object) -> dict[str, Any]:

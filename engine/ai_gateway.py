@@ -10,6 +10,7 @@ failures; unknown usage remains null.
 from __future__ import annotations
 
 from copy import deepcopy
+from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
 import threading
@@ -18,6 +19,7 @@ import sqlite3
 from typing import Any, Callable, Mapping, Protocol
 
 from jsonschema import Draft202012Validator
+from referencing import Registry
 
 import json
 import hashlib
@@ -29,6 +31,24 @@ _INVOCATION_SCHEMA = json.loads((_ROOT / "contracts/ai-invocation.v1.schema.json
 Draft202012Validator.check_schema(_INVOCATION_SCHEMA)
 _INVOCATION_VALIDATOR = Draft202012Validator(_INVOCATION_SCHEMA)
 _CODING_TASK_SLOT = threading.BoundedSemaphore(1)
+structured_host_context = ContextVar("structured_ai_host", default=None)
+_STRUCTURED_OPERATIONS = frozenset({"interpret", "generate_structured"})
+
+
+def _canonical_bytes(value: object) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+                      allow_nan=False).encode("utf-8")
+
+
+def payload_metrics(payload: Mapping[str, Any]) -> dict[str, Any]:
+    """Local serialized sizes only; never provider tokens or billing estimates."""
+    encoded = _canonical_bytes(payload)
+    return {"payload_sha256": hashlib.sha256(encoded).hexdigest(),
+            "local_payload_bytes": len(encoded),
+            "local_schema_bytes": len(_canonical_bytes(payload["output_schema"])),
+            "local_token_estimate": (len(encoded) + 3) // 4,
+            "local_estimate_method": "canonical_json_utf8_bytes_div4_ceil"}
+
 
 
 @dataclass(frozen=True)
@@ -84,6 +104,45 @@ class AIGateway:
         self._gateway_id = uuid.uuid4().hex
 
     def invoke(self, request: object) -> GatewayResult:
+        # Existing coding entrypoint cannot silently switch to structured AI.
+        if isinstance(request, Mapping) and request.get("operation") in ("interpret", "generate_structured"):
+            return GatewayResult("denied", reason_code="trusted_structured_route_required")
+        return self._invoke_authorized(request)
+
+    def invoke_structured(self, request: object, *, routing_decision: Mapping[str, Any]) -> GatewayResult:
+        """Trusted host entrypoint. A routing recommendation is NOT a grant.
+
+        The host supplies a decision from select_model and provider-specific
+        operation contracts from its verified configuration, never model output.
+        Every invocation retains independent exact approval, permission, budget
+        and accounting checks. No retry or fallback is executed automatically.
+        """
+        if not isinstance(request, Mapping) or not _INVOCATION_VALIDATOR.is_valid(request):
+            return GatewayResult("rejected", reason_code="invalid_request")
+        if request.get("operation") not in _STRUCTURED_OPERATIONS:
+            return GatewayResult("rejected", reason_code="structured_operation_required")
+        if not isinstance(routing_decision, Mapping):
+            return GatewayResult("denied", reason_code="trusted_structured_route_required")
+        selected = routing_decision.get("selected")
+        limits = routing_decision.get("invocation_budget")
+        if (routing_decision.get("decision") not in {"execute", "retry_same_model"}
+                or routing_decision.get("approval_required") is not False
+                or routing_decision.get("task_id") != request["task_id"]
+                or routing_decision.get("agent_id") != request["agent_id"]
+                or routing_decision.get("operation") != request["operation"]
+                or not isinstance(selected, Mapping) or not isinstance(limits, Mapping)
+                or any(selected.get(k) != request[k] for k in ("provider", "model", "transport"))
+                or any(selected.get(k) is not True for k in ("available", "authorised"))
+                or not isinstance(selected.get("capabilities"), (list, tuple))
+                or request["operation"] not in selected["capabilities"]
+                or selected.get("billing") != ("subscription" if request["transport"] == "cli" else "metered")
+                or any(type(limits.get(k)) not in (int, float) or request["budget"][k] > limits[k]
+                       for k in ("max_input_tokens", "max_output_tokens", "timeout_seconds"))):
+            return GatewayResult("denied", reason_code="structured_route_not_executable")
+        # Copy so a caller cannot modify the reviewed request during dispatch.
+        return self._invoke_authorized(deepcopy(dict(request)))
+
+    def _invoke_authorized(self, request: object) -> GatewayResult:
         session = session_budget_context.get()
         if session is None:
             return self._invoke_with_execution_budget(request)
@@ -207,13 +266,17 @@ class AIGateway:
     def _invoke(self, request: object) -> GatewayResult:
         if not isinstance(request, Mapping):
             return GatewayResult("rejected", reason_code="invalid_request")
-        errors = sorted(_INVOCATION_VALIDATOR.iter_errors(request), key=lambda e: list(e.path))
+        errors = sorted(_INVOCATION_VALIDATOR.iter_errors(request), key=lambda e: tuple(str(p) for p in e.path))
         if errors:
             missing_reason = any(list(error.path) == ["reason"] for error in errors)
             return GatewayResult("rejected", reason_code="reason_required" if missing_reason else "invalid_request",
                                  execution_id=request.get("execution_id") if isinstance(request.get("execution_id"), str) else None)
 
         execution_id = request["execution_id"]
+        if not request["reason"].strip():
+            return GatewayResult("rejected", reason_code="reason_required", execution_id=execution_id)
+        operation = request.get("operation", "execute_coding_task")
+        structured = operation in _STRUCTURED_OPERATIONS
         provider = request["provider"]
         capability = self._capabilities.get(provider)
         adapter = self._adapters.get(provider)
@@ -265,6 +328,44 @@ class AIGateway:
         if not is_subscription_cli and budget["max_input_tokens"] > model_capability.get("max_input_tokens", 0):
             return GatewayResult("denied", reason_code="input_budget_exceeds_capability", execution_id=execution_id)
 
+        contracts = model_capability
+        if structured:
+            operations = model_capability.get("structured_operations", {})
+            contracts = operations.get(operation) if isinstance(operations, Mapping) else None
+            if (not isinstance(contracts, Mapping) or contracts.get("transport") != request["transport"]
+                    or (request["transport"] == "api" and billing_type != "metered")):
+                return GatewayResult("denied", reason_code="structured_capability_unavailable",
+                                     execution_id=execution_id, invocation_count=current_count)
+        input_schema = contracts.get("input_schema")
+        output_schema = contracts.get("output_schema")
+        if not isinstance(input_schema, Mapping) or not isinstance(output_schema, Mapping):
+            return GatewayResult("denied", reason_code="contract_unavailable", execution_id=execution_id,
+                                 invocation_count=current_count)
+        provider_payload = {"input": dict(request["input"]), "context_refs": list(request["context_refs"]),
+                            "reason": request["reason"], "edit_scope": list(request["edit_scope"]),
+                            "output_schema": output_schema}
+        if structured:
+            provider_payload["operation"] = operation
+        try:
+            metrics = payload_metrics(provider_payload)
+            if structured:
+                Draft202012Validator.check_schema(input_schema)
+                Draft202012Validator.check_schema(output_schema)
+                def verify_refs(value):
+                    if isinstance(value, Mapping):
+                        for k, v in value.items():
+                            if k in {"$ref", "$dynamicRef"} and (not isinstance(v, str) or not v.startswith("#")):
+                                raise ValueError("external_schema_reference")
+                            verify_refs(v)
+                    elif isinstance(value, list):
+                        for v in value:
+                            verify_refs(v)
+                verify_refs(input_schema)
+                verify_refs(output_schema)
+        except Exception:
+            return GatewayResult("rejected", reason_code="contract_or_payload_invalid",
+                                 execution_id=execution_id, invocation_count=current_count)
+
         scope = {
             "execution_id": execution_id,
             "provider": provider,
@@ -277,13 +378,17 @@ class AIGateway:
             "edit_scope": tuple(request["edit_scope"]),
             "context_refs": tuple((item["ref"], item["resource_scope"]) for item in request["context_refs"]),
         }
-        if is_subscription_cli:
+        if is_subscription_cli or structured:
             scope["budget"] = dict(budget)
+        if structured:
+            scope.update(operation=operation, agent_id=request["agent_id"], payload_sha256=metrics["payload_sha256"],
+                         input_schema_sha256=hashlib.sha256(_canonical_bytes(input_schema)).hexdigest())
         try:
             approved = self._approval_check(request["approval_id"], scope)
-            required_permissions = ["ai.execute_coding", "ai.invoke"]
+            required_permissions = (["ai.invoke", "network.external", "telemetry.publish", "approval.read"]
+                                    if structured else ["ai.execute_coding", "ai.invoke"])
             if is_subscription_cli:
-                required_permissions.extend(("network.external", "process.execute"))
+                required_permissions.extend(["process.execute"] if structured else ["network.external", "process.execute"])
             authorized = all(self._permission_check(permission, scope) for permission in required_permissions)
         except Exception:
             approved = authorized = False
@@ -294,12 +399,11 @@ class AIGateway:
             return GatewayResult("denied", reason_code="permission_denied", execution_id=execution_id,
                                  invocation_count=current_count)
 
-        input_schema = model_capability.get("input_schema")
-        output_schema = model_capability.get("output_schema")
-        if not isinstance(input_schema, Mapping) or not isinstance(output_schema, Mapping):
-            return GatewayResult("denied", reason_code="contract_unavailable", execution_id=execution_id,
-                                 invocation_count=current_count)
-        if list(Draft202012Validator(input_schema).iter_errors(request["input"])):
+        try:
+            input_valid = Draft202012Validator(input_schema, registry=Registry()).is_valid(request["input"])
+        except Exception:
+            input_valid = False
+        if not input_valid:
             return GatewayResult("rejected", reason_code="input_contract_failed", execution_id=execution_id,
                                  invocation_count=current_count)
         try:
@@ -310,9 +414,6 @@ class AIGateway:
             return GatewayResult("denied", reason_code="cancellation_check_failed", execution_id=execution_id,
                                  invocation_count=current_count)
 
-        provider_payload = {"input": dict(request["input"]), "context_refs": list(request["context_refs"]),
-                            "reason": request["reason"], "edit_scope": list(request["edit_scope"]),
-                            "output_schema": output_schema}
         if is_subscription_cli:
             requested_context_limit = budget.get("max_local_context_bytes")
             configured_context_limit = model_capability.get("max_context_bytes")
@@ -322,8 +423,21 @@ class AIGateway:
                     or requested_context_limit > configured_context_limit):
                 return GatewayResult("denied", reason_code="cli_context_limit_unavailable",
                                      execution_id=execution_id, invocation_count=current_count)
-            context_bytes = len(json.dumps(provider_payload, sort_keys=True, separators=(",", ":"),
-                                           ensure_ascii=False).encode("utf-8"))
+            context_bytes = metrics["local_payload_bytes"]
+            # The actual Codex serialized stdin prompt is separately bounded;
+            # adapter-specific framing is not counted as provider tokens.
+            if callable(getattr(adapter, "local_prompt_bytes", None)):
+                try:
+                    metrics["local_prompt_bytes"] = adapter.local_prompt_bytes(provider_payload)
+                    context_bytes = max(context_bytes, metrics["local_prompt_bytes"])
+                    if structured:
+                        # Codex receives its schema through a separate private
+                        # file, in addition to the exact serialized stdin.
+                        schema_file_bytes = len(json.dumps(output_schema, separators=(",", ":")).encode("utf-8"))
+                        context_bytes = max(context_bytes, metrics["local_prompt_bytes"] + schema_file_bytes)
+                except Exception:
+                    return GatewayResult("rejected", reason_code="cli_prompt_invalid",
+                                         execution_id=execution_id, invocation_count=current_count)
             if context_bytes > requested_context_limit:
                 return GatewayResult("denied", reason_code="cli_local_context_limit_exceeded",
                                      execution_id=execution_id, invocation_count=current_count)
@@ -360,6 +474,17 @@ class AIGateway:
                     self._blocked.add(execution_id)
                 return GatewayResult("failed", reason_code="input_token_count_invalid", execution_id=execution_id,
                                      invocation_count=current_count)
+        if structured:
+            try:
+                still_approved = self._approval_check(request["approval_id"], scope)
+                still_authorized = all(self._permission_check(p, scope) for p in required_permissions)
+                cancelled = self._cancellation_check(request["cancellation_token"])
+            except Exception:
+                still_approved = still_authorized = False
+                cancelled = True
+            if not still_approved or not still_authorized or cancelled:
+                return GatewayResult("denied", reason_code="structured_authority_changed",
+                                     execution_id=execution_id, invocation_count=current_count)
         with self._lock:
             spent_input, spent_output = self._spent[execution_id]
             if not is_subscription_cli and spent_input + input_tokens > budget["max_input_tokens"]:
@@ -383,6 +508,9 @@ class AIGateway:
             output_cap = min(output_cap, reserved_output)
 
         event = {
+            **metrics,
+            "operation": operation,
+            **({"agent_id": request["agent_id"]} if structured else {}),
             "attempt_id": f"{execution_id}:{invocation_count}",
             "execution_id": execution_id,
             "provider": provider,
@@ -448,7 +576,11 @@ class AIGateway:
             return GatewayResult("failed", reason_code="invalid_provider_response", execution_id=execution_id,
                                  invocation_count=invocation_count)
         output = response["output"]
-        if list(Draft202012Validator(output_schema).iter_errors(output)):
+        try:
+            output_valid = Draft202012Validator(output_schema, registry=Registry()).is_valid(output)
+        except Exception:
+            output_valid = False
+        if not output_valid:
             self._finish_usage(event, "failed", response.get("usage"),
                                duration_ms=int((time.monotonic() - attempt_started) * 1000))
             with self._lock:
@@ -460,7 +592,7 @@ class AIGateway:
         usage = self._normalize_usage(response.get("usage"), event.get("billing_type", "unknown"))
         duration_ms = int((time.monotonic() - attempt_started) * 1000)
         usage["duration_ms"] = duration_ms
-        if not is_subscription_cli and (usage["input_tokens"] is None or usage["output_tokens"] is None):
+        if (not is_subscription_cli or structured) and (usage["input_tokens"] is None or usage["output_tokens"] is None):
             self._finish_usage(event, "failed", usage, duration_ms=duration_ms)
             with self._lock:
                 self._blocked.add(execution_id)
@@ -473,12 +605,19 @@ class AIGateway:
                 self._blocked.add(execution_id)
             return GatewayResult("failed", reason_code="input_budget_exceeded", usage=usage,
                                  execution_id=execution_id, invocation_count=invocation_count)
-        if not is_subscription_cli and usage["output_tokens"] is not None and usage["output_tokens"] > output_cap:
+        if (not is_subscription_cli or structured) and usage["output_tokens"] is not None and usage["output_tokens"] > output_cap:
             self._finish_usage(event, "failed", usage, duration_ms=duration_ms)
             with self._lock:
                 self._blocked.add(execution_id)
             return GatewayResult("failed", reason_code="output_budget_exceeded", usage=usage,
-                                 execution_id=execution_id, invocation_count=invocation_count)
+                                 execution_id=execution_id, invocation_count=invocation_count,
+                                 provider_completed=structured and is_subscription_cli)
+        if structured and is_subscription_cli and usage["input_tokens"] > budget["max_input_tokens"]:
+            self._finish_usage(event, "failed", usage, duration_ms=duration_ms)
+            with self._lock:
+                self._blocked.add(execution_id)
+            return GatewayResult("failed", reason_code="input_budget_exceeded", usage=usage,
+                                 execution_id=execution_id, invocation_count=invocation_count, provider_completed=True)
         with self._lock:
             if is_subscription_cli:
                 over_budget = False

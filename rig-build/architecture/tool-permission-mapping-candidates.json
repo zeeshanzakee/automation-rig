@@ -23,20 +23,28 @@
       "namespace": "ai",
       "original_execution_type": "ai_assisted",
       "candidate_required_permissions": [
-        "ai.invoke"
+        "ai.invoke",
+        "network.external",
+        "process.execute",
+        "telemetry.publish",
+        "approval.read"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Wave 3 registered exact-request binding. Process permission is consumed only by CLI; existing trusted host process/filesystem isolation and provider-specific grants must be commissioned. No task grants or agent activation. Candidate review is not runtime authority."
     },
     {
       "tool_id": "ai.interpret",
       "namespace": "ai",
       "original_execution_type": "ai_assisted",
       "candidate_required_permissions": [
-        "ai.invoke"
+        "ai.invoke",
+        "network.external",
+        "process.execute",
+        "telemetry.publish",
+        "approval.read"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Wave 3 registered exact-request binding. Process permission is consumed only by CLI; existing trusted host process/filesystem isolation and provider-specific grants must be commissioned. No task grants or agent activation. Candidate review is not runtime authority."
     },
     {
       "tool_id": "architecture.check_constraints",

@@ -4,6 +4,8 @@
   "title": "Bounded provider independent AI invocation",
   "type": "object",
   "properties": {
+    "agent_id": {"enum": ["adam", "mary", "aharon", "david", "idris", "noah", "solomon", "moshe", "khwarizmi"]},
+    "operation": {"enum": ["execute_coding_task", "interpret", "generate_structured"]},
     "execution_id": {"type": "string", "minLength": 1, "maxLength": 128},
     "provider": {"type": "string", "minLength": 1},
     "model": {"type": "string", "minLength": 1},
@@ -17,7 +19,7 @@
     "cancellation_token": {"type": "string", "minLength": 1, "maxLength": 256},
     "edit_scope": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "uniqueItems": true,
       "items": {"type": "string", "minLength": 1}
     },
@@ -49,5 +51,19 @@
     }
   },
   "required": ["execution_id", "provider", "model", "workflow_id", "workspace_id", "task_id", "reason", "approval_id", "cancellation_token", "edit_scope", "context_refs", "input", "budget"],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {"properties": {"operation": {"enum": ["interpret", "generate_structured"]}}, "required": ["operation"]},
+      "then": {
+        "required": ["transport", "agent_id"],
+        "properties": {
+          "edit_scope": {"maxItems": 0},
+          "fallback_reason": {"type": "null"},
+          "budget": {"properties": {"max_invocations": {"const": 1}, "max_retries": {"const": 0}}}
+        }
+      },
+      "else": {"properties": {"edit_scope": {"minItems": 1}}}
+    }
+  ]
 }

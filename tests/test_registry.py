@@ -56,7 +56,7 @@ def test_registry_contracts_and_references_are_valid():
         "environment.provision_interpreter", "process.execute",
     }
     wave1_candidate_inventory = {'core.hash', 'core.generate_id', 'core.resolve_references', 'core.evaluate_rules', 'filesystem.metadata', 'core.compare', 'core.merge', 'schema.load', 'filesystem.discover', 'core.deduplicate', 'core.timestamp', 'filesystem.read', 'schema.validate_references', 'filesystem.atomic_write'}
-    approved_active = historical_approved_active | approved_activation_inventory | wave1_candidate_inventory | {"code.analyse_ast", "knowledge.get", "knowledge.search"}
+    approved_active = historical_approved_active | approved_activation_inventory | wave1_candidate_inventory | {"code.analyse_ast", "knowledge.get", "knowledge.search", "ai.interpret", "ai.generate_structured"}
     assert {tool_id for tool_id, status in statuses.items() if status == "active"} == approved_active
     assert all(status == "planned" for tool_id, status in statuses.items() if tool_id not in approved_active)
     agent = json.loads((ROOT / "agents/delivery.json").read_text())
@@ -537,6 +537,13 @@ def test_ai_self_tool_declaration_matches_approved_mapping_and_remains_planned()
     candidate_items = json.loads((ROOT / "rig-build/architecture/tool-permission-mapping-candidates.json").read_text())["items"]
     candidates = {item["tool_id"]: item["candidate_required_permissions"] for item in candidate_items if item["namespace"] == "ai"}
     assert set(candidates) == {"ai.execute_coding_task", "ai.generate_structured", "ai.interpret"}
+    for operation in ("interpret", "generate_structured"):
+        tool = json.loads((ROOT / "tools/ai/manifests" / f"{operation}.json").read_text())
+        assert tool["status"] == "active"
+        assert tool["permissions"] == candidates[f"ai.{operation}"]
+        assert set(tool["permissions"]) <= set(vocabulary)
+        assert tool["recovery"] == "manual_reconciliation"
+        assert validate_tool_manifest(tool) == []
 
     tool_id, (permissions, effects, recovery) = next(iter(AI_SELF_REVIEW.items()))
     manifest = json.loads((ROOT / "tools/ai/manifests/execute_coding_task.json").read_text())

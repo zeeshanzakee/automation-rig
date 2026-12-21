@@ -1,7 +1,25 @@
 {
   "id": "ai.interpret",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "ai_assisted",
-  "entrypoint": null
+  "entrypoint": "tools.ai.structured:interpret",
+  "permissions": [
+    "ai.invoke",
+    "network.external",
+    "process.execute",
+    "telemetry.publish",
+    "approval.read"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "provider_invocation",
+      "reversibility": "manual_reconciliation"
+    },
+    {
+      "resource_kind": "provider_network",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
 }
