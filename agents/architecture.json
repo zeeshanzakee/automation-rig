@@ -13,7 +13,9 @@
     "common.read_artefact",
     "common.compare_artefacts",
     "common.validate_contract",
-    "common.persist_artefact"
+    "common.persist_artefact",
+    "common.retrieve_context",
+    "common.retrieve_knowledge"
   ],
   "scope": "assigned_workspace",
   "status": "planned"

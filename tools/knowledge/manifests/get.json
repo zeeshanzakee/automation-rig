@@ -1,7 +1,13 @@
 {
   "id": "knowledge.get",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
-  "entrypoint": null
+  "entrypoint": "tools.knowledge.retrieval:get",
+  "permissions": [
+    "filesystem.read",
+    "knowledge.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
 }

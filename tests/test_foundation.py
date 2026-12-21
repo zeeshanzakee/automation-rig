@@ -40,6 +40,7 @@ def test_catalogue():
     approved_active |= {
         'common.read_artefact', 'common.compare_artefacts',
         'common.validate_contract', 'common.persist_artefact',
+        'common.retrieve_context', 'common.retrieve_knowledge',
     }
     assert {s['id'] for s in skills if s['status']=='active'} == approved_active
     assert all(s['status']=='planned' for s in skills if s['id'] not in approved_active)

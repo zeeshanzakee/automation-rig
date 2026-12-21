@@ -1,14 +1,65 @@
 {
   "id": "common.retrieve_context",
   "version": "1.0.0",
-  "status": "planned",
-  "execution_type": "hybrid",
+  "status": "active",
+  "execution_type": "non_generative",
   "proposed_tool_sequence": [
-    "core.resolve_references",
-    "filesystem.read",
-    "knowledge.search",
-    "vector.search",
-    "ai.interpret"
+    "code.analyse_ast"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "note": "Wave 2 deterministic scoped read; no runtime grant or semantic/provider fallback.",
+  "input_schema_id": "https://automation-rig.local/contracts/tool-code-analyse_ast-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/tool-code-analyse_ast-output.v1.schema.json",
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "code.analyse_ast",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/tool-code-analyse_ast-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/tool-code-analyse_ast-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_root": {
+          "from_input": true,
+          "path": [
+            "workspace_root"
+          ]
+        },
+        "path": {
+          "from_input": true,
+          "path": [
+            "path"
+          ]
+        },
+        "commit": {
+          "from_input": true,
+          "path": [
+            "commit"
+          ]
+        },
+        "selection": {
+          "from_input": true,
+          "path": [
+            "selection"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "commit": [
+          "commit"
+        ],
+        "path": [
+          "path"
+        ],
+        "sha256": [
+          "sha256"
+        ],
+        "projection": [
+          "projection"
+        ]
+      }
+    }
+  ]
 }

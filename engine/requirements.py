@@ -292,3 +292,16 @@ def transition_requirement(
     if output_issues:
         return TransitionResult(False, "invalid_requirement", issues=tuple(output_issues))
     return TransitionResult(True, "transition_allowed", requirement=transitioned)
+
+
+def assess_engineering_context(repository, commit, story, approved_requirements,
+                               approved_test_specs, authorized_paths, **limits):
+    """Mary's read-only assessment: recommendations, never scope or backlog mutation.
+
+    Inputs are supplied by trusted planning callers, including approved NFRs
+    and exact already-authorised read paths. Reuse the discovery kernel;
+    a missing or ambiguous reference remains a refinement finding.
+    """
+    from engine.context_discovery import discover_context
+    return discover_context(repository, commit, story, approved_requirements,
+                            approved_test_specs, authorized_paths, **limits)
