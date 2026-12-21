@@ -78,6 +78,27 @@ def resume_execution(
             record = state_store.clear_pause_request(execution_id)
         except ValueError as error:
             return {"status": "blocked", "execution_id": execution_id, "error": {"code": str(error)}}
+    metadata = {k: v for k, v in record.task.items() if k.startswith("runtime_") and k != "runtime_concurrency"}
+    owner = metadata.get("runtime_skill_owner")
+    if owner is not None:
+        import hashlib
+        import json
+        try:
+            actor_file = Path(repo_root) / "agents" / (owner + ".json")
+            skill_file = next(p for p in (Path(repo_root) / "skills").rglob("*.json")
+                              if "skill-" + json.loads(p.read_text())["id"].replace(".", "-") == workflow["id"])
+            if (getattr(permission_check, "_rig_principal", None) != owner
+                    or actor_file.is_symlink() or skill_file.is_symlink()
+                    or hashlib.sha256(actor_file.read_bytes()).hexdigest() != metadata["runtime_agent_sha256"]
+                    or hashlib.sha256(skill_file.read_bytes()).hexdigest() != metadata["runtime_skill_sha256"]):
+                raise ValueError()
+        except (OSError, ValueError, TypeError, KeyError, StopIteration):
+            return {"status": "blocked", "execution_id": execution_id, "error": {"code": "registered_agent_or_skill_changed"}}
+    admission = record.task.get("runtime_concurrency")
+    # Trusted host callers must re-supply the reviewed scope through the workflow API;
+    # never infer parallel authority from a stored row alone.
+    if admission is not None:
+        return {"status": "blocked", "execution_id": execution_id, "error": {"code": "reviewed_admission_required"}}
     result = execute_workflow(
         workflow,
         permission_check=permission_check,
@@ -87,6 +108,7 @@ def resume_execution(
         time_limit_seconds=time_limit_seconds,
         repo_root=repo_root,
         input_payload=record.task.get("input"),
+        runtime_metadata=metadata,
     )
     return result
 

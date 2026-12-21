@@ -68,15 +68,19 @@
           "properties": {
             "from_step": {"type": "string", "minLength": 1},
             "path": {"$ref": "#/$defs/path"},
-            "equals": {}
+            "equals": {},
+            "not_equals": {}
           },
-          "required": ["from_step", "path", "equals"],
+          "required": ["from_step", "path"],
+          "oneOf": [{"required": ["equals"]}, {"required": ["not_equals"]}],
           "additionalProperties": false
         },
+        "on_predicate_false": {"enum": ["block", "skip"]},
         "input_mapping": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/mapping_source"}},
         "output_mapping": {"type": "object", "minProperties": 1, "additionalProperties": {"$ref": "#/$defs/path"}}
       },
       "required": ["id", "tool_id", "tool_version", "input_schema_id", "output_schema_id", "depends_on", "input_mapping", "output_mapping"],
+      "dependentRequired": {"on_predicate_false": ["predicate"]},
       "additionalProperties": false
     }
   }

@@ -5,6 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from contextlib import contextmanager
+from contextvars import ContextVar
+import hashlib
+import os
+import stat
+from threading import get_ident
 import json
 from pathlib import Path
 import sqlite3
@@ -27,6 +32,41 @@ CREATE TABLE IF NOT EXISTS executions (
     updated_at TEXT NOT NULL
 )
 """
+
+
+# The same OS writer lock is shared by the runtime and direct registered
+# workflow path. SQLite admissions persist across a killed controller.
+_WRITERS = ContextVar("execution_writers", default=())
+_ADMISSION = ContextVar("workflow_admission", default=None)
+
+
+class CoordinationError(ValueError):
+    """Stable, non-secret admission/writer refusal."""
+
+
+@dataclass(frozen=True)
+class WorkflowAdmission:
+    """Trusted host policy, never accepted from agent or workflow JSON.
+
+    The host verifies the workspace and its entire permitted effect scope
+    before supplying this policy. No admission itself grants authority.
+    """
+    workspace_root: str
+    max_parallel: int
+
+    def validated(self) -> tuple[str, int]:
+        if type(self.max_parallel) is not int or not 1 <= self.max_parallel <= 8:
+            raise CoordinationError("invalid_concurrency_budget")
+        try:
+            if not isinstance(self.workspace_root, str):
+                raise ValueError()
+            path = Path(self.workspace_root)
+            if (not path.is_absolute() or path != path.resolve(strict=True)
+                    or not path.is_dir() or path == Path(path.anchor)):
+                raise ValueError()
+        except (OSError, ValueError, TypeError):
+            raise CoordinationError("invalid_admission_workspace") from None
+        return str(path), self.max_parallel
 
 
 def _inside_git_worktree(path: Path) -> bool:
@@ -81,6 +121,11 @@ class ExecutionStateStore:
         self.database.parent.mkdir(parents=True, exist_ok=True)
         with self._connection() as connection:
             connection.execute(_CREATE_TABLE)
+            connection.execute("""CREATE TABLE IF NOT EXISTS workflow_admissions (
+                idempotency_key TEXT PRIMARY KEY, workspace_root TEXT,
+                max_parallel INTEGER NOT NULL, request_fingerprint TEXT NOT NULL, owner TEXT NOT NULL,
+                acquired_at TEXT NOT NULL
+            )""")
             ensure_outbox(connection)
 
     def _connect(self) -> sqlite3.Connection:
@@ -95,6 +140,113 @@ class ExecutionStateStore:
             yield connection
         finally:
             connection.close()
+
+    def writer_owned(self, key: str) -> bool:
+        return (str(self.database), key, os.getpid(), get_ident()) in _WRITERS.get()
+
+    @contextmanager
+    def execution_writer(self, key: str):
+        """Nonblocking exact writer gate, including across separate processes.
+
+        Retain the existing runtime lock filename. The OS releases a dead
+        controller's lock; persisted step state is still reconciled separately.
+        """
+        if not isinstance(key, str) or not key.strip():
+            raise CoordinationError("invalid_idempotency_key")
+        if self.writer_owned(key):
+            raise CoordinationError("runtime_writer_active")
+        import fcntl
+        lock = self.database.parent / ("runtime-" + hashlib.sha256(key.encode()).hexdigest() + ".lock")
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0), 0o600)
+        except OSError:
+            raise CoordinationError("runtime_writer_unavailable") from None
+        token = None
+        try:
+            info = os.fstat(fd)
+            if (not stat.S_ISREG(info.st_mode) or info.st_mode & 0o077
+                    or info.st_uid != os.getuid() or info.st_nlink != 1):
+                raise CoordinationError("runtime_writer_unavailable")
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                raise CoordinationError("runtime_writer_active") from None
+            token = _WRITERS.set((*_WRITERS.get(), (str(self.database), key, os.getpid(), get_ident())))
+            yield
+        finally:
+            if token is not None:
+                _WRITERS.reset(token)
+            os.close(fd)
+
+    @contextmanager
+    def workflow_admission(self, key: str, policy: WorkflowAdmission | None = None, *, request_fingerprint: str):
+        """Reserve finite capacity in the existing runtime DB, then run sequential steps.
+
+        No policy means conservative machine-local exclusivity. A trusted host
+        can opt into disjoint canonical workspace roots; overlap always blocks.
+        Nested registered skills share the current slot, not the parent's writer.
+        A crashed/exceptional controller retains the exact reservation until
+        that identity resumes under the same policy and the normal recovery gates.
+        """
+        if not self.writer_owned(key):
+            raise CoordinationError("runtime_writer_required")
+        if not isinstance(request_fingerprint, str) or len(request_fingerprint) != 64 or any(c not in "0123456789abcdef" for c in request_fingerprint):
+            raise CoordinationError("invalid_admission_fingerprint")
+        if policy is not None and not isinstance(policy, WorkflowAdmission):
+            raise CoordinationError("invalid_admission_policy")
+        requested = policy.validated() if policy is not None else (None, 1)
+        inherited = _ADMISSION.get()
+        if inherited is not None:
+            db, root_key, scope, limit, pid, thread = inherited
+            if (db != str(self.database) or pid != os.getpid() or thread != get_ident()
+                    or not self.writer_owned(root_key) or not key.startswith(root_key + ":skill:")
+                    or (policy is not None and requested != (scope, limit))):
+                raise CoordinationError("nested_admission_scope_mismatch")
+            yield (scope, limit)
+            return
+        scope, limit = requested
+        owner = uuid4().hex
+        with self._connection() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            try:
+                rows = connection.execute("SELECT * FROM workflow_admissions").fetchall()
+                previous = next((r for r in rows if r["idempotency_key"] == key), None)
+                if previous is not None and ((previous["workspace_root"], previous["max_parallel"]) != requested
+                        or previous["request_fingerprint"] != request_fingerprint):
+                    raise CoordinationError("admission_identity_changed")
+                others = [r for r in rows if r["idempotency_key"] != key]
+                for row in others:
+                    other = row["workspace_root"]
+                    if (scope is None or other is None or Path(scope).is_relative_to(other)
+                            or Path(other).is_relative_to(scope)):
+                        raise CoordinationError("workspace_writer_active")
+                # Every participating approved limit must be satisfied. A larger
+                # budget from a later host cannot expand another host's limit.
+                if len(others) >= min([limit, *(r["max_parallel"] for r in others)]):
+                    raise CoordinationError("workflow_concurrency_budget_exhausted")
+                connection.execute("""INSERT INTO workflow_admissions
+                    (idempotency_key,workspace_root,max_parallel,request_fingerprint,owner,acquired_at)
+                    VALUES(?,?,?,?,?,?) ON CONFLICT(idempotency_key) DO UPDATE SET
+                    owner=excluded.owner, acquired_at=excluded.acquired_at""",
+                    (key, scope, limit, request_fingerprint, owner, _now()))
+                connection.commit()
+            except Exception:
+                connection.rollback()
+                raise
+        token = _ADMISSION.set((str(self.database), key, scope, limit, os.getpid(), get_ident()))
+        try:
+            yield requested
+        except BaseException:
+            # Do not steal a crash-stale reservation using a timer or a new key.
+            raise
+        else:
+            with self._connection() as connection:
+                removed = connection.execute("DELETE FROM workflow_admissions WHERE idempotency_key=? AND owner=?",
+                                             (key, owner)).rowcount
+                if removed != 1:
+                    raise CoordinationError("workflow_admission_changed")
+        finally:
+            _ADMISSION.reset(token)
 
     @staticmethod
     def _record(row: sqlite3.Row) -> ExecutionRecord:
@@ -646,6 +798,8 @@ class ExecutionStateStore:
                     raise ValueError("unknown_execution")
                 if row["status"] in {"completed", "reconciliation_required"}:
                     raise ValueError("execution_cannot_start_another_step")
+                if row["current_step"] is not None:
+                    raise ValueError("running_step_must_be_interrupted_before_restart")
                 steps = json.loads(row["steps_json"])
                 step = next((item for item in steps if item["step_id"] == step_id), None)
                 if step is None:

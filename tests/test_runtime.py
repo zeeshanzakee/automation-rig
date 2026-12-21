@@ -155,12 +155,22 @@ def test_registered_david_source_selection_requires_exact_source_scope(runtime):
     next(m for m in data['items'] if m['id']=='MS-0.2')['status']='planned'
     p.write_text(json.dumps(data,indent=2)+'\n')
     p=root/'skills/delivery/plan_source.json';data=json.loads(p.read_text());data['status']='active';p.write_text(json.dumps(data))
-    agent=json.loads((root/'agents/delivery.json').read_text());agent['active_skills'].append('delivery.plan_source')
+    agent_file=root/'agents/delivery.json'
+    agent=json.loads(agent_file.read_text());agent['active_skills'].append('delivery.plan_source')
     payload={'workspace_id':'rig-build','milestone_id':'MS-0.2','source_root':str(authority)}
     def check(request):
         # Existing unbound planning grants cannot be reused for another source.
         scope=request['scope']
         return PermissionDecision(scope.get('source_root')==str(authority),'allowed' if scope.get('source_root')==str(authority) else 'explicit_deny')
+    # A caller-only activation must not bypass the canonical registry.
+    unregistered=execute_registered_skill(agent,'delivery.plan_source',payload,workflow_id='fixture-source-selection',
+          permission_check=check,state_store=store,idempotency_key='fixture-source-unregistered',max_attempts=1,time_limit_seconds=30,repo_root=root)
+    assert unregistered['status']=='blocked',unregistered
+    assert unregistered['error']['code']=='registered_agent_or_skill_changed'
+    assert unregistered['execution_id'] is None
+    assert store.get_execution_by_key('fixture-source-unregistered') is None
+    # Commission the skill in the isolated fixture registry, not the production catalogue.
+    agent_file.write_text(json.dumps(agent))
     result=execute_registered_skill(agent,'delivery.plan_source',payload,workflow_id='fixture-source-selection',
           permission_check=check,state_store=store,idempotency_key='fixture-source-select',max_attempts=1,time_limit_seconds=30,repo_root=root)
     assert result['status']=='success',result
