@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/tool-ai-interpret-output.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "status": {
+      "enum": [
+        "succeeded",
+        "failed",
+        "denied",
+        "rejected"
+      ]
+    },
+    "output": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "reason_code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "usage": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "execution_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "invocation_count": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "required": [
+    "status",
+    "output",
+    "reason_code",
+    "usage",
+    "execution_id",
+    "invocation_count"
+  ],
+  "additionalProperties": false
+}

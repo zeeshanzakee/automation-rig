@@ -2309,6 +2309,21 @@
         "Extend existing preview/live compiler with exact mandatory test mappings, deterministic capsule digest and component bytes; fail closed on missing or duplicate links; preserve budget bounds."
       ],
       "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0005.27",
+      "title": "Wave 3: shared structured AI, model routing and token accounting",
+      "requirement_ref": "REQ-073",
+      "backlog_ref": "RIG-0005.27",
+      "criteria": [
+        "Both structured operations dispatch through the existing gateway with trusted operation contracts and no source edit scope; exact prepared host request; one bounded invocation and no unprepared execution.",
+        "Deny changed inputs, wrong task/agent/model/route, escalation proposals, revoked or missing grants, approval absence, and cancellation before generation.",
+        "Reject invalid contracts, missing capabilities, forbidden edits, retry/fallback mutation, invalid provider output and replay; no auto-retry.",
+        "CLI uses structured read-only prompt and CLI-only process authority; API payload carries operation; local byte bounds, unknown usage and reported overruns block structured outcomes. No live provider.",
+        "Canonical payload/schema bytes, SHA-256, local token estimate and operation/agent attribution remain separate from real provider input/output/cache/reasoning counts in the central ledger; no raw content in usage metadata.",
+        "Respect configured transport mode, availability, exact capabilities and authorized paid budget. Deterministic path preferred; candidate model identity is not invented; registry valid."
+      ],
+      "status": "unverified_current_source"
     }
   ]
 }
