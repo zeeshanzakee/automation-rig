@@ -330,6 +330,7 @@ def test_delivery_agent_resolves_only_verified_read_only_skill():
     }
     common_read_only_skills = {
         "common.read_artefact", "common.compare_artefacts", "common.validate_contract",
+        "common.retrieve_context", "common.retrieve_knowledge",
     }
     assert historical_skills <= resolved_ids
     assert resolved_ids - historical_skills == activation_inventory | common_read_only_skills

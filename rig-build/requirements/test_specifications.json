@@ -6382,6 +6382,54 @@
       "execution_status": "not_run_current_source",
       "test_type": "unit_and_applicable_integration",
       "procedure": "Run focused mapped pytest tests and applicable current-source regression on macOS/Linux; independent native acceptance required."
+    },
+    {
+      "id": "TST-RIG-0005.25",
+      "title": "Wave 2: context discovery, compilation and knowledge retrieval",
+      "backlog_ref": "RIG-0005.25",
+      "requirement_ref": "REQ-072",
+      "acceptance_criteria_ref": "AC-RIG-0005.25",
+      "cases": [
+        {
+          "id": "TST-RIG-0005.25-01",
+          "input_or_setup": "Isolated deterministic fixture; real Git fixture and fake semantic backend only, no provider or production state",
+          "expected": "Exact committed Python projection, local dependency closure and source hash; deny out-of-scope, missing symbols and revoked permissions before reading.",
+          "pytest_node_id": "tests.test_common_context.TestCommonContext::test_committed_context_projection_and_permissions"
+        },
+        {
+          "id": "TST-RIG-0005.25-02",
+          "input_or_setup": "Isolated deterministic fixture; real Git fixture and fake semantic backend only, no provider or production state",
+          "expected": "Reuse the approved discovery kernel for Mary, including exact NFR links, bounded deterministic selectors, and gaps rather than inferred authority.",
+          "pytest_node_id": "tests.test_common_context.TestCommonContext::test_mary_scoped_recommendations"
+        },
+        {
+          "id": "TST-RIG-0005.25-03",
+          "input_or_setup": "Isolated deterministic fixture; real Git fixture and fake semantic backend only, no provider or production state",
+          "expected": "Exact ID first, then structured and keyword retrieval from scoped authoritative sources; ambiguous/duplicate IDs fail; inaccessible sources excluded; no vector or AI calls for exact/keyword results.",
+          "pytest_node_id": "tests.test_common_context.TestCommonContext::test_exact_structured_keyword_retrieval"
+        },
+        {
+          "id": "TST-RIG-0005.25-04",
+          "input_or_setup": "Isolated deterministic fixture; real Git fixture and fake semantic backend only, no provider or production state",
+          "expected": "Semantic fallback only when explicitly enabled and vector.read authorised; reject stale, unknown or cross-scope hits; return authoritative source content and references only.",
+          "pytest_node_id": "tests.test_common_context.TestCommonContext::test_semantic_hint_reconciled_to_current_source"
+        },
+        {
+          "id": "TST-RIG-0005.25-05",
+          "input_or_setup": "Isolated deterministic fixture; real Git fixture and fake semantic backend only, no provider or production state",
+          "expected": "Register exact scoped tools and two declarative common skills; nine agents declare skills, only Adam/David active subset; no runtime grants, no AI and no unapproved read.",
+          "pytest_node_id": "tests.test_common_context.TestCommonContext::test_registered_knowledge_scope_and_skill_dispatch"
+        },
+        {
+          "id": "TST-RIG-0005.25-06",
+          "input_or_setup": "Isolated deterministic fixture; real Git fixture and fake semantic backend only, no provider or production state",
+          "expected": "Extend existing preview/live compiler with exact mandatory test mappings, deterministic capsule digest and component bytes; fail closed on missing or duplicate links; preserve budget bounds.",
+          "pytest_node_id": "tests.test_common_context.TestCommonContext::test_existing_compiler_capsule_and_mandatory_links"
+        }
+      ],
+      "execution_status": "not_run_current_source",
+      "test_type": "unit_and_applicable_integration",
+      "procedure": "Run focused mapped pytest tests and full macOS/Linux strict JUnit regression on exact Git source; independent external review, native acceptance separately."
     }
   ]
 }

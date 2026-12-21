@@ -1689,6 +1689,15 @@
         "RIG-0004.45",
         "RIG-0005.20"
       ]
+    },
+    {
+      "id": "DEP-RIG-0005.25",
+      "title": "Wave 2: context discovery, compilation and knowledge retrieval",
+      "backlog_ref": "RIG-0005.25",
+      "depends_on": [
+        "RIG-0005.24",
+        "RIG-0004.45"
+      ]
     }
   ]
 }

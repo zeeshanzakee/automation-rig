@@ -18204,6 +18204,233 @@
             "RIG-0001.37"
           ],
           "source_reference": "Owner approved six-wave common engineering design; Wave 1 implementation request. External candidate not independently accepted. Existing broader review and capability-batch items remain distinct and are not marked verified. Native retry exposed pytest 9.2 subTest reporting: 53 declared tests, 47 records, zero failures or errors. Correct test structure in the Wave 1 fixture and existing retained-continuation regression; preserve assertions and strict evidence validation. The full regression passed 1104 tests and exposed two stale explicit skill inventories (David and foundation); align only those test assertions with approved Wave 1 registrations. The foundation file also contains real loopback integration tests requiring the owner-host integration environment; do not relax candidate sandbox permissions or accept missing coverage."
+        },
+        {
+          "definition_of_ready": {
+            "required": [
+              "approved requirements and architecture",
+              "satisfied dependencies with current evidence",
+              "bounded scope and concrete cases",
+              "resolved input/output contracts",
+              "passing applicable baseline tests",
+              "required approvals and task capabilities available",
+              "no conflicting human edits"
+            ],
+            "status": "local_validation_required"
+          },
+          "definition_of_done": {
+            "required": [
+              "task acceptance and applicable regression tests pass",
+              "fresh source fingerprints",
+              "required independent or integration gates pass",
+              "no unapproved activation or promotion"
+            ]
+          },
+          "preconditions": [
+            "Required predecessor evidence is current and applicable",
+            "Source scope and linked contracts match this item",
+            "Required permissions and approvals are available",
+            "No unresolved conflicts with human edits"
+          ],
+          "required_permissions_review": "code.analyse_ast: filesystem.read exact path and git.read exact repository+commit. knowledge.get/search: filesystem.read exact catalogue and knowledge.read exact catalogue/project. Trusted host semantic fallback separately requires scoped vector.read and existing VectorAccessContext; registered skills cannot request semantic fallback. Recheck grants before read. No new permission vocabulary or grants.",
+          "expected_evidence": [
+            "Actual focused and applicable regression test results",
+            "Current source/test/config fingerprints and changed-file inventory",
+            "Schema, backlog and traceability validation",
+            "git diff --check"
+          ],
+          "exclusions": [
+            "New agent/workflow or live Mary activation",
+            "Automatic semantic or provider fallback through shared skills",
+            "Live Chroma/model commissioning; actual token benchmark; knowledge index mutation",
+            "Native acceptance, approval bypass, or unrelated milestone changes"
+          ],
+          "stop_conditions": [
+            "Missing approval, requirement or dependency",
+            "A task-required scope differs materially from this record",
+            "A confirmed defect or required capability is unavailable",
+            "Existing user changes would be overwritten"
+          ],
+          "design_approval": "approved_intent",
+          "readiness": "requires_local_DOR_check",
+          "id": "RIG-0005.25",
+          "parent_id": "RIG-0005",
+          "title": "Wave 2: context discovery, compilation and knowledge retrieval",
+          "status": "proposed",
+          "type": "implementation",
+          "dispatchable": true,
+          "release": "0.2",
+          "milestone_ref": "MS-0.2",
+          "epic_ref": "EP-0005",
+          "owner": "Idris",
+          "priority": "P1",
+          "priority_group": "release_backlog",
+          "description": "Extend existing context discovery and native compiler, add exact/structured knowledge retrieval and scoped semantic hint fallback, expose small registered common skills. No alternative orchestration or native acceptance claim.",
+          "dependencies": [
+            "RIG-0005.24",
+            "RIG-0004.45"
+          ],
+          "requirement_refs": [
+            "REQ-072"
+          ],
+          "non_functional_requirement_refs": [
+            "NFR-004",
+            "NFR-013"
+          ],
+          "architecture_refs": [
+            "SD-011",
+            "SD-019",
+            "SD-020",
+            "SD-027",
+            "SD-029",
+            "SD-031",
+            "SD-042",
+            "SD-072",
+            "SD-074"
+          ],
+          "scope": [
+            "agents/architecture.json",
+            "agents/delivery.json",
+            "agents/development.json",
+            "agents/intake.json",
+            "agents/knowledge.json",
+            "agents/quality.json",
+            "agents/release.json",
+            "agents/requirements.json",
+            "agents/testing.json",
+            "contracts/tool-code-analyse_ast-input.v1.schema.json",
+            "contracts/tool-code-analyse_ast-output.v1.schema.json",
+            "contracts/tool-knowledge-get-input.v1.schema.json",
+            "contracts/tool-knowledge-get-output.v1.schema.json",
+            "contracts/tool-knowledge-search-input.v1.schema.json",
+            "contracts/tool-knowledge-search-output.v1.schema.json",
+            "engine/context_discovery.py",
+            "engine/dispatch.py",
+            "engine/knowledge/retriever.py",
+            "engine/requirements.py",
+            "engine/self_build.py",
+            "engine/workflow.py",
+            "skills/common/retrieve_context.json",
+            "skills/common/retrieve_knowledge.json",
+            "tests/test_common_context.py",
+            "tests/test_delivery.py",
+            "tests/test_foundation.py",
+            "tests/test_registry.py",
+            "tools/code/context.py",
+            "tools/code/manifests/analyse_ast.json",
+            "tools/knowledge/manifests/get.json",
+            "tools/knowledge/manifests/search.json",
+            "tools/knowledge/retrieval.py"
+          ],
+          "files_to_read": [
+            "AGENTS.md",
+            "agents/architecture.json",
+            "agents/delivery.json",
+            "agents/development.json",
+            "agents/intake.json",
+            "agents/knowledge.json",
+            "agents/quality.json",
+            "agents/release.json",
+            "agents/requirements.json",
+            "agents/testing.json",
+            "contracts/tool-code-analyse_ast-input.v1.schema.json",
+            "contracts/tool-code-analyse_ast-output.v1.schema.json",
+            "contracts/tool-knowledge-get-input.v1.schema.json",
+            "contracts/tool-knowledge-get-output.v1.schema.json",
+            "contracts/tool-knowledge-search-input.v1.schema.json",
+            "contracts/tool-knowledge-search-output.v1.schema.json",
+            "engine/coding_context.py",
+            "engine/context_discovery.py",
+            "engine/dispatch.py",
+            "engine/knowledge/indexer.py",
+            "engine/knowledge/retriever.py",
+            "engine/requirements.py",
+            "engine/self_build.py",
+            "engine/vector.py",
+            "engine/workflow.py",
+            "governance/constitution.md",
+            "governance/decisions/README.md",
+            "rig-build/architecture/permission-vocabulary.json",
+            "skills/common/retrieve_context.json",
+            "skills/common/retrieve_knowledge.json",
+            "tests/test_common_context.py",
+            "tests/test_delivery.py",
+            "tests/test_foundation.py",
+            "tests/test_registry.py",
+            "tools/code/context.py",
+            "tools/code/manifests/analyse_ast.json",
+            "tools/knowledge/manifests/get.json",
+            "tools/knowledge/manifests/search.json",
+            "tools/knowledge/retrieval.py"
+          ],
+          "files_to_modify": [
+            "agents/architecture.json",
+            "agents/delivery.json",
+            "agents/development.json",
+            "agents/intake.json",
+            "agents/knowledge.json",
+            "agents/quality.json",
+            "agents/release.json",
+            "agents/requirements.json",
+            "agents/testing.json",
+            "contracts/tool-code-analyse_ast-input.v1.schema.json",
+            "contracts/tool-code-analyse_ast-output.v1.schema.json",
+            "contracts/tool-knowledge-get-input.v1.schema.json",
+            "contracts/tool-knowledge-get-output.v1.schema.json",
+            "contracts/tool-knowledge-search-input.v1.schema.json",
+            "contracts/tool-knowledge-search-output.v1.schema.json",
+            "engine/context_discovery.py",
+            "engine/dispatch.py",
+            "engine/knowledge/retriever.py",
+            "engine/requirements.py",
+            "engine/self_build.py",
+            "engine/workflow.py",
+            "skills/common/retrieve_context.json",
+            "skills/common/retrieve_knowledge.json",
+            "tests/test_common_context.py",
+            "tests/test_delivery.py",
+            "tests/test_foundation.py",
+            "tests/test_registry.py",
+            "tools/code/context.py",
+            "tools/code/manifests/analyse_ast.json",
+            "tools/knowledge/manifests/get.json",
+            "tools/knowledge/manifests/search.json",
+            "tools/knowledge/retrieval.py"
+          ],
+          "implementation_steps": [
+            "Extend existing Mary discovery kernel NFR linkage and expose read-only assessment in requirements engine. Extend existing David preview/live compiler; no second compiler.",
+            "Retrieve current authoritative Source records by exact ID, structured metadata and deterministic keyword match. Semantic fallback only from trusted host with existing vector.read authority; validate returned identities/hashes against authoritative source records.",
+            "Activate reviewed code.analyse_ast, knowledge.get/search and two existing common skills with closed schemas and explicit exact permissions. No installed grants. Declare skills for nine agents; Adam/David only enabled.",
+            "Run mapped focused regression, full macOS/Linux strict JUnit and review on exact Git PR. Native story remains proposed until valid native acceptance."
+          ],
+          "input_contract": "Existing canonical story/approved linked records/authorized paths and budgets; exact committed path+selector; bounded authoritative Source catalogue and exact project scope. No caller-supplied grants.",
+          "output_contract": "Scoped recommendations and explicit gaps, commit/selector/hash, authoritative ranked source references and mode, verified capsule digest/component bytes. No invented knowledge, implicit permission expansion or provider call.",
+          "acceptance_criteria": [
+            "Exact committed Python projection, local dependency closure and source hash; deny out-of-scope, missing symbols and revoked permissions before reading.",
+            "Reuse the approved discovery kernel for Mary, including exact NFR links, bounded deterministic selectors, and gaps rather than inferred authority.",
+            "Exact ID first, then structured and keyword retrieval from scoped authoritative sources; ambiguous/duplicate IDs fail; inaccessible sources excluded; no vector or AI calls for exact/keyword results.",
+            "Semantic fallback only when explicitly enabled and vector.read authorised; reject stale, unknown or cross-scope hits; return authoritative source content and references only.",
+            "Register exact scoped tools and two declarative common skills; nine agents declare skills, only Adam/David active subset; no runtime grants, no AI and no unapproved read.",
+            "Extend existing preview/live compiler with exact mandatory test mappings, deterministic capsule digest and component bytes; fail closed on missing or duplicate links; preserve budget bounds."
+          ],
+          "acceptance_criteria_refs": [
+            "AC-RIG-0005.25"
+          ],
+          "test_refs": [
+            "TST-RIG-0005.25"
+          ],
+          "required_tests": [
+            "TST-RIG-0005.25",
+            "Existing applicable regression suite; strict JUnit on macOS/Linux"
+          ],
+          "evidence_status": "not_run",
+          "related_backlog_refs": [
+            "RIG-0004.45",
+            "RIG-0008.16",
+            "RIG-0002.6",
+            "RIG-0005.24"
+          ],
+          "source_reference": "Owner-approved six-wave plan; Wave 2 request after Wave 1 externally merged e959b703097bdf845ee3320034011b33f79755eb with full macOS/Linux regression, canonical Wave 1 still proposed. External Git contribution only; native dependencies/acceptance not waived. Existing RIG-0002.6 and RIG-0008.16 remain distinct and pending their own native review, real vector/usage evidence and lifecycle closure."
         }
       ],
       "legacy_parent_dependencies": [

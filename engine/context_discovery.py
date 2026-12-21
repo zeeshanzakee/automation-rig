@@ -208,9 +208,9 @@ def discover_context(repo_root, commit, story, approved_requirements,
     test_ids = set(_values(story, 'test_refs', 'test_spec_refs', 'test_spec_ids'))
     for group, records, ids in (
         ('requirements', approved_requirements,
-         set(_values(story, 'requirement_refs', 'requirement_ids', 'requirements'))
+         set(_values(story, 'requirement_refs', 'non_functional_requirement_refs', 'requirement_ids', 'requirements'))
          if all(isinstance(x, str) for x in _values(story, 'requirements'))
-         else set(_values(story, 'requirement_refs', 'requirement_ids'))),
+         else set(_values(story, 'requirement_refs', 'non_functional_requirement_refs', 'requirement_ids'))),
         ('test_specs', approved_test_specs, test_ids),
     ):
         index = defaultdict(list)

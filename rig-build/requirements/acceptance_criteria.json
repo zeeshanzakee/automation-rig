@@ -2294,6 +2294,21 @@
         "Validate the same structured data before atomic persistence; invalid data cannot cause write; independent fixture authorisation."
       ],
       "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0005.25",
+      "title": "Wave 2: context discovery, compilation and knowledge retrieval",
+      "requirement_ref": "REQ-072",
+      "backlog_ref": "RIG-0005.25",
+      "criteria": [
+        "Exact committed Python projection, local dependency closure and source hash; deny out-of-scope, missing symbols and revoked permissions before reading.",
+        "Reuse the approved discovery kernel for Mary, including exact NFR links, bounded deterministic selectors, and gaps rather than inferred authority.",
+        "Exact ID first, then structured and keyword retrieval from scoped authoritative sources; ambiguous/duplicate IDs fail; inaccessible sources excluded; no vector or AI calls for exact/keyword results.",
+        "Semantic fallback only when explicitly enabled and vector.read authorised; reject stale, unknown or cross-scope hits; return authoritative source content and references only.",
+        "Register exact scoped tools and two declarative common skills; nine agents declare skills, only Adam/David active subset; no runtime grants, no AI and no unapproved read.",
+        "Extend existing preview/live compiler with exact mandatory test mappings, deterministic capsule digest and component bytes; fail closed on missing or duplicate links; preserve budget bounds."
+      ],
+      "status": "unverified_current_source"
     }
   ]
 }

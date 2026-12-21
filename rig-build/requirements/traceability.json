@@ -2767,6 +2767,28 @@
         "SD-072",
         "SD-074"
       ]
+    },
+    {
+      "id": "TR-RIG-0005.25",
+      "title": "Wave 2: context discovery, compilation and knowledge retrieval",
+      "requirement_ref": "REQ-072",
+      "backlog_ref": "RIG-0005.25",
+      "acceptance_criteria_ref": "AC-RIG-0005.25",
+      "test_ref": "TST-RIG-0005.25",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.2",
+      "release_ref": "REL-0.2",
+      "architecture_refs": [
+        "SD-011",
+        "SD-019",
+        "SD-020",
+        "SD-027",
+        "SD-029",
+        "SD-031",
+        "SD-042",
+        "SD-072",
+        "SD-074"
+      ]
     }
   ]
 }

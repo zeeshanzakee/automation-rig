@@ -1,13 +1,80 @@
 {
   "id": "common.retrieve_knowledge",
   "version": "1.0.0",
-  "status": "planned",
-  "execution_type": "hybrid",
+  "status": "active",
+  "execution_type": "non_generative",
   "proposed_tool_sequence": [
-    "knowledge.get",
-    "knowledge.search",
-    "vector.search",
-    "ai.interpret"
+    "knowledge.search"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "note": "Wave 2 deterministic scoped read; no runtime grant or semantic/provider fallback.",
+  "input_schema_id": "https://automation-rig.local/contracts/tool-knowledge-search-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/tool-knowledge-search-output.v1.schema.json",
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "knowledge.search",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/tool-knowledge-search-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/tool-knowledge-search-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_root": {
+          "from_input": true,
+          "path": [
+            "workspace_root"
+          ]
+        },
+        "path": {
+          "from_input": true,
+          "path": [
+            "path"
+          ]
+        },
+        "scope": {
+          "from_input": true,
+          "path": [
+            "scope"
+          ]
+        },
+        "source_id": {
+          "from_input": true,
+          "path": [
+            "source_id"
+          ]
+        },
+        "query": {
+          "from_input": true,
+          "path": [
+            "query"
+          ]
+        },
+        "source_ref": {
+          "from_input": true,
+          "path": [
+            "source_ref"
+          ]
+        },
+        "limit": {
+          "from_input": true,
+          "path": [
+            "limit"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "mode": [
+          "mode"
+        ],
+        "scope": [
+          "scope"
+        ],
+        "matches": [
+          "matches"
+        ]
+      }
+    }
+  ]
 }
