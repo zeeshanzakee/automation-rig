@@ -23,7 +23,7 @@ def test_catalogue():
         'delivery.refine_readiness','delivery.refine_source',
     }
     assert continuation_skills <= {s['id'] for s in skills}
-    adam_commissioning_skills={'intake.match_rules','intake.provision'}
+    adam_commissioning_skills={'intake.match_rules','intake.provision','requirements.inspect','requirements.interpret'}
     assert adam_commissioning_skills <= {s['id'] for s in skills}
     assert len([s for s in skills if s['id'] not in continuation_skills | adam_commissioning_skills])==69
     assert len(skills)==69+len(continuation_skills)+len(adam_commissioning_skills)
@@ -37,6 +37,7 @@ def test_catalogue():
         'intake.parse', 'intake.classify', 'intake.resolve_target', 'intake.validate',
         'intake.match_rules', 'intake.interpret', 'intake.provision',
         'release.prepare_integrated_manifest',
+        'requirements.extract','requirements.manage','requirements.define_acceptance','requirements.assess_impact','requirements.identify_gaps','requirements.validate','requirements.inspect','requirements.interpret',
     } | {'delivery.activate_story', 'delivery.plan_session', 'delivery.prepare_interpreter', 'delivery.reconcile_story', 'delivery.refine_source'}
     # Wave 1 registers four reusable common skills. Persistence is registered
     # but is not activated for any agent or granted runtime authority.

@@ -1,0 +1,23 @@
+# Automation Rig showcase — RIG-0005.36
+
+Run these guided use cases in disposable workspaces after the relevant agent
+commissioning and supported platform checks. Use real independently reviewed
+grants, existing monitoring, and a bounded subscription model for semantic
+steps. Retain exact request, plan, requirements revisions, execution IDs,
+commit, test evidence, token/cost records and human verdict. No customer data.
+Do not call a scenario passed merely because its component tests are green.
+
+| Scenario | Demonstrate | Observable acceptance |
+|---|---|---|
+| A. New project | Ask Adam for a new disposable project, then Mary to clarify a small CSV reporting app. | Correct workspace; ambiguous text asks questions; reviewed requirements only, no silent assumptions; deterministic steps use zero AI. |
+| B. Change an existing requirement | Request conflicting privacy/latency constraints and a changed reporting output. | Mary exposes conflicts and proposed criteria; independent approval bound to exact revision; history preserved; David sees impact without Mary rewriting backlog. |
+| C. Dependency bottleneck | Two dependent stories, one manually held and a second held only for an unverified dependency. | No premature dispatch; once independent predecessor verification arrives, David recalculates full DoR and releases only the dependency hold; manual hold remains. |
+| D. Delivery from request to release | Implement a small CSV report with a deliberately failing test, then fix it. | Aharon, David, Idris, Noah, Solomon, Moshe and Khwarizmi leave role-specific trace, tests, independent quality/release and reusable knowledge; no skipped gates. |
+| E. Low-token repeat and CI | Repeat an unchanged request and compare deterministic versus authorised semantic work; merge a reviewed PR. | Replay has no second mutation/invocation; actual token and cost analytics; exact-tree CI inheritance plus smoke or fresh full fallback. |
+| F. Cross-platform | Run supported scenarios on macOS and Linux; portable lane on Windows and actual machine UAT when available. | Actual results by platform, explicitly distinguish blocked Windows native candidate execution from portable passes. |
+
+Demo scripts, sample fixtures, dashboard presentation and operational results
+are deliverables of the canonical scenario item, not a second backlog. Scenario
+D and full operational showcase wait for all relevant roles, independent
+native acceptance and permissions; record blockers and resume rather than
+fabricating evidence.

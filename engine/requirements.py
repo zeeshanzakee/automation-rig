@@ -146,6 +146,7 @@ def update_requirements(
     filename: str,
     expected_revision: str,
     document: object,
+    *, before_write: Callable[[], None] | None = None,
 ) -> RequirementsUpdateResult:
     """Atomically replace a workspace requirements document using CAS.
 
@@ -175,6 +176,8 @@ def update_requirements(
             if before_revision != expected_revision:
                 return RequirementsUpdateResult(False, "revision_conflict", before_revision)
 
+            if before_write is not None:
+                before_write()
             before_ref = _archive_revision(history_dir, before_content)
             after_ref = _archive_revision(history_dir, after_content)
             _atomic_bytes(target, after_content)

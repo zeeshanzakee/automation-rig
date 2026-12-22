@@ -98,6 +98,7 @@ def update_task_status(
     expected_revision: str,
     *,
     evidence_ref: str | None = None,
+    dependency_hold: bool = False,
     repo_root: str | Path = ROOT,
 ) -> BacklogMutationResult:
     """CAS-update one task lifecycle status in a workspace backlog.
@@ -142,6 +143,16 @@ def update_task_status(
             candidate_items = {item["id"]: item for item in flatten_items(updated)}
             candidate = candidate_items[task_id]
             candidate["status"] = target_status
+            if dependency_hold:
+                if (target_status != "blocked" or current.get("status") not in {"proposed","ready"}
+                        or has_children or not current.get("dependencies")
+                        or all(dependency_is_satisfied(items.get(dep)) for dep in current["dependencies"])):
+                    return BacklogMutationResult(False, "invalid_dependency_hold", current_revision)
+                candidate["readiness_hold"] = {"owner":"delivery","reason":"dependency_not_verified",
+                                               "dependency_ids":sorted(current["dependencies"])}
+            elif target_status != "blocked" or current.get("status") != "blocked":
+                candidate.pop("readiness_hold", None)
+
             if evidence_ref is not None:
                 candidate["evidence_ref"] = evidence_ref
             if target_status == "verified":
@@ -590,6 +601,14 @@ def _shared_regression_covers(
     if any(test_id not in tests_by_id or tests_by_id[test_id].get("acceptance_criteria_ref") not in requested_criteria for test_id in required_test_ids):
         return False
     return True
+
+
+def dependency_hold_is_recheckable(item: object) -> bool:
+    if not isinstance(item, dict) or item.get("status") != "blocked" or item.get("type") != "implementation" or item.get("subtasks"):
+        return False
+    deps=item.get("dependencies")
+    return (isinstance(deps,list) and bool(deps) and all(isinstance(x,str) for x in deps)
+            and item.get("readiness_hold")=={"owner":"delivery","reason":"dependency_not_verified","dependency_ids":sorted(deps)})
 
 
 def dependency_is_satisfied(item: object, repo_root: str | Path = ROOT) -> bool:

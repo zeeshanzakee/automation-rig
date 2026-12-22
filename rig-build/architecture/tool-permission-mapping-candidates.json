@@ -987,11 +987,17 @@
       "namespace": "requirements",
       "original_execution_type": "deterministic",
       "candidate_required_permissions": [
+        "requirements.read",
         "requirements.write",
-        "requirements.transition"
+        "requirements.transition",
+        "filesystem.read",
+        "filesystem.write",
+        "filesystem.create",
+        "approval.read"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot.",
+      "review_note": "Exact workspace-scoped Mary commissioning candidate; runtime authority and native acceptance separate."
     },
     {
       "tool_id": "requirements.check_gaps",
@@ -1001,7 +1007,8 @@
         "requirements.read"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot.",
+      "review_note": "Exact workspace-scoped Mary commissioning candidate; runtime authority and native acceptance separate."
     },
     {
       "tool_id": "requirements.diff",
@@ -1011,17 +1018,20 @@
         "requirements.read"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot.",
+      "review_note": "Exact workspace-scoped Mary commissioning candidate; runtime authority and native acceptance separate."
     },
     {
       "tool_id": "requirements.load",
       "namespace": "requirements",
       "original_execution_type": "deterministic",
       "candidate_required_permissions": [
-        "requirements.read"
+        "requirements.read",
+        "filesystem.read"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot.",
+      "review_note": "Exact workspace-scoped Mary commissioning candidate; runtime authority and native acceptance separate."
     },
     {
       "tool_id": "requirements.match_criteria",
@@ -1031,7 +1041,8 @@
         "requirements.read"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot.",
+      "review_note": "Exact workspace-scoped Mary commissioning candidate; runtime authority and native acceptance separate."
     },
     {
       "tool_id": "requirements.parse",
@@ -1041,7 +1052,8 @@
         "requirements.read"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot.",
+      "review_note": "Exact workspace-scoped Mary commissioning candidate; runtime authority and native acceptance separate."
     },
     {
       "tool_id": "schema.load",

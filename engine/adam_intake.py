@@ -150,6 +150,8 @@ def preview_adam_request(value, *, repo_root=ROOT):
                 wanted={"principal":"intake","workflow":_INTAKE_FLOW,"workspace":request["workspace_id"],
                         "permission":row["permission"],"scope":row["scope"]}
                 if wanted not in rows:rows.append(wanted)
+        from engine.mary_requirements import requested, preview as mary_preview
+        if request["intent"]=="enhancement" and requested(request):rows.extend(mary_preview(root,request))
         return {"status":"preview","request_id":request["request_id"],"workspace_id":request["workspace_id"],
                 "required_grants":rows,"downstream_grants_separate":True,"provider_invocations":0}
     except (OSError,TypeError,ValueError,KeyError):
@@ -157,7 +159,8 @@ def preview_adam_request(value, *, repo_root=ROOT):
 
 def submit_adam_request(value, *, repo_root=ROOT, state_store=None,
                         semantic_gateway=None, semantic_models=(), semantic_approval_id=None,
-                        semantic_cancel_token=None):
+                        semantic_cancel_token=None, mary_gateway=None, mary_models=(),
+                        mary_approval_id=None, mary_cancel_token=None, mary_factors=None, mary_approved_profile=None):
     """One deterministic-first intake entrypoint for structured or explicit-target text.
     Semantic host arguments are trusted Python-only configuration, never CLI payloads.
     Runtime grants/approval remain independent; no installed grant means denial.
@@ -303,6 +306,17 @@ def submit_adam_request(value, *, repo_root=ROOT, state_store=None,
         trace["repository_mutations"]=0 if trace["skills"][-1].get("replayed") else 1
         return _result("provisioned",request,route=route,workspace=result["workspace"],
                        handoff=result["handoff"],reason=result["reason_code"],trace=trace)
+    from engine.mary_requirements import requested, handoff as mary_handoff
+    if route=="enhance_project" and requested(request):
+        m=mary_handoff(request,repo_root=root,state_store=store,semantic_gateway=mary_gateway,semantic_models=mary_models,
+                       semantic_approval_id=mary_approval_id,semantic_cancel_token=mary_cancel_token,semantic_factors=mary_factors,
+                       approved_profile=mary_approved_profile)
+        mary_count=m["trace"]["ai_invocations"]
+        trace["ai_invocations"]=trace["ai_invocations"]+mary_count if type(trace["ai_invocations"]) is int and type(mary_count) is int else None
+        trace["repository_mutations"]+=m["trace"]["repository_mutations"]
+        return {**_result(m["status"],request,route=route,workspace=workspace,
+                          handoff={"owner":"requirements","status":m["status"],"next_owner":"delivery"},reason=m["reason_code"],trace=trace),
+                "mary":m}
     # Only the historical Rig Build planning path and new project creation are
     # commissioned here. A manifest saying active is not proof of owner readiness.
     return _result("route_unavailable",request,route=route,workspace=workspace,

@@ -1160,7 +1160,8 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                             from engine.planning import load_planning_baseline
                             from engine.operation_authority import task_authority_context
                             baseline=load_planning_baseline(source)
-                            proposed=[t for t in flatten_items(dict(baseline.backlog)) if t['id'] in candidates and t['status']=='proposed']
+                            from engine.backlog import dependency_hold_is_recheckable
+                            proposed=[t for t in flatten_items(dict(baseline.backlog)) if t['id'] in candidates and (t['status']=='proposed' or dependency_hold_is_recheckable(t))]
                             proposed=order_candidates(proposed,load_priority_groups(source),_release_sequence(baseline))
                             if not proposed:return stop('no_eligible_authorised_story')
                             prospective=proposed[0]['id'];refine_key=f'{key}:refine:{prospective}:{backlog_revision}'

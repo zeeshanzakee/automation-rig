@@ -1,12 +1,64 @@
 {
   "id": "requirements.assess_impact",
   "version": "1.0.0",
-  "status": "planned",
-  "execution_type": "hybrid",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/requirements-diff-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/requirements-diff-output.v1.schema.json",
   "proposed_tool_sequence": [
-    "requirements.diff",
-    "evidence.find",
-    "ai.interpret"
+    "requirements.diff"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "requirements.diff",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/requirements-diff-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/requirements-diff-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "before": {
+          "from_input": true,
+          "path": [
+            "before"
+          ]
+        },
+        "after": {
+          "from_input": true,
+          "path": [
+            "after"
+          ]
+        },
+        "stories": {
+          "from_input": true,
+          "path": [
+            "stories"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "changes": [
+          "changes"
+        ],
+        "affected_stories": [
+          "affected_stories"
+        ],
+        "handoff_owner": [
+          "handoff_owner"
+        ]
+      }
+    }
+  ]
 }

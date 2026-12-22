@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/requirements-apply-change-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "expected_revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "change": {
+      "type": "object",
+      "required": [
+        "operation",
+        "requirement_id"
+      ],
+      "properties": {
+        "operation": {
+          "enum": [
+            "add",
+            "edit",
+            "transition"
+          ]
+        },
+        "requirement_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "requirement": {
+          "type": "object",
+          "required": [
+            "id",
+            "title"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          "additionalProperties": true
+        },
+        "target_status": {
+          "enum": [
+            "approved",
+            "rejected",
+            "superseded",
+            "retired"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "operation": {
+              "enum": [
+                "add",
+                "edit"
+              ]
+            }
+          },
+          "required": [
+            "requirement"
+          ],
+          "not": {
+            "required": [
+              "target_status"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "operation": {
+              "const": "transition"
+            }
+          },
+          "required": [
+            "target_status"
+          ],
+          "not": {
+            "required": [
+              "requirement"
+            ]
+          }
+        }
+      ]
+    },
+    "approval_ref": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "workspace_id",
+    "expected_revision",
+    "change",
+    "approval_ref"
+  ],
+  "additionalProperties": false
+}

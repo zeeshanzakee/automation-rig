@@ -14401,7 +14401,9 @@
               "RIG-0008.17"
             ],
             "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
-          }
+          },
+          "commissioning_candidate_ref": "RIG-0005.35",
+          "remaining_commissioning": "Dependency-only re-evaluation candidate; broad coordinated story decomposition, graph mutation, multi-machine claim transitions and full E2E acceptance remain pending."
         },
         {
           "definition_of_ready": {
@@ -18509,7 +18511,9 @@
             "RIG-0007.27",
             "RIG-0005.32",
             "RIG-0005.33",
-            "RIG-0005.34"
+            "RIG-0005.34",
+            "RIG-0005.35",
+            "RIG-0005.36"
           ],
           "dependencies": [
             "RIG-0005.24",
@@ -18641,10 +18645,17 @@
           "agent_commissioning": {
             "intake": {
               "backlog_ref": "RIG-0005.34",
-              "engineering": "external_contribution_pending_review",
+              "engineering": "published_and_ci_jobs_validated_scoped",
               "native_acceptance": "pending",
               "live_provider": "pending",
               "downstream_routes": "separate respective owner commissioning"
+            },
+            "requirements": {
+              "backlog_ref": "RIG-0005.35",
+              "engineering": "external_contribution_pending_review",
+              "native_acceptance": "pending",
+              "live_provider": "pending",
+              "downstream_routes": "David owns readiness/coordination; broader refinement in RIG-0004.44"
             }
           }
         },
@@ -19823,7 +19834,261 @@
             "tools/workspace/manifests/provision.json",
             "tools/workspace/provision.py",
             "workflows/new_project.json"
-          ]
+          ],
+          "external_delivery": {
+            "status": "published_and_ci_jobs_validated_scoped",
+            "merge_sha": "2a8a7ae1fbb3b5b8449c073c1da2565d7fb16941",
+            "pull_request": "https://github.com/zeeshanzakee/automation-rig/pull/9",
+            "pre_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/50984136369",
+            "post_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/50990050340",
+            "ci_jobs_confirmed_success": [
+              "regression (macos-latest)",
+              "regression (ubuntu-latest)",
+              "portable-regression (windows-latest)"
+            ],
+            "ci_jobs_confirmation": "GitHub Actions job conclusions confirmed independently 2026-12-22; strict artifact revalidation retained in delivery driver.",
+            "native_acceptance": "pending",
+            "independent_quality_acceptance": "not_reconciled"
+          }
+        },
+        {
+          "id": "RIG-0005.35",
+          "parent_id": "RIG-0005",
+          "title": "Mary requirements commissioning, David dependency readiness and strict CI optimisation",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "technical_debt",
+          "owner": "Mary / David / Noah / Solomon",
+          "priority": "P0",
+          "epic_ref": "EP-0005",
+          "description": "Existing registered tools, progressive semantic proposals and revision-bound controlled project requirement changes. David retains delivery ownership. Optimise duplicate external CI without weakening gates.",
+          "source_reference": "Owner-directed single Mary/David/CI patch and reusable demo use cases, 2026-12-22; no independent terminal acceptance implied.",
+          "related_backlog_refs": [
+            "RIG-0005.26",
+            "RIG-0004.44",
+            "RIG-0005.22",
+            "RIG-0005.31",
+            "RIG-0005.34"
+          ],
+          "dependencies": [
+            "RIG-0005.34",
+            "RIG-0005.27",
+            "RIG-0005.28"
+          ],
+          "target_milestone": "MS-0.2",
+          "target_release": "REL-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Refine and independently commission through existing gates.",
+          "principle_trace": [
+            "PRN-001",
+            "PRN-003",
+            "PRN-025",
+            "PRN-026",
+            "PRN-028",
+            "PRN-033",
+            "PRN-034",
+            "SD-029"
+          ],
+          "acceptance_criteria": [
+            "Structured proposals, deterministic gap checks and exact impact; ambiguity and unavailable grants fail closed; shared gateway bounded semantic proposals, no inferred approval.",
+            "Revision-bound human-confirmed change, immutable history, independent action-bound approval. David re-evaluates explicitly dependency-only holds with full DoR; manual/security holds remain blocked.",
+            "Full PR and nightly suite, fresh Windows portable regression, exact-tree and environment reuse plus fresh postmerge smoke or full fallback.",
+            "Retain all prior mandatory regression cases and independently reconcile native acceptance."
+          ],
+          "expected_evidence": [
+            "Exact source, strict platform-specific testing, independent native acceptance and actual authorised operational evidence."
+          ],
+          "evidence_status": "not_run",
+          "scope": [
+            ".github/workflows/ci.yml",
+            "agents/requirements.json",
+            "contracts/mary-semantic-input.v1.schema.json",
+            "contracts/mary-semantic-output.v1.schema.json",
+            "contracts/requirements-apply-change-input.v1.schema.json",
+            "contracts/requirements-apply-change-output.v1.schema.json",
+            "contracts/requirements-check-gaps-input.v1.schema.json",
+            "contracts/requirements-check-gaps-output.v1.schema.json",
+            "contracts/requirements-diff-input.v1.schema.json",
+            "contracts/requirements-diff-output.v1.schema.json",
+            "contracts/requirements-load-input.v1.schema.json",
+            "contracts/requirements-load-output.v1.schema.json",
+            "contracts/requirements-match-criteria-input.v1.schema.json",
+            "contracts/requirements-match-criteria-output.v1.schema.json",
+            "contracts/requirements-parse-input.v1.schema.json",
+            "contracts/requirements-parse-output.v1.schema.json",
+            "contracts/requirements.v1.schema.json",
+            "docs/CI_REGRESSION.md",
+            "docs/MARY_REQUIREMENTS.md",
+            "docs/SHOWCASE_UAT.md",
+            "engine/adam_intake.py",
+            "engine/backlog.py",
+            "engine/ci_regression.py",
+            "engine/cli.py",
+            "engine/dispatch.py",
+            "engine/mary_requirements.py",
+            "engine/planning.py",
+            "engine/refinement.py",
+            "engine/requirements.py",
+            "engine/self_build.py",
+            "engine/workflow.py",
+            "rig-build/architecture/tool-permission-mapping-candidates.json",
+            "rig-build/backlog.json",
+            "rig-build/delivery/dependencies.json",
+            "skills/requirements/assess_impact.json",
+            "skills/requirements/define_acceptance.json",
+            "skills/requirements/extract.json",
+            "skills/requirements/identify_gaps.json",
+            "skills/requirements/inspect.json",
+            "skills/requirements/interpret.json",
+            "skills/requirements/manage.json",
+            "skills/requirements/validate.json",
+            "tests/test_ci_regression.py",
+            "tests/test_common_context.py",
+            "tests/test_foundation.py",
+            "tests/test_mary_commission.py",
+            "tests/test_registry.py",
+            "tools/requirements/commission.py",
+            "tools/requirements/manifests/apply_change.json",
+            "tools/requirements/manifests/check_gaps.json",
+            "tools/requirements/manifests/diff.json",
+            "tools/requirements/manifests/load.json",
+            "tools/requirements/manifests/match_criteria.json",
+            "tools/requirements/manifests/parse.json"
+          ],
+          "files_to_modify": [
+            ".github/workflows/ci.yml",
+            "agents/requirements.json",
+            "contracts/mary-semantic-input.v1.schema.json",
+            "contracts/mary-semantic-output.v1.schema.json",
+            "contracts/requirements-apply-change-input.v1.schema.json",
+            "contracts/requirements-apply-change-output.v1.schema.json",
+            "contracts/requirements-check-gaps-input.v1.schema.json",
+            "contracts/requirements-check-gaps-output.v1.schema.json",
+            "contracts/requirements-diff-input.v1.schema.json",
+            "contracts/requirements-diff-output.v1.schema.json",
+            "contracts/requirements-load-input.v1.schema.json",
+            "contracts/requirements-load-output.v1.schema.json",
+            "contracts/requirements-match-criteria-input.v1.schema.json",
+            "contracts/requirements-match-criteria-output.v1.schema.json",
+            "contracts/requirements-parse-input.v1.schema.json",
+            "contracts/requirements-parse-output.v1.schema.json",
+            "contracts/requirements.v1.schema.json",
+            "docs/CI_REGRESSION.md",
+            "docs/MARY_REQUIREMENTS.md",
+            "docs/SHOWCASE_UAT.md",
+            "engine/adam_intake.py",
+            "engine/backlog.py",
+            "engine/ci_regression.py",
+            "engine/cli.py",
+            "engine/dispatch.py",
+            "engine/mary_requirements.py",
+            "engine/planning.py",
+            "engine/refinement.py",
+            "engine/requirements.py",
+            "engine/self_build.py",
+            "engine/workflow.py",
+            "rig-build/architecture/tool-permission-mapping-candidates.json",
+            "rig-build/backlog.json",
+            "rig-build/delivery/dependencies.json",
+            "skills/requirements/assess_impact.json",
+            "skills/requirements/define_acceptance.json",
+            "skills/requirements/extract.json",
+            "skills/requirements/identify_gaps.json",
+            "skills/requirements/inspect.json",
+            "skills/requirements/interpret.json",
+            "skills/requirements/manage.json",
+            "skills/requirements/validate.json",
+            "tests/test_ci_regression.py",
+            "tests/test_common_context.py",
+            "tests/test_foundation.py",
+            "tests/test_mary_commission.py",
+            "tests/test_registry.py",
+            "tools/requirements/commission.py",
+            "tools/requirements/manifests/apply_change.json",
+            "tools/requirements/manifests/check_gaps.json",
+            "tools/requirements/manifests/diff.json",
+            "tools/requirements/manifests/load.json",
+            "tools/requirements/manifests/match_criteria.json",
+            "tools/requirements/manifests/parse.json"
+          ],
+          "mandatory_pytest_node_ids": [
+            "tests.test_mary_commission.TestMaryPortable::test_registered_role_and_no_cross_role_authority",
+            "tests.test_mary_commission.TestMaryPortable::test_structured_parse_and_free_text",
+            "tests.test_mary_commission.TestMaryPortable::test_gaps_acceptance_and_exact_impact",
+            "tests.test_mary_commission.TestMaryPortable::test_exact_dependency_hold_only",
+            "tests.test_mary_commission.TestMaryNative::test_analysis_no_write_and_explicit_revision_bound_change",
+            "tests.test_mary_commission.TestMaryNative::test_missing_authority_ambiguity_and_approval",
+            "tests.test_mary_commission.TestMaryNative::test_symlink_requirement_denied",
+            "tests.test_mary_commission.TestMaryNative::test_independent_approval_exact_revision",
+            "tests.test_mary_commission.TestMaryNative::test_semantic_gateway_proposal_no_mutation",
+            "tests.test_mary_commission.TestDavidReadiness::test_canonical_dependency_hold_vs_manual_hold",
+            "tests.test_ci_regression.TestCIRegression::test_strict_report_and_duplicate_rejection",
+            "tests.test_ci_regression.TestCIRegression::test_exact_tree_environment_and_merge_parent_reuse"
+          ],
+          "portable_pytest_node_ids": [
+            "tests.test_mary_commission.TestMaryPortable::test_registered_role_and_no_cross_role_authority",
+            "tests.test_mary_commission.TestMaryPortable::test_structured_parse_and_free_text",
+            "tests.test_mary_commission.TestMaryPortable::test_gaps_acceptance_and_exact_impact",
+            "tests.test_mary_commission.TestMaryPortable::test_exact_dependency_hold_only",
+            "tests.test_ci_regression.TestCIRegression::test_strict_report_and_duplicate_rejection",
+            "tests.test_ci_regression.TestCIRegression::test_exact_tree_environment_and_merge_parent_reuse"
+          ],
+          "implementation_candidate": {
+            "status": "external_contribution_pending_review",
+            "base_commit": "2a8a7ae1fbb3b5b8449c073c1da2565d7fb16941",
+            "native_acceptance": "pending",
+            "live_provider": "pending",
+            "context_compiler_and_vector_automation": "pending",
+            "parallel_sharding_and_risk_selection": "pending measured safe design",
+            "full_story_decomposition_and_remote_claim_reconciliation": "pending:RIG-0004.44"
+          }
+        },
+        {
+          "id": "RIG-0005.36",
+          "parent_id": "RIG-0005",
+          "title": "Repeatable showcase demo use cases and operational UAT",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "technical_debt",
+          "owner": "David / all agent owners",
+          "priority": "P0",
+          "epic_ref": "EP-0005",
+          "description": "Implement runnable disposable demo fixtures and curated walkthroughs from docs/SHOWCASE_UAT.md; no second authoritative backlog.",
+          "source_reference": "Owner-directed single Mary/David/CI patch and reusable demo use cases, 2026-12-22; no independent terminal acceptance implied.",
+          "related_backlog_refs": [
+            "RIG-0005.26",
+            "RIG-0005.33",
+            "RIG-0004.44"
+          ],
+          "dependencies": [
+            "RIG-0005.35",
+            "RIG-0005.26"
+          ],
+          "target_milestone": "MS-0.2",
+          "target_release": "REL-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Refine and independently commission through existing gates.",
+          "principle_trace": [
+            "PRN-001",
+            "PRN-003",
+            "PRN-025",
+            "PRN-026",
+            "PRN-028",
+            "PRN-033",
+            "PRN-034",
+            "SD-029"
+          ],
+          "acceptance_criteria": [
+            "Six scenarios A\u2013F in docs/SHOWCASE_UAT.md; record actual role trace, constraints, permissions, evidence and cost.",
+            "Full showcase after all relevant role commissioning; test real machines separately, preserve native Windows restrictions.",
+            "Retain negative scenarios, rollback/recovery and operator independent verdict; no real data or fake successes."
+          ],
+          "expected_evidence": [
+            "Exact source, strict platform-specific testing, independent native acceptance and actual authorised operational evidence."
+          ],
+          "evidence_status": "not_run"
         }
       ],
       "legacy_parent_dependencies": [

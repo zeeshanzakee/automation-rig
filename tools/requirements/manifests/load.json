@@ -1,7 +1,13 @@
 {
   "id": "requirements.load",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
-  "entrypoint": null
+  "entrypoint": "tools.requirements.commission:load",
+  "permissions": [
+    "requirements.read",
+    "filesystem.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
 }
