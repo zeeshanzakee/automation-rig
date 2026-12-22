@@ -1,0 +1,62 @@
+{
+  "id": "intake.provision",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/workspace-provision-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/workspace-provision-output.v1.schema.json",
+  "proposed_tool_sequence": [
+    "workspace.provision"
+  ],
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "workspace.provision",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/workspace-provision-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/workspace-provision-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "request": {
+          "from_input": true,
+          "path": [
+            "request"
+          ]
+        },
+        "name": {
+          "from_input": true,
+          "path": [
+            "name"
+          ]
+        },
+        "initial_requirements": {
+          "from_input": true,
+          "path": [
+            "initial_requirements"
+          ]
+        },
+        "initial_backlog": {
+          "from_input": true,
+          "path": [
+            "initial_backlog"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "workspace": [
+          "workspace"
+        ],
+        "handoff": [
+          "handoff"
+        ]
+      }
+    }
+  ],
+  "note": "Existing registered provisioner. Initial proposed owner records only; Mary owns requirements and David owns backlog. Requires exact reviewed runtime authority; native Windows denied."
+}

@@ -9,7 +9,7 @@ from pathlib import Path
 import uuid
 from typing import Any, Mapping, Sequence
 
-from engine.foundation import ROOT, discover, provision
+from engine.foundation import ROOT, discover
 from engine.delivery import format_read_only_plan
 from engine.grants import GrantStoreError, LazyGrantStore
 from engine.permissions import PermissionDecision, evaluate_permission
@@ -92,7 +92,7 @@ def _tool_trace(state_store: ExecutionStateStore, result: Mapping[str, Any]) -> 
         "skill_id": trace.get("skill_id"),
         "execution_id": execution_id,
         "tool_ids": tool_ids,
-        "ai_invocations": 0,
+        "ai_invocations": trace.get("ai_invocations", 0),
     }
 
 
@@ -382,13 +382,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     create = subparsers.add_parser("create-project")
     create.add_argument("slug")
     create.add_argument("--name", required=True)
+    create.add_argument("--request-id", help="Stable explicit provisioning request ID")
     subparsers.add_parser("projects")
     subparsers.add_parser("vector-health")
     subparsers.add_parser("catalogue")
     runtime = subparsers.add_parser("runtime", help="operate a registered persistent workflow")
     runtime.add_argument("--request-json", required=True)
     submit = subparsers.add_parser("submit", help="submit a structured request through Adam")
-    submit.add_argument("--request-json", required=True, help="JSON object matching the structured request contract")
+    submit.add_argument("--preview", action="store_true", help="Show exact requested Adam grants without effects")
+    submit.add_argument("--request-json", required=True, help="Structured request, provisioning envelope, or text with explicit request/workspace IDs")
     build = subparsers.add_parser("build", help="read-only Rig Build planning commands")
     build_commands = build.add_subparsers(dest="build_cmd", required=True)
     continuation = build_commands.add_parser("continue", help="start or resume a bounded persistent backlog session")
@@ -431,8 +433,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps(result, indent=2, sort_keys=True))
         return 0 if result.get("status") in {"success", "pause_requested", "cancellation_requested"} else 2
     if args.cmd == "create-project":
-        print(provision(args.slug, args.name))
-        return 0
+        from engine.adam_intake import submit_adam_request
+        result=submit_adam_request({"request":{"request_id":args.request_id or "create-project:"+args.slug,
+                   "intent":"new_project","workspace_id":args.slug},"name":args.name,
+                   "initial_requirements":{"items":[]},"initial_backlog":{"items":[]}})
+        print(json.dumps(result,indent=2,sort_keys=True))
+        return 0 if result.get("status")=="provisioned" else 2
     if args.cmd == "projects":
         print(json.dumps([manifest for _, manifest in discover()], indent=2))
         return 0
@@ -451,9 +457,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "trace": {"skills": [], "ai_invocations": 0, "repository_mutations": 0},
             }
         else:
-            result = submit_adam_build_plan(request)
+            from engine.adam_intake import submit_adam_request, preview_adam_request
+            result = preview_adam_request(request) if args.preview else submit_adam_request(request)
         print(json.dumps(result, indent=2, sort_keys=True))
-        return 0 if result.get("status") in {"planned", "no_work", "needs_clarification"} else 2
+        return 0 if result.get("status") in {"planned", "no_work", "needs_clarification", "needs_confirmation", "provisioned", "preview"} else 2
     if args.cmd == "build" and args.build_cmd == "plan":
         result = build_plan_next(milestone_id=args.milestone) if args.milestone is not None else build_plan_next()
         print(json.dumps(result, indent=2, sort_keys=True))

@@ -288,8 +288,8 @@ def test_adam_candidate_intake_executes_all_verified_structured_skills(tmp_path,
     interpret = json.loads((root / "skills/intake/interpret.json").read_text())
     match_rules = json.loads((root / "tools/request/manifests/match_rules.json").read_text())
     assert "intake.interpret" not in agent["active_skills"]
-    assert interpret["status"] != "active"
-    assert match_rules["status"] == "planned"
+    assert interpret["status"] == "active"  # source registration, not fixture subset authority
+    assert match_rules["status"] == "active"
 
 
 def test_active_adam_uses_authorized_grants_for_registered_intake(tmp_path, fixture_store):

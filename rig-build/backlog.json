@@ -5436,7 +5436,9 @@
           "classification": "control_restoration",
           "restoration_refs": [
             "CR-006"
-          ]
+          ],
+          "commissioning_candidate_ref": "RIG-0005.34",
+          "candidate_disposition": "Reviewed scope candidate: pure exact rules and registered bounded semantic gateway; external CI/review, live provider commissioning and canonical acceptance remain pending."
         },
         {
           "id": "RIG-0001.45",
@@ -17749,7 +17751,9 @@
           "classification": "feature",
           "restoration_refs": [
             "CR-020"
-          ]
+          ],
+          "commissioning_candidate_ref": "RIG-0005.34",
+          "candidate_disposition": "Reviewed scope candidate: pure exact rules and registered bounded semantic gateway; external CI/review, live provider commissioning and canonical acceptance remain pending."
         },
         {
           "id": "RIG-0005.23",
@@ -18203,7 +18207,21 @@
             "RIG-0004.45",
             "RIG-0001.37"
           ],
-          "source_reference": "Owner approved six-wave common engineering design; Wave 1 implementation request. External candidate not independently accepted. Existing broader review and capability-batch items remain distinct and are not marked verified. Native retry exposed pytest 9.2 subTest reporting: 53 declared tests, 47 records, zero failures or errors. Correct test structure in the Wave 1 fixture and existing retained-continuation regression; preserve assertions and strict evidence validation. The full regression passed 1104 tests and exposed two stale explicit skill inventories (David and foundation); align only those test assertions with approved Wave 1 registrations. The foundation file also contains real loopback integration tests requiring the owner-host integration environment; do not relax candidate sandbox permissions or accept missing coverage."
+          "source_reference": "Owner approved six-wave common engineering design; Wave 1 implementation request. External candidate not independently accepted. Existing broader review and capability-batch items remain distinct and are not marked verified. Native retry exposed pytest 9.2 subTest reporting: 53 declared tests, 47 records, zero failures or errors. Correct test structure in the Wave 1 fixture and existing retained-continuation regression; preserve assertions and strict evidence validation. The full regression passed 1104 tests and exposed two stale explicit skill inventories (David and foundation); align only those test assertions with approved Wave 1 registrations. The foundation file also contains real loopback integration tests requiring the owner-host integration environment; do not relax candidate sandbox permissions or accept missing coverage.",
+          "external_delivery": {
+            "status": "published_and_ci_validated",
+            "merge_sha": "e959b703097bdf845ee3320034011b33f79755eb",
+            "pull_request": "https://github.com/zeeshanzakee/automation-rig/pull/4",
+            "post_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/50699272095",
+            "ci_jobs_confirmed_success": [
+              "regression (macos-latest)",
+              "regression (ubuntu-latest)"
+            ],
+            "ci_jobs_confirmation": "GitHub Actions connector, 2026-12-22; job conclusion verified independently of owner output.",
+            "native_acceptance": "pending",
+            "independent_quality_acceptance": "not_reconciled",
+            "owner_reported_full_junit_passes_per_macos_and_ubuntu": 1106
+          }
         },
         {
           "definition_of_ready": {
@@ -18430,7 +18448,21 @@
             "RIG-0002.6",
             "RIG-0005.24"
           ],
-          "source_reference": "Owner-approved six-wave plan; Wave 2 request after Wave 1 externally merged e959b703097bdf845ee3320034011b33f79755eb with full macOS/Linux regression, canonical Wave 1 still proposed. External Git contribution only; native dependencies/acceptance not waived. Existing RIG-0002.6 and RIG-0008.16 remain distinct and pending their own native review, real vector/usage evidence and lifecycle closure."
+          "source_reference": "Owner-approved six-wave plan; Wave 2 request after Wave 1 externally merged e959b703097bdf845ee3320034011b33f79755eb with full macOS/Linux regression, canonical Wave 1 still proposed. External Git contribution only; native dependencies/acceptance not waived. Existing RIG-0002.6 and RIG-0008.16 remain distinct and pending their own native review, real vector/usage evidence and lifecycle closure.",
+          "external_delivery": {
+            "status": "published_and_ci_validated",
+            "merge_sha": "684b1abcf7df3ca7d924efba3661cffbda805b7d",
+            "pull_request": "https://github.com/zeeshanzakee/automation-rig/pull/5",
+            "post_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/50723440073",
+            "ci_jobs_confirmed_success": [
+              "regression (macos-latest)",
+              "regression (ubuntu-latest)"
+            ],
+            "ci_jobs_confirmation": "GitHub Actions connector, 2026-12-22; job conclusion verified independently of owner output.",
+            "native_acceptance": "pending",
+            "independent_quality_acceptance": "not_reconciled",
+            "owner_reported_full_junit_passes_per_macos_and_ubuntu": 1112
+          }
         },
         {
           "id": "RIG-0005.26",
@@ -18444,7 +18476,7 @@
           "priority": "P0",
           "epic_ref": "EP-0005",
           "description": "Owner-directed consolidation after all six shared-capability waves. Reconcile externally merged changes against canonical acceptance, retire actual outstanding implementation/commissioning gaps, make verified permitted capabilities available through existing agent/skill/tool definitions, then progress agent-by-agent through end-to-end operational tests. No separate authoritative register or alternative workflow.",
-          "source_reference": "Owner instruction 2026-12-21 following Wave 2 delivery package: keep remaining items tracked; after six waves patch in actual verified completion and availability for respective agents and skills, then review each agent one by one. Wave 1 main e959b703097bdf845ee3320034011b33f79755eb, PR #4, GitHub regression 50699272095 passed 1106 on both macOS/Linux; native acceptance remains pending. Wave 2 main 684b1abcf7df3ca7d924efba3661cffbda805b7d, PR #5, GitHub regression 50723440073 passed 1112 on both macOS/Linux; native acceptance pending. Wave 3 main 159cd0c019c1ede86b1ac17b080df0ce9d4fc7e6, PR #6, GitHub regression 50735233093 / 50738507508 passed 1118 on both macOS/Linux; native acceptance pending. Wave 4 package based on that exact main; external merge and native acceptance separately confirmed.",
+          "source_reference": "Owner instruction 2026-12-21 following Wave 2 delivery package: keep remaining items tracked; after six waves patch in actual verified completion and availability for respective agents and skills, then review each agent one by one. Wave 1 main e959b703097bdf845ee3320034011b33f79755eb, PR #4, GitHub regression 50699272095 passed 1106 on both macOS/Linux; native acceptance remains pending. Wave 2 main 684b1abcf7df3ca7d924efba3661cffbda805b7d, PR #5, GitHub regression 50723440073 passed 1112 on both macOS/Linux; native acceptance pending. Wave 3 main 159cd0c019c1ede86b1ac17b080df0ce9d4fc7e6, PR #6, GitHub regression 50735233093 / 50738507508 passed 1118 on both macOS/Linux; native acceptance pending. Wave 4 package based on that exact main; external merge and native acceptance separately confirmed. On 2026-12-22 owner confirmed post-integration PR #8 main bf0c0a71653b6eecba1b625c4337471c9543fde6 with strict 1138 macOS and Ubuntu each, 41 Windows portable. GitHub job conclusions independently confirmed all six deliveries, including the rerun of Wave 4. Owner explicitly directed Linux/Windows real-machine UAT to remain separate and not hold up supported capability commissioning.",
           "related_backlog_refs": [
             "RIG-0005.24",
             "RIG-0005.25",
@@ -18474,7 +18506,10 @@
             "RIG-0009.5",
             "RIG-0005.30",
             "RIG-0005.31",
-            "RIG-0007.27"
+            "RIG-0007.27",
+            "RIG-0005.32",
+            "RIG-0005.33",
+            "RIG-0005.34"
           ],
           "dependencies": [
             "RIG-0005.24",
@@ -18514,69 +18549,75 @@
             {
               "wave": 1,
               "backlog_ref": "RIG-0005.24",
-              "engineering": "externally_merged_ci_passed",
+              "engineering": "published_and_ci_validated",
               "native_acceptance": "pending",
               "items": [
                 "Reconcile actual external regression artifacts, independent review and source identity using existing lifecycle; retain failed-session historical evidence and exact claim reconciliation.",
                 "Review intended agent/skill bindings for 14 common tools and four common skills. Common write/persistence activation requires domain ownership and explicit write authority; never blanket-enable parallel paths."
-              ]
+              ],
+              "external_delivery_ref": "RIG-0005.24"
             },
             {
               "wave": 2,
               "backlog_ref": "RIG-0005.25",
-              "engineering": "externally_merged_ci_passed",
+              "engineering": "published_and_ci_validated",
               "native_acceptance": "pending",
               "items": [
                 "Retain actual PR #5 and strict macOS/Linux regression run 50723440073 (1112 each); reconcile native acceptance only against valid evidence.",
                 "Commission genuine scoped ChromaDB semantic fallback and configured local embeddings using the existing backend and grants; no paid/provider fallback unless separately approved.",
                 "Complete RIG-0002.6 and RIG-0008.16 acceptance obligations: exact mandatory existing mappings, real matched provider-token benchmark and actual usage provenance.",
                 "Integrate Mary assessment in her registered agent/skill flow and test task refinement; not yet autonomously activated. Verify intended two common read-only skills for all eligible roles; only Adam/David enabled by Wave 2."
-              ]
+              ],
+              "external_delivery_ref": "RIG-0005.25"
             },
             {
               "wave": 3,
               "backlog_ref": "RIG-0005.27",
-              "engineering": "externally_merged_ci_passed",
+              "engineering": "published_and_ci_validated",
               "native_acceptance": "pending",
               "items": [
                 "Retain actual PR #6, local 190 focused tests and strict macOS/Linux regression runs 50735233093 / 50738507508 (1118 each); reconcile native acceptance separately.",
                 "Commission existing structured tools with actual trusted provider operation contracts, verified machine inventory, process/endpoint/exact request grants, session budget and approval sources; no live calls or agent activation in Wave 3.",
                 "Map existing planned structured interpretation/generation skills to agent roles and verify each actual E2E lifecycle. No Moshe structured AI requirement currently mapped; deterministic release remains preferred.",
                 "Retain actual provider version provenance and matched context/token benchmark; RIG-0008.10 provider-internal hard caps only if supported. Keep all RIG-0008.7/.8/.15-.18 acceptance pending until own evidence; no duplicate implementation of existing compiler, edit application or retention."
-              ]
+              ],
+              "external_delivery_ref": "RIG-0005.27"
             },
             {
               "wave": 4,
               "backlog_ref": "RIG-0005.28",
-              "engineering": "externally_merged_pre_ci_passed_post_ci_macos_pending",
+              "engineering": "published_and_ci_validated",
               "native_acceptance": "pending",
               "items": [
-                "PR #7 merged 091b0e9debbdc8c6a44a443fa022342770696149; pre-merge CI 50795821504 passed; post-merge CI 50948781440 Linux passed, macOS runner cancelled before execution at planning; retain actual successful rerun and original failed run separately.",
+                "PR #7 main 091b0e9debbdc8c6a44a443fa022342770696149; original post-merge macOS allocation cancellation retained; latest successful macOS and Ubuntu jobs on run 50948781440 independently confirmed. Native acceptance still pending.",
                 "Commission the trusted host admission policy in David/Adam existing pathways with actual disjoint workspace effects, lowest approved concurrency ceiling and machine-local state identity; integrate with existing cross-machine task claims, never bypass Git ownership.",
                 "Exercise real multi-role workflow branches, prerequisite/refinement routing, restart/reconciliation, stale reservation/claim inspection and safe release, live permission expiry/revocation/renewal, without creating new dispatch or blanket grants. Verify existing RIG-0005.4/.5/.21 and RIG-0001.43 individually.",
                 "Map shared runner availability to agent and skill E2E commissioning; no active-role or skill subset changes. POSIX lock compatibility and Windows regression tracked in Wave 6."
-              ]
+              ],
+              "external_delivery_ref": "RIG-0005.28"
             },
             {
               "wave": 5,
               "backlog_ref": "RIG-0005.29",
-              "engineering": "external_scope_planned",
+              "engineering": "published_and_ci_validated_scoped",
               "native_acceptance": "pending",
               "items": [
-                "Retain actual reviewed commit and strict CI evidence; reconcile native acceptance separately.",
+                "PR #8 main bf0c0a71653b6eecba1b625c4337471c9543fde6; run 50963782737, all 3 jobs independently confirmed successful. Owner reports strict 1138 macOS/Linux each, 41 Windows portable. Native acceptance still pending.",
                 "Commission central-only daily/token/cost and evidence metadata projections. Do not infer actual usage from estimates or verification from reference coverage.",
                 "Reconcile remaining RIG-0007, RIG-0008.6 and RIG-0009 work individually; advanced dashboard and quality capabilities are not marked complete."
-              ]
+              ],
+              "external_delivery_ref": "RIG-0005.29"
             },
             {
               "wave": 6,
               "backlog_ref": "RIG-0005.30",
-              "engineering": "portable_foundation_scope_planned_full_native_pending",
+              "engineering": "published_and_ci_validated_scoped",
               "native_acceptance": "pending",
               "items": [
-                "Retain actual strict macOS/Linux full and Windows portable CI reports, with exact test inventories and explicit incomplete parity.",
-                "Complete RIG-0005.31 secure Windows native engineering and full real Windows suite before marking Wave 6 fully available or commencing final all-platform native acceptance."
-              ]
+                "PR #8 main bf0c0a71653b6eecba1b625c4337471c9543fde6; run 50963782737, all 3 jobs independently confirmed successful. Owner reports strict 1138 macOS/Linux each, 41 Windows portable. Native acceptance still pending.",
+                "Secure Windows native engineering/full regression parity RIG-0005.31 must pass before enabling affected native effects or final all-platform native acceptance; it does not block supported-platform scoped commissioning or Windows portable validation. Operational UAT is separate."
+              ],
+              "external_delivery_ref": "RIG-0005.30"
             }
           ],
           "acceptance_criteria": [
@@ -18595,7 +18636,17 @@
             "Per-agent positive and negative end-to-end results, actual usage and cross-agent handoffs, retained defect and restoration references."
           ],
           "commissioning_route": "Owner-directed external engineering patches through normal protected Git PR. Capture future wave gaps in this same planning record and existing applicable leaf items. Refine and execute independently verified native reconciliation and scoped activation after Wave 6; then review each agent one by one.",
-          "evidence_status": "not_run"
+          "evidence_status": "not_run",
+          "commissioning_scope_ruling": "Scoped per-agent commissioning may progress on supported platforms with all applicable security and independent acceptance gates intact. Full all-platform integrated acceptance and final closure of this planning item retain RIG-0005.31 as dependency. Do not interpret portable Windows CI as native candidate isolation or operational UAT.",
+          "agent_commissioning": {
+            "intake": {
+              "backlog_ref": "RIG-0005.34",
+              "engineering": "external_contribution_pending_review",
+              "native_acceptance": "pending",
+              "live_provider": "pending",
+              "downstream_routes": "separate respective owner commissioning"
+            }
+          }
         },
         {
           "definition_of_ready": {
@@ -18798,7 +18849,21 @@
             "RIG-0005.25",
             "RIG-0005.26"
           ],
-          "source_reference": "Owner-approved six-wave plan and explicit Wave 3 request after Wave 2 external merge 684b1abcf7df3ca7d924efba3661cffbda805b7d, PR #5, GitHub run 50723440073, macOS/Linux 1112 passing each. Canonical acceptance pending; external engineering route does not waive native dependencies. Existing RIG-0008 stories retain their own acceptance and live commissioning requirements."
+          "source_reference": "Owner-approved six-wave plan and explicit Wave 3 request after Wave 2 external merge 684b1abcf7df3ca7d924efba3661cffbda805b7d, PR #5, GitHub run 50723440073, macOS/Linux 1112 passing each. Canonical acceptance pending; external engineering route does not waive native dependencies. Existing RIG-0008 stories retain their own acceptance and live commissioning requirements.",
+          "external_delivery": {
+            "status": "published_and_ci_validated",
+            "merge_sha": "159cd0c019c1ede86b1ac17b080df0ce9d4fc7e6",
+            "pull_request": "https://github.com/zeeshanzakee/automation-rig/pull/6",
+            "post_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/50738507508",
+            "ci_jobs_confirmed_success": [
+              "regression (macos-latest)",
+              "regression (ubuntu-latest)"
+            ],
+            "ci_jobs_confirmation": "GitHub Actions connector, 2026-12-22; job conclusion verified independently of owner output.",
+            "native_acceptance": "pending",
+            "independent_quality_acceptance": "not_reconciled",
+            "owner_reported_full_junit_passes_per_macos_and_ubuntu": 1118
+          }
         },
         {
           "definition_of_ready": {
@@ -18987,7 +19052,21 @@
             "RIG-0005.26",
             "RIG-0005.27"
           ],
-          "source_reference": "Owner-approved six-wave plan and explicit Wave 4 request after Wave 3 external merge 159cd0c019c1ede86b1ac17b080df0ce9d4fc7e6, PR #6, GitHub regression 50735233093 (PR) and 50738507508 (main), 1118 passed on both macOS/Linux. Native dependencies remain pending. Existing coordination and grant lifecycle stories retain their own acceptance. Wave 4 PR #7 regression 50786018785: 1123 passed and three lifecycle fixture failures on each of macOS/Linux; correct missing test-only manifest persistence and require fresh full regression. No native acceptance recorded."
+          "source_reference": "Owner-approved six-wave plan and explicit Wave 4 request after Wave 3 external merge 159cd0c019c1ede86b1ac17b080df0ce9d4fc7e6, PR #6, GitHub regression 50735233093 (PR) and 50738507508 (main), 1118 passed on both macOS/Linux. Native dependencies remain pending. Existing coordination and grant lifecycle stories retain their own acceptance. Wave 4 PR #7 regression 50786018785: 1123 passed and three lifecycle fixture failures on each of macOS/Linux; correct missing test-only manifest persistence and require fresh full regression. No native acceptance recorded.",
+          "external_delivery": {
+            "status": "published_and_ci_validated",
+            "merge_sha": "091b0e9debbdc8c6a44a443fa022342770696149",
+            "pull_request": "https://github.com/zeeshanzakee/automation-rig/pull/7",
+            "post_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/50948781440",
+            "ci_jobs_confirmed_success": [
+              "regression (macos-latest)",
+              "regression (ubuntu-latest)"
+            ],
+            "ci_jobs_confirmation": "GitHub Actions connector, 2026-12-22; job conclusion verified independently of owner output.",
+            "native_acceptance": "pending",
+            "independent_quality_acceptance": "not_reconciled",
+            "history": "Original macOS allocation cancelled before test steps; subsequent latest attempt now successful; original cancellation not erased."
+          }
         },
         {
           "definition_of_ready": {
@@ -19151,7 +19230,24 @@
             "RIG-0005.26",
             "RIG-0005.28"
           ],
-          "source_reference": "Owner-approved combined Waves 5/6 external development after Wave 4 PR #7 merge 091b0e9debbdc8c6a44a443fa022342770696149; PR CI 50795821504 successful; post-merge CI 50948781440 pending at planning; native prerequisite remains pending."
+          "source_reference": "Owner-approved combined Waves 5/6 external development after Wave 4 PR #7 merge 091b0e9debbdc8c6a44a443fa022342770696149; PR CI 50795821504 successful; post-merge CI 50948781440 pending at planning; native prerequisite remains pending.",
+          "external_delivery": {
+            "status": "published_and_ci_validated_scoped",
+            "merge_sha": "bf0c0a71653b6eecba1b625c4337471c9543fde6",
+            "pull_request": "https://github.com/zeeshanzakee/automation-rig/pull/8",
+            "post_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/50963782737",
+            "ci_jobs_confirmed_success": [
+              "regression (macos-latest)",
+              "regression (ubuntu-latest)",
+              "portable-regression (windows-latest)"
+            ],
+            "ci_jobs_confirmation": "GitHub Actions connector, 2026-12-22; job conclusion verified independently of owner output.",
+            "native_acceptance": "pending",
+            "independent_quality_acceptance": "not_reconciled",
+            "owner_reported_full_junit_passes_per_macos_and_ubuntu": 1138,
+            "owner_reported_windows_portable_junit_passes": 41,
+            "windows_native_parity": "pending:RIG-0005.31"
+          }
         },
         {
           "definition_of_ready": {
@@ -19366,7 +19462,24 @@
             "RIG-0007.27",
             "RIG-0001.43"
           ],
-          "source_reference": "Owner requested combined Waves 5/6. Wave 4 merged to main 091b0e9debbdc8c6a44a443fa022342770696149; post-merge run 50948781440 Linux passed, macOS runner cancelled before tests at planning. Secure native Windows candidate isolation is not currently implemented; no equivalence assumed. Owner explicitly approved Wave 5 plus Windows portable foundation and real Windows CI, keeping Windows candidate execution blocked pending separately verified sandbox (22 Dec 2026, Melbourne)."
+          "source_reference": "Owner requested combined Waves 5/6. Wave 4 merged to main 091b0e9debbdc8c6a44a443fa022342770696149; post-merge run 50948781440 Linux passed, macOS runner cancelled before tests at planning. Secure native Windows candidate isolation is not currently implemented; no equivalence assumed. Owner explicitly approved Wave 5 plus Windows portable foundation and real Windows CI, keeping Windows candidate execution blocked pending separately verified sandbox (22 Dec 2026, Melbourne).",
+          "external_delivery": {
+            "status": "published_and_ci_validated_scoped",
+            "merge_sha": "bf0c0a71653b6eecba1b625c4337471c9543fde6",
+            "pull_request": "https://github.com/zeeshanzakee/automation-rig/pull/8",
+            "post_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/50963782737",
+            "ci_jobs_confirmed_success": [
+              "regression (macos-latest)",
+              "regression (ubuntu-latest)",
+              "portable-regression (windows-latest)"
+            ],
+            "ci_jobs_confirmation": "GitHub Actions connector, 2026-12-22; job conclusion verified independently of owner output.",
+            "native_acceptance": "pending",
+            "independent_quality_acceptance": "not_reconciled",
+            "owner_reported_full_junit_passes_per_macos_and_ubuntu": 1138,
+            "owner_reported_windows_portable_junit_passes": 41,
+            "windows_native_parity": "pending:RIG-0005.31"
+          }
         },
         {
           "id": "RIG-0005.31",
@@ -19441,6 +19554,276 @@
           ],
           "commissioning_route": "Refine into explicit scoped implementation leaves and independent Windows security review; use existing David/Adam paths and normal protected PR delivery.",
           "evidence_status": "not_run"
+        },
+        {
+          "id": "RIG-0005.32",
+          "parent_id": "RIG-0005",
+          "title": "Linux real-machine operational UAT",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "technical_debt",
+          "owner": "Solomon / Noah",
+          "priority": "P1",
+          "epic_ref": "EP-0005",
+          "description": "Operational acceptance on a real Linux installation, distinct from already passing hosted CI.",
+          "source_reference": "Owner-directed post-Wave-6 reconciliation and agent-by-agent assessment, 2026-12-22. Proposed detailed scope; refine into reviewed bounded leaves before dispatch.",
+          "related_backlog_refs": [
+            "RIG-0005.26",
+            "RIG-0005.31"
+          ],
+          "dependencies": [
+            "RIG-0005.30"
+          ],
+          "target_milestone": "MS-0.2",
+          "target_release": "REL-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Separate supported-scope commissioning/UAT obligation; allocation is proposed, not a release commitment or activation authority.",
+          "principle_trace": [
+            "PRN-001",
+            "PRN-003",
+            "PRN-025",
+            "PRN-026",
+            "PRN-028",
+            "PRN-033",
+            "PRN-034",
+            "PRN-065",
+            "PRN-067",
+            "SD-029",
+            "SD-072",
+            "SD-074"
+          ],
+          "acceptance_criteria": [
+            "Install/configure on a real representative machine using documented supported paths; record OS, Python, provider, Chroma and permission configuration without secrets.",
+            "Execute supported agent journeys and record workspace isolation, approvals, recovery and observed usage; do not claim native capability unsupported on Linux.",
+            "Capture operator signoff, exact commit and actionable defects; keep UAT pending until real evidence."
+          ],
+          "expected_evidence": [
+            "Exact commit and test/config identities, actual environment observations, authorized execution and independent assurance, traced defects and unresolved capabilities."
+          ],
+          "evidence_status": "not_run"
+        },
+        {
+          "id": "RIG-0005.33",
+          "parent_id": "RIG-0005",
+          "title": "Windows real-machine operational UAT",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "technical_debt",
+          "owner": "Solomon / Noah",
+          "priority": "P1",
+          "epic_ref": "EP-0005",
+          "description": "Operational acceptance of supported Windows portable paths on a real volunteer machine. Native candidate execution cannot be exercised until RIG-0005.31 is independently accepted.",
+          "source_reference": "Owner-directed post-Wave-6 reconciliation and agent-by-agent assessment, 2026-12-22. Proposed detailed scope; refine into reviewed bounded leaves before dispatch.",
+          "related_backlog_refs": [
+            "RIG-0005.26",
+            "RIG-0005.31"
+          ],
+          "dependencies": [
+            "RIG-0005.30"
+          ],
+          "target_milestone": "MS-0.2",
+          "target_release": "REL-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Separate supported-scope commissioning/UAT obligation; allocation is proposed, not a release commitment or activation authority.",
+          "principle_trace": [
+            "PRN-001",
+            "PRN-003",
+            "PRN-025",
+            "PRN-026",
+            "PRN-028",
+            "PRN-033",
+            "PRN-034",
+            "PRN-065",
+            "PRN-067",
+            "SD-029",
+            "SD-072",
+            "SD-074"
+          ],
+          "acceptance_criteria": [
+            "Install/configure on a real Windows machine, run supported portable journeys, record Python/path/security platform behavior and exact commit.",
+            "Explicitly deny unavailable native effects; extend UAT to native workflows only after independently verified RIG-0005.31.",
+            "Capture operator signoff scoped to capabilities actually exercised, and record defects. No claim that hosted CI or portable UAT proves native parity."
+          ],
+          "expected_evidence": [
+            "Exact commit and test/config identities, actual environment observations, authorized execution and independent assurance, traced defects and unresolved capabilities."
+          ],
+          "evidence_status": "not_run"
+        },
+        {
+          "id": "RIG-0005.34",
+          "parent_id": "RIG-0005",
+          "title": "Adam scoped intake commissioning and route completion",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "technical_debt",
+          "owner": "Adam",
+          "priority": "P0",
+          "epic_ref": "EP-0005",
+          "description": "Refine existing Adam entrypoint, tools and skill definitions; reuse existing route selection, workflow coordinator and project provisioning. No parallel intake or workflow path. Existing generic route classification is not proof of active downstream dispatch.",
+          "source_reference": "Owner-directed post-Wave-6 reconciliation and agent-by-agent assessment, 2026-12-22. Proposed detailed scope; refine into reviewed bounded leaves before dispatch. Owner explicitly approved complete scoped Adam commissioning while preserving the other agents\u2019 responsibilities on 2026-12-22.",
+          "related_backlog_refs": [
+            "RIG-0005.26",
+            "RIG-0001.44",
+            "RIG-0005.22",
+            "RIG-0005.31"
+          ],
+          "dependencies": [
+            "RIG-0005.8",
+            "RIG-0005.9",
+            "RIG-0005.10",
+            "RIG-0005.11",
+            "RIG-0005.12",
+            "RIG-0001.44",
+            "RIG-0005.22"
+          ],
+          "target_milestone": "MS-0.2",
+          "target_release": "REL-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Separate supported-scope commissioning/UAT obligation; allocation is proposed, not a release commitment or activation authority.",
+          "principle_trace": [
+            "PRN-001",
+            "PRN-003",
+            "PRN-025",
+            "PRN-026",
+            "PRN-028",
+            "PRN-033",
+            "PRN-034",
+            "PRN-065",
+            "PRN-067",
+            "SD-029",
+            "SD-072",
+            "SD-074"
+          ],
+          "acceptance_criteria": [
+            "Structured requests and explicitly deterministic matches validate and route without AI; ambiguity, invalid workspace and missing permissions cause clarification or denial without effects.",
+            "Use existing RIG-0001.44 and RIG-0005.22 for rule semantics, exact permission mapping and bounded AI fallback. Provider fallback requires approved exact operation, verified inventory, budget and schema; no auto-upgrade or inferred identity.",
+            "Existing project discovery limited to explicitly scoped authorized targets, duplicate/inaccessible IDs fail closed. Provision new project only through registered controlled workspace.provision with exact authority; do not give Adam requirement/backlog mutation authority.",
+            "Hand off validated request to existing active workflow or return an explicit not-yet-available route; no automatic activation of Mary/David downstream capabilities. Reconcile common read-side skill usefulness and point-of-use grants.",
+            "Independent positive/negative end-to-end tests, idempotency, no arbitrary execution, no secret data in telemetry, exact source and scoped CI evidence. Test all supported platforms; Windows native effects remain denied."
+          ],
+          "expected_evidence": [
+            "Exact commit and test/config identities, actual environment observations, authorized execution and independent assurance, traced defects and unresolved capabilities."
+          ],
+          "evidence_status": "not_run",
+          "commissioning_route": "External reviewed Git contribution with strict local, PR and post-merge CI; no native acceptance or runtime grant fabrication.",
+          "implementation_candidate": {
+            "status": "external_contribution_pending_review",
+            "base_commit": "bf0c0a71653b6eecba1b625c4337471c9543fde6",
+            "agent_enabled_skills": [
+              "intake.match_rules",
+              "intake.interpret",
+              "intake.provision"
+            ],
+            "preserved_role_ownership": [
+              "Mary: requirements",
+              "David: backlog and delivery",
+              "All other agent skill subsets unchanged"
+            ],
+            "live_provider_acceptance": "pending actual configured host, approvals, grants and real usage benchmark",
+            "uncommissioned_downstream_routes": "pending respective owners",
+            "native_acceptance": "pending",
+            "windows": "portable lane; native effects denied pending RIG-0005.31"
+          },
+          "mandatory_pytest_node_ids": [
+            "tests.test_adam_commission.TestAdamPortable::test_exact_rules_all_intents_and_no_access",
+            "tests.test_adam_commission.TestAdamPortable::test_role_scope_and_active_catalogue",
+            "tests.test_adam_commission.TestAdamPortable::test_portable_exact_scope_preview_does_not_grant",
+            "tests.test_adam_commission.TestAdamPortable::test_unsupported_native_effects_are_explicitly_blocked",
+            "tests.test_adam_commission.TestAdamNative::test_registered_provision_and_replay_preserve_role_ownership",
+            "tests.test_adam_commission.TestAdamNative::test_no_project_when_loopback_grant_missing",
+            "tests.test_adam_commission.TestAdamNative::test_project_discovery_exact_scope_and_pending_handoff",
+            "tests.test_adam_commission.TestAdamNative::test_project_discovery_denies_symlink_and_identity_mismatch",
+            "tests.test_adam_commission.TestAdamNative::test_exact_text_new_project_uses_no_ai_and_empty_proposed_records",
+            "tests.test_adam_commission.TestAdamNative::test_unmatched_and_semantic_confirm_no_effect_and_usage_recorded",
+            "tests.test_adam_commission.TestAdamNative::test_unregistered_intent_and_defect_completeness_no_dispatch"
+          ],
+          "portable_pytest_node_ids": [
+            "tests.test_adam_commission.TestAdamPortable::test_exact_rules_all_intents_and_no_access",
+            "tests.test_adam_commission.TestAdamPortable::test_role_scope_and_active_catalogue",
+            "tests.test_adam_commission.TestAdamPortable::test_portable_exact_scope_preview_does_not_grant",
+            "tests.test_adam_commission.TestAdamPortable::test_unsupported_native_effects_are_explicitly_blocked"
+          ],
+          "scope": [
+            ".github/workflows/ci.yml",
+            "agents/intake.json",
+            "contracts/adam-semantic-input.v1.schema.json",
+            "contracts/adam-semantic-output.v1.schema.json",
+            "contracts/request-match-rules-input.v1.schema.json",
+            "contracts/request-match-rules-output.v1.schema.json",
+            "contracts/tool-ai-interpret-input.v1.schema.json",
+            "contracts/workspace-discover-input.v1.schema.json",
+            "docs/ADAM_INTAKE.md",
+            "docs/STRUCTURED_AI.md",
+            "engine/adam_intake.py",
+            "engine/ai_gateway.py",
+            "engine/cli.py",
+            "engine/dispatch.py",
+            "engine/foundation.py",
+            "engine/workflow.py",
+            "rig-build/architecture/agent-responsibility-extensions.json",
+            "rig-build/architecture/tool-permission-mapping-candidates.json",
+            "rig-build/backlog.json",
+            "rig-build/delivery/dependencies.json",
+            "rig-build/delivery/epics.json",
+            "skills/intake/interpret.json",
+            "skills/intake/match_rules.json",
+            "skills/intake/provision.json",
+            "skills/intake/resolve_target.json",
+            "tests/test_adam_commission.py",
+            "tests/test_dispatch.py",
+            "tests/test_foundation.py",
+            "tests/test_intake.py",
+            "tests/test_registry.py",
+            "tests/test_workspace_provision.py",
+            "tools/request/manifests/match_rules.json",
+            "tools/request/match_rules.py",
+            "tools/workspace/discover.py",
+            "tools/workspace/manifests/provision.json",
+            "tools/workspace/provision.py",
+            "workflows/new_project.json"
+          ],
+          "files_to_modify": [
+            ".github/workflows/ci.yml",
+            "agents/intake.json",
+            "contracts/adam-semantic-input.v1.schema.json",
+            "contracts/adam-semantic-output.v1.schema.json",
+            "contracts/request-match-rules-input.v1.schema.json",
+            "contracts/request-match-rules-output.v1.schema.json",
+            "contracts/tool-ai-interpret-input.v1.schema.json",
+            "contracts/workspace-discover-input.v1.schema.json",
+            "docs/ADAM_INTAKE.md",
+            "docs/STRUCTURED_AI.md",
+            "engine/adam_intake.py",
+            "engine/ai_gateway.py",
+            "engine/cli.py",
+            "engine/dispatch.py",
+            "engine/foundation.py",
+            "engine/workflow.py",
+            "rig-build/architecture/agent-responsibility-extensions.json",
+            "rig-build/architecture/tool-permission-mapping-candidates.json",
+            "rig-build/backlog.json",
+            "rig-build/delivery/dependencies.json",
+            "rig-build/delivery/epics.json",
+            "skills/intake/interpret.json",
+            "skills/intake/match_rules.json",
+            "skills/intake/provision.json",
+            "skills/intake/resolve_target.json",
+            "tests/test_adam_commission.py",
+            "tests/test_dispatch.py",
+            "tests/test_foundation.py",
+            "tests/test_intake.py",
+            "tests/test_registry.py",
+            "tests/test_workspace_provision.py",
+            "tools/request/manifests/match_rules.json",
+            "tools/request/match_rules.py",
+            "tools/workspace/discover.py",
+            "tools/workspace/manifests/provision.json",
+            "tools/workspace/provision.py",
+            "workflows/new_project.json"
+          ]
         }
       ],
       "legacy_parent_dependencies": [
@@ -37574,7 +37957,7 @@
         "MS-0.2",
         "MS-0.3"
       ],
-      "reconciliation": "The manifest has no entrypoint and its candidate permission list is empty with a review-required note. Exact access semantics are not established; no permission is inferred and the component stays inactive.",
+      "reconciliation": "The manifest has no entrypoint and its candidate permission list is empty with a review-required note. Exact access semantics are not established; no permission is inferred and the component stays inactive. Candidate subsequent RIG-0005.34 resolves exact mapping as input-only with no external effects, empty permissions and explicit trusted binding; review/CI and native reconciliation required before closing this historical restoration.",
       "source": "Human operator supplied historical reconciliation instructions dated 2026-12-08."
     },
     {
@@ -37847,7 +38230,7 @@
       "target_milestones": [
         "MS-0.3"
       ],
-      "reconciliation": "The existing structured intake is operational; semantic interpretation remains a separately proposed capability behind the approved AI Gateway and resolved permission mapping. No AI call or activation is made.",
+      "reconciliation": "The existing structured intake is operational; semantic interpretation remains a separately proposed capability behind the approved AI Gateway and resolved permission mapping. No AI call or activation is made. Candidate subsequent RIG-0005.34 registers Adam-only semantic binding, one bounded Luna call and explicit confirmation; actual installed host/provider grants, real usage and native acceptance remain pending. Do not close this restoration yet.",
       "source": "Human operator supplied historical reconciliation instructions dated 2026-12-08."
     },
     {

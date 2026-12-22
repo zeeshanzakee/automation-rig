@@ -14,7 +14,9 @@
     "common.validate_contract",
     "common.persist_artefact",
     "common.retrieve_context",
-    "common.retrieve_knowledge"
+    "common.retrieve_knowledge",
+    "intake.match_rules",
+    "intake.provision"
   ],
   "scope": "rig_wide",
   "status": "active",
@@ -27,6 +29,9 @@
     "common.compare_artefacts",
     "common.validate_contract",
     "common.retrieve_context",
-    "common.retrieve_knowledge"
+    "common.retrieve_knowledge",
+    "intake.match_rules",
+    "intake.interpret",
+    "intake.provision"
   ]
 }

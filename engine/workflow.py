@@ -54,6 +54,7 @@ _SUCCESS_STATUSES = {
     "delivery.reconcile_story": {"verified"},
     "delivery.select_next": {"selected", "no_work"},
     "delivery.select_next_self": {"selected", "no_work"},
+    "request.match_rules": {"matched", "unmatched"},
     "request.parse": {"parsed"},
     "request.classify": {"routed"},
     "request.check_completeness": {"complete"},
@@ -296,7 +297,10 @@ def resolve_agent_skill_subset(agent: object, repo_root: str | Path = ROOT) -> A
             return AgentSkillResolution("blocked", error={"code": "inactive_skill", "skill_id": skill_id})
         idris_hybrid = (agent.get("id") == "development" and skill_id == "development.implement"
                         and skill.get("execution_type") == "hybrid")
-        if skill.get("execution_type") != "non_generative" and not idris_hybrid:
+        adam_hybrid = (agent.get("id") == "intake" and skill_id == "intake.interpret"
+                       and skill.get("execution_type") == "hybrid"
+                       and skill.get("proposed_tool_sequence") == ["ai.interpret"])
+        if skill.get("execution_type") != "non_generative" and not (idris_hybrid or adam_hybrid):
             return AgentSkillResolution("blocked", error={"code": "non_deterministic_skill", "skill_id": skill_id})
         bindings = skill["bindings"]
         skill_input_schema_id = skill.get("input_schema_id") or bindings[0]["input_schema_id"]
@@ -346,6 +350,8 @@ def resolve_agent_skill_subset(agent: object, repo_root: str | Path = ROOT) -> A
             if tool.get("execution_type") != "deterministic" and not (
                 idris_hybrid and tool.get("id") == "ai.execute_coding_task"
                 and tool.get("execution_type") == "ai_assisted"
+            ) and not (
+                adam_hybrid and tool.get("id") == "ai.interpret" and tool.get("execution_type") == "ai_assisted"
             ) and not (
                 tool.get("execution_type") == "external"
                 and (agent.get("id"), skill_id, tool.get("id")) in fixed_external
@@ -1038,8 +1044,9 @@ def execute_registered_skill(
     execution_id = outcome.get("execution_id") if isinstance(outcome.get("execution_id"), str) else None
     completed = outcome.get("completed_steps", []) if isinstance(outcome.get("completed_steps"), list) else []
     outputs = outcome.get("outputs", {}) if isinstance(outcome.get("outputs"), Mapping) else {}
-    if skill_id == "development.implement":
-        counts = [output.get("ai_invocations") for output in outputs.values() if isinstance(output, Mapping)]
+    if skill_id in {"development.implement", "intake.interpret"}:
+        count_field = "invocation_count" if skill_id == "intake.interpret" else "ai_invocations"
+        counts = [output.get(count_field) for output in outputs.values() if isinstance(output, Mapping)]
         # A failed or interrupted dispatch may have an unknown provider outcome.
         trace["ai_invocations"] = sum(counts) if counts and all(type(n) is int and n >= 0 for n in counts) else None
         detail = (outcome.get("error") or {}).get("detail") or {}

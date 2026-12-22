@@ -1,7 +1,7 @@
 {
   "id": "new_project",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "input_schema_id": "https://automation-rig.local/contracts/workspace-provision-input.v1.schema.json",
   "steps": [
     {

@@ -1752,6 +1752,36 @@
       "depends_on": [
         "RIG-0005.30"
       ]
+    },
+    {
+      "id": "DEP-RIG-0005.32",
+      "title": "Linux real-machine operational UAT",
+      "backlog_ref": "RIG-0005.32",
+      "depends_on": [
+        "RIG-0005.30"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.33",
+      "title": "Windows real-machine operational UAT",
+      "backlog_ref": "RIG-0005.33",
+      "depends_on": [
+        "RIG-0005.30"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.34",
+      "title": "Adam scoped intake commissioning and route completion",
+      "backlog_ref": "RIG-0005.34",
+      "depends_on": [
+        "RIG-0005.8",
+        "RIG-0005.9",
+        "RIG-0005.10",
+        "RIG-0005.11",
+        "RIG-0005.12",
+        "RIG-0001.44",
+        "RIG-0005.22"
+      ]
     }
   ]
 }

@@ -1,9 +1,10 @@
 {
   "id": "request.match_rules",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
-  "entrypoint": null,
+  "entrypoint": "tools.request.match_rules:run",
   "side_effects": [],
-  "recovery": "none"
+  "recovery": "none",
+  "permissions": []
 }

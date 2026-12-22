@@ -1,7 +1,7 @@
 {
   "id": "workspace.provision",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
   "entrypoint": "tools.workspace.provision:run",
   "permissions": [
@@ -12,7 +12,8 @@
     "filesystem.create",
     "filesystem.write",
     "process.execute",
-    "telemetry.publish"
+    "telemetry.publish",
+    "network.local"
   ],
   "side_effects": [
     {

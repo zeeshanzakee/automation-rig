@@ -103,6 +103,22 @@ class AIGateway:
         self._durable_budget_store = durable_budget_store
         self._gateway_id = uuid.uuid4().hex
 
+    def structured_contract_matches(self, provider: str, model: str, operation: str, transport: str,
+                                    input_schema: Mapping, output_schema: Mapping, *, require_durable: bool=False) -> bool:
+        """Read-only exact capability/contract check for a trusted role host."""
+        if require_durable and self._durable_budget_store is None:
+            return False
+        try:
+            capability = self._capabilities[provider]["models"][model]["structured_operations"][operation]
+            # Inline operation contracts may omit the registry identity metadata.
+            def shape(schema):
+                return {k: v for k, v in schema.items() if k not in {"$schema", "$id", "title"}}
+            return (capability["transport"] == transport and
+                    shape(capability["input_schema"]) == shape(input_schema) and
+                    shape(capability["output_schema"]) == shape(output_schema))
+        except (KeyError, TypeError, AttributeError):
+            return False
+
     def invoke(self, request: object) -> GatewayResult:
         # Existing coding entrypoint cannot silently switch to structured AI.
         if isinstance(request, Mapping) and request.get("operation") in ("interpret", "generate_structured"):

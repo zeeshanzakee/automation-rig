@@ -7,7 +7,7 @@
         "Structured request intake, validation, classification, target and workflow routing"
       ],
       "status": "design_only",
-      "implementation_note": "Reconcile existing manifests and skills in scoped backlog tasks; do not auto-activate."
+      "implementation_note": "RIG-0005.34 registers scoped deterministic rules, semantic interpretation, exact target discovery and new workspace provisioning via the existing Adam entrypoint. Other owner handoffs remain pending; actual runtime authority, live provider evidence and canonical acceptance are separate."
     },
     {
       "id": "requirements",

@@ -183,6 +183,13 @@ _TRUSTED_BINDINGS: dict[str, dict[str, Any]] = {
         "side_effects": [],
         "recovery": "none",
     },
+    "request.match_rules": {
+        "version": "1.0.0", "entrypoint": "tools.request.match_rules:run",
+        "module": "tools.request.match_rules", "source_file": "tools/request/match_rules.py", "function": "run",
+        "input_schema_id": "https://automation-rig.local/contracts/request-match-rules-input.v1.schema.json",
+        "output_schema_id": "https://automation-rig.local/contracts/request-match-rules-output.v1.schema.json",
+        "permissions": [], "side_effects": [], "recovery": "none",
+    },
     "request.parse": {
         "version": "1.0.0",
         "entrypoint": "tools.request.parse:run",
@@ -241,6 +248,7 @@ _TRUSTED_BINDINGS: dict[str, dict[str, Any]] = {
             "workspace.read": {"resource": "workspace", "workspace_id": "rig-build"},
             "filesystem.discover": {"resource": "filesystem", "path": "."},
         },
+        "scope_resolver": "workspace_discovery",
         "side_effects": [],
         "recovery": "none",
     },
@@ -250,7 +258,7 @@ _TRUSTED_BINDINGS: dict[str, dict[str, Any]] = {
         "execution_type": "deterministic",
         "input_schema_id": "https://automation-rig.local/contracts/workspace-provision-input.v1.schema.json",
         "output_schema_id": "https://automation-rig.local/contracts/workspace-provision-output.v1.schema.json",
-        "permissions": ["workspace.provision", "workspace.read", "filesystem.discover", "filesystem.read", "filesystem.create", "filesystem.write", "process.execute", "telemetry.publish"],
+        "permissions": ["workspace.provision", "workspace.read", "filesystem.discover", "filesystem.read", "filesystem.create", "filesystem.write", "process.execute", "telemetry.publish", "network.local"],
         "side_effects": [{"resource_kind": "workspace", "reversibility": "manual_reconciliation"}, {"resource_kind": "filesystem", "reversibility": "manual_reconciliation"}, {"resource_kind": "git_repository", "reversibility": "manual_reconciliation"}, {"resource_kind": "database", "reversibility": "manual_reconciliation"}, {"resource_kind": "local_socket", "reversibility": "reversible"}],
         "recovery": "manual_reconciliation", "scope_resolver": "workspace_provision",
     },
@@ -266,6 +274,7 @@ _TRUSTED_BINDINGS: dict[str, dict[str, Any]] = {
         "permission_scopes": {
             "workspace.read": {"resource": "workspace", "workspace_id": "rig-build"},
         },
+        "scope_resolver": "workspace_target",
         "side_effects": [],
         "recovery": "none",
     },
@@ -1402,7 +1411,7 @@ def dispatch_tool(
     scope_resolver = trusted.get("scope_resolver")
     supported_scope_resolvers = {
         "git_worktree", "testing_run", "git_stage", "git_commit", "quality_assess",
-        "git_merge", "release_manifest", "ai_coding_task", "delivery_plan", "workspace_provision", "delivery_ready", "delivery_reconcile", "delivery_activate", "interpreter_provision", "common_filesystem", "common_context", "common_knowledge", "structured_ai",
+        "git_merge", "release_manifest", "ai_coding_task", "delivery_plan", "workspace_provision", "delivery_ready", "delivery_reconcile", "delivery_activate", "interpreter_provision", "common_filesystem", "common_context", "common_knowledge", "structured_ai", "workspace_discovery", "workspace_target",
     }
     if scope_resolver is not None and scope_resolver not in supported_scope_resolvers:
         result = _outcome(status="denied", tool_id=tool_id, error_code="binding_not_allowed", error_message="Trusted dynamic scope resolver is unsupported", evidence=evidence)
@@ -1437,6 +1446,9 @@ def dispatch_tool(
         dynamic_scopes = _release_manifest_permission_scopes(invocation["payload"], root)
     elif scope_resolver == "ai_coding_task":
         dynamic_scopes = _ai_coding_permission_scopes(invocation["payload"])
+    elif scope_resolver in {"workspace_discovery", "workspace_target"}:
+        from tools.workspace.discover import permission_scopes
+        dynamic_scopes = permission_scopes(invocation["payload"], root, resolve=scope_resolver == "workspace_target")
     elif scope_resolver == "workspace_provision":
         from tools.workspace.provision import permission_scopes
         dynamic_scopes = permission_scopes(invocation["payload"], root)
@@ -1464,7 +1476,7 @@ def dispatch_tool(
         if isinstance(task_id, str) and re.fullmatch(r"RIG-[0-9]{4}\.[0-9]+", task_id):
             scope = {"resource": "backlog_task", "workspace_id": "rig-build", "task_id": task_id}
             dynamic_scopes = {p: dict(scope) for p in trusted["permissions"]}
-    if scope_resolver in {"structured_ai", "common_context", "common_knowledge", "common_filesystem", "interpreter_provision", "delivery_activate", "delivery_reconcile", "delivery_ready", "git_worktree", "testing_run", "git_stage", "git_commit", "quality_assess", "git_merge", "release_manifest", "ai_coding_task", "delivery_plan", "workspace_provision"}:
+    if scope_resolver in {"structured_ai", "common_context", "common_knowledge", "common_filesystem", "interpreter_provision", "delivery_activate", "delivery_reconcile", "delivery_ready", "git_worktree", "testing_run", "git_stage", "git_commit", "quality_assess", "git_merge", "release_manifest", "ai_coding_task", "delivery_plan", "workspace_provision", "workspace_discovery", "workspace_target"}:
         if dynamic_scopes is None:
             result = _outcome(status="denied", tool_id=tool_id, error_code="binding_not_allowed", error_message="Trusted dynamic resource scope is invalid", evidence=evidence)
             return result if outcome_validator.is_valid(result) else _outcome(status="failed", tool_id=None, error_code="schema_registry_unavailable")
@@ -1517,7 +1529,7 @@ def dispatch_tool(
         def trusted_permission_check(permission: str, scope: Mapping[str, str]) -> PermissionDecision:
             if not callable(permission_check):
                 return PermissionDecision(False, "policy_unavailable")
-            if scope_resolver in {"delivery_plan", "common_filesystem", "common_context", "common_knowledge", "structured_ai"} and permission not in registration_for_callback["permissions"]:
+            if scope_resolver in {"delivery_plan", "common_filesystem", "common_context", "common_knowledge", "structured_ai", "workspace_discovery", "workspace_target", "workspace_provision"} and permission not in registration_for_callback["permissions"]:
                 return PermissionDecision(False, "permission_not_declared")
             try:
                 decision = permission_check({

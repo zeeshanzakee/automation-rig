@@ -41,7 +41,8 @@ def invoke(root,p=None,permission=allow):
 
 
 def test_planned_provision_binding_valid_but_inactive(workspace):
-    m=json.loads((workspace/'tools/workspace/manifests/provision.json').read_text())
+    p=workspace/'tools/workspace/manifests/provision.json'
+    m=json.loads(p.read_text());m['status']='planned';p.write_text(json.dumps(m))
     assert validate_trusted_registration(m,workspace)['validation_result']=='passed'
     result=dispatch.dispatch_tool({'tool_id':'workspace.provision','version':'1.0.0','payload':payload(),'context':{}},permission_check=allow)
     assert result['status']=='denied'
