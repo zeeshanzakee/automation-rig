@@ -1,11 +1,12 @@
 {
   "id": "delivery.calculate_progress",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
-  "entrypoint": null,
+  "entrypoint": "tools.delivery.project_planning:calculate_progress",
   "permissions": [
-    "backlog.read"
+    "backlog.read",
+    "filesystem.read"
   ],
   "side_effects": [],
   "recovery": "none"

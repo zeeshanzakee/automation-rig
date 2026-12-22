@@ -1,11 +1,15 @@
 {
   "id": "delivery.match_work_patterns",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
-  "entrypoint": null,
+  "entrypoint": "tools.delivery.project_planning:match_work_patterns",
   "permissions": [
-    "knowledge.read"
+    "backlog.read",
+    "requirements.read",
+    "architecture.read",
+    "approval.read",
+    "filesystem.read"
   ],
   "side_effects": [],
   "recovery": "none"

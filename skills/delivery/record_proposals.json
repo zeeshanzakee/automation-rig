@@ -1,0 +1,73 @@
+{
+  "id": "delivery.record_proposals",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/delivery-create-items-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/delivery-create-items-output.v1.schema.json",
+  "proposed_tool_sequence": [
+    "delivery.create_items"
+  ],
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "delivery.create_items",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/delivery-create-items-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/delivery-create-items-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "expected_revision": {
+          "from_input": true,
+          "path": [
+            "expected_revision"
+          ]
+        },
+        "decision_id": {
+          "from_input": true,
+          "path": [
+            "decision_id"
+          ]
+        },
+        "decision_revision": {
+          "from_input": true,
+          "path": [
+            "decision_revision"
+          ]
+        },
+        "package_sha256": {
+          "from_input": true,
+          "path": [
+            "package_sha256"
+          ]
+        },
+        "approval_ref": {
+          "from_input": true,
+          "path": [
+            "approval_ref"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "revision": [
+          "revision"
+        ],
+        "data": [
+          "data"
+        ]
+      }
+    }
+  ]
+}

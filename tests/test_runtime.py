@@ -125,7 +125,7 @@ def test_registered_david_readiness_uses_canonical_dor_and_cas(runtime):
     path.write_text(json.dumps(data,indent=2)+'\n')
     for p in [root/'tools/delivery/manifests/transition_ready.json',root/'skills/delivery/refine_readiness.json']:
         d=json.loads(p.read_text());d['status']='active';p.write_text(json.dumps(d))
-    p=root/'agents/delivery.json';agent=json.loads(p.read_text());agent['active_skills'].append('delivery.refine_readiness');p.write_text(json.dumps(agent))
+    p=root/'agents/delivery.json';agent=json.loads(p.read_text());agent['active_skills']=list(dict.fromkeys(agent['active_skills']+['delivery.refine_readiness']));p.write_text(json.dumps(agent))
     payload={'task_id':task['id'],'expected_revision':hashlib.sha256(path.read_bytes()).hexdigest()}
     result=execute_registered_skill(agent,'delivery.refine_readiness',payload,workflow_id='fixture-readiness',
           permission_check=allowed,state_store=store,idempotency_key='fixture-ready',max_attempts=1,time_limit_seconds=30,repo_root=root)
@@ -156,7 +156,8 @@ def test_registered_david_source_selection_requires_exact_source_scope(runtime):
     p.write_text(json.dumps(data,indent=2)+'\n')
     p=root/'skills/delivery/plan_source.json';data=json.loads(p.read_text());data['status']='active';p.write_text(json.dumps(data))
     agent_file=root/'agents/delivery.json'
-    agent=json.loads(agent_file.read_text());agent['active_skills'].append('delivery.plan_source')
+    agent=json.loads(agent_file.read_text());agent['active_skills'].remove('delivery.plan_source');agent_file.write_text(json.dumps(agent))
+    agent['active_skills'].append('delivery.plan_source')
     payload={'workspace_id':'rig-build','milestone_id':'MS-0.2','source_root':str(authority)}
     def check(request):
         # Existing unbound planning grants cannot be reused for another source.

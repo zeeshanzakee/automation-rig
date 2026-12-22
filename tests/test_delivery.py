@@ -326,7 +326,7 @@ def test_delivery_agent_resolves_only_verified_read_only_skill():
     historical_skills = {"delivery.manage_backlog", "delivery.plan_self", "delivery.prepare_worktree"}
     activation_inventory = {
         "delivery.plan_session", "delivery.refine_source", "delivery.activate_story",
-        "delivery.prepare_interpreter", "delivery.reconcile_story", "delivery.validate_traceability",
+        "delivery.prepare_interpreter", "delivery.reconcile_story", "delivery.validate_traceability", "delivery.decompose", "delivery.record_proposals", "delivery.manage_plan", "delivery.resolve_dependencies", "delivery.assess_progress", "delivery.refine_readiness", "delivery.plan_source",
     }
     common_read_only_skills = {
         "common.read_artefact", "common.compare_artefacts", "common.validate_contract",

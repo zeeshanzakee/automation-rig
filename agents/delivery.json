@@ -24,7 +24,8 @@
     "common.validate_contract",
     "common.persist_artefact",
     "common.retrieve_context",
-    "common.retrieve_knowledge"
+    "common.retrieve_knowledge",
+    "delivery.record_proposals"
   ],
   "scope": "assigned_workspace",
   "status": "active",
@@ -42,6 +43,13 @@
     "common.validate_contract",
     "common.retrieve_context",
     "common.retrieve_knowledge",
-    "delivery.validate_traceability"
+    "delivery.validate_traceability",
+    "delivery.decompose",
+    "delivery.record_proposals",
+    "delivery.manage_plan",
+    "delivery.resolve_dependencies",
+    "delivery.assess_progress",
+    "delivery.refine_readiness",
+    "delivery.plan_source"
   ]
 }

@@ -288,7 +288,8 @@
       "namespace": "delivery",
       "original_execution_type": "deterministic",
       "candidate_required_permissions": [
-        "backlog.read"
+        "backlog.read",
+        "filesystem.read"
       ],
       "status": "candidate_review_required",
       "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
@@ -298,7 +299,8 @@
       "namespace": "delivery",
       "original_execution_type": "deterministic",
       "candidate_required_permissions": [
-        "backlog.read"
+        "backlog.read",
+        "filesystem.read"
       ],
       "status": "candidate_review_required",
       "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
@@ -309,7 +311,8 @@
       "original_execution_type": "deterministic",
       "candidate_required_permissions": [
         "backlog.read",
-        "delivery.plan"
+        "delivery.plan",
+        "filesystem.read"
       ],
       "status": "candidate_review_required",
       "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
@@ -319,7 +322,14 @@
       "namespace": "delivery",
       "original_execution_type": "deterministic",
       "candidate_required_permissions": [
-        "backlog.write"
+        "backlog.read",
+        "backlog.write",
+        "requirements.read",
+        "architecture.read",
+        "approval.read",
+        "filesystem.read",
+        "filesystem.write",
+        "filesystem.create"
       ],
       "status": "candidate_review_required",
       "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
@@ -363,7 +373,11 @@
       "namespace": "delivery",
       "original_execution_type": "deterministic",
       "candidate_required_permissions": [
-        "knowledge.read"
+        "backlog.read",
+        "requirements.read",
+        "architecture.read",
+        "approval.read",
+        "filesystem.read"
       ],
       "status": "candidate_review_required",
       "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."

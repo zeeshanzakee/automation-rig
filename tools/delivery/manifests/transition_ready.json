@@ -1,1 +1,18 @@
-{"id":"delivery.transition_ready","version":"1.0.0","status":"planned","execution_type":"deterministic","entrypoint":"tools.delivery.transition_ready:run","permissions":["backlog.read","backlog.transition"],"side_effects":[{"resource_kind":"filesystem","reversibility":"reversible"}],"recovery":"manual_reconciliation"}
+{
+  "id": "delivery.transition_ready",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.delivery.transition_ready:run",
+  "permissions": [
+    "backlog.read",
+    "backlog.transition"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "filesystem",
+      "reversibility": "reversible"
+    }
+  ],
+  "recovery": "manual_reconciliation"
+}

@@ -28,3 +28,6 @@ Mary's approved requirement -> Aharon's exact template or semantic proposal
 Show a rejected dependency cycle and stale requirement revision; confirm
 no story advances just because the ADR is approved. Runnable UAT fixtures
 and actual end-to-end operating evidence remain RIG-0005.36.
+
+## David and optional Sarratum journey
+Demonstrate approved ADR to non-dispatchable proposal, independent backlog append, dependency plan and recorded progress. Exercise missing authority, stale revision and manual-block preservation. Sarratum is proposed in RIG-0005.39; see docs/SARRATUM_COMMISSIONING_PLAN.md for deterministic visual checks, then test approved design-to-implementation evidence in the Idris/Noah and Solomon stages.

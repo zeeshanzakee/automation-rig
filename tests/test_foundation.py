@@ -23,7 +23,7 @@ def test_catalogue():
         'delivery.refine_readiness','delivery.refine_source',
     }
     assert continuation_skills <= {s['id'] for s in skills}
-    adam_commissioning_skills={'intake.match_rules','intake.provision','requirements.inspect','requirements.interpret','architecture.assess_dependencies','architecture.propose_semantic'}
+    adam_commissioning_skills={'intake.match_rules','intake.provision','requirements.inspect','requirements.interpret','architecture.assess_dependencies','architecture.propose_semantic','delivery.record_proposals'}
     assert adam_commissioning_skills <= {s['id'] for s in skills}
     assert len([s for s in skills if s['id'] not in continuation_skills | adam_commissioning_skills])==69
     assert len(skills)==69+len(continuation_skills)+len(adam_commissioning_skills)
@@ -42,6 +42,7 @@ def test_catalogue():
     } | {'delivery.activate_story', 'delivery.plan_session', 'delivery.prepare_interpreter', 'delivery.reconcile_story', 'delivery.refine_source'}
     # Wave 1 registers four reusable common skills. Persistence is registered
     # but is not activated for any agent or granted runtime authority.
+    approved_active |= {'delivery.decompose','delivery.record_proposals','delivery.manage_plan','delivery.resolve_dependencies','delivery.assess_progress','delivery.plan_source','delivery.refine_readiness'}
     approved_active |= {
         'common.read_artefact', 'common.compare_artefacts',
         'common.validate_contract', 'common.persist_artefact',

@@ -124,7 +124,8 @@ def preview_adam_request(value, *, repo_root=ROOT):
         return {"status":"needs_clarification","reason_code":"explicit_request_and_workspace_required"}
     if "text" in request:
         from engine.aharon_architecture import requested as architecture_requested
-        if architecture_requested(request):return {"status":"rejected","reason_code":"architecture_requires_structured_enhancement"}
+        from engine.david_planning import requested as delivery_requested
+        if architecture_requested(request) or delivery_requested(request):return {"status":"rejected","reason_code":"architecture_requires_structured_enhancement"}
         if provision_payload is not None or not set(request)<=_ALLOWED_TEXT:
             return {"status":"rejected","reason_code":"invalid_text_request"}
         match=match_rules({"text":request["text"]},{})
@@ -132,6 +133,9 @@ def preview_adam_request(value, *, repo_root=ROOT):
             return {"status":"needs_clarification","reason_code":"explicit_intent_or_prepared_semantic_authority_required"}
         request={**{k:v for k,v in request.items() if k!="text"},"intent":match["intent"]}
     from engine.aharon_architecture import requested as architecture_requested
+    from engine.david_planning import requested as delivery_requested, preview as delivery_preview
+    if delivery_requested(request) and (request["intent"]!="enhancement" or architecture_requested(request)):
+        return {"status":"rejected","reason_code":"separate_delivery_enhancement_required"}
     if architecture_requested(request) and request["intent"]!="enhancement":
         return {"status":"rejected","reason_code":"architecture_requires_enhancement"}
     if complete({"request":request},{})["status"]!="complete":
@@ -157,7 +161,8 @@ def preview_adam_request(value, *, repo_root=ROOT):
                 if wanted not in rows:rows.append(wanted)
         from engine.mary_requirements import requested, preview as mary_preview
         from engine.aharon_architecture import preview as architecture_preview
-        if request["intent"]=="enhancement" and architecture_requested(request):rows.extend(architecture_preview(root,request))
+        if request["intent"]=="enhancement" and delivery_requested(request):rows.extend(delivery_preview(root,request))
+        elif request["intent"]=="enhancement" and architecture_requested(request):rows.extend(architecture_preview(root,request))
         elif request["intent"]=="enhancement" and requested(request):rows.extend(mary_preview(root,request))
         return {"status":"preview","request_id":request["request_id"],"workspace_id":request["workspace_id"],
                 "required_grants":rows,"downstream_grants_separate":True,"provider_invocations":0}
@@ -182,6 +187,9 @@ def submit_adam_request(value, *, repo_root=ROOT, state_store=None,
     if not valid_workspace_id(request.get("workspace_id")):
         return _result("needs_clarification",request,reason="explicit_stable_workspace_id_required")
     from engine.aharon_architecture import requested as architecture_requested, handoff as architecture_handoff
+    from engine.david_planning import requested as delivery_requested, handoff as delivery_handoff
+    if delivery_requested(request) and (request.get("intent")!="enhancement" or architecture_requested(request)):
+        return _result("rejected",request,reason="separate_delivery_enhancement_required")
     if architecture_requested(request) and request.get("intent")!="enhancement":
         return _result("rejected",request,reason="architecture_requires_structured_enhancement")
     raw_text="text" in request
@@ -318,6 +326,11 @@ def submit_adam_request(value, *, repo_root=ROOT, state_store=None,
         trace["repository_mutations"]=0 if trace["skills"][-1].get("replayed") else 1
         return _result("provisioned",request,route=route,workspace=result["workspace"],
                        handoff=result["handoff"],reason=result["reason_code"],trace=trace)
+    if route=="enhance_project" and delivery_requested(request):
+        d=delivery_handoff(request,repo_root=root,state_store=store)
+        trace["repository_mutations"]=d["trace"]["repository_mutations"]
+        trace["skills"].extend(d["trace"]["skills"])
+        return {**_result(d["status"],request,route=route,workspace=workspace,handoff={"owner":"delivery","status":d["status"],"dispatch_authorised":False},reason=d["reason_code"],trace=trace),"delivery":d}
     if route=="enhance_project" and architecture_requested(request):
         a=architecture_handoff(request,repo_root=root,state_store=store,semantic_gateway=aharon_gateway,
              semantic_models=aharon_models,semantic_approval_id=aharon_approval_id,semantic_cancel_token=aharon_cancel_token,

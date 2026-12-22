@@ -1,7 +1,7 @@
 {
   "id": "delivery.plan_source",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "non_generative",
   "proposed_tool_sequence": [
     "delivery.select_next"

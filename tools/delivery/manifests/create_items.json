@@ -1,11 +1,18 @@
 {
   "id": "delivery.create_items",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
-  "entrypoint": null,
+  "entrypoint": "tools.delivery.project_planning:create_items",
   "permissions": [
-    "backlog.write"
+    "backlog.read",
+    "backlog.write",
+    "requirements.read",
+    "architecture.read",
+    "approval.read",
+    "filesystem.read",
+    "filesystem.write",
+    "filesystem.create"
   ],
   "side_effects": [
     {
