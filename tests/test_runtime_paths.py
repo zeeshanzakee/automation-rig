@@ -14,7 +14,8 @@ def test_candidate_state_is_outside_worktree_and_separate_from_authoritative(tmp
     authoritative = shared_state_database(repository)
     candidate = candidate_state_database(repository, "RIG-0008.3-run-1")
     assert authoritative.is_relative_to(state_root)
-    assert candidate.is_relative_to(state_root / "candidates" / "RIG-0008.3-run-1")
+    assert candidate.is_relative_to(candidate_state_root(repository, "RIG-0008.3-run-1"))
+    assert candidate.is_relative_to(state_root / "candidates")
     assert not authoritative.is_relative_to(repository)
     assert not candidate.is_relative_to(repository)
     assert authoritative != candidate

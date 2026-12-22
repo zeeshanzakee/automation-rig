@@ -211,6 +211,9 @@ def run_process(
     cancel_check: Callable[[], bool] | None = None,
 ) -> ProcessResult:
     """Validate and run one exact argv under explicit executable, cwd and env grants."""
+    from engine.platform_support import native_effects_supported
+    if not native_effects_supported():
+        return ProcessResult("blocked_environment", "platform_native_effects_unavailable", None, "", False)
     inherited = _execution_stop_check.get()
     if inherited is not None:
         local_check = cancel_check

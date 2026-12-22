@@ -71,7 +71,11 @@ def run_session(envelope, source_root, *, approval_ref, root=ROOT):
     Child authority and decisions remain the native controller's responsibility.
     Direct native invocations must not run concurrently with this owner wrapper.
     """
-    import fcntl
+    from engine.platform_support import posix_locks, NativePlatformUnavailable
+    try:
+        fcntl = posix_locks()
+    except NativePlatformUnavailable:
+        return {'status':'blocked','reason_code':'platform_native_effects_unavailable'}
     import os
     from engine.regression import trusted_approval_store
     from engine.self_build import continue_backlog

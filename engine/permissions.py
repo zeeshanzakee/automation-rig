@@ -341,6 +341,9 @@ def check_filesystem_scope(
     this check and the operation; the operating-system sandbox remains the
     authoritative boundary.
     """
+    from engine.platform_support import native_effects_supported
+    if not native_effects_supported():
+        return FilesystemScopeDecision(False, "platform_native_effects_unavailable")
     if operation not in {
         "filesystem.read", "filesystem.write", "filesystem.create",
         "filesystem.delete", "filesystem.discover",

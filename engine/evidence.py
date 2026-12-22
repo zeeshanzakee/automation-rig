@@ -540,6 +540,9 @@ def source_fingerprint(
     match canonical Git enumeration. Explicit legacy subsets retain raw hashes
     unless that mode is requested; historical evidence is not rewritten.
     """
+    from engine.platform_support import native_effects_supported
+    if not native_effects_supported():
+        raise FingerprintError("platform_native_effects_unavailable")
     supplied_root = Path(repo_root)
     try:
         root = supplied_root.resolve(strict=True)

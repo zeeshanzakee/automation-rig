@@ -232,6 +232,9 @@ def provision_operating_envelope(envelope, *, approval_ref, approval_store, repo
     Each capability retains its own exact action/resource approval; the envelope
     authorisation cannot substitute for independent quality or merge decisions.
     """
+    from engine.platform_support import native_effects_supported
+    if not native_effects_supported():
+        raise GrantStoreError("platform_native_effects_unavailable")
     from datetime import datetime, timezone
     import hashlib
     import os
@@ -360,6 +363,9 @@ def release_operating_envelope(envelope_digest: str, grant_ids: list[str], *, re
     Narrowing authority is permitted even after expiry. This operator-host API
     is intentionally absent from the agent dispatcher and never creates grants.
     """
+    from engine.platform_support import native_effects_supported
+    if not native_effects_supported():
+        raise GrantStoreError("platform_native_effects_unavailable")
     import hashlib
     import re
     from engine.backlog import _backlog_lock, _atomic_write
@@ -399,6 +405,9 @@ def revoke_operating_envelope(envelope_digest: str, *, approval_ref: str, approv
     provisioning the old envelope again, even from a restored inventory.
     The trusted operator must approve this separate exact action.
     """
+    from engine.platform_support import native_effects_supported
+    if not native_effects_supported():
+        raise GrantStoreError("platform_native_effects_unavailable")
     import os
     import re
     from datetime import datetime, timezone

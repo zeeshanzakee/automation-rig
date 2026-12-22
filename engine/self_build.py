@@ -977,7 +977,12 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
     ``execution_plan``. Missing plans or individual approvals stop durably; this
     coordinator never generates substitute assessments or orchestration scripts.
     """
-    import json, hashlib, fcntl, os, subprocess
+    from engine.platform_support import posix_locks, NativePlatformUnavailable
+    try:
+        fcntl = posix_locks()
+    except NativePlatformUnavailable:
+        return {'status':'blocked','reason_code':'platform_native_effects_unavailable'}
+    import json, hashlib, os, subprocess
     from datetime import datetime, timezone
     from jsonschema import Draft202012Validator, FormatChecker
     from engine.cli import _permission_check

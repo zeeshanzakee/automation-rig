@@ -1944,6 +1944,63 @@
       "backlog_refs": [
         "RIG-0005.28"
       ]
+    },
+    {
+      "id": "REQ-075",
+      "title": "Wave 5: shared evidence visibility and central observability",
+      "description": "Extend the existing read-only central monitoring and durable event/usage ledger with deterministic daily and per-agent cost/token aggregation, execution-state and canonical evidence-reference visibility. Distinguish actual provider-reported values, incomplete/conflicting attempt records, absent usage, and declared evidence status; no parallel store, provider invocation, new runtime grant, or automatic acceptance.",
+      "parent_requirement_id": "REQ-049",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-005",
+        "SD-006",
+        "SD-028",
+        "SD-036",
+        "SD-037",
+        "SD-038",
+        "SD-039",
+        "SD-041",
+        "SD-044",
+        "SD-045",
+        "SD-050"
+      ],
+      "epic_ref": "EP-0005",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.29"
+      ],
+      "backlog_refs": [
+        "RIG-0005.29"
+      ]
+    },
+    {
+      "id": "REQ-076",
+      "title": "Wave 6: Windows-compatible portable foundation and explicit platform boundaries",
+      "description": "Remove POSIX-only import blockers for read-only central monitoring, registry, SQLite state, deterministic reporting and interpreter discovery. Provide Windows local state namespace and explicit unsupported native engineering/security boundaries. Run genuine Windows portable regression alongside unchanged full strict macOS/Linux; full Windows native execution and whole-suite parity are separately pending RIG-0005.31. No security relaxation or skipped-test representation as full parity.",
+      "parent_requirement_id": "REQ-049",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-005",
+        "SD-006",
+        "SD-012",
+        "SD-026",
+        "SD-029",
+        "SD-034",
+        "SD-035",
+        "SD-049",
+        "SD-051",
+        "SD-052",
+        "SD-055",
+        "SD-066"
+      ],
+      "epic_ref": "EP-0005",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.30"
+      ],
+      "backlog_refs": [
+        "RIG-0005.30"
+      ]
     }
   ]
 }

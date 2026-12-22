@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
-import fcntl
+from engine.platform_support import posix_locks
 import hashlib
 import json
 import os
@@ -285,6 +285,7 @@ def _acknowledge(connection: sqlite3.Connection, sequence: int) -> None:
 
 def publish_pending(connection: sqlite3.Connection, ledger_path: str | Path) -> int:
     """Append pending events in sequence order, recovering append-before-ack crashes."""
+    fcntl = posix_locks()
     ledger = Path(ledger_path)
     ledger.parent.mkdir(parents=True, exist_ok=True)
     lock_path = ledger.with_name(ledger.name + ".lock")

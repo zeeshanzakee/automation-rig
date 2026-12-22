@@ -10,6 +10,9 @@ from engine.preflight import resolve_interpreter
 
 
 def run(payload,context):
+    from engine.platform_support import native_effects_supported
+    if not native_effects_supported():
+        return {'status':'blocked','reason_code':'platform_native_effects_unavailable'}
     from engine.dispatch import _interpreter_provision_scopes
     scopes=_interpreter_provision_scopes(payload)
     check=context.get('_trusted_permission_check')

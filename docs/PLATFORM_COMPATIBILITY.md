@@ -1,0 +1,9 @@
+# Wave 6 — portable foundation (not full Windows native parity)
+
+Existing full strict macOS/Linux regression remains unchanged. The additional Windows GitHub runner executes a specifically named portable lane, including new Wave 5 and Wave 6 mandatory cases, existing reporting, monitoring/SSE and real loopback server tests, and state paths/restart tests. It runs on actual Windows with its own virtual environment. A pass does not mean the full suite passed on Windows. No skipping an existing full suite to claim parity.
+
+Portable foundation: registry validation, Python interpreter discovery, shared SQLite state storage and read-only dashboard, deterministic reporting and central usage aggregation. Native Windows default state root is LOCALAPPDATA/automation-rig; explicit AUTOMATION_RIG_STATE_DIR and XDG_STATE_HOME remain supported. Reject state reparse points, reserved path components and candidate-ID case aliases. A real NTFS junction case is exercised in the portable lane.
+
+The existing working POSIX locks and original authority checks remain. Windows does not implement equivalent secure private ACL/owner verification, handle-relative source fingerprinting, controlled process-tree cancellation, native candidate sandbox, or source mutation. Those paths fail closed before their effects; no weaker lock/sandbox is substituted. Existing candidate isolation is macOS-specific and still has its own actual availability checks. No Windows agent operational grants or manifests are enabled by this foundation.
+
+GET /api/platform is a central read-only declaration of the current platform boundary, not live assurance. Unverified Windows backend and full Windows regression remain pending RIG-0005.31. The original full Windows compatibility and all-platform agent commissioning goal remains open. The Windows lane is a real bounded regression and not an acceptance exemption.

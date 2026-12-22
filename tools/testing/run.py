@@ -101,6 +101,9 @@ def _result(status: str, reason: str, evidence: Mapping[str, Any] | None = None)
 
 def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any]:
     """Run only task-declared pytest files with explicit, permission-checked argv."""
+    from engine.platform_support import native_effects_supported
+    if not native_effects_supported():
+        return _result("blocked_environment", "platform_native_effects_unavailable")
     permission_check = context.get("_trusted_permission_check")
     if not callable(permission_check):
         return _result("denied", "permission_evaluator_unavailable")

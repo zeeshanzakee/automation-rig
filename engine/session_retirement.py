@@ -5,7 +5,7 @@ Only a local owner can append a retirement receipt after confirming its ID.
 """
 from contextlib import closing
 from datetime import datetime, timezone
-import fcntl
+from engine.platform_support import posix_locks
 import hashlib
 import json
 import os
@@ -85,6 +85,7 @@ def preview_retirement(database, session_id):
 
 
 def retire(database, session_id, execution_id, owner):
+    fcntl = posix_locks()
     database=Path(database).resolve(strict=True)
     _require(re.fullmatch(r'[A-Za-z0-9_-]{1,60}',session_id),'invalid_session_id')
     _require(owner and owner not in {'operator_runtime','development','delivery','testing','quality'},

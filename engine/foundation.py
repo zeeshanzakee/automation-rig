@@ -1,8 +1,9 @@
-import errno, fcntl, json, sqlite3, os, tempfile, re, uuid, shutil, subprocess, socket
+import errno, json, sqlite3, os, tempfile, re, uuid, shutil, subprocess, socket
 from contextlib import contextmanager
 from pathlib import Path
 from datetime import datetime, timezone
 from jsonschema import validate
+from engine.platform_support import posix_locks, require_native_effects
 from engine.runtime_paths import shared_state_database
 ROOT = Path(__file__).resolve().parents[1]
 def read(path): return json.loads(path.read_text())
@@ -62,6 +63,7 @@ def _configured_port_range(root):
 
 @contextmanager
 def _port_allocation_lock(root):
+    fcntl = posix_locks()
     projects = Path(root) / 'projects'
     projects.mkdir(parents=True, exist_ok=True)
     if projects.is_symlink():
@@ -117,6 +119,7 @@ def populate(path, manifest):
     (path/'AGENTS.md').write_text('Follow the canonical Automation Rig AGENTS.md and assigned task scope.\n')
     (path/'.gitignore').write_text('.rig/\n__pycache__/\n.env\n')
 def provision(slug,name,root=ROOT, *, initial_requirements=None, initial_backlog=None, git_initializer=None, before_publish=None):
+    require_native_effects()
     check('project',dict(id=slug,name=name,type='project',port=8002))
     if slug=='rig-build': raise ValueError('Reserved identifier')
     parent=root/'projects'; parent.mkdir(parents=True,exist_ok=True)

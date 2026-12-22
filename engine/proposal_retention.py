@@ -56,6 +56,9 @@ def retain_proposal(database: Path, *, session_id: str, execution_id: str, attem
 def private_state_database(database: Path) -> bool:
     """Require an existing owner-owned DB under a private owner directory,
     or an owner-only regular DB. No permission mutation by the provider tool."""
+    from engine.platform_support import native_effects_supported
+    if not native_effects_supported():
+        return False
     try:
         info=database.lstat()
         if not stat.S_ISREG(info.st_mode) or info.st_uid!=os.geteuid():return False

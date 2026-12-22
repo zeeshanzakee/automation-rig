@@ -421,7 +421,10 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
         gateway = AIGateway(capabilities=capabilities, adapters={provider_name: adapter},
                          permission_check=permission_check,
                          approval_check=_approval_check(approval_store, "development"),
-                         usage_recorder=usage_ledger, durable_budget_store=budget_store)
+                         # This host builder has already bound the independent development
+                         # approval principal. Do not take agent attribution from payload.
+                         usage_recorder=lambda event: usage_ledger({**event, "agent_id": "idris"}),
+                         durable_budget_store=budget_store)
         gateway.transport_selection = selection
         return gateway
     except (KeyError, OSError, ValueError, TypeError, json.JSONDecodeError):
@@ -435,6 +438,9 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
             "provider": payload.get("provider") if isinstance(payload, Mapping) else None,
             "model": payload.get("model") if isinstance(payload, Mapping) else None,
             "changed_files": [], "usage": None, "ai_invocations": 0, "error_code": "coding_task_unavailable"}
+    from engine.platform_support import native_effects_supported
+    if not native_effects_supported():
+        return {**base, "error_code": "platform_native_effects_unavailable"}
     if not isinstance(payload, Mapping):
         return {**base, "error_code": "invalid_request"}
     try:

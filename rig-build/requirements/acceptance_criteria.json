@@ -2341,6 +2341,36 @@
         "Renewal uses separately reviewed exact envelope; old approval cannot extend expiry, broaden scope or replace immutable receipt."
       ],
       "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0005.29",
+      "title": "Wave 5: shared evidence visibility and central observability",
+      "requirement_ref": "REQ-075",
+      "backlog_ref": "RIG-0005.29",
+      "criteria": [
+        "Exact central ledger attempt identities aggregate by UTC terminal day and agent; replay does not double count, currency never converted, cached/reasoning tokens not added to totals.",
+        "Incomplete attempts, unavailable usage, absent attribution and conflicting terminal records remain explicit; local estimates never become actual usage.",
+        "Reject corrupt ledger identity or mismatch; ignore nonledger usage events; no raw payload or provider credentials in projection.",
+        "Central read-only endpoint returns bounded normalised metrics; workspace API and SSE do not expose usage; no DB creation by reading an absent store.",
+        "Persisted execution status counts and declared canonical evidence reference coverage are visible; no raw checkpoints, no acceptance mutation or inferred evidence validity.",
+        "Consistent read transaction, bounded date range, stable output, and no state changes."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0005.30",
+      "title": "Wave 6: Windows-compatible portable foundation and explicit platform boundaries",
+      "requirement_ref": "REQ-076",
+      "backlog_ref": "RIG-0005.30",
+      "criteria": [
+        "Explicit override and platform-default state location outside worktrees; namespace remains separate; reserved Windows names and reparse paths denied.",
+        "Discover actual current virtual environment or real platform-specific workspace venv path without a provider or shell invocation.",
+        "Windows native writer, owner plan, controlled process, source fingerprint, provisioning, coding and testing fail closed before effects; Linux/macOS behavior remains unchanged.",
+        "Real loopback monitoring, central-only projection, schema/registry validation and durable SQLite state run under the current OS; no native execution claim.",
+        "Windows reparse point markers and namespace alias attempts are rejected; POSIX symlinks remain denied.",
+        "Platform report explicitly separates portable foundation from unimplemented native controls; no inferred sandbox availability."
+      ],
+      "status": "unverified_current_source"
     }
   ]
 }
