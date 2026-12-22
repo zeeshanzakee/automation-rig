@@ -18,8 +18,8 @@ import xml.etree.ElementTree as ET
 
 WORKFLOW=".github/workflows/ci.yml"
 LANES={"macos-latest","ubuntu-latest"}
-SMOKE=["tests/test_registry.py::test_registry_contracts_and_references_are_valid","tests/test_ci_regression.py","tests/test_mary_commission.py::TestMaryPortable"]
-MIN_FULL=1150
+SMOKE=["tests/test_registry.py::test_registry_contracts_and_references_are_valid","tests/test_ci_regression.py","tests/test_mary_commission.py::TestMaryPortable","tests/test_aharon_commission.py::TestAharonPortable"]
+MIN_FULL=1172
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def command(*args):return subprocess.check_output(args,text=True,timeout=90).strip()
 def git(*args):return command("git",*args)
@@ -47,11 +47,20 @@ def environment():
             "git":git("--version"),"packages":sorted((d.metadata["Name"].lower(),d.version) for d in importlib.metadata.distributions())}
     if not values["image_os"] or not values["image_version"]:return None
     return hashlib.sha256(json.dumps(values,sort_keys=True).encode()).hexdigest()
+def commit_parents():
+    # A depth-1 checkout hides parents in rev-list/show traversal. The raw
+    # immutable commit object still contains its exact real parents.
+    header=git("cat-file","-p","HEAD").split("\n\n",1)[0]
+    parents=[line.split(" ",1)[1] for line in header.splitlines() if line.startswith("parent ")]
+    if any(len(x) not in (40,64) or any(c not in "0123456789abcdef" for c in x) for x in parents):
+        raise ValueError("invalid commit parent")
+    return parents
+
 def identity(lane):
     if lane not in LANES:raise ValueError("lane")
     if git("status","--porcelain","--untracked-files=no"):raise ValueError("modified tracked files")
     return {"source_sha":git("rev-parse","HEAD"),"tree_sha":git("rev-parse","HEAD^{tree}"),
-            "parents":git("show","-s","--format=%P","HEAD").split(),"environment":environment(),
+            "parents":commit_parents(),"environment":environment(),
             "lane":lane,"repository":os.environ["GITHUB_REPOSITORY"],"run_id":int(os.environ["GITHUB_RUN_ID"]),
             "run_attempt":int(os.environ["GITHUB_RUN_ATTEMPT"]),"event":os.environ["GITHUB_EVENT_NAME"]}
 def save(value):Path("ci-evidence.json").write_text(json.dumps(value,indent=2,sort_keys=True)+"\n")
@@ -105,12 +114,15 @@ def smoke(lane):
     now=identity(lane)
     if old["mode"]!="reuse_pending_smoke" or any(old.get(k)!=v for k,v in now.items()):raise ValueError("reuse identity changed")
     if old["report"]!=report("regression.xml",MIN_FULL):raise ValueError("inherited report changed")
-    save({**old,"mode":"reused","smoke":report("smoke.xml",6)})
+    save({**old,"mode":"reused","smoke":report("smoke.xml",14)})
 def main():
     p=argparse.ArgumentParser();p.add_argument("action",choices=["full","reuse","smoke"]);p.add_argument("--lane",required=True)
     a=p.parse_args()
     if a.action=="reuse":
-        try:return 0 if reuse(a.lane) else 3
+        try:
+            reused=reuse(a.lane)
+            if not reused:print("Exact successful PR identity/environment evidence did not match; running full regression.")
+            return 0 if reused else 3
         except (OSError,ValueError,KeyError,TypeError,AttributeError,subprocess.SubprocessError,ET.ParseError) as e:
             print("Exact PR evidence unavailable; run full regression:",type(e).__name__);return 3
     (full if a.action=="full" else smoke)(a.lane)

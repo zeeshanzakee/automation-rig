@@ -1,11 +1,58 @@
 {
   "id": "architecture.retrieve_patterns",
   "version": "1.0.0",
-  "status": "planned",
-  "execution_type": "embedding",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/architecture-match-template-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/architecture-match-template-output.v1.schema.json",
   "proposed_tool_sequence": [
-    "knowledge.search",
-    "vector.search"
+    "architecture.match_template"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "architecture.match_template",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/architecture-match-template-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/architecture-match-template-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "pattern_id": {
+          "from_input": true,
+          "path": [
+            "pattern_id"
+          ]
+        },
+        "requirement_refs": {
+          "from_input": true,
+          "path": [
+            "requirement_refs"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "patterns": [
+          "patterns"
+        ],
+        "design": [
+          "design"
+        ],
+        "matched": [
+          "matched"
+        ]
+      }
+    }
+  ]
 }

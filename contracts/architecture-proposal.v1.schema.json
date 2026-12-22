@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/architecture-proposal.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "requirements_revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "inventory_revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "requirement_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,79}$"
+      },
+      "minItems": 1,
+      "maxItems": 30,
+      "uniqueItems": true
+    },
+    "design": {
+      "$ref": "https://automation-rig.local/contracts/architecture-design.v1.schema.json"
+    },
+    "constraints": {
+      "$ref": "https://automation-rig.local/contracts/architecture-constraints.v1.schema.json"
+    },
+    "pattern_id": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,79}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "requirements_revision",
+    "inventory_revision",
+    "requirement_refs",
+    "design",
+    "constraints",
+    "pattern_id"
+  ],
+  "additionalProperties": false
+}

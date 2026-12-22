@@ -1,11 +1,70 @@
 {
   "id": "delivery.validate_traceability",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/delivery-load-backlog-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/delivery-load-backlog-output.v1.schema.json",
   "proposed_tool_sequence": [
-    "schema.validate_references",
-    "evidence.verify"
+    "delivery.load_backlog"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "delivery.load_backlog",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/delivery-load-backlog-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/delivery-load-backlog-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "decision_id": {
+          "from_input": true,
+          "path": [
+            "decision_id"
+          ]
+        },
+        "expected_revision": {
+          "from_input": true,
+          "path": [
+            "expected_revision"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "decision_ref": [
+          "decision_ref"
+        ],
+        "decision_revision": [
+          "decision_revision"
+        ],
+        "backlog_revision": [
+          "backlog_revision"
+        ],
+        "requirements_revision": [
+          "requirements_revision"
+        ],
+        "affected_stories": [
+          "affected_stories"
+        ],
+        "unmapped_requirements": [
+          "unmapped_requirements"
+        ],
+        "handoff_status": [
+          "handoff_status"
+        ]
+      }
+    }
+  ]
 }

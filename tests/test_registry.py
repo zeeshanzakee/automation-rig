@@ -58,6 +58,7 @@ def test_registry_contracts_and_references_are_valid():
     wave1_candidate_inventory = {'core.hash', 'core.generate_id', 'core.resolve_references', 'core.evaluate_rules', 'filesystem.metadata', 'core.compare', 'core.merge', 'schema.load', 'filesystem.discover', 'core.deduplicate', 'core.timestamp', 'filesystem.read', 'schema.validate_references', 'filesystem.atomic_write'}
     approved_active = historical_approved_active | approved_activation_inventory | wave1_candidate_inventory | {"code.analyse_ast", "knowledge.get", "knowledge.search", "ai.interpret", "ai.generate_structured", "request.match_rules", "workspace.provision"}
     approved_active |= {"requirements.parse","requirements.load","requirements.apply_change","requirements.diff","requirements.check_gaps","requirements.match_criteria"}
+    approved_active |= {"architecture."+name for name in ("inventory","match_template","render","generate_interface","check_constraints","check_dependencies","update_decision")} | {"delivery.load_backlog"}
     assert {tool_id for tool_id, status in statuses.items() if status == "active"} == approved_active
     assert all(status == "planned" for tool_id, status in statuses.items() if tool_id not in approved_active)
     agent = json.loads((ROOT / "agents/delivery.json").read_text())
@@ -73,7 +74,7 @@ def test_registry_contracts_and_references_are_valid():
 
 
 def test_planned_legacy_skill_without_executable_bindings_remains_valid():
-    skill = json.loads((ROOT / "skills/architecture/assess.json").read_text())
+    skill = json.loads((ROOT / "skills/development/analyse.json").read_text())
 
     assert skill["status"] == "planned"
     assert "bindings" not in skill
@@ -265,7 +266,7 @@ DELIVERY_REVIEW = {
     "delivery.create_items": (["backlog.write"], [{"resource_kind": "backlog", "reversibility": "manual_reconciliation"}], "manual_reconciliation"),
     "delivery.detect_cycles": (["backlog.read"], [], "none"),
     "delivery.find_blockers": (["backlog.read"], [], "none"),
-    "delivery.load_backlog": (["backlog.read"], [], "none"),
+    "delivery.load_backlog": (["backlog.read","architecture.read","requirements.read","filesystem.read","approval.read"], [], "none"),
     "delivery.match_work_patterns": (["knowledge.read"], [], "none"),
     "delivery.update_plan": (["delivery.plan"], [{"resource_kind": "delivery_plan", "reversibility": "manual_reconciliation"}], "manual_reconciliation"),
 }
@@ -281,7 +282,7 @@ def test_delivery_reviewed_declarations_match_catalogue_vocabulary_and_effects()
         name = tool_id.split(".", 1)[1]
         manifest = json.loads((ROOT / "tools/delivery/manifests" / f"{name}.json").read_text())
         assert manifest["id"] == tool_id
-        assert manifest["status"] == ("active" if tool_id in {"request.parse", "request.classify", "request.check_completeness"} else "planned")
+        assert manifest["status"] == ("active" if tool_id == "delivery.load_backlog" else "planned")
         assert permissions == candidates[tool_id]
         assert set(permissions) <= set(vocabulary)
         assert manifest["permissions"] == permissions

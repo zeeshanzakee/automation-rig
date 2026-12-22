@@ -1,0 +1,55 @@
+{
+  "id": "architecture.assess_dependencies",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/architecture-check-dependencies-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/architecture-check-dependencies-output.v1.schema.json",
+  "proposed_tool_sequence": [
+    "architecture.check_dependencies"
+  ],
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "architecture.check_dependencies",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/architecture-check-dependencies-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/architecture-check-dependencies-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "proposal": {
+          "from_input": true,
+          "path": [
+            "proposal"
+          ]
+        },
+        "snapshot": {
+          "from_input": true,
+          "path": [
+            "snapshot"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "issues": [
+          "issues"
+        ],
+        "valid": [
+          "valid"
+        ]
+      }
+    }
+  ]
+}

@@ -1,12 +1,52 @@
 {
   "id": "architecture.define_interfaces",
   "version": "1.0.0",
-  "status": "planned",
-  "execution_type": "hybrid",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/architecture-generate-interface-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/architecture-generate-interface-output.v1.schema.json",
   "proposed_tool_sequence": [
-    "architecture.generate_interface",
-    "ai.generate_structured",
-    "schema.validate"
+    "architecture.generate_interface"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "architecture.generate_interface",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/architecture-generate-interface-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/architecture-generate-interface-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "design": {
+          "from_input": true,
+          "path": [
+            "design"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "contracts": [
+          "contracts"
+        ],
+        "issues": [
+          "issues"
+        ],
+        "valid": [
+          "valid"
+        ]
+      }
+    }
+  ]
 }

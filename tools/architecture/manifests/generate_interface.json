@@ -1,7 +1,12 @@
 {
   "id": "architecture.generate_interface",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
-  "entrypoint": null
+  "entrypoint": "tools.architecture.commission:generate_interface",
+  "permissions": [
+    "architecture.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
 }

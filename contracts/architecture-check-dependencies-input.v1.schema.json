@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/architecture-check-dependencies-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "proposal": {
+      "$ref": "https://automation-rig.local/contracts/architecture-proposal.v1.schema.json"
+    },
+    "snapshot": {
+      "$ref": "https://automation-rig.local/contracts/architecture-snapshot.v1.schema.json"
+    }
+  },
+  "required": [
+    "workspace_id",
+    "proposal",
+    "snapshot"
+  ],
+  "additionalProperties": false
+}

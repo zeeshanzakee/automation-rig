@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/architecture-constraints.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "forbidden_component_kinds": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "cli",
+          "service",
+          "library",
+          "storage",
+          "worker",
+          "web",
+          "external"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 7,
+      "uniqueItems": true
+    },
+    "required_protocols": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "python-function",
+          "http-json",
+          "event-json",
+          "file-json"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 4,
+      "uniqueItems": true
+    },
+    "max_components": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 30
+    }
+  },
+  "required": [
+    "forbidden_component_kinds",
+    "required_protocols",
+    "max_components"
+  ],
+  "additionalProperties": false
+}
