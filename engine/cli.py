@@ -71,6 +71,7 @@ def _permission_check(grant_store: Any, principal: str, workflow_id: str, worksp
             fingerprint=approval_fingerprint,
         )
 
+    check._rig_principal = principal
     return check
 
 

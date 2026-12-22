@@ -728,9 +728,13 @@ def test_prepared_candidate_registered_idris_and_noah_retains_full_evidence(tmp_
                 'created_at':'2020-01-01T00:00:00Z','expires_at':'2099-01-01T00:00:00Z'}).status=='stored'
             for p in ['tools/delivery/manifests/reconcile_story.json','skills/delivery/reconcile_story.json']:
                 _manifest_status(root,p,'active')
-            delivery=json.loads((root/'agents/delivery.json').read_text())
+            delivery_manifest=root/'agents/delivery.json'
+            delivery=json.loads(delivery_manifest.read_text())
             if 'delivery.reconcile_story' not in delivery['active_skills']:
                 delivery['active_skills'].append('delivery.reconcile_story')
+                # Persist test-only registration in the isolated trusted registry.
+                # Wave 4 rejects caller-only activation; never weaken that check.
+                delivery_manifest.write_text(json.dumps(delivery))
             payload={'source_root':str(destination),'task_id':task['id'],
                      'test_evidence_ref':post['postcheck_evidence_ref'],'independent_review_ref':acceptance_ref,
                      'expected_revision':activated.revision}

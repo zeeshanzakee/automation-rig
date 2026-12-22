@@ -4,16 +4,14 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import hashlib
 import json
-import fcntl
-import os
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
 from engine.registry import ROOT
-from engine.state import ExecutionStateStore
+from engine.state import ExecutionStateStore, CoordinationError
 from engine.permissions import PermissionDecision
-from engine.workflow import execute_workflow, validate_workflow, _registry_pins
+from engine.workflow import _execute_claimed_workflow, validate_workflow, _registry_pins
 
 
 def operate(request, *, state_store: ExecutionStateStore, permission_check, repo_root=ROOT):
@@ -32,16 +30,13 @@ def operate(request, *, state_store: ExecutionStateStore, permission_check, repo
     key = record.idempotency_key if record else request.get('idempotency_key', '')
     if not isinstance(key, str):
         return {"status": "rejected", "error": {"code": "invalid_runtime_operation"}}
-    lock = state_store.database.parent / ('runtime-' + hashlib.sha256(key.encode()).hexdigest() + '.lock')
-    fd = os.open(lock, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
-    try:
-        try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
-            return {"status": "blocked", "error": {"code": "runtime_writer_active"}}
+    if not key:
         return _operate(request, state_store=state_store, permission_check=permission_check, repo_root=repo_root)
-    finally:
-        os.close(fd)
+    try:
+        with state_store.execution_writer(key):
+            return _operate(request, state_store=state_store, permission_check=permission_check, repo_root=repo_root)
+    except CoordinationError as error:
+        return {"status": "blocked", "error": {"code": str(error)}}
 
 
 def _operate(request, *, state_store: ExecutionStateStore, permission_check, repo_root=ROOT):
@@ -141,11 +136,11 @@ def _operate(request, *, state_store: ExecutionStateStore, permission_check, rep
                 return fail('runtime_duration_exhausted')
             if record.task.get('pause_requested'):
                 record = state_store.clear_pause_request(record.execution_id)
-            return execute_workflow(workflow, permission_check=permission_check, state_store=state_store,
+            return _execute_claimed_workflow(workflow, permission_check=permission_check, state_store=state_store,
                 idempotency_key=record.idempotency_key, max_attempts=1,
                 time_limit_seconds=deadline-datetime.now(timezone.utc).timestamp(), repo_root=root,
                 input_payload=record.task.get('input'), runtime_metadata={k:v for k,v in record.task.items() if k.startswith('runtime_')})
-        return execute_workflow(workflow, permission_check=permission_check, state_store=state_store,
+        return _execute_claimed_workflow(workflow, permission_check=permission_check, state_store=state_store,
             idempotency_key=request['idempotency_key'], max_attempts=1,
             time_limit_seconds=request['max_duration_seconds'], repo_root=root, input_payload=request.get('input'),
             runtime_metadata={'runtime_workflow_digest': digest, 'runtime_max_duration': request['max_duration_seconds'],

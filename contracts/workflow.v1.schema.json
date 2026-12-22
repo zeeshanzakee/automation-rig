@@ -36,6 +36,12 @@
     },
     "executor": {
       "const": "registered_engineering_story"
+    },
+    "failure_policy": {
+      "enum": [
+        "fail_fast",
+        "continue_independent"
+      ]
     }
   },
   "required": [
@@ -148,14 +154,26 @@
             "path": {
               "$ref": "#/$defs/path"
             },
-            "equals": {}
+            "equals": {},
+            "not_equals": {}
           },
           "required": [
             "from_step",
-            "path",
-            "equals"
+            "path"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "oneOf": [
+            {
+              "required": [
+                "equals"
+              ]
+            },
+            {
+              "required": [
+                "not_equals"
+              ]
+            }
+          ]
         },
         "on_predicate_false": {
           "enum": [
@@ -174,6 +192,10 @@
           "additionalProperties": {
             "$ref": "#/$defs/path"
           }
+        },
+        "agent_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
         }
       },
       "required": [
@@ -204,7 +226,15 @@
           }
         }
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "dependentRequired": {
+        "agent_id": [
+          "skill"
+        ],
+        "on_predicate_false": [
+          "predicate"
+        ]
+      }
     }
   }
 }

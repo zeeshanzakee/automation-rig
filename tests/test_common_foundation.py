@@ -3,6 +3,8 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import shutil
+from unittest.mock import patch
 import unittest
 
 from engine.dispatch import dispatch_tool
@@ -154,16 +156,23 @@ class TestCommonFoundation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp).resolve()
             (root/"artefacts").mkdir()
-            agent = {"id":"fixture","name":"Fixture","version":"1.0.0","purpose":"test only",
-                     "status":"active","scope":"fixture","skills":["common.persist_artefact"],
-                     "active_skills":["common.persist_artefact"]}
+            # Exercise a registered write skill in a separate trusted fixture
+            # registry, not an impersonated role or a production activation.
+            trusted = root / "fixture-source"
+            for name in ("contracts", "tools", "config", "agents", "skills", "workflows", "rig-build", "governance", "engine"):
+                shutil.copytree(ROOT/name, trusted/name, ignore=shutil.ignore_patterns("__pycache__", ".rig"))
+            agent_path = trusted / "agents/development.json"
+            agent = json.loads(agent_path.read_text())
+            agent["active_skills"].append("common.persist_artefact")
+            agent_path.write_text(json.dumps(agent))
             spec={"workspace_root":str(root),"path":"artefacts/test.json","expected_sha256":None,
                   "schema_id":"https://automation-rig.local/contracts/tool-side-effects.v1.schema.json"}
             def execute(value, key):
-                return execute_registered_skill(agent, "common.persist_artefact", {**spec,"data":value},
-                    workflow_id="wave1-persist-fixture", permission_check=allow,
-                    state_store=ExecutionStateStore(root/"state.sqlite"), idempotency_key=key,
-                    max_attempts=1,time_limit_seconds=15)
+                with patch("engine.workflow.ROOT", trusted), patch("engine.dispatch.ROOT", trusted):
+                    return execute_registered_skill(agent, "common.persist_artefact", {**spec,"data":value},
+                        workflow_id="wave1-persist-fixture", permission_check=allow,
+                        state_store=ExecutionStateStore(root/"state.sqlite"), idempotency_key=key,
+                        max_attempts=1,time_limit_seconds=30, repo_root=trusted)
             invalid=execute({"unexpected":True},"invalid")
             self.assertNotEqual(invalid["status"],"success",invalid)
             self.assertFalse((root/"artefacts/test.json").exists())

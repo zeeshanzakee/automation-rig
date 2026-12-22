@@ -2324,6 +2324,23 @@
         "Respect configured transport mode, availability, exact capabilities and authorized paid budget. Deterministic path preferred; candidate model identity is not invented; registry valid."
       ],
       "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0005.28",
+      "title": "Wave 4: shared workflow coordination, permission lifecycle and recovery",
+      "requirement_ref": "REQ-074",
+      "backlog_ref": "RIG-0005.28",
+      "criteria": [
+        "Duplicate exact execution writer and competing state step refused before dispatch; one actual execution completes.",
+        "Same or nested workspace and unscoped default block; disjoint reviewed workspace can run within the lowest participating finite concurrency budget.",
+        "Killed controller releases OS writer but retains scoped reservation; changed identity cannot steal it; exact recovery succeeds; ambiguous non-idempotent effect requires reconciliation.",
+        "Finite typed equals/not-equals, ambiguous or unknown mapping rejected; skipped descendants never dispatch and restored outputs remain stable.",
+        "Independent pure branch may finish after a persisted failure; dependents skip; native completion remains blocked, default fail-fast and ambiguous-effect stop retained.",
+        "Common skill requires registered active role, exact manifest pins and existing authority; nested child shares parent slot; fabricated actor and wrong principal denied.",
+        "Ordinary release is resumable; independent exact permanent revocation removes only allows, retains denies and prevents old inventory/reprovision from restoring authority.",
+        "Renewal uses separately reviewed exact envelope; old approval cannot extend expiry, broaden scope or replace immutable receipt."
+      ],
+      "status": "unverified_current_source"
     }
   ]
 }

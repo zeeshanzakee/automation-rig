@@ -1916,6 +1916,34 @@
       "backlog_refs": [
         "RIG-0005.27"
       ]
+    },
+    {
+      "id": "REQ-074",
+      "title": "Wave 4: shared workflow coordination, permission lifecycle and recovery",
+      "description": "Extend the registered workflow runner and shared execution state with exact writer serialization, bounded trusted workspace admission, finite branch conditions and safe recovery; preserve existing agent/skill, grant, claim and approval boundaries. No second orchestration engine.",
+      "parent_requirement_id": "REQ-049",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-004",
+        "SD-005",
+        "SD-006",
+        "SD-012",
+        "SD-029",
+        "SD-034",
+        "SD-035",
+        "SD-063",
+        "SD-070",
+        "SD-072",
+        "SD-074"
+      ],
+      "epic_ref": "EP-0005",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.28"
+      ],
+      "backlog_refs": [
+        "RIG-0005.28"
+      ]
     }
   ]
 }

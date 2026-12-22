@@ -16,7 +16,7 @@ from referencing import Registry, Resource
 
 from engine.dispatch import PermissionCheck, dispatch_tool
 from engine.registry import ROOT, validate_registry
-from engine.state import ExecutionStateStore
+from engine.state import ExecutionStateStore, WorkflowAdmission, CoordinationError
 
 
 _SCHEMA_PATH = Path(__file__).resolve().parents[1] / "contracts/workflow.v1.schema.json"
@@ -314,6 +314,7 @@ def resolve_agent_skill_subset(agent: object, repo_root: str | Path = ROOT) -> A
                 "input_mapping": binding["input_mapping"],
                 "output_mapping": binding["output_mapping"],
                 **({"predicate": binding["predicate"]} if "predicate" in binding else {}),
+                **({"on_predicate_false": binding["on_predicate_false"]} if "on_predicate_false" in binding else {}),
             }
             for binding in bindings
         ]
@@ -395,6 +396,30 @@ def _mapping_sources(step: Mapping[str, Any]) -> set[str]:
     return sources
 
 
+def _skill_owner(step: Mapping[str, Any], root: Path) -> tuple[str, dict[str, Any]]:
+    namespace = step["skill"]["id"].split(".")[0]
+    owner = step.get("agent_id", namespace)
+    if not isinstance(owner, str) or not re.fullmatch(r"[a-z][a-z0-9_]*", owner):
+        raise ValueError("skill_owner_invalid")
+    if (namespace == "common" and "agent_id" not in step) or (namespace != "common" and owner != namespace):
+        raise ValueError("skill_owner_invalid")
+    path = root / "agents" / (owner + ".json")
+    if path.is_symlink():
+        raise ValueError("skill_owner_invalid")
+    agent = json.loads(path.read_text())
+    if agent.get("id") != owner:
+        raise ValueError("skill_owner_invalid")
+    return owner, agent
+
+
+def _predicate_matches(predicate: Mapping[str, Any], actual: Any) -> bool:
+    """Finite typed JSON comparison; booleans never equal integers."""
+    op = "equals" if "equals" in predicate else "not_equals"
+    equal = json.dumps(actual, sort_keys=True, separators=(",", ":"), allow_nan=False) == json.dumps(
+        predicate[op], sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return equal if op == "equals" else not equal
+
+
 def validate_workflow(workflow: object, repo_root: str | Path = ROOT) -> WorkflowPlan:
     """Check shape, dependency graph and exact live registered bindings."""
     errors = sorted(_VALIDATOR.iter_errors(workflow), key=lambda error: (tuple(map(str, error.absolute_path)), error.message))
@@ -424,7 +449,13 @@ def validate_workflow(workflow: object, repo_root: str | Path = ROOT) -> Workflo
     registry_errors = validate_registry(root)
     if registry_errors:
         return WorkflowPlan("blocked", error={"code": "tool_registry_invalid", "path": "tools"})
+    by_id = {s["id"]: s for s in ordered}
     for step in ordered:
+        predicate = step.get("predicate")
+        if predicate and predicate["path"]:
+            mapped = by_id[predicate["from_step"]]["output_mapping"]
+            if mapped and predicate["path"][0] not in mapped:
+                return WorkflowPlan("rejected", error={"code": "invalid_predicate_mapping", "path": f"steps.{step['id']}.predicate"})
         binding_kind = "tool" if "tool" in step else "skill"
         binding = step[binding_kind]
         manifest = _tool_manifest(root, binding["id"]) if binding_kind == "tool" else _skill_manifest(root, binding["id"])
@@ -436,7 +467,7 @@ def validate_workflow(workflow: object, repo_root: str | Path = ROOT) -> Workflo
             return WorkflowPlan("blocked", error={"code": f"inactive_{binding_kind}", "path": f"steps.{step['id']}.{binding_kind}"})
         if binding_kind == "skill":
             try:
-                agent = json.loads((root / 'agents' / (binding['id'].split('.')[0] + '.json')).read_text())
+                _, agent = _skill_owner(step, root)
                 resolved = resolve_agent_skill_subset(agent, root)
                 if resolved.status != 'resolved' or binding['id'] not in {s['id'] for s in resolved.skills}:
                     return WorkflowPlan('blocked', error={'code':'skill_not_active_in_agent','path':f"steps.{step['id']}.skill"})
@@ -474,9 +505,10 @@ def _registry_pins(plan: WorkflowPlan, root: Path) -> dict[str, str]:
             skill_id = step['skill']['id']
             namespace, name = skill_id.split('.')
             skill_file = root / 'skills' / namespace / (name + '.json')
-            agent_file = root / 'agents' / (namespace + '.json')
+            owner, _ = _skill_owner(step, root)
+            agent_file = root / 'agents' / (owner + '.json')
             pins['skill:' + skill_id] = hashlib.sha256(skill_file.read_bytes()).hexdigest()
-            pins['agent:' + namespace] = hashlib.sha256(agent_file.read_bytes()).hexdigest()
+            pins['agent:' + owner] = hashlib.sha256(agent_file.read_bytes()).hexdigest()
             skill = json.loads(skill_file.read_text())
             nested = WorkflowPlan('ready', tuple({'tool': b.get('tool') or {'id':b['tool_id'],'version':b['tool_version']}} for b in skill['bindings']))
             pins.update(_registry_pins(nested, root))
@@ -509,6 +541,36 @@ def execute_workflow(
     input_payload: object | None = None,
     cli_authenticated: bool = False,
     runtime_metadata: Mapping[str, Any] | None = None,
+    admission: WorkflowAdmission | None = None,
+) -> dict[str, Any]:
+    """Trusted host workflow entrypoint; no concurrent replay of one identity."""
+    if not isinstance(state_store, ExecutionStateStore):
+        return {"status": "rejected", "completed_steps": [], "outputs": {}, "error": {"code": "state_store_required"}}
+    if not isinstance(idempotency_key, str) or not idempotency_key.strip():
+        return {"status": "rejected", "completed_steps": [], "outputs": {}, "error": {"code": "invalid_idempotency_key"}}
+    try:
+        with state_store.execution_writer(idempotency_key):
+            return _execute_claimed_workflow(workflow, permission_check=permission_check, state_store=state_store,
+                idempotency_key=idempotency_key, max_attempts=max_attempts, time_limit_seconds=time_limit_seconds,
+                repo_root=repo_root, input_payload=input_payload, cli_authenticated=cli_authenticated,
+                runtime_metadata=runtime_metadata, admission=admission)
+    except CoordinationError as error:
+        return {"status": "blocked", "completed_steps": [], "outputs": {}, "error": {"code": str(error)}}
+
+
+def _execute_claimed_workflow(
+    workflow: object,
+    *,
+    permission_check: PermissionCheck | None,
+    state_store: ExecutionStateStore,
+    idempotency_key: str,
+    max_attempts: int,
+    time_limit_seconds: float,
+    repo_root: str | Path = ROOT,
+    input_payload: object | None = None,
+    cli_authenticated: bool = False,
+    runtime_metadata: Mapping[str, Any] | None = None,
+    admission: WorkflowAdmission | None = None,
 ) -> dict[str, Any]:
     """Run or resume a pinned workflow with caller-bounded retries and elapsed time."""
     if Path(repo_root).resolve() != ROOT.resolve():
@@ -521,6 +583,8 @@ def execute_workflow(
         return {"status": "rejected", "completed_steps": [], "outputs": {}, "error": {"code": "invalid_time_limit"}}
     if not isinstance(idempotency_key, str) or not idempotency_key.strip():
         return {"status": "rejected", "completed_steps": [], "outputs": {}, "error": {"code": "invalid_idempotency_key"}}
+    if not state_store.writer_owned(idempotency_key):
+        return {"status": "blocked", "completed_steps": [], "outputs": {}, "error": {"code": "runtime_writer_required"}}
     plan = validate_workflow(workflow, repo_root)
     if plan.status != "ready":
         return {"status": plan.status, "completed_steps": [], "outputs": {}, "error": plan.error}
@@ -543,10 +607,32 @@ def execute_workflow(
             if any(not isinstance(k, str) or not k.startswith("runtime_") for k in runtime_metadata):
                 raise ValueError("invalid_runtime_metadata")
             task_record.update(runtime_metadata)
+        if "runtime_concurrency" in task_record:
+            raise ValueError("invalid_runtime_metadata")
+        fingerprint = hashlib.sha256(json.dumps({"task": task_record, "pins": pins}, sort_keys=True,
+            separators=(",", ":"), allow_nan=False).encode()).hexdigest()
+    except (ValueError, TypeError, OSError) as error:
+        return {"status": "blocked", "completed_steps": [], "outputs": {}, "error": {"code": "workflow_identity_invalid"}}
+    try:
+        with state_store.workflow_admission(idempotency_key, admission, request_fingerprint=fingerprint) as effective:
+            if effective[0] is not None:
+                task_record["runtime_concurrency"] = {"workspace_root": effective[0], "max_parallel": effective[1]}
+            return _execute_admitted_workflow(workflow, plan, task_record, pins, permission_check=permission_check,
+                state_store=state_store, idempotency_key=idempotency_key, max_attempts=max_attempts,
+                time_limit_seconds=time_limit_seconds, repo_root=repo_root, input_payload=input_payload,
+                cli_authenticated=cli_authenticated)
+    except CoordinationError as error:
+        return {"status": "blocked", "completed_steps": [], "outputs": {}, "error": {"code": str(error)}}
+
+
+def _execute_admitted_workflow(workflow, plan, task_record, pins, *, permission_check, state_store,
+                               idempotency_key, max_attempts, time_limit_seconds, repo_root,
+                               input_payload, cli_authenticated):
+    try:
         record = state_store.begin_execution(idempotency_key, task_record, pins)
     except ValueError as error:
         existing = state_store.get_execution_by_key(idempotency_key)
-        if existing is not None and existing.registry_versions != locals().get("pins"):
+        if existing is not None and existing.registry_versions != pins:
             return _result(existing, {}, [], "blocked", {"code": "registry_changed"})
         return {"status": "blocked", "completed_steps": [], "outputs": {}, "error": {"code": str(error)}}
     if record.status == "completed":
@@ -558,7 +644,14 @@ def execute_workflow(
     outputs: dict[str, Any] = {}
     completed: list[str] = []
     no_work_steps: set[str] = set()
+    skipped_steps: set[str] = set()
+    failed_steps: dict[str, str] = {}
+    continue_independent = workflow.get("failure_policy") == "continue_independent"
     for saved in record.steps:
+        if continue_independent and saved["status"] == "interrupted":
+            saved_checkpoint = saved.get("checkpoint")
+            if isinstance(saved_checkpoint, Mapping) and isinstance(saved_checkpoint.get("independent_failure"), str):
+                failed_steps[saved["step_id"]] = saved_checkpoint["independent_failure"]
         if saved["status"] == "completed":
             checkpoint = saved.get("checkpoint")
             if not isinstance(checkpoint, dict) or "output" not in checkpoint:
@@ -567,6 +660,17 @@ def execute_workflow(
             completed.append(saved["step_id"])
             if checkpoint.get("business_status") == "no_work":
                 no_work_steps.add(saved["step_id"])
+            if checkpoint.get("business_status") in {"predicate_skipped", "dependency_skipped", "dependency_failed"} or (
+                    isinstance(checkpoint["output"], Mapping) and checkpoint["output"].get("reason") == "predicate_not_met"):
+                skipped_steps.add(saved["step_id"])
+    if record.current_step is not None:
+        next_step = next((s["id"] for s in plan.ordered_steps
+                          if s["id"] not in completed and s["id"] not in failed_steps), None)
+        if next_step != record.current_step:
+            return _result(record, outputs, completed, "blocked", {"code": "checkpoint_order_conflict"})
+        record = state_store.interrupt_step(record.execution_id)
+        if record.status == "reconciliation_required":
+            return _result(record, outputs, completed, "blocked", {"code": "reconciliation_required", "step_id": next_step})
     started = time.monotonic()
     dispatch = dispatch_tool
     from engine.process import execution_stop_requested
@@ -583,11 +687,20 @@ def execute_workflow(
         if latest is not None and latest.task.get("pause_requested") is True:
             record = state_store.stop_execution(record.execution_id)
             return _result(record, outputs, completed, "interrupted", {"code": "pause_requested"})
-        if step["id"] in completed:
+        if step["id"] in completed or step["id"] in failed_steps:
             continue
         if time.monotonic() - started >= time_limit_seconds:
             record = state_store.stop_execution(record.execution_id)
             return _result(record, outputs, completed, "interrupted", {"code": "time_limit_reached"})
+        if any(d in failed_steps or d in skipped_steps for d in step["depends_on"]):
+            reason = "dependency_failed" if any(d in failed_steps for d in step["depends_on"]) else "dependency_skipped"
+            checkpoint = {"output": {"status": "skipped", "reason": reason}, "business_status": reason}
+            record = state_store.start_step(record.execution_id, step["id"], idempotent=True, checkpoint=checkpoint)
+            record = state_store.complete_step(record.execution_id, step["id"], checkpoint)
+            outputs[step["id"]] = checkpoint["output"]
+            completed.append(step["id"])
+            skipped_steps.add(step["id"])
+            continue
         if any(dependency not in completed for dependency in step["depends_on"]):
             record = state_store.stop_execution(record.execution_id)
             return _result(record, outputs, completed, "blocked", {"code": "dependency_not_successful", "step_id": step["id"]})
@@ -604,16 +717,18 @@ def execute_workflow(
         if predicate is not None:
             try:
                 actual = _path_value(outputs[predicate["from_step"]], predicate["path"])
-            except (KeyError, IndexError, TypeError):
+                matched = _predicate_matches(predicate, actual)
+            except (KeyError, IndexError, TypeError, ValueError):
                 record = state_store.stop_execution(record.execution_id)
                 return _result(record, outputs, completed, "failed", {"code": "predicate_source_missing", "step_id": step["id"]})
-            if actual != predicate["equals"]:
+            if not matched:
                 if step.get("on_predicate_false") == "skip":
-                    checkpoint = {"output": {"status": "skipped", "reason": "predicate_not_met"}}
+                    checkpoint = {"output": {"status": "skipped", "reason": "predicate_not_met"}, "business_status": "predicate_skipped"}
                     record = state_store.start_step(record.execution_id, step["id"], idempotent=True, checkpoint=checkpoint)
                     record = state_store.complete_step(record.execution_id, step["id"], checkpoint)
                     outputs[step["id"]] = checkpoint["output"]
                     completed.append(step["id"])
+                    skipped_steps.add(step["id"])
                     continue
                 record = state_store.stop_execution(record.execution_id)
                 return _result(record, outputs, completed, "blocked", {"code": "predicate_not_met", "step_id": step["id"]})
@@ -626,7 +741,7 @@ def execute_workflow(
             # The parent's step is replay-safe because the registered child owns
             # its tool checkpoints and ambiguous-effect reconciliation boundary.
             skill_id = step['skill']['id']
-            actor = json.loads((Path(repo_root) / 'agents' / (skill_id.split('.')[0] + '.json')).read_text())
+            _, actor = _skill_owner(step, Path(repo_root))
             prior = next((s for s in record.steps if s['step_id'] == step['id']), None)
             if prior and prior['status'] == 'running':
                 record = state_store.interrupt_step(record.execution_id)
@@ -737,8 +852,17 @@ def execute_workflow(
                     completed.append(step["id"])
                     break
             checkpoint["last_outcome"] = {"status": outcome.get("status"), "error": outcome.get("error"), "evidence": outcome.get("evidence")} if isinstance(outcome, Mapping) else {"status": "invalid"}
+            independent_failure = (continue_independent and idempotent and manifest.get("execution_type") == "deterministic"
+                and manifest.get("side_effects") == [] and (terminal_business_status is not None
+                    or (isinstance(outcome, Mapping) and outcome.get("status") == "denied") or attempts >= max_attempts))
+            if independent_failure:
+                checkpoint["independent_failure"] = (terminal_business_status or
+                    ("denied" if isinstance(outcome, Mapping) and outcome.get("status") == "denied" else "failed"))
             record = state_store.save_checkpoint(record.execution_id, checkpoint)
             record = state_store.interrupt_step(record.execution_id)
+            if independent_failure:
+                failed_steps[step["id"]] = checkpoint["independent_failure"]
+                break
             if terminal_business_status is not None:
                 if isinstance(outcome, Mapping) and isinstance(outcome.get("result"), Mapping):
                     outputs[step["id"]] = dict(outcome["result"])
@@ -774,6 +898,10 @@ def execute_workflow(
             return _result(latest, outputs, completed, "interrupted", {"code": "cancellation_requested"})
         record = state_store.stop_execution(record.execution_id)
         return _result(record, outputs, completed, "interrupted", {"code": "cancellation_requested"})
+    if failed_steps:
+        record = state_store.stop_execution(record.execution_id)
+        return _result(record, outputs, completed, "blocked", {"code": "independent_work_incomplete",
+            "failed_steps": failed_steps, "route": "prerequisite_repair_or_refinement"})
     try:
         record = state_store.complete_execution(record.execution_id)
     except ValueError as error:
@@ -854,6 +982,21 @@ def execute_registered_skill(
     skill = _skill_manifest(root, skill_id)
     if skill is None:
         return response("blocked", error={"code": "unregistered_skill"})
+    try:
+        agent_file = root / "agents" / (agent_id + ".json")
+        namespace, name = skill_id.split(".")
+        skill_file = root / "skills" / namespace / (name + ".json")
+        if (agent_file.is_symlink() or skill_file.is_symlink() or json.loads(agent_file.read_text()) != agent
+                or json.loads(skill_file.read_text()) != skill):
+            return response("blocked", error={"code": "registered_agent_or_skill_changed"})
+        callback_principal = getattr(permission_check, "_rig_principal", None)
+        if callback_principal is not None and callback_principal != agent_id:
+            return response("blocked", error={"code": "skill_principal_mismatch"})
+        skill_identity = {"runtime_skill_owner": agent_id, "runtime_parent_workflow_id": workflow_id,
+                          "runtime_agent_sha256": hashlib.sha256(agent_file.read_bytes()).hexdigest(),
+                          "runtime_skill_sha256": hashlib.sha256(skill_file.read_bytes()).hexdigest()}
+    except (OSError, ValueError, TypeError, KeyError):
+        return response("blocked", error={"code": "registered_agent_or_skill_changed"})
     bindings = skill["bindings"]
     input_schema_id = skill.get("input_schema_id") or bindings[0]["input_schema_id"]
     input_schema = _schema_for_id(input_schema_id, schemas)
@@ -870,6 +1013,7 @@ def execute_registered_skill(
             "input_mapping": binding["input_mapping"],
             "output_mapping": binding["output_mapping"],
             **({"predicate": binding["predicate"]} if "predicate" in binding else {}),
+                **({"on_predicate_false": binding["on_predicate_false"]} if "on_predicate_false" in binding else {}),
         }
         for binding in selected["bindings"]
     ]
@@ -889,6 +1033,7 @@ def execute_registered_skill(
         repo_root=root,
         input_payload=input_payload,
         cli_authenticated=cli_authenticated,
+        runtime_metadata=skill_identity,
     )
     execution_id = outcome.get("execution_id") if isinstance(outcome.get("execution_id"), str) else None
     completed = outcome.get("completed_steps", []) if isinstance(outcome.get("completed_steps"), list) else []

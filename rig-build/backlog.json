@@ -18444,7 +18444,7 @@
           "priority": "P0",
           "epic_ref": "EP-0005",
           "description": "Owner-directed consolidation after all six shared-capability waves. Reconcile externally merged changes against canonical acceptance, retire actual outstanding implementation/commissioning gaps, make verified permitted capabilities available through existing agent/skill/tool definitions, then progress agent-by-agent through end-to-end operational tests. No separate authoritative register or alternative workflow.",
-          "source_reference": "Owner instruction 2026-12-21 following Wave 2 delivery package: keep remaining items tracked; after six waves patch in actual verified completion and availability for respective agents and skills, then review each agent one by one. Wave 1 main e959b703097bdf845ee3320034011b33f79755eb, PR #4, GitHub regression 50699272095 passed 1106 on both macOS/Linux; native acceptance remains pending. Wave 2 main 684b1abcf7df3ca7d924efba3661cffbda805b7d, PR #5, GitHub regression 50723440073 passed 1112 on both macOS/Linux; native acceptance pending. Wave 3 package based on that exact main; external merge and native acceptance separately confirmed.",
+          "source_reference": "Owner instruction 2026-12-21 following Wave 2 delivery package: keep remaining items tracked; after six waves patch in actual verified completion and availability for respective agents and skills, then review each agent one by one. Wave 1 main e959b703097bdf845ee3320034011b33f79755eb, PR #4, GitHub regression 50699272095 passed 1106 on both macOS/Linux; native acceptance remains pending. Wave 2 main 684b1abcf7df3ca7d924efba3661cffbda805b7d, PR #5, GitHub regression 50723440073 passed 1112 on both macOS/Linux; native acceptance pending. Wave 3 main 159cd0c019c1ede86b1ac17b080df0ce9d4fc7e6, PR #6, GitHub regression 50735233093 / 50738507508 passed 1118 on both macOS/Linux; native acceptance pending. Wave 4 package based on that exact main; external merge and native acceptance separately confirmed.",
           "related_backlog_refs": [
             "RIG-0005.24",
             "RIG-0005.25",
@@ -18459,12 +18459,18 @@
             "RIG-0008.10",
             "RIG-0008.15",
             "RIG-0008.17",
-            "RIG-0008.18"
+            "RIG-0008.18",
+            "RIG-0005.28",
+            "RIG-0005.4",
+            "RIG-0005.5",
+            "RIG-0005.21",
+            "RIG-0001.43"
           ],
           "dependencies": [
             "RIG-0005.24",
             "RIG-0005.25",
-            "RIG-0005.27"
+            "RIG-0005.27",
+            "RIG-0005.28"
           ],
           "target_milestone": "MS-0.2",
           "target_release": "REL-0.2",
@@ -18517,10 +18523,10 @@
             {
               "wave": 3,
               "backlog_ref": "RIG-0005.27",
-              "engineering": "external_package_prepared_remote_merge_unconfirmed",
+              "engineering": "externally_merged_ci_passed",
               "native_acceptance": "pending",
               "items": [
-                "Confirm exact external merge, focused and full macOS/Linux CI and independent owner review; reconcile native acceptance separately.",
+                "Retain actual PR #6, local 190 focused tests and strict macOS/Linux regression runs 50735233093 / 50738507508 (1118 each); reconcile native acceptance separately.",
                 "Commission existing structured tools with actual trusted provider operation contracts, verified machine inventory, process/endpoint/exact request grants, session budget and approval sources; no live calls or agent activation in Wave 3.",
                 "Map existing planned structured interpretation/generation skills to agent roles and verify each actual E2E lifecycle. No Moshe structured AI requirement currently mapped; deterministic release remains preferred.",
                 "Retain actual provider version provenance and matched context/token benchmark; RIG-0008.10 provider-internal hard caps only if supported. Keep all RIG-0008.7/.8/.15-.18 acceptance pending until own evidence; no duplicate implementation of existing compiler, edit application or retention."
@@ -18528,9 +18534,14 @@
             },
             {
               "wave": 4,
-              "engineering": "planned",
+              "backlog_ref": "RIG-0005.28",
+              "engineering": "external_package_prepared_remote_merge_unconfirmed",
+              "native_acceptance": "pending",
               "items": [
-                "Record exact Wave 4 task IDs, integration/activation gaps and evidence in this same item when planned or delivered."
+                "Confirm exact external merge and strict focused/full macOS/Linux regression on reviewed source; reconcile native acceptance separately.",
+                "Commission the trusted host admission policy in David/Adam existing pathways with actual disjoint workspace effects, lowest approved concurrency ceiling and machine-local state identity; integrate with existing cross-machine task claims, never bypass Git ownership.",
+                "Exercise real multi-role workflow branches, prerequisite/refinement routing, restart/reconciliation, stale reservation/claim inspection and safe release, live permission expiry/revocation/renewal, without creating new dispatch or blanket grants. Verify existing RIG-0005.4/.5/.21 and RIG-0001.43 individually.",
+                "Map shared runner availability to agent and skill E2E commissioning; no active-role or skill subset changes. POSIX lock compatibility and Windows regression tracked in Wave 6."
               ]
             },
             {
@@ -18731,13 +18742,12 @@
             "tools/ai/structured.py"
           ],
           "implementation_steps": [
-            "Extend existing Mary discovery kernel NFR linkage and expose read-only assessment in requirements engine. Extend existing David preview/live compiler; no second compiler.",
-            "Retrieve current authoritative Source records by exact ID, structured metadata and deterministic keyword match. Semantic fallback only from trusted host with existing vector.read authority; validate returned identities/hashes against authoritative source records.",
-            "Activate reviewed code.analyse_ast, knowledge.get/search and two existing common skills with closed schemas and explicit exact permissions. No installed grants. Declare skills for nine agents; Adam/David only enabled.",
-            "Run mapped focused regression, full macOS/Linux strict JUnit and review on exact Git PR. Native story remains proposed until valid native acceptance."
+            "Extend existing provider-neutral gateway and routing with exact prepared structured operation contracts and bounded invocation; reuse existing context compiler.",
+            "Keep actual provider token/cost ledger distinct from local payload metrics; use reviewed transport and capabilities and no auto escalation or paid fallback.",
+            "Register structured tools, not new agent privileges. Retain native acceptance pending with external PR/CI evidence."
           ],
-          "input_contract": "Existing canonical story/approved linked records/authorized paths and budgets; exact committed path+selector; bounded authoritative Source catalogue and exact project scope. No caller-supplied grants.",
-          "output_contract": "Scoped recommendations and explicit gaps, commit/selector/hash, authoritative ranked source references and mode, verified capsule digest/component bytes. No invented knowledge, implicit permission expansion or provider call.",
+          "input_contract": "Exact host-prepared structured operation, trusted input/output schema, task/agent/workflow/execution identity, authorized model/transport, bounded budget and explicit current grants.",
+          "output_contract": "Validated structured result or explicit blocked/failed outcome, provider usage/provenance when known, and distinct local payload metrics. No raw prompt/result in ledger or live invocation evidence claim.",
           "acceptance_criteria": [
             "Both structured operations dispatch through the existing gateway with trusted operation contracts and no source edit scope; exact prepared host request; one bounded invocation and no unprepared execution.",
             "Deny changed inputs, wrong task/agent/model/route, escalation proposals, revoked or missing grants, approval absence, and cancellation before generation.",
@@ -18769,6 +18779,195 @@
             "RIG-0005.26"
           ],
           "source_reference": "Owner-approved six-wave plan and explicit Wave 3 request after Wave 2 external merge 684b1abcf7df3ca7d924efba3661cffbda805b7d, PR #5, GitHub run 50723440073, macOS/Linux 1112 passing each. Canonical acceptance pending; external engineering route does not waive native dependencies. Existing RIG-0008 stories retain their own acceptance and live commissioning requirements."
+        },
+        {
+          "definition_of_ready": {
+            "required": [
+              "approved requirements and architecture",
+              "satisfied dependencies with current evidence",
+              "bounded scope and concrete cases",
+              "resolved input/output contracts",
+              "passing applicable baseline tests",
+              "required approvals and task capabilities available",
+              "no conflicting human edits"
+            ],
+            "status": "local_validation_required"
+          },
+          "definition_of_done": {
+            "required": [
+              "task acceptance and applicable regression tests pass",
+              "fresh source fingerprints",
+              "required independent or integration gates pass",
+              "no unapproved activation or promotion"
+            ]
+          },
+          "preconditions": [
+            "Required predecessor evidence is current and applicable",
+            "Source scope and linked contracts match this item",
+            "Required permissions and approvals are available",
+            "No unresolved conflicts with human edits"
+          ],
+          "required_permissions_review": "Existing process.execute/cancel and monitoring.read for host control; actual effects still require existing canonical exact agent/workflow/workspace grants and independent approval. Explicit permanent revocation requires independently approved filesystem.write for operator_runtime with exact runtime_grant_revocation scope, canonical inventory path and envelope digest; no new installed grants or active skills. Trusted admission must be scoped to all actual effects and does not confer permission.",
+          "expected_evidence": [
+            "Actual focused and applicable regression test results",
+            "Current source/test/config fingerprints and changed-file inventory",
+            "Schema, backlog and traceability validation",
+            "git diff --check"
+          ],
+          "exclusions": [
+            "No autonomous scheduler, cross-machine admission coordination, new agent or grant authority, or parallel execution inside one workflow",
+            "No provider calls, new Git claim mechanism, native dependency or quality gate bypass",
+            "Live scoped admission host provisioning, reviewed stale-reservation recovery workflow, per-role E2E commissioning and platform compatibility deferred; Windows Wave 6",
+            "Native acceptance remains pending for prerequisite waves"
+          ],
+          "stop_conditions": [
+            "Missing approval, requirement or dependency",
+            "A task-required scope differs materially from this record",
+            "A confirmed defect or required capability is unavailable",
+            "Existing user changes would be overwritten"
+          ],
+          "design_approval": "approved_intent",
+          "readiness": "requires_local_DOR_check",
+          "id": "RIG-0005.28",
+          "parent_id": "RIG-0005",
+          "title": "Wave 4: shared workflow coordination, permission lifecycle and recovery",
+          "status": "proposed",
+          "type": "implementation",
+          "dispatchable": true,
+          "release": "0.2",
+          "milestone_ref": "MS-0.2",
+          "epic_ref": "EP-0005",
+          "owner": "Idris",
+          "priority": "P1",
+          "priority_group": "release_backlog",
+          "description": "Extend the registered workflow runner and shared execution state with exact writer serialization, bounded trusted workspace admission, finite branch conditions and safe recovery; preserve existing agent/skill, grant, claim and approval boundaries. No second orchestration engine.",
+          "dependencies": [
+            "RIG-0005.27"
+          ],
+          "requirement_refs": [
+            "REQ-074"
+          ],
+          "non_functional_requirement_refs": [
+            "NFR-001",
+            "NFR-002",
+            "NFR-003",
+            "NFR-006",
+            "NFR-007",
+            "NFR-010",
+            "NFR-012"
+          ],
+          "architecture_refs": [
+            "SD-004",
+            "SD-005",
+            "SD-006",
+            "SD-012",
+            "SD-029",
+            "SD-034",
+            "SD-035",
+            "SD-063",
+            "SD-070",
+            "SD-072",
+            "SD-074"
+          ],
+          "scope": [
+            "contracts/skill-manifest.v1.schema.json",
+            "contracts/workflow.v1.schema.json",
+            "docs/WORKFLOW_COORDINATION.md",
+            "engine/cli.py",
+            "engine/grants.py",
+            "engine/runtime.py",
+            "engine/self_build.py",
+            "engine/state.py",
+            "engine/workflow.py",
+            "tests/test_common_foundation.py",
+            "tests/test_common_workflow.py",
+            "tests/test_runtime.py",
+            "tests/test_self_build.py"
+          ],
+          "files_to_read": [
+            "AGENTS.md",
+            "contracts/skill-manifest.v1.schema.json",
+            "contracts/workflow.v1.schema.json",
+            "docs/WORKFLOW_COORDINATION.md",
+            "engine/approvals.py",
+            "engine/cli.py",
+            "engine/dispatch.py",
+            "engine/grants.py",
+            "engine/operation_authority.py",
+            "engine/operator_session.py",
+            "engine/permissions.py",
+            "engine/runtime.py",
+            "engine/self_build.py",
+            "engine/state.py",
+            "engine/workflow.py",
+            "governance/constitution.md",
+            "governance/decisions/README.md",
+            "tests/test_common_foundation.py",
+            "tests/test_common_workflow.py",
+            "tests/test_permissions_store.py",
+            "tests/test_runtime.py",
+            "tests/test_self_build.py",
+            "tests/test_state.py",
+            "tests/test_workflow.py"
+          ],
+          "files_to_modify": [
+            "contracts/skill-manifest.v1.schema.json",
+            "contracts/workflow.v1.schema.json",
+            "docs/WORKFLOW_COORDINATION.md",
+            "engine/cli.py",
+            "engine/grants.py",
+            "engine/runtime.py",
+            "engine/self_build.py",
+            "engine/state.py",
+            "engine/workflow.py",
+            "tests/test_common_foundation.py",
+            "tests/test_common_workflow.py",
+            "tests/test_runtime.py",
+            "tests/test_self_build.py"
+          ],
+          "implementation_steps": [
+            "Unify the direct and host runtime writer in existing execution-state store. Persist exact bounded workspace admission in that same database; preserve native Git claims and existing recovery rules.",
+            "Extend the current workflow/skill schemas and runner for finite conditions, transitive skip, canonical role pins, and opt-in independent deterministic branch continuation without whole-workflow acceptance.",
+            "Extend existing envelope lifecycle with distinct approved irreversible revocation marker, no cached resurrection, deny retention, and exact renewal. Make the shared persist test use an isolated registered role rather than a fabricated actor. Register the source-selection fixture activation on disk and verify caller-only activation is denied. Persist isolated David lifecycle fixture registration before executing delivery.reconcile_story, including lifecycle, source-lifecycle and native-environment variants.",
+            "Execute mapped cases and full strict macOS/Linux protected PR CI before/after independent owner review; retain native acceptance as pending."
+          ],
+          "input_contract": "Registered workflow and skill/agent definitions, exact input and registry pins, trusted host workspace and finite budget, existing permission callback and separately approved exact grant envelope. No caller-supplied permissions or script expressions.",
+          "output_contract": "Persisted exact execution, admission and branch checkpoints, explicit blocked/reconciliation outcomes, immutable envelope revocation provenance and unchanged independent quality/merge gates.",
+          "acceptance_criteria": [
+            "Duplicate exact execution writer and competing state step refused before dispatch; one actual execution completes.",
+            "Same or nested workspace and unscoped default block; disjoint reviewed workspace can run within the lowest participating finite concurrency budget.",
+            "Killed controller releases OS writer but retains scoped reservation; changed identity cannot steal it; exact recovery succeeds; ambiguous non-idempotent effect requires reconciliation.",
+            "Finite typed equals/not-equals, ambiguous or unknown mapping rejected; skipped descendants never dispatch and restored outputs remain stable.",
+            "Independent pure branch may finish after a persisted failure; dependents skip; native completion remains blocked, default fail-fast and ambiguous-effect stop retained.",
+            "Common skill requires registered active role, exact manifest pins and existing authority; nested child shares parent slot; fabricated actor and wrong principal denied.",
+            "Ordinary release is resumable; independent exact permanent revocation removes only allows, retains denies and prevents old inventory/reprovision from restoring authority.",
+            "Renewal uses separately reviewed exact envelope; old approval cannot extend expiry, broaden scope or replace immutable receipt."
+          ],
+          "acceptance_criteria_refs": [
+            "AC-RIG-0005.28"
+          ],
+          "test_refs": [
+            "TST-RIG-0005.28"
+          ],
+          "required_tests": [
+            "TST-RIG-0005.28",
+            "Existing applicable regression suite; strict JUnit on macOS/Linux",
+            "Existing tests/test_self_build.py::test_prepared_candidate_registered_idris_and_noah_retains_full_evidence lifecycle, source-lifecycle and native-environment cases; no fixture-only activation bypass."
+          ],
+          "evidence_status": "not_run",
+          "related_backlog_refs": [
+            "RIG-0005.4",
+            "RIG-0005.5",
+            "RIG-0005.21",
+            "RIG-0001.43",
+            "RIG-0005.13",
+            "RIG-0024.7",
+            "RIG-0024.8",
+            "RIG-0024.9",
+            "RIG-0005.26",
+            "RIG-0005.27"
+          ],
+          "source_reference": "Owner-approved six-wave plan and explicit Wave 4 request after Wave 3 external merge 159cd0c019c1ede86b1ac17b080df0ce9d4fc7e6, PR #6, GitHub regression 50735233093 (PR) and 50738507508 (main), 1118 passed on both macOS/Linux. Native dependencies remain pending. Existing coordination and grant lifecycle stories retain their own acceptance. Wave 4 PR #7 regression 50786018785: 1123 passed and three lifecycle fixture failures on each of macOS/Linux; correct missing test-only manifest persistence and require fresh full regression. No native acceptance recorded."
         }
       ],
       "legacy_parent_dependencies": [

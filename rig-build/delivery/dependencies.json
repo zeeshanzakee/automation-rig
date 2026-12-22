@@ -1706,7 +1706,8 @@
       "depends_on": [
         "RIG-0005.24",
         "RIG-0005.25",
-        "RIG-0005.27"
+        "RIG-0005.27",
+        "RIG-0005.28"
       ]
     },
     {
@@ -1715,6 +1716,14 @@
       "backlog_ref": "RIG-0005.27",
       "depends_on": [
         "RIG-0005.25"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.28",
+      "title": "Wave 4: shared workflow coordination, permission lifecycle and recovery",
+      "backlog_ref": "RIG-0005.28",
+      "depends_on": [
+        "RIG-0005.27"
       ]
     }
   ]

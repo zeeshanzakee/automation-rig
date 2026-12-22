@@ -27,6 +27,7 @@ class GrantStore:
 
     authorization: Mapping[str, Any]
     grants: tuple[Mapping[str, Any], ...]
+    runtime_inventory: Path | None = None
 
     def grant_sets_for(
         self,
@@ -46,6 +47,7 @@ class GrantStore:
             and grant.get("workspace") == workspace
             and grant.get("permission") == permission
             and grant.get("scope") == dict(scope)
+            and (self.runtime_inventory is None or not _allow_is_revoked(grant, self.runtime_inventory))
         ]
         # The evaluator independently requires an allow at all three policy
         # layers. The same human-authorised, fully scoped record is supplied
@@ -105,7 +107,31 @@ def load_grant_store(repo_root: str | Path = ROOT, *, inventory_path: Path | Non
         if 'envelope_approval' in grant:
             _verify_envelope_grant(grant, root, inventory_path, envelope_receipts)
         grants.append(deepcopy(grant))
-    return GrantStore(deepcopy(store["authorization"]), tuple(grants))
+    runtime_inventory = Path(inventory_path) if inventory_path is not None and Path(inventory_path) == runtime_grant_path(root) else None
+    return GrantStore(deepcopy(store["authorization"]), tuple(grants), runtime_inventory)
+
+
+def _revocation_marker(path, digest):
+    return path.parent / "history" / ("revoked-" + digest + ".json")
+
+
+def _is_revoked(path, digest):
+    # The presence of even an incomplete write-ahead marker denies authority.
+    # An unreadable history must never be interpreted as an absent revocation.
+    journal = path.parent / "history"
+    if journal.is_symlink():
+        raise GrantStoreError("runtime_inventory_boundary_invalid")
+    try:
+        _revocation_marker(path, digest).lstat()
+        return True
+    except FileNotFoundError:
+        return False
+
+
+def _allow_is_revoked(grant, path):
+    import re
+    match = re.fullmatch(r"envelope-([0-9a-f]{64})-[0-9]+", grant["grant_id"])
+    return grant["effect"] == "allow" and match is not None and _is_revoked(path, match.group(1))
 
 
 class LazyGrantStore:
@@ -283,6 +309,18 @@ def provision_operating_envelope(envelope, *, approval_ref, approval_store, repo
         with _backlog_lock(path.parent / 'provisioning.lock'):
             # Recheck approvals under the writer lock. Readers re-evaluate them at use.
             approved(approval_ref, 'operator_runtime', 'filesystem.write', resource)
+            if _is_revoked(path, digest):
+                raise GrantStoreError('operating_envelope_revoked')
+            journal = path.parent / 'history'; journal.mkdir(exist_ok=True)
+            if journal.is_symlink():
+                raise GrantStoreError('runtime_inventory_boundary_invalid')
+            receipt = journal / f'{digest}.json'
+            if receipt.is_symlink():
+                raise GrantStoreError('operating_envelope_receipt_conflict')
+            if receipt.exists():
+                prior = json.loads(receipt.read_text())
+                if prior.get('envelope') != envelope or prior.get('approval_ref') != approval_ref:
+                    raise GrantStoreError('operating_envelope_receipt_conflict')
             if path.exists():
                 existing = load_grant_store(root, inventory_path=path)
                 raw = json.loads(path.read_text())
@@ -298,14 +336,15 @@ def provision_operating_envelope(envelope, *, approval_ref, approval_store, repo
                     'exclusions':['unlisted operations','self authorisation','paid API fallback','stable promotion']},'grants':grants}
             data = (json.dumps(raw, indent=2)+'\n').encode()
             # Immutable write-ahead receipt survives interruption before inventory replacement.
-            journal = path.parent / 'history'; journal.mkdir(exist_ok=True)
-            receipt = journal / f'{digest}.json'
             audit = {'envelope':envelope,'approval_ref':approval_ref,'inventory_sha256':hashlib.sha256(data).hexdigest()}
             audit_bytes = (json.dumps(audit, sort_keys=True, indent=2)+'\n').encode()
             if not receipt.exists():
                 fd=os.open(receipt, os.O_CREAT|os.O_EXCL|os.O_WRONLY|os.O_NOFOLLOW, 0o600)
                 with os.fdopen(fd,'wb') as stream:
                     stream.write(audit_bytes); stream.flush(); os.fsync(stream.fileno())
+                directory = os.open(journal, os.O_RDONLY)
+                try: os.fsync(directory)
+                finally: os.close(directory)
             _atomic_write(path, data)
             os.chmod(path, 0o600)
         return {'status':'provisioned','envelope_fingerprint':digest,'grant_ids':[g['grant_id'] for g in grants], 'receipt':str(receipt)}
@@ -352,3 +391,78 @@ def release_operating_envelope(envelope_digest: str, grant_ids: list[str], *, re
             if _write_immutable(receipt,audit)!='manifest_prepared':raise GrantStoreError('release_receipt_failed')
         _atomic_write(path,(json.dumps(raw,indent=2)+'\n').encode())
     return {'status':'released','grant_ids':grant_ids}
+
+def revoke_operating_envelope(envelope_digest: str, *, approval_ref: str, approval_store, repo_root=ROOT):
+    """Permanently withdraw exact envelope allows; retain denies until expiry.
+
+    Unlike temporary release, the immutable write-ahead marker prevents
+    provisioning the old envelope again, even from a restored inventory.
+    The trusted operator must approve this separate exact action.
+    """
+    import os
+    import re
+    from datetime import datetime, timezone
+    from engine.backlog import _backlog_lock, _atomic_write
+    from engine.permissions import _check_approval
+    from tools.release.build_manifest import _write_immutable
+    root = Path(repo_root).resolve()
+    if root != ROOT.resolve():
+        raise GrantStoreError("trusted_runtime_required")
+    if not isinstance(envelope_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", envelope_digest):
+        raise GrantStoreError("revocation_identity_invalid")
+    path = runtime_grant_path(root)
+    try:
+        if path.is_relative_to(root) or path != path.resolve():
+            raise GrantStoreError("runtime_inventory_boundary_invalid")
+        with _backlog_lock(path.parent / "provisioning.lock"):
+            journal = path.parent / "history"
+            receipt = journal / (envelope_digest + ".json")
+            if receipt != receipt.resolve(strict=True) or not receipt.is_file():
+                raise GrantStoreError("revocation_provenance_invalid")
+            original = json.loads(receipt.read_text())
+            envelope = original["envelope"]
+            schema = json.loads((root / "contracts/operating-envelope.v1.schema.json").read_text())
+            if (envelope_fingerprint(envelope) != envelope_digest
+                    or not Draft202012Validator(schema, format_checker=FormatChecker()).is_valid(envelope)):
+                raise GrantStoreError("revocation_provenance_invalid")
+            scope = {"resource": "runtime_grant_revocation", "envelope_digest": envelope_digest, "path": str(path)}
+            error = _check_approval(approval_store, approval_ref, principal="operator_runtime",
+                action="filesystem.write", resource=scope, fingerprint=envelope_digest, now=datetime.now(timezone.utc))
+            if error:
+                raise GrantStoreError(error)
+            approval = approval_store.lookup(approval_ref)
+            if (approval.get("approval_kind") != "permission_grant"
+                    or approval.get("source_fingerprint") != envelope["source_fingerprint"]
+                    or approval.get("target_fingerprint") != envelope["target_fingerprint"]):
+                raise GrantStoreError("revocation_approval_mismatch")
+            expected = {_envelope_grant(envelope, cap, index, envelope_digest, original["approval_ref"], path)["grant_id"]:
+                        _envelope_grant(envelope, cap, index, envelope_digest, original["approval_ref"], path)
+                        for index, cap in enumerate(envelope["capabilities"])
+                        if cap.get("activation", "session") == envelope.get("authority_role", "session")}
+            revoked = sorted(gid for gid, grant in expected.items() if grant["effect"] == "allow")
+            retained = sorted(gid for gid, grant in expected.items() if grant["effect"] == "deny")
+            if path.exists():
+                existing = load_grant_store(root, inventory_path=path)
+                for grant in existing.grants:
+                    if grant["grant_id"].startswith("envelope-" + envelope_digest + "-") and expected.get(grant["grant_id"]) != grant:
+                        raise GrantStoreError("revocation_provenance_invalid")
+                raw = json.loads(path.read_text())
+            else:
+                raw = None
+            marker = _revocation_marker(path, envelope_digest)
+            audit = {"envelope_fingerprint": envelope_digest, "approval_ref": approval_ref,
+                     "revoked_grant_ids": revoked, "retained_deny_grant_ids": retained}
+            result = _write_immutable(marker, (json.dumps(audit, sort_keys=True, indent=2) + "\n").encode())
+            if result not in {"manifest_prepared", "manifest_already_prepared"}:
+                raise GrantStoreError("revocation_receipt_conflict")
+            directory = os.open(journal, os.O_RDONLY)
+            try: os.fsync(directory)
+            finally: os.close(directory)
+            if raw is not None:
+                raw["grants"] = [g for g in raw["grants"] if g["grant_id"] not in revoked]
+                _atomic_write(path, (json.dumps(raw, indent=2) + "\n").encode())
+            return {"status": "revoked", **audit}
+    except GrantStoreError:
+        raise
+    except (OSError, ValueError, TypeError, KeyError):
+        raise GrantStoreError("operating_envelope_revocation_failed") from None
