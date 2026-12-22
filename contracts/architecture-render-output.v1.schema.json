@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/architecture-render-output.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "denied",
+        "blocked",
+        "rejected"
+      ]
+    },
+    "reason_code": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "proposal": {
+      "$ref": "https://automation-rig.local/contracts/architecture-proposal.v1.schema.json"
+    },
+    "proposal_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "status",
+    "reason_code"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "proposal",
+          "proposal_sha256"
+        ]
+      }
+    }
+  ]
+}

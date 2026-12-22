@@ -16,5 +16,150 @@
         }
       }
     }
-  ]
+  ],
+  "properties": {
+    "agent_id": {
+      "enum": [
+        "adam",
+        "mary",
+        "aharon",
+        "david",
+        "idris",
+        "noah",
+        "solomon",
+        "moshe",
+        "khwarizmi"
+      ]
+    },
+    "operation": {
+      "const": "generate_structured"
+    },
+    "execution_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model": {
+      "type": "string",
+      "minLength": 1
+    },
+    "transport": {
+      "enum": [
+        "api",
+        "cli"
+      ]
+    },
+    "fallback_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "workflow_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "workspace_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "approval_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cancellation_token": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "edit_scope": {
+      "type": "array",
+      "minItems": 0,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "context_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string",
+            "minLength": 1
+          },
+          "resource_scope": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "ref",
+          "resource_scope"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "input": {
+      "type": "object"
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "max_invocations": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "max_input_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30000
+        },
+        "max_output_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12000
+        },
+        "timeout_seconds": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 600
+        },
+        "max_retries": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "max_local_context_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 131072
+        }
+      },
+      "required": [
+        "max_invocations",
+        "max_input_tokens",
+        "max_output_tokens",
+        "timeout_seconds",
+        "max_retries"
+      ],
+      "additionalProperties": false
+    }
+  }
 }

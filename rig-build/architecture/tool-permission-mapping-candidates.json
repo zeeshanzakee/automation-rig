@@ -54,7 +54,7 @@
         "architecture.read"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Scoped registered Aharon commissioning candidate; exact workspace/input/record domain, independent approval for decisions. No automatic operational grant. Review and native acceptance pending."
     },
     {
       "tool_id": "architecture.check_dependencies",
@@ -64,7 +64,7 @@
         "architecture.read"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Scoped registered Aharon commissioning candidate; exact workspace/input/record domain, independent approval for decisions. No automatic operational grant. Review and native acceptance pending."
     },
     {
       "tool_id": "architecture.generate_interface",
@@ -74,17 +74,18 @@
         "architecture.read"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Scoped registered Aharon commissioning candidate; exact workspace/input/record domain, independent approval for decisions. No automatic operational grant. Review and native acceptance pending."
     },
     {
       "tool_id": "architecture.inventory",
       "namespace": "architecture",
       "original_execution_type": "deterministic",
       "candidate_required_permissions": [
-        "architecture.read"
+        "architecture.read",
+        "filesystem.read"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Scoped registered Aharon commissioning candidate; exact workspace/input/record domain, independent approval for decisions. No automatic operational grant. Review and native acceptance pending."
     },
     {
       "tool_id": "architecture.match_template",
@@ -92,10 +93,10 @@
       "original_execution_type": "deterministic",
       "candidate_required_permissions": [
         "architecture.read",
-        "knowledge.read"
+        "filesystem.read"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Scoped registered Aharon commissioning candidate; exact workspace/input/record domain, independent approval for decisions. No automatic operational grant. Review and native acceptance pending."
     },
     {
       "tool_id": "architecture.render",
@@ -105,17 +106,24 @@
         "architecture.read"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Scoped registered Aharon commissioning candidate; exact workspace/input/record domain, independent approval for decisions. No automatic operational grant. Review and native acceptance pending."
     },
     {
       "tool_id": "architecture.update_decision",
       "namespace": "architecture",
       "original_execution_type": "deterministic",
       "candidate_required_permissions": [
-        "architecture.write"
+        "architecture.read",
+        "architecture.propose",
+        "architecture.write",
+        "requirements.read",
+        "filesystem.read",
+        "filesystem.write",
+        "filesystem.create",
+        "approval.read"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Scoped registered Aharon commissioning candidate; exact workspace/input/record domain, independent approval for decisions. No automatic operational grant. Review and native acceptance pending."
     },
     {
       "tool_id": "code.analyse_ast",
@@ -341,10 +349,14 @@
       "namespace": "delivery",
       "original_execution_type": "deterministic",
       "candidate_required_permissions": [
-        "backlog.read"
+        "backlog.read",
+        "architecture.read",
+        "requirements.read",
+        "filesystem.read",
+        "approval.read"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Scoped registered Aharon commissioning candidate; exact workspace/input/record domain, independent approval for decisions. No automatic operational grant. Review and native acceptance pending."
     },
     {
       "tool_id": "delivery.match_work_patterns",

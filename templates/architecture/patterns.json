@@ -1,0 +1,43 @@
+{
+  "version": "1.0.0",
+  "items": [
+    {
+      "id": "python-module",
+      "description": "Single local Python library or module, no service/network boundary. Suitable only when the owner selects this topology.",
+      "version": "1.0.0",
+      "design": {
+        "title": "Local Python module",
+        "rationale": "Explicitly selected single-component local template; confirm the application constraints and requirements.",
+        "alternatives": ["Separate CLI or service boundary if the requirements warrant one."],
+        "tradeoffs": ["Low operational complexity; no independent service deployment."],
+        "risks": ["Unsuitable if a remote or multi-process boundary is required."],
+        "components": [{"id": "CMP-CORE", "name": "Core library", "kind": "library", "requirement_refs": [], "depends_on": []}],
+        "interfaces": []
+      }
+    },
+    {
+      "id": "python-cli",
+      "description": "Local command-line entrypoint with separate pure application library. Explicitly review the proposed JSON interface before adoption.",
+      "version": "1.0.0",
+      "design": {
+        "title": "Python CLI with core library",
+        "rationale": "Explicitly selected local CLI template; separation of presentation and application behaviour.",
+        "alternatives": ["A single module for simpler work; a service when remote users are required."],
+        "tradeoffs": ["A stable local contract supports testing, but adds an integration boundary."],
+        "risks": ["The generic request envelope requires domain-specific refinement before implementation."],
+        "components": [
+          {"id": "CMP-CLI", "name": "CLI", "kind": "cli", "requirement_refs": [], "depends_on": ["CMP-CORE"]},
+          {"id": "CMP-CORE", "name": "Application library", "kind": "library", "requirement_refs": [], "depends_on": []}
+        ],
+        "interfaces": [{
+          "id": "IF-CLI-CORE",
+          "consumer": "CMP-CLI",
+          "provider": "CMP-CORE",
+          "protocol": "python-function",
+          "description": "Proposed local request envelope; review domain-specific fields.",
+          "contract": {"$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object", "properties": {"request_id": {"type": "string", "minLength": 1}, "payload": {"type": "object"}}, "required": ["request_id", "payload"], "additionalProperties": false}
+        }]
+      }
+    }
+  ]
+}

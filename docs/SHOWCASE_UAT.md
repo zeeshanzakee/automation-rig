@@ -21,3 +21,10 @@ are deliverables of the canonical scenario item, not a second backlog. Scenario
 D and full operational showcase wait for all relevant roles, independent
 native acceptance and permissions; record blockers and resume rather than
 fabricating evidence.
+
+For scenario A and D (RIG-0005.37), additionally demonstrate the chain
+Mary's approved requirement -> Aharon's exact template or semantic proposal
+-> independently reviewed ADR -> David's current traceability receipt.
+Show a rejected dependency cycle and stale requirement revision; confirm
+no story advances just because the ADR is approved. Runnable UAT fixtures
+and actual end-to-end operating evidence remain RIG-0005.36.

@@ -1,7 +1,13 @@
 {
   "id": "architecture.match_template",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
-  "entrypoint": null
+  "entrypoint": "tools.architecture.commission:match_template",
+  "permissions": [
+    "architecture.read",
+    "filesystem.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
 }

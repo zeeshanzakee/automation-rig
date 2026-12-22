@@ -123,12 +123,17 @@ def preview_adam_request(value, *, repo_root=ROOT):
     if not isinstance(request,Mapping) or not _key_valid(request.get("request_id")) or not valid_workspace_id(request.get("workspace_id")):
         return {"status":"needs_clarification","reason_code":"explicit_request_and_workspace_required"}
     if "text" in request:
+        from engine.aharon_architecture import requested as architecture_requested
+        if architecture_requested(request):return {"status":"rejected","reason_code":"architecture_requires_structured_enhancement"}
         if provision_payload is not None or not set(request)<=_ALLOWED_TEXT:
             return {"status":"rejected","reason_code":"invalid_text_request"}
         match=match_rules({"text":request["text"]},{})
         if match["status"]!="matched":
             return {"status":"needs_clarification","reason_code":"explicit_intent_or_prepared_semantic_authority_required"}
         request={**{k:v for k,v in request.items() if k!="text"},"intent":match["intent"]}
+    from engine.aharon_architecture import requested as architecture_requested
+    if architecture_requested(request) and request["intent"]!="enhancement":
+        return {"status":"rejected","reason_code":"architecture_requires_enhancement"}
     if complete({"request":request},{})["status"]!="complete":
         return {"status":"needs_clarification","reason_code":"request_invalid_or_incomplete"}
     if (request["intent"] in {"rig_build","rig_defect"} and request["workspace_id"]!="rig-build"
@@ -151,7 +156,9 @@ def preview_adam_request(value, *, repo_root=ROOT):
                         "permission":row["permission"],"scope":row["scope"]}
                 if wanted not in rows:rows.append(wanted)
         from engine.mary_requirements import requested, preview as mary_preview
-        if request["intent"]=="enhancement" and requested(request):rows.extend(mary_preview(root,request))
+        from engine.aharon_architecture import preview as architecture_preview
+        if request["intent"]=="enhancement" and architecture_requested(request):rows.extend(architecture_preview(root,request))
+        elif request["intent"]=="enhancement" and requested(request):rows.extend(mary_preview(root,request))
         return {"status":"preview","request_id":request["request_id"],"workspace_id":request["workspace_id"],
                 "required_grants":rows,"downstream_grants_separate":True,"provider_invocations":0}
     except (OSError,TypeError,ValueError,KeyError):
@@ -160,7 +167,9 @@ def preview_adam_request(value, *, repo_root=ROOT):
 def submit_adam_request(value, *, repo_root=ROOT, state_store=None,
                         semantic_gateway=None, semantic_models=(), semantic_approval_id=None,
                         semantic_cancel_token=None, mary_gateway=None, mary_models=(),
-                        mary_approval_id=None, mary_cancel_token=None, mary_factors=None, mary_approved_profile=None):
+                        mary_approval_id=None, mary_cancel_token=None, mary_factors=None, mary_approved_profile=None,
+                        aharon_gateway=None, aharon_models=(), aharon_approval_id=None, aharon_cancel_token=None,
+                        aharon_approved_profile=None):
     """One deterministic-first intake entrypoint for structured or explicit-target text.
     Semantic host arguments are trusted Python-only configuration, never CLI payloads.
     Runtime grants/approval remain independent; no installed grant means denial.
@@ -172,6 +181,9 @@ def submit_adam_request(value, *, repo_root=ROOT, state_store=None,
         return _result("needs_clarification",reason="explicit_request_id_required")
     if not valid_workspace_id(request.get("workspace_id")):
         return _result("needs_clarification",request,reason="explicit_stable_workspace_id_required")
+    from engine.aharon_architecture import requested as architecture_requested, handoff as architecture_handoff
+    if architecture_requested(request) and request.get("intent")!="enhancement":
+        return _result("rejected",request,reason="architecture_requires_structured_enhancement")
     raw_text="text" in request
     if raw_text and (provision_payload is not None or not set(request)<=_ALLOWED_TEXT
                      or not isinstance(request["text"],str) or not 0<len(request["text"])<=2000):
@@ -306,6 +318,17 @@ def submit_adam_request(value, *, repo_root=ROOT, state_store=None,
         trace["repository_mutations"]=0 if trace["skills"][-1].get("replayed") else 1
         return _result("provisioned",request,route=route,workspace=result["workspace"],
                        handoff=result["handoff"],reason=result["reason_code"],trace=trace)
+    if route=="enhance_project" and architecture_requested(request):
+        a=architecture_handoff(request,repo_root=root,state_store=store,semantic_gateway=aharon_gateway,
+             semantic_models=aharon_models,semantic_approval_id=aharon_approval_id,semantic_cancel_token=aharon_cancel_token,
+             approved_profile=aharon_approved_profile)
+        count=a["trace"]["ai_invocations"]
+        trace["ai_invocations"]=trace["ai_invocations"]+count if type(trace["ai_invocations"]) is int and type(count) is int else None
+        mutations=a["trace"]["repository_mutations"]
+        trace["repository_mutations"]=trace["repository_mutations"]+mutations if type(trace["repository_mutations"]) is int and type(mutations) is int else None
+        return {**_result(a["status"],request,route=route,workspace=workspace,
+                          handoff=a.get("handoff",{"owner":"architecture","status":a["status"]}),reason=a["reason_code"],trace=trace),
+                "architecture":a}
     from engine.mary_requirements import requested, handoff as mary_handoff
     if route=="enhance_project" and requested(request):
         m=mary_handoff(request,repo_root=root,state_store=store,semantic_gateway=mary_gateway,semantic_models=mary_models,

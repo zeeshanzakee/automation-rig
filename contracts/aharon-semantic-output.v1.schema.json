@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/aharon-semantic-output.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "design": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "alternatives": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "minItems": 1,
+              "maxItems": 10
+            },
+            "tradeoffs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "minItems": 1,
+              "maxItems": 10
+            },
+            "risks": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "minItems": 0,
+              "maxItems": 10
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,79}$"
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "kind": {
+                    "enum": [
+                      "cli",
+                      "service",
+                      "library",
+                      "storage",
+                      "worker",
+                      "web",
+                      "external"
+                    ]
+                  },
+                  "requirement_refs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,79}$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  },
+                  "depends_on": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,79}$"
+                    },
+                    "minItems": 0,
+                    "maxItems": 30,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "name",
+                  "kind",
+                  "requirement_refs",
+                  "depends_on"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 30
+            },
+            "interfaces": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,79}$"
+                  },
+                  "consumer": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,79}$"
+                  },
+                  "provider": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,79}$"
+                  },
+                  "protocol": {
+                    "enum": [
+                      "python-function",
+                      "http-json",
+                      "event-json",
+                      "file-json"
+                    ]
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  },
+                  "contract": {
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "id",
+                  "consumer",
+                  "provider",
+                  "protocol",
+                  "description",
+                  "contract"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 0,
+              "maxItems": 60
+            }
+          },
+          "required": [
+            "title",
+            "rationale",
+            "alternatives",
+            "tradeoffs",
+            "risks",
+            "components",
+            "interfaces"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      },
+      "minItems": 0,
+      "maxItems": 10
+    }
+  },
+  "required": [
+    "design",
+    "questions"
+  ],
+  "additionalProperties": false
+}

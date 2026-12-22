@@ -21,3 +21,12 @@ First actual GitHub delivery will validate the reuse path. Savings depend on
 runner availability and identity. This contribution collects slow test
 durations; safe fixture-aware parallel sharding and risk-based selection
 are tracked for later evidence-backed optimisation, not enabled blindly.
+
+RIG-0005.37 correction: the Mary PR passed all three runner lanes; its
+post-merge jobs selected full fallback. A depth-one GitHub checkout can
+hide parents from traversal commands such as `git show --format=%P`.
+The exact immutable raw commit headers now supply the parent IDs, with a
+real shallow-clone regression on all runner lanes. All existing exact
+reuse checks remain mandatory, and the smoke and Windows suites include
+Aharon's portable cases. The next GitHub merge will verify whether reuse
+actually occurs; no measured speedup is claimed yet.

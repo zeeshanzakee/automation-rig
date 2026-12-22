@@ -24,3 +24,22 @@ class TestCIRegression(unittest.TestCase):
             self.assertFalse(compatible(old,{**current,key:"changed"},run,pr,remote),key)
         self.assertFalse(compatible(old,current,{**run,"run_attempt":3},pr,remote))
         self.assertFalse(compatible(old,current,run,pr,{**remote,"sha":"other"}))
+
+    def test_commit_parents_preserved_in_shallow_checkout(self):
+        import subprocess
+        import os
+        from engine import ci_regression as ci
+        with tempfile.TemporaryDirectory() as d:
+            source=Path(d)/"source";clone=Path(d)/"clone";source.mkdir()
+            def run(cwd,*args):
+                return subprocess.check_output(["git","-C",str(cwd),*args],text=True,stderr=subprocess.DEVNULL).strip()
+            run(source,"init","-b","main")
+            run(source,"-c","user.name=fixture","-c","user.email=fixture@example.invalid","commit","--allow-empty","-m","first")
+            first=run(source,"rev-parse","HEAD")
+            run(source,"-c","user.name=fixture","-c","user.email=fixture@example.invalid","commit","--allow-empty","-m","second")
+            run(Path(d),"clone","--depth","1",source.as_uri(),str(clone))
+            cwd=Path.cwd()
+            try:
+                os.chdir(clone)
+                self.assertEqual(ci.commit_parents(),[first])
+            finally:os.chdir(cwd)

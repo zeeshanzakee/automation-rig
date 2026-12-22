@@ -1,12 +1,79 @@
 {
   "id": "architecture.design",
   "version": "1.0.0",
-  "status": "planned",
-  "execution_type": "hybrid",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/architecture-render-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/architecture-render-output.v1.schema.json",
   "proposed_tool_sequence": [
-    "architecture.match_template",
-    "architecture.render",
-    "ai.generate_structured"
+    "architecture.render"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "architecture.render",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/architecture-render-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/architecture-render-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "design": {
+          "from_input": true,
+          "path": [
+            "design"
+          ]
+        },
+        "requirement_refs": {
+          "from_input": true,
+          "path": [
+            "requirement_refs"
+          ]
+        },
+        "inventory_revision": {
+          "from_input": true,
+          "path": [
+            "inventory_revision"
+          ]
+        },
+        "requirements_revision": {
+          "from_input": true,
+          "path": [
+            "requirements_revision"
+          ]
+        },
+        "constraints": {
+          "from_input": true,
+          "path": [
+            "constraints"
+          ]
+        },
+        "pattern_id": {
+          "from_input": true,
+          "path": [
+            "pattern_id"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "proposal": [
+          "proposal"
+        ],
+        "proposal_sha256": [
+          "proposal_sha256"
+        ]
+      }
+    }
+  ]
 }

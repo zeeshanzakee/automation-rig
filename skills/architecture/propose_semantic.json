@@ -1,0 +1,137 @@
+{
+  "id": "architecture.propose_semantic",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "hybrid",
+  "input_schema_id": "https://automation-rig.local/contracts/tool-ai-generate_structured-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/tool-ai-generate_structured-output.v1.schema.json",
+  "proposed_tool_sequence": [
+    "ai.generate_structured"
+  ],
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "ai.generate_structured",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/tool-ai-generate_structured-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/tool-ai-generate_structured-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "execution_id": {
+          "from_input": true,
+          "path": [
+            "execution_id"
+          ]
+        },
+        "provider": {
+          "from_input": true,
+          "path": [
+            "provider"
+          ]
+        },
+        "model": {
+          "from_input": true,
+          "path": [
+            "model"
+          ]
+        },
+        "workflow_id": {
+          "from_input": true,
+          "path": [
+            "workflow_id"
+          ]
+        },
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "task_id": {
+          "from_input": true,
+          "path": [
+            "task_id"
+          ]
+        },
+        "reason": {
+          "from_input": true,
+          "path": [
+            "reason"
+          ]
+        },
+        "approval_id": {
+          "from_input": true,
+          "path": [
+            "approval_id"
+          ]
+        },
+        "cancellation_token": {
+          "from_input": true,
+          "path": [
+            "cancellation_token"
+          ]
+        },
+        "edit_scope": {
+          "from_input": true,
+          "path": [
+            "edit_scope"
+          ]
+        },
+        "context_refs": {
+          "from_input": true,
+          "path": [
+            "context_refs"
+          ]
+        },
+        "input": {
+          "from_input": true,
+          "path": [
+            "input"
+          ]
+        },
+        "budget": {
+          "from_input": true,
+          "path": [
+            "budget"
+          ]
+        },
+        "transport": {
+          "from_input": true,
+          "path": [
+            "transport"
+          ]
+        },
+        "agent_id": {
+          "literal": "aharon"
+        },
+        "operation": {
+          "literal": "generate_structured"
+        },
+        "fallback_reason": {
+          "literal": null
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "output": [
+          "output"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "usage": [
+          "usage"
+        ],
+        "execution_id": [
+          "execution_id"
+        ],
+        "invocation_count": [
+          "invocation_count"
+        ]
+      }
+    }
+  ],
+  "note": "Host-prepared proposal only; no inferred approval, writes, unbounded context, or automatic upgrade."
+}

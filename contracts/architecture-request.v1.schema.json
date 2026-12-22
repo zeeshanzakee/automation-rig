@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/architecture-request.v1.schema.json",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "const": "review"
+        },
+        "requirements_revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "requirement_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,79}$"
+          },
+          "minItems": 1,
+          "maxItems": 30,
+          "uniqueItems": true
+        },
+        "constraints": {
+          "$ref": "https://automation-rig.local/contracts/architecture-constraints.v1.schema.json"
+        },
+        "pattern_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,79}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "design": {
+          "anyOf": [
+            {
+              "$ref": "https://automation-rig.local/contracts/architecture-design.v1.schema.json"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "question": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "requirements_revision",
+        "requirement_refs",
+        "constraints",
+        "pattern_id",
+        "design",
+        "question"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "propose",
+            "approve"
+          ]
+        },
+        "decision_id": {
+          "type": "string",
+          "pattern": "^ADR-[A-Z0-9][A-Z0-9-]{0,39}$"
+        },
+        "proposal": {
+          "$ref": "https://automation-rig.local/contracts/architecture-proposal.v1.schema.json"
+        },
+        "expected_revision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approval_ref": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "decision_id",
+        "proposal",
+        "expected_revision",
+        "approval_ref"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "const": "handoff"
+        },
+        "decision_id": {
+          "type": "string",
+          "pattern": "^ADR-[A-Z0-9][A-Z0-9-]{0,39}$"
+        },
+        "requirements_revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "requirement_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,79}$"
+          },
+          "minItems": 1,
+          "maxItems": 30,
+          "uniqueItems": true
+        },
+        "expected_revision": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "mode",
+        "decision_id",
+        "requirements_revision",
+        "requirement_refs",
+        "expected_revision"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

@@ -15,8 +15,25 @@
     "common.validate_contract",
     "common.persist_artefact",
     "common.retrieve_context",
-    "common.retrieve_knowledge"
+    "common.retrieve_knowledge",
+    "architecture.assess_dependencies",
+    "architecture.propose_semantic"
   ],
   "scope": "assigned_workspace",
-  "status": "planned"
+  "status": "active",
+  "active_skills": [
+    "architecture.assess",
+    "architecture.retrieve_patterns",
+    "architecture.design",
+    "architecture.define_interfaces",
+    "architecture.manage_decisions",
+    "architecture.validate",
+    "common.read_artefact",
+    "common.compare_artefacts",
+    "common.validate_contract",
+    "common.retrieve_context",
+    "common.retrieve_knowledge",
+    "architecture.assess_dependencies",
+    "architecture.propose_semantic"
+  ]
 }

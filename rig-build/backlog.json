@@ -2553,7 +2553,8 @@
               "no unapproved activation or promotion"
             ]
           },
-          "priority_group": "release_backlog"
+          "priority_group": "release_backlog",
+          "commissioning_candidate_ref": "RIG-0005.37"
         },
         {
           "id": "RIG-0001.23",
@@ -15435,7 +15436,8 @@
               "no unapproved activation or promotion"
             ]
           },
-          "priority_group": "release_backlog"
+          "priority_group": "release_backlog",
+          "commissioning_candidate_ref": "RIG-0005.37"
         },
         {
           "id": "RIG-0005.7",
@@ -18513,7 +18515,8 @@
             "RIG-0005.33",
             "RIG-0005.34",
             "RIG-0005.35",
-            "RIG-0005.36"
+            "RIG-0005.36",
+            "RIG-0005.37"
           ],
           "dependencies": [
             "RIG-0005.24",
@@ -18652,10 +18655,17 @@
             },
             "requirements": {
               "backlog_ref": "RIG-0005.35",
-              "engineering": "external_contribution_pending_review",
+              "engineering": "published_and_pr_ci_validated",
               "native_acceptance": "pending",
               "live_provider": "pending",
               "downstream_routes": "David owns readiness/coordination; broader refinement in RIG-0004.44"
+            },
+            "architecture": {
+              "backlog_ref": "RIG-0005.37",
+              "engineering": "external_contribution_pending_review",
+              "native_acceptance": "pending",
+              "live_provider": "pending",
+              "downstream_routes": "David read-only traceability handoff; native project work scheduling remains pending"
             }
           }
         },
@@ -20042,6 +20052,21 @@
             "context_compiler_and_vector_automation": "pending",
             "parallel_sharding_and_risk_selection": "pending measured safe design",
             "full_story_decomposition_and_remote_claim_reconciliation": "pending:RIG-0004.44"
+          },
+          "external_delivery": {
+            "status": "published_and_pr_ci_validated",
+            "merge_sha": "f005ed7e40f580a03d8644943cbff156bd4e66b9",
+            "pull_request": "https://github.com/zeeshanzakee/automation-rig/pull/10",
+            "pre_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/50998368878",
+            "pre_integration_passes": {
+              "macos-latest": 1162,
+              "ubuntu-latest": 1162,
+              "windows-latest": 51
+            },
+            "post_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/51023262786",
+            "post_integration": "Linux and Windows jobs passed; macOS job still running at independent review; full regression fallback observed. Delivery gates exact strict baseline on all lanes.",
+            "native_acceptance": "pending",
+            "independent_quality_acceptance": "not_reconciled"
           }
         },
         {
@@ -20060,7 +20085,8 @@
           "related_backlog_refs": [
             "RIG-0005.26",
             "RIG-0005.33",
-            "RIG-0004.44"
+            "RIG-0004.44",
+            "RIG-0005.37"
           ],
           "dependencies": [
             "RIG-0005.35",
@@ -20089,6 +20115,246 @@
             "Exact source, strict platform-specific testing, independent native acceptance and actual authorised operational evidence."
           ],
           "evidence_status": "not_run"
+        },
+        {
+          "id": "RIG-0005.37",
+          "parent_id": "RIG-0005",
+          "title": "Aharon architecture commissioning and Mary-to-David architecture handoff",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "technical_debt",
+          "owner": "Aharon / Mary / David",
+          "priority": "P0",
+          "epic_ref": "EP-0005",
+          "description": "Commission existing architecture inventory, template reuse, design, contracts, validation and decisions via registered tools. Explicit approval and exact revisions before David receives project traceability; no permission expansion or native acceptance.",
+          "source_reference": "Owner-directed agent-by-agent commissioning after Mary PR #10; owner explicitly approved the single Aharon patch, 2026-12-22.",
+          "related_backlog_refs": [
+            "RIG-0005.26",
+            "RIG-0005.35",
+            "RIG-0005.36",
+            "RIG-0005.6",
+            "RIG-0001.22",
+            "RIG-0004.44",
+            "RIG-0024.12",
+            "RIG-0005.22",
+            "RIG-0005.31"
+          ],
+          "dependencies": [
+            "RIG-0005.35",
+            "RIG-0005.25",
+            "RIG-0005.27"
+          ],
+          "target_milestone": "MS-0.2",
+          "target_release": "REL-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Refine and independently commission through existing gates; no acceptance implied.",
+          "principle_trace": [
+            "PRN-001",
+            "PRN-002",
+            "PRN-003",
+            "PRN-016",
+            "PRN-017",
+            "PRN-021",
+            "PRN-024",
+            "PRN-026",
+            "PRN-027",
+            "PRN-028",
+            "PRN-033",
+            "PRN-034",
+            "PRN-063",
+            "PRN-066",
+            "PRN-067",
+            "SD-029"
+          ],
+          "acceptance_criteria": [
+            "Mary independently resolves current approved requirement references; stale/proposed/missing inputs and unauthorised workspace access fail closed.",
+            "Aharon inventories scoped architecture, retrieves known patterns, renders deterministic design, derives interface contract and checks coverage/dependencies/cycles; ambiguous designs require clarification or approved bounded semantic proposal using shared gateway.",
+            "Explicit reviewed proposal CAS and independent action-bound architecture decision approval. No automatic baseline rewrite, backlog mutation, or self-approval.",
+            "David reads exact project backlog and reports affected/missing traceability only after current approved decision. No scheduling or verification bypass.",
+            "Mandatory new portable/native regression, retention of previous mandatory cases, exact source delivery. Real provider and native acceptance remain pending."
+          ],
+          "expected_evidence": [
+            "Canonical contracts and explicit bindings; strict local/CI evidence; independent review and source-bound acceptance; operational UAT with actual host permissions."
+          ],
+          "evidence_status": "not_run",
+          "implementation_candidate": {
+            "status": "external_contribution_pending_review",
+            "base_commit": "f005ed7e40f580a03d8644943cbff156bd4e66b9",
+            "native_acceptance": "pending",
+            "live_provider": "pending",
+            "integrated_baseline_and_advanced_context": "pending",
+            "dispatchable_project_lifecycle": "pending respective owner commissioning",
+            "ci_reuse": "shallow checkout parent header correctness tested; real exact-environment reuse still to be demonstrated",
+            "outstanding": [
+              "Code-derived architecture inventory and automatic scoped context/knowledge retrieval",
+              "Interface compatibility and local schema reference resolution",
+              "Coordinated canonical component/interface baseline mutation and scheduling",
+              "Actual provider, independent native acceptance and operational showcase UAT",
+              "Windows native effects parity RIG-0005.31"
+            ]
+          },
+          "scope": [
+            ".github/workflows/ci.yml",
+            "agents/architecture.json",
+            "agents/delivery.json",
+            "contracts/aharon-semantic-input.v1.schema.json",
+            "contracts/aharon-semantic-output.v1.schema.json",
+            "contracts/architecture-check-constraints-input.v1.schema.json",
+            "contracts/architecture-check-constraints-output.v1.schema.json",
+            "contracts/architecture-check-dependencies-input.v1.schema.json",
+            "contracts/architecture-check-dependencies-output.v1.schema.json",
+            "contracts/architecture-constraints.v1.schema.json",
+            "contracts/architecture-decision.v1.schema.json",
+            "contracts/architecture-design.v1.schema.json",
+            "contracts/architecture-generate-interface-input.v1.schema.json",
+            "contracts/architecture-generate-interface-output.v1.schema.json",
+            "contracts/architecture-inventory-input.v1.schema.json",
+            "contracts/architecture-inventory-output.v1.schema.json",
+            "contracts/architecture-match-template-input.v1.schema.json",
+            "contracts/architecture-match-template-output.v1.schema.json",
+            "contracts/architecture-proposal.v1.schema.json",
+            "contracts/architecture-render-input.v1.schema.json",
+            "contracts/architecture-render-output.v1.schema.json",
+            "contracts/architecture-request.v1.schema.json",
+            "contracts/architecture-snapshot.v1.schema.json",
+            "contracts/architecture-update-decision-input.v1.schema.json",
+            "contracts/architecture-update-decision-output.v1.schema.json",
+            "contracts/backlog.v1.schema.json",
+            "contracts/delivery-load-backlog-input.v1.schema.json",
+            "contracts/delivery-load-backlog-output.v1.schema.json",
+            "contracts/tool-ai-generate_structured-input.v1.schema.json",
+            "docs/AHARON_ARCHITECTURE.md",
+            "docs/CI_REGRESSION.md",
+            "docs/SHOWCASE_UAT.md",
+            "engine/adam_intake.py",
+            "engine/aharon_architecture.py",
+            "engine/ci_regression.py",
+            "engine/cli.py",
+            "engine/dispatch.py",
+            "engine/workflow.py",
+            "rig-build/architecture/tool-permission-mapping-candidates.json",
+            "rig-build/backlog.json",
+            "rig-build/delivery/dependencies.json",
+            "skills/architecture/assess.json",
+            "skills/architecture/assess_dependencies.json",
+            "skills/architecture/define_interfaces.json",
+            "skills/architecture/design.json",
+            "skills/architecture/manage_decisions.json",
+            "skills/architecture/propose_semantic.json",
+            "skills/architecture/retrieve_patterns.json",
+            "skills/architecture/validate.json",
+            "skills/delivery/validate_traceability.json",
+            "templates/architecture/patterns.json",
+            "tests/test_aharon_commission.py",
+            "tests/test_ci_regression.py",
+            "tests/test_common_context.py",
+            "tests/test_delivery.py",
+            "tests/test_foundation.py",
+            "tests/test_registry.py",
+            "tests/test_workflow.py",
+            "tools/architecture/commission.py",
+            "tools/architecture/manifests/check_constraints.json",
+            "tools/architecture/manifests/check_dependencies.json",
+            "tools/architecture/manifests/generate_interface.json",
+            "tools/architecture/manifests/inventory.json",
+            "tools/architecture/manifests/match_template.json",
+            "tools/architecture/manifests/render.json",
+            "tools/architecture/manifests/update_decision.json",
+            "tools/delivery/architecture_handoff.py",
+            "tools/delivery/manifests/load_backlog.json"
+          ],
+          "files_to_modify": [
+            ".github/workflows/ci.yml",
+            "agents/architecture.json",
+            "agents/delivery.json",
+            "contracts/aharon-semantic-input.v1.schema.json",
+            "contracts/aharon-semantic-output.v1.schema.json",
+            "contracts/architecture-check-constraints-input.v1.schema.json",
+            "contracts/architecture-check-constraints-output.v1.schema.json",
+            "contracts/architecture-check-dependencies-input.v1.schema.json",
+            "contracts/architecture-check-dependencies-output.v1.schema.json",
+            "contracts/architecture-constraints.v1.schema.json",
+            "contracts/architecture-decision.v1.schema.json",
+            "contracts/architecture-design.v1.schema.json",
+            "contracts/architecture-generate-interface-input.v1.schema.json",
+            "contracts/architecture-generate-interface-output.v1.schema.json",
+            "contracts/architecture-inventory-input.v1.schema.json",
+            "contracts/architecture-inventory-output.v1.schema.json",
+            "contracts/architecture-match-template-input.v1.schema.json",
+            "contracts/architecture-match-template-output.v1.schema.json",
+            "contracts/architecture-proposal.v1.schema.json",
+            "contracts/architecture-render-input.v1.schema.json",
+            "contracts/architecture-render-output.v1.schema.json",
+            "contracts/architecture-request.v1.schema.json",
+            "contracts/architecture-snapshot.v1.schema.json",
+            "contracts/architecture-update-decision-input.v1.schema.json",
+            "contracts/architecture-update-decision-output.v1.schema.json",
+            "contracts/backlog.v1.schema.json",
+            "contracts/delivery-load-backlog-input.v1.schema.json",
+            "contracts/delivery-load-backlog-output.v1.schema.json",
+            "contracts/tool-ai-generate_structured-input.v1.schema.json",
+            "docs/AHARON_ARCHITECTURE.md",
+            "docs/CI_REGRESSION.md",
+            "docs/SHOWCASE_UAT.md",
+            "engine/adam_intake.py",
+            "engine/aharon_architecture.py",
+            "engine/ci_regression.py",
+            "engine/cli.py",
+            "engine/dispatch.py",
+            "engine/workflow.py",
+            "rig-build/architecture/tool-permission-mapping-candidates.json",
+            "rig-build/backlog.json",
+            "rig-build/delivery/dependencies.json",
+            "skills/architecture/assess.json",
+            "skills/architecture/assess_dependencies.json",
+            "skills/architecture/define_interfaces.json",
+            "skills/architecture/design.json",
+            "skills/architecture/manage_decisions.json",
+            "skills/architecture/propose_semantic.json",
+            "skills/architecture/retrieve_patterns.json",
+            "skills/architecture/validate.json",
+            "skills/delivery/validate_traceability.json",
+            "templates/architecture/patterns.json",
+            "tests/test_aharon_commission.py",
+            "tests/test_ci_regression.py",
+            "tests/test_common_context.py",
+            "tests/test_delivery.py",
+            "tests/test_foundation.py",
+            "tests/test_registry.py",
+            "tests/test_workflow.py",
+            "tools/architecture/commission.py",
+            "tools/architecture/manifests/check_constraints.json",
+            "tools/architecture/manifests/check_dependencies.json",
+            "tools/architecture/manifests/generate_interface.json",
+            "tools/architecture/manifests/inventory.json",
+            "tools/architecture/manifests/match_template.json",
+            "tools/architecture/manifests/render.json",
+            "tools/architecture/manifests/update_decision.json",
+            "tools/delivery/architecture_handoff.py",
+            "tools/delivery/manifests/load_backlog.json"
+          ],
+          "mandatory_pytest_node_ids": [
+            "tests.test_aharon_commission.TestAharonPortable::test_registered_role_and_ownership",
+            "tests.test_aharon_commission.TestAharonPortable::test_exact_preview_scopes_and_separate_requests",
+            "tests.test_aharon_commission.TestAharonPortable::test_render_contract_and_deterministic_checks",
+            "tests.test_aharon_commission.TestAharonPortable::test_reject_cycles_unknown_refs_constraints_and_external_schema",
+            "tests.test_aharon_commission.TestAharonPortable::test_requirements_must_be_approved_complete_and_exact",
+            "tests.test_aharon_commission.TestAharonPortable::test_decision_and_delivery_grants_are_exact",
+            "tests.test_aharon_commission.TestAharonNative::test_registered_review_approve_and_david_handoff",
+            "tests.test_aharon_commission.TestAharonNative::test_no_approval_stale_and_symlink_denied",
+            "tests.test_aharon_commission.TestAharonNative::test_authorised_semantic_proposal_and_no_mutation",
+            "tests.test_ci_regression.TestCIRegression::test_commit_parents_preserved_in_shallow_checkout"
+          ],
+          "portable_pytest_node_ids": [
+            "tests.test_aharon_commission.TestAharonPortable::test_registered_role_and_ownership",
+            "tests.test_aharon_commission.TestAharonPortable::test_exact_preview_scopes_and_separate_requests",
+            "tests.test_aharon_commission.TestAharonPortable::test_render_contract_and_deterministic_checks",
+            "tests.test_aharon_commission.TestAharonPortable::test_reject_cycles_unknown_refs_constraints_and_external_schema",
+            "tests.test_aharon_commission.TestAharonPortable::test_requirements_must_be_approved_complete_and_exact",
+            "tests.test_aharon_commission.TestAharonPortable::test_decision_and_delivery_grants_are_exact",
+            "tests.test_ci_regression.TestCIRegression::test_commit_parents_preserved_in_shallow_checkout"
+          ]
         }
       ],
       "legacy_parent_dependencies": [

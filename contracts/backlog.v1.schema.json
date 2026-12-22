@@ -1,5 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/backlog.v1.schema.json",
   "type": "object",
   "properties": {
     "items": {

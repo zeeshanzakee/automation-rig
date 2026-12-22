@@ -460,7 +460,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             from engine.adam_intake import submit_adam_request, preview_adam_request
             result = preview_adam_request(request) if args.preview else submit_adam_request(request)
         print(json.dumps(result, indent=2, sort_keys=True))
-        return 0 if result.get("status") in {"planned", "no_work", "needs_clarification", "needs_confirmation", "provisioned", "preview", "requirements_updated"} else 2
+        return 0 if result.get("status") in {"planned", "no_work", "needs_clarification", "needs_confirmation", "provisioned", "preview", "requirements_updated", "architecture_updated", "architecture_handed_off"} else 2
     if args.cmd == "build" and args.build_cmd == "plan":
         result = build_plan_next(milestone_id=args.milestone) if args.milestone is not None else build_plan_next()
         print(json.dumps(result, indent=2, sort_keys=True))

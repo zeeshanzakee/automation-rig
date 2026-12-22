@@ -1801,6 +1801,16 @@
         "RIG-0005.35",
         "RIG-0005.26"
       ]
+    },
+    {
+      "id": "DEP-RIG-0005.37",
+      "title": "Aharon architecture commissioning and Mary-to-David architecture handoff",
+      "backlog_ref": "RIG-0005.37",
+      "depends_on": [
+        "RIG-0005.35",
+        "RIG-0005.25",
+        "RIG-0005.27"
+      ]
     }
   ]
 }
