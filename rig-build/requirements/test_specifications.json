@@ -6586,6 +6586,54 @@
       "execution_status": "not_run_current_source",
       "test_type": "unit_and_applicable_integration",
       "procedure": "Run all mandatory focused pytest mappings and applicable strict full regression in reviewed external contribution; native acceptance separately."
+    },
+    {
+      "id": "TST-RIG-0005.30",
+      "title": "Wave 6: Windows-compatible portable foundation and explicit platform boundaries",
+      "backlog_ref": "RIG-0005.30",
+      "requirement_ref": "REQ-076",
+      "acceptance_criteria_ref": "AC-RIG-0005.30",
+      "cases": [
+        {
+          "id": "TST-RIG-0005.30-01",
+          "input_or_setup": "Trusted local host OS, temporary paths and SQLite state; isolated fixture permissions; no live provider.",
+          "expected": "Explicit override and platform-default state location outside worktrees; namespace remains separate; reserved Windows names and reparse paths denied.",
+          "pytest_node_id": "tests.test_platform_support.TestPlatformSupport::test_state_root_and_candidate_namespace"
+        },
+        {
+          "id": "TST-RIG-0005.30-02",
+          "input_or_setup": "Trusted local host OS, temporary paths and SQLite state; isolated fixture permissions; no live provider.",
+          "expected": "Discover actual current virtual environment or real platform-specific workspace venv path without a provider or shell invocation.",
+          "pytest_node_id": "tests.test_platform_support.TestPlatformSupport::test_existing_interpreter_resolution"
+        },
+        {
+          "id": "TST-RIG-0005.30-03",
+          "input_or_setup": "Trusted local host OS, temporary paths and SQLite state; isolated fixture permissions; no live provider.",
+          "expected": "Windows native writer, owner plan, controlled process, source fingerprint, provisioning, coding and testing fail closed before effects; Linux/macOS behavior remains unchanged.",
+          "pytest_node_id": "tests.test_platform_support.TestPlatformSupport::test_unsupported_platform_authority_and_effects_fail_closed"
+        },
+        {
+          "id": "TST-RIG-0005.30-04",
+          "input_or_setup": "Trusted local host OS, temporary paths and SQLite state; isolated fixture permissions; no live provider.",
+          "expected": "Real loopback monitoring, central-only projection, schema/registry validation and durable SQLite state run under the current OS; no native execution claim.",
+          "pytest_node_id": "tests.test_platform_support.TestPlatformSupport::test_portable_services_and_registry"
+        },
+        {
+          "id": "TST-RIG-0005.30-05",
+          "input_or_setup": "Trusted local host OS, temporary paths and SQLite state; isolated fixture permissions; no live provider.",
+          "expected": "Windows reparse point markers and namespace alias attempts are rejected; POSIX symlinks remain denied.",
+          "pytest_node_id": "tests.test_platform_support.TestPlatformSupport::test_windows_junction_path_guard"
+        },
+        {
+          "id": "TST-RIG-0005.30-06",
+          "input_or_setup": "Trusted local host OS, temporary paths and SQLite state; isolated fixture permissions; no live provider.",
+          "expected": "Platform report explicitly separates portable foundation from unimplemented native controls; no inferred sandbox availability.",
+          "pytest_node_id": "tests.test_platform_support.TestPlatformSupport::test_platform_capability_report"
+        }
+      ],
+      "execution_status": "not_run_current_source",
+      "test_type": "unit_and_applicable_integration",
+      "procedure": "Actual portable Windows lane and unchanged strict full macOS/Linux; full Windows native suite pending separately."
     }
   ]
 }

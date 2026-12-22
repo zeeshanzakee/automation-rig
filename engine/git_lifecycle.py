@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import dataclass
-import fcntl
+from engine.platform_support import posix_locks
 import os
 from pathlib import Path
 import re
@@ -199,6 +199,7 @@ def _target_under_root(root: Path, target: object) -> Path | None:
 
 @contextmanager
 def _worktree_lock(root: Path) -> Iterator[None]:
+    fcntl = posix_locks()
     lock_path = root / ".rig-worktree.lock"
     flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
     descriptor = os.open(lock_path, flags, 0o600)

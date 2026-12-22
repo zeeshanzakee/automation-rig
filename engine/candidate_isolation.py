@@ -268,6 +268,9 @@ def _operator_auth_roots(home: Path) -> tuple[Path, ...]:
 
 def provider_auth_home_ready(value: str | Path | None) -> Path | None:
     """Return a private dedicated Codex home without reading credential bytes."""
+    from engine.platform_support import native_effects_supported
+    if not native_effects_supported():
+        return None
     if not isinstance(value, (str, Path)) or not str(value):
         return None
     try:

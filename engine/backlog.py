@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from contextlib import contextmanager
-import fcntl
+from engine.platform_support import posix_locks
 import hashlib
 import json
 import os
@@ -62,6 +62,7 @@ def _revision(content: bytes) -> str:
 
 @contextmanager
 def _backlog_lock(path: Path):
+    fcntl = posix_locks()
     flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
     descriptor = os.open(path, flags, 0o600)
     try:

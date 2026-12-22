@@ -438,6 +438,9 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
             "provider": payload.get("provider") if isinstance(payload, Mapping) else None,
             "model": payload.get("model") if isinstance(payload, Mapping) else None,
             "changed_files": [], "usage": None, "ai_invocations": 0, "error_code": "coding_task_unavailable"}
+    from engine.platform_support import native_effects_supported
+    if not native_effects_supported():
+        return {**base, "error_code": "platform_native_effects_unavailable"}
     if not isinstance(payload, Mapping):
         return {**base, "error_code": "invalid_request"}
     try:

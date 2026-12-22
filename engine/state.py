@@ -17,6 +17,7 @@ from typing import Any, Mapping
 from uuid import uuid4
 
 from engine.events import enqueue_event, ensure_outbox, publish_pending
+from engine.platform_support import posix_locks, NativePlatformUnavailable
 
 
 _CREATE_TABLE = """
@@ -155,7 +156,10 @@ class ExecutionStateStore:
             raise CoordinationError("invalid_idempotency_key")
         if self.writer_owned(key):
             raise CoordinationError("runtime_writer_active")
-        import fcntl
+        try:
+            fcntl = posix_locks()
+        except NativePlatformUnavailable:
+            raise CoordinationError("platform_native_effects_unavailable") from None
         lock = self.database.parent / ("runtime-" + hashlib.sha256(key.encode()).hexdigest() + ".lock")
         try:
             fd = os.open(lock, os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0), 0o600)

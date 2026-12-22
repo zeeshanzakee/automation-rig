@@ -18471,14 +18471,19 @@
             "RIG-0008.6",
             "RIG-0009.1",
             "RIG-0009.4",
-            "RIG-0009.5"
+            "RIG-0009.5",
+            "RIG-0005.30",
+            "RIG-0005.31",
+            "RIG-0007.27"
           ],
           "dependencies": [
             "RIG-0005.24",
             "RIG-0005.25",
             "RIG-0005.27",
             "RIG-0005.28",
-            "RIG-0005.29"
+            "RIG-0005.29",
+            "RIG-0005.30",
+            "RIG-0005.31"
           ],
           "target_milestone": "MS-0.2",
           "target_release": "REL-0.2",
@@ -18543,10 +18548,10 @@
             {
               "wave": 4,
               "backlog_ref": "RIG-0005.28",
-              "engineering": "externally_merged_pre_ci_passed_post_ci_pending",
+              "engineering": "externally_merged_pre_ci_passed_post_ci_macos_pending",
               "native_acceptance": "pending",
               "items": [
-                "PR #7 head 884bce39f36faad0a1e78fda231799ec22511f6c, merged main 091b0e9debbdc8c6a44a443fa022342770696149; PR CI 50795821504 passed; post-merge CI 50948781440 pending at planning. Retain original failed run and native acceptance separately.",
+                "PR #7 merged 091b0e9debbdc8c6a44a443fa022342770696149; pre-merge CI 50795821504 passed; post-merge CI 50948781440 Linux passed, macOS runner cancelled before execution at planning; retain actual successful rerun and original failed run separately.",
                 "Commission the trusted host admission policy in David/Adam existing pathways with actual disjoint workspace effects, lowest approved concurrency ceiling and machine-local state identity; integrate with existing cross-machine task claims, never bypass Git ownership.",
                 "Exercise real multi-role workflow branches, prerequisite/refinement routing, restart/reconciliation, stale reservation/claim inspection and safe release, live permission expiry/revocation/renewal, without creating new dispatch or blanket grants. Verify existing RIG-0005.4/.5/.21 and RIG-0001.43 individually.",
                 "Map shared runner availability to agent and skill E2E commissioning; no active-role or skill subset changes. POSIX lock compatibility and Windows regression tracked in Wave 6."
@@ -18565,9 +18570,12 @@
             },
             {
               "wave": 6,
-              "engineering": "planned",
+              "backlog_ref": "RIG-0005.30",
+              "engineering": "portable_foundation_scope_planned_full_native_pending",
+              "native_acceptance": "pending",
               "items": [
-                "Record exact Wave 6 task IDs, platform compatibility gaps and macOS/Linux/Windows regression evidence including actual platform-specific test limitations."
+                "Retain actual strict macOS/Linux full and Windows portable CI reports, with exact test inventories and explicit incomplete parity.",
+                "Complete RIG-0005.31 secure Windows native engineering and full real Windows suite before marking Wave 6 fully available or commencing final all-platform native acceptance."
               ]
             }
           ],
@@ -19144,6 +19152,295 @@
             "RIG-0005.28"
           ],
           "source_reference": "Owner-approved combined Waves 5/6 external development after Wave 4 PR #7 merge 091b0e9debbdc8c6a44a443fa022342770696149; PR CI 50795821504 successful; post-merge CI 50948781440 pending at planning; native prerequisite remains pending."
+        },
+        {
+          "definition_of_ready": {
+            "required": [
+              "approved requirements and architecture",
+              "satisfied dependencies with current evidence",
+              "bounded scope and concrete cases",
+              "resolved input/output contracts",
+              "passing applicable baseline tests",
+              "required approvals and task capabilities available",
+              "no conflicting human edits"
+            ],
+            "status": "local_validation_required"
+          },
+          "definition_of_done": {
+            "required": [
+              "task acceptance and applicable regression tests pass",
+              "fresh source fingerprints",
+              "required independent or integration gates pass",
+              "no unapproved activation or promotion"
+            ]
+          },
+          "preconditions": [
+            "Required predecessor evidence is current and applicable",
+            "Source scope and linked contracts match this item",
+            "Required permissions and approvals are available",
+            "No unresolved conflicts with human edits"
+          ],
+          "required_permissions_review": "No permission expansion. Windows native execution denied before effect until equivalent verified isolation, filesystem authority and cancellation controls exist.",
+          "expected_evidence": [
+            "Actual focused and applicable regression test results",
+            "Current source/test/config fingerprints and changed-file inventory",
+            "Schema, backlog and traceability validation",
+            "git diff --check"
+          ],
+          "exclusions": [
+            "Full Windows native engineering, private ACL and handle-relative source fingerprint/atomic mutation equivalence, guarded subprocess tree cancellation, native Git/venv provisioning and candidate sandbox implementation; track RIG-0005.31.",
+            "No Windows test skips or claim that a bounded lane is full-regression parity. No alternative orchestration or disabled security gate."
+          ],
+          "stop_conditions": [
+            "Missing approval, requirement or dependency",
+            "A task-required scope differs materially from this record",
+            "A confirmed defect or required capability is unavailable",
+            "Existing user changes would be overwritten"
+          ],
+          "design_approval": "approved_intent",
+          "readiness": "requires_local_DOR_check",
+          "id": "RIG-0005.30",
+          "parent_id": "RIG-0005",
+          "title": "Wave 6: Windows-compatible portable foundation and explicit platform boundaries",
+          "status": "proposed",
+          "type": "implementation",
+          "dispatchable": true,
+          "release": "0.2",
+          "milestone_ref": "MS-0.2",
+          "epic_ref": "EP-0005",
+          "owner": "Idris",
+          "priority": "P1",
+          "priority_group": "release_backlog",
+          "description": "Remove POSIX-only import blockers for read-only central monitoring, registry, SQLite state, deterministic reporting and interpreter discovery. Provide Windows local state namespace and explicit unsupported native engineering/security boundaries. Run genuine Windows portable regression alongside unchanged full strict macOS/Linux; full Windows native execution and whole-suite parity are separately pending RIG-0005.31. No security relaxation or skipped-test representation as full parity.",
+          "dependencies": [
+            "RIG-0005.29"
+          ],
+          "requirement_refs": [
+            "REQ-076"
+          ],
+          "non_functional_requirement_refs": [
+            "NFR-001",
+            "NFR-002",
+            "NFR-003",
+            "NFR-006",
+            "NFR-007",
+            "NFR-010",
+            "NFR-012"
+          ],
+          "architecture_refs": [
+            "SD-005",
+            "SD-006",
+            "SD-012",
+            "SD-026",
+            "SD-029",
+            "SD-034",
+            "SD-035",
+            "SD-049",
+            "SD-051",
+            "SD-052",
+            "SD-055",
+            "SD-066"
+          ],
+          "scope": [
+            ".github/workflows/ci.yml",
+            "docs/PLATFORM_COMPATIBILITY.md",
+            "engine/backlog.py",
+            "engine/candidate_isolation.py",
+            "engine/events.py",
+            "engine/evidence.py",
+            "engine/foundation.py",
+            "engine/git_lifecycle.py",
+            "engine/git_source_identity.py",
+            "engine/grants.py",
+            "engine/monitor.py",
+            "engine/operator_session.py",
+            "engine/permissions.py",
+            "engine/platform_support.py",
+            "engine/process.py",
+            "engine/proposal_retention.py",
+            "engine/requirements.py",
+            "engine/runtime_paths.py",
+            "engine/self_build.py",
+            "engine/session_retirement.py",
+            "engine/state.py",
+            "tests/test_platform_support.py",
+            "tests/test_runtime_paths.py",
+            "tools/ai/execute_coding_task.py",
+            "tools/environment/provision_interpreter.py",
+            "tools/testing/run.py"
+          ],
+          "files_to_read": [
+            ".github/workflows/ci.yml",
+            "AGENTS.md",
+            "docs/PLATFORM_COMPATIBILITY.md",
+            "engine/backlog.py",
+            "engine/candidate_isolation.py",
+            "engine/dispatch.py",
+            "engine/events.py",
+            "engine/evidence.py",
+            "engine/foundation.py",
+            "engine/git_lifecycle.py",
+            "engine/git_source_identity.py",
+            "engine/grants.py",
+            "engine/monitor.py",
+            "engine/operator_session.py",
+            "engine/permissions.py",
+            "engine/platform_support.py",
+            "engine/preflight.py",
+            "engine/process.py",
+            "engine/proposal_retention.py",
+            "engine/requirements.py",
+            "engine/runtime_paths.py",
+            "engine/self_build.py",
+            "engine/session_retirement.py",
+            "engine/state.py",
+            "governance/constitution.md",
+            "governance/decisions/README.md",
+            "tests/test_monitor_replay.py",
+            "tests/test_monitor_scope.py",
+            "tests/test_platform_support.py",
+            "tests/test_process.py",
+            "tests/test_runtime_paths.py",
+            "tools/ai/execute_coding_task.py",
+            "tools/environment/provision_interpreter.py",
+            "tools/testing/run.py"
+          ],
+          "files_to_modify": [
+            ".github/workflows/ci.yml",
+            "docs/PLATFORM_COMPATIBILITY.md",
+            "engine/backlog.py",
+            "engine/candidate_isolation.py",
+            "engine/events.py",
+            "engine/evidence.py",
+            "engine/foundation.py",
+            "engine/git_lifecycle.py",
+            "engine/git_source_identity.py",
+            "engine/grants.py",
+            "engine/monitor.py",
+            "engine/operator_session.py",
+            "engine/permissions.py",
+            "engine/platform_support.py",
+            "engine/process.py",
+            "engine/proposal_retention.py",
+            "engine/requirements.py",
+            "engine/runtime_paths.py",
+            "engine/self_build.py",
+            "engine/session_retirement.py",
+            "engine/state.py",
+            "tests/test_platform_support.py",
+            "tests/test_runtime_paths.py",
+            "tools/ai/execute_coding_task.py",
+            "tools/environment/provision_interpreter.py",
+            "tools/testing/run.py"
+          ],
+          "implementation_steps": [
+            "Move existing POSIX-only lock imports to their guarded operation boundary; Windows read-only and deterministic modules can load.",
+            "Provide native Windows default state path, reject namespace aliases/reparse points, and preserve environment override. No unchecked substitute for POSIX private owner, handle-relative evidence, process-group or candidate isolation checks.",
+            "Expose host platform capability status, run bounded portable Windows tests covering real Python/SQLite/monitoring/loopback and fail-closed unsupported effects. Keep full existing macOS and Linux strict regressions."
+          ],
+          "input_contract": "Trusted actual host platform and existing configured state root, no agent-selected OS or capability overrides.",
+          "output_contract": "Explicit portable support profile, stable unsupported-native-capability outcomes and actual platform-specific CI evidence; no synthetic parity.",
+          "acceptance_criteria": [
+            "Explicit override and platform-default state location outside worktrees; namespace remains separate; reserved Windows names and reparse paths denied.",
+            "Discover actual current virtual environment or real platform-specific workspace venv path without a provider or shell invocation.",
+            "Windows native writer, owner plan, controlled process, source fingerprint, provisioning, coding and testing fail closed before effects; Linux/macOS behavior remains unchanged.",
+            "Real loopback monitoring, central-only projection, schema/registry validation and durable SQLite state run under the current OS; no native execution claim.",
+            "Windows reparse point markers and namespace alias attempts are rejected; POSIX symlinks remain denied.",
+            "Platform report explicitly separates portable foundation from unimplemented native controls; no inferred sandbox availability."
+          ],
+          "acceptance_criteria_refs": [
+            "AC-RIG-0005.30"
+          ],
+          "test_refs": [
+            "TST-RIG-0005.30"
+          ],
+          "required_tests": [
+            "TST-RIG-0005.30",
+            "Existing strict full macOS/Linux regression and explicit Windows portable lane; full Windows regression remains pending RIG-0005.31"
+          ],
+          "evidence_status": "not_run",
+          "related_backlog_refs": [
+            "RIG-0005.26",
+            "RIG-0005.29",
+            "RIG-0005.31",
+            "RIG-0007.27",
+            "RIG-0001.43"
+          ],
+          "source_reference": "Owner requested combined Waves 5/6. Wave 4 merged to main 091b0e9debbdc8c6a44a443fa022342770696149; post-merge run 50948781440 Linux passed, macOS runner cancelled before tests at planning. Secure native Windows candidate isolation is not currently implemented; no equivalence assumed. Owner explicitly approved Wave 5 plus Windows portable foundation and real Windows CI, keeping Windows candidate execution blocked pending separately verified sandbox (22 Dec 2026, Melbourne)."
+        },
+        {
+          "id": "RIG-0005.31",
+          "parent_id": "RIG-0005",
+          "title": "Complete and independently verify secure Windows native engineering and full regression parity",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "technical_debt",
+          "owner": "David / Solomon",
+          "priority": "P0",
+          "epic_ref": "EP-0005",
+          "description": "Windows candidate execution is not yet security-equivalent to the existing POSIX controls. Refine this actionable technical-debt planning item into bounded implementation leaves for NTFS reparse-safe handle-relative traversal and exact fingerprints, owner/private ACL and immutable receipt verification, crash-safe file locking, process-tree containment/cancellation, secure filesystem and network candidate sandbox, native Git and interpreter provisioning, authenticated provider path and full three-platform strict regression. Do not enable Windows native effects until independently verified.",
+          "source_reference": "Wave 6 platform gap discovered in owner-directed combined delivery. Existing candidate isolation is macOS-specific; no Windows sandbox, dir_fd/no-follow or owner mode equivalence exists. Full Windows CI is not evidenced by the portable lane. Owner explicitly accepted this split and required a separately verified Windows candidate sandbox before enabling execution.",
+          "related_backlog_refs": [
+            "RIG-0005.30",
+            "RIG-0005.26",
+            "RIG-0007.27"
+          ],
+          "dependencies": [
+            "RIG-0005.30"
+          ],
+          "target_milestone": "MS-0.2",
+          "target_release": "REL-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Before full Windows native availability and all-platform commissioning. Refinement and owner review required; security isolation remains non-waivable.",
+          "principle_trace": [
+            "PRN-002",
+            "PRN-003",
+            "PRN-023",
+            "PRN-025",
+            "PRN-026",
+            "PRN-027",
+            "PRN-028",
+            "PRN-029",
+            "PRN-033",
+            "PRN-034",
+            "PRN-063",
+            "PRN-065",
+            "PRN-067",
+            "PRN-068",
+            "SD-029",
+            "SD-054",
+            "SD-066",
+            "SD-072",
+            "SD-074"
+          ],
+          "remaining_obligations": [
+            {
+              "wave": 6,
+              "engineering": "not_implemented",
+              "items": [
+                "Design and independently verify native Windows secure execution boundary with real NTFS ACL, reparse and symlink adversarial tests.",
+                "Implement crash-safe exclusive writer and receipt checks, stable source hashes, approved executable/environment and process-tree cancellation.",
+                "Exercise native candidate isolation including deny host files and unrestricted network, exact scoped provider egress, deterministic source write and native Git lifecycle.",
+                "Run the full strict unskipped regression on Windows; retain artifacts, independent review and actual negative evidence before enabling agent skills."
+              ]
+            }
+          ],
+          "acceptance_criteria": [
+            "Windows equivalents preserve all existing owner, permission, effect, source evidence, network and candidate isolation controls; independent negative tests and actual Windows end-to-end execution prove equivalence.",
+            "Full strict macOS/Linux/Windows suite executes on actual runners and passes; preserve exact test identity and source fingerprint evidence.",
+            "Update only verified capabilities and commission through RIG-0005.26."
+          ],
+          "negative_acceptance_criteria": [
+            "No silent fallbacks, platform skip claims, blanket grants, weaker filesystem/ACL semantics, unconstrained processes or bypass of candidate isolation."
+          ],
+          "expected_evidence": [
+            "Canonical per-wave lifecycle and deferred obligation disposition, exact Git sources and authentic CI/JUnit artifacts, independent assurance and current-source validation.",
+            "Derived agent/skill/tool availability matrix from canonical definitions and trusted runtime grant decisions; no separate authoritative backlog.",
+            "Per-agent positive and negative end-to-end results, actual usage and cross-agent handoffs, retained defect and restoration references."
+          ],
+          "commissioning_route": "Refine into explicit scoped implementation leaves and independent Windows security review; use existing David/Adam paths and normal protected PR delivery.",
+          "evidence_status": "not_run"
         }
       ],
       "legacy_parent_dependencies": [

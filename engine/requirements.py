@@ -6,7 +6,7 @@ from collections.abc import Callable, Mapping
 from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass
-import fcntl
+from engine.platform_support import posix_locks
 import hashlib
 import json
 import os
@@ -69,6 +69,7 @@ def content_revision(content: bytes) -> str:
 
 @contextmanager
 def _requirements_lock(path: Path):
+    fcntl = posix_locks()
     flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
     fd = os.open(path, flags, 0o600)
     try:

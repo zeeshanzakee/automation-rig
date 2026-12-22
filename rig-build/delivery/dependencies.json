@@ -1708,7 +1708,9 @@
         "RIG-0005.25",
         "RIG-0005.27",
         "RIG-0005.28",
-        "RIG-0005.29"
+        "RIG-0005.29",
+        "RIG-0005.30",
+        "RIG-0005.31"
       ]
     },
     {
@@ -1733,6 +1735,22 @@
       "backlog_ref": "RIG-0005.29",
       "depends_on": [
         "RIG-0005.28"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.30",
+      "title": "Wave 6: Windows-compatible portable foundation and explicit platform boundaries",
+      "backlog_ref": "RIG-0005.30",
+      "depends_on": [
+        "RIG-0005.29"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.31",
+      "title": "Complete and independently verify secure Windows native engineering and full regression parity",
+      "backlog_ref": "RIG-0005.31",
+      "depends_on": [
+        "RIG-0005.30"
       ]
     }
   ]

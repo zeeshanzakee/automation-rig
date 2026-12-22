@@ -125,6 +125,8 @@ def read_owner_plan(path, authority_root):
     affect pending work only. Capability, budget and independent gates remain
     enforced by the registered execution path.
     """
+    from engine.platform_support import require_native_effects
+    require_native_effects()
     import stat
     path, authority_root = Path(path), Path(authority_root)
     if (not path.is_absolute() or not authority_root.is_absolute()

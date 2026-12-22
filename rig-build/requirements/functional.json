@@ -1972,6 +1972,35 @@
       "backlog_refs": [
         "RIG-0005.29"
       ]
+    },
+    {
+      "id": "REQ-076",
+      "title": "Wave 6: Windows-compatible portable foundation and explicit platform boundaries",
+      "description": "Remove POSIX-only import blockers for read-only central monitoring, registry, SQLite state, deterministic reporting and interpreter discovery. Provide Windows local state namespace and explicit unsupported native engineering/security boundaries. Run genuine Windows portable regression alongside unchanged full strict macOS/Linux; full Windows native execution and whole-suite parity are separately pending RIG-0005.31. No security relaxation or skipped-test representation as full parity.",
+      "parent_requirement_id": "REQ-049",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-005",
+        "SD-006",
+        "SD-012",
+        "SD-026",
+        "SD-029",
+        "SD-034",
+        "SD-035",
+        "SD-049",
+        "SD-051",
+        "SD-052",
+        "SD-055",
+        "SD-066"
+      ],
+      "epic_ref": "EP-0005",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.30"
+      ],
+      "backlog_refs": [
+        "RIG-0005.30"
+      ]
     }
   ]
 }

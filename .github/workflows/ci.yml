@@ -19,7 +19,7 @@ jobs:
       matrix:
         os: [macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,4 +38,42 @@ jobs:
         if: always()
         with:
           name: regression-${{ matrix.os }}
+          path: regression.xml
+  windows-portable:
+    # Explicit bounded lane, not full Windows native regression parity.
+    if: ${{ !startsWith(github.ref, 'refs/heads/rig-claims/') }}
+    name: portable-regression (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare Windows Python environment
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          & .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\.venv\Scripts\python.exe -c "import sys; from pathlib import Path; assert sys.prefix != sys.base_prefix; assert (Path(sys.prefix) / 'pyvenv.cfg').is_file()"
+          exit $LASTEXITCODE
+      - name: Validate source publication
+        shell: pwsh
+        run: |
+          & .\.venv\Scripts\python.exe -m engine.publish_preflight
+          exit $LASTEXITCODE
+      - name: Run portable Windows regression (native parity remains pending)
+        shell: pwsh
+        run: |
+          & .\.venv\Scripts\python.exe -m pytest -ra --junitxml=regression.xml tests/test_platform_support.py tests/test_common_observability.py tests/test_reporting.py tests/test_monitor_replay.py tests/test_monitor_scope.py tests/test_runtime_paths.py::test_candidate_state_is_outside_worktree_and_separate_from_authoritative tests/test_runtime_paths.py::test_candidate_state_is_restartable_and_not_visible_in_authoritative_store tests/test_runtime_paths.py::test_foundation_events_use_shared_state_outside_worktree tests/test_runtime_paths.py::test_execution_state_rejects_worktree_local_database_before_creation tests/test_runtime_paths.py::test_candidate_state_rejects_path_injection tests/test_runtime_paths.py::test_state_root_must_not_resolve_inside_worktree tests/test_runtime_paths.py::test_state_root_cannot_use_another_worktree
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portable-regression-windows-latest
           path: regression.xml

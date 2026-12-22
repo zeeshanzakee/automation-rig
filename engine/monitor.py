@@ -23,7 +23,7 @@ def _snapshot(root: Path, scope: str | None, valid: dict, watermark: int) -> dic
         data = {}
         errors = []
         for file in [path / "backlog.json", *sorted((path / "requirements").glob("*.json"))]:
-            key = str(file.relative_to(path))
+            key = file.relative_to(path).as_posix()
             cache = (manifest["id"], key)
             try:
                 if file.is_symlink() or file.parent.is_symlink():
@@ -132,6 +132,11 @@ def create_app(root: str | Path = ROOT, scope: str | None = None):
         return snapshot()
 
     if scope is None:
+        @app.get("/api/platform")
+        def api_platform():
+            from engine.platform_support import platform_status
+            return platform_status()
+
         @app.get("/api/observability")
         def api_observability(days: int = 31):
             if not 1 <= days <= 31:

@@ -2861,6 +2861,31 @@
         "SD-045",
         "SD-050"
       ]
+    },
+    {
+      "id": "TR-RIG-0005.30",
+      "title": "Wave 6: Windows-compatible portable foundation and explicit platform boundaries",
+      "requirement_ref": "REQ-076",
+      "backlog_ref": "RIG-0005.30",
+      "acceptance_criteria_ref": "AC-RIG-0005.30",
+      "test_ref": "TST-RIG-0005.30",
+      "epic_ref": "EP-0005",
+      "milestone_ref": "MS-0.2",
+      "release_ref": "REL-0.2",
+      "architecture_refs": [
+        "SD-005",
+        "SD-006",
+        "SD-012",
+        "SD-026",
+        "SD-029",
+        "SD-034",
+        "SD-035",
+        "SD-049",
+        "SD-051",
+        "SD-052",
+        "SD-055",
+        "SD-066"
+      ]
     }
   ]
 }
