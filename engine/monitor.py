@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sqlite3
 from pathlib import Path
 from typing import Any, AsyncIterator
 
@@ -129,6 +130,17 @@ def create_app(root: str | Path = ROOT, scope: str | None = None):
     @app.get("/api/snapshot")
     def api_snapshot():
         return snapshot()
+
+    if scope is None:
+        @app.get("/api/observability")
+        def api_observability(days: int = 31):
+            if not 1 <= days <= 31:
+                raise HTTPException(status_code=400, detail="days must be between 1 and 31")
+            from engine.observability import central_observability
+            try:
+                return central_observability(root, days=days)
+            except (OSError, sqlite3.Error, ValueError, TypeError):
+                raise HTTPException(status_code=503, detail="central observability unavailable") from None
 
     @app.get("/api/events")
     async def stream(request: Request):

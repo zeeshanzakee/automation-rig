@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/central-observability.v1.schema.json",
+  "title": "Central read-only observability projection",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "usage_status": {
+      "enum": [
+        "available",
+        "unavailable"
+      ]
+    },
+    "from_utc": {
+      "type": "string",
+      "format": "date"
+    },
+    "through_utc": {
+      "type": "string",
+      "format": "date"
+    },
+    "event_watermark": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "overall": {
+      "$ref": "#/$defs/aggregate"
+    },
+    "daily": {
+      "type": "array",
+      "maxItems": 31,
+      "items": {
+        "type": "object",
+        "properties": {
+          "day_utc": {
+            "type": "string",
+            "format": "date"
+          },
+          "overall": {
+            "$ref": "#/$defs/aggregate"
+          },
+          "agents": {
+            "type": "object",
+            "patternProperties": {
+              "^(adam|mary|aharon|david|idris|noah|solomon|moshe|khwarizmi|unattributed)$": {
+                "$ref": "#/$defs/aggregate"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "day_utc",
+          "overall",
+          "agents"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "conflicting_attempts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "execution_status": {
+      "enum": [
+        "available",
+        "unavailable"
+      ]
+    },
+    "execution_counts": {
+      "type": "object",
+      "properties": {
+        "pending": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "running": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "interrupted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reconciliation_required": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "pending",
+        "running",
+        "completed",
+        "interrupted",
+        "reconciliation_required"
+      ],
+      "additionalProperties": false
+    },
+    "evidence_inventory": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "declared_only",
+            "unavailable"
+          ]
+        },
+        "leaf_tasks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "declared_verified": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "with_evidence_reference": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified_without_reference": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "status",
+        "leaf_tasks",
+        "declared_verified",
+        "with_evidence_reference",
+        "verified_without_reference"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "usage_status",
+    "from_utc",
+    "through_utc",
+    "event_watermark",
+    "overall",
+    "daily",
+    "conflicting_attempts",
+    "execution_status",
+    "execution_counts",
+    "evidence_inventory"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "metric": {
+      "type": "object",
+      "properties": {
+        "known_total": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "known_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown_attempts": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "known_total",
+        "known_attempts",
+        "unknown_attempts"
+      ],
+      "additionalProperties": false
+    },
+    "cost": {
+      "type": "object",
+      "properties": {
+        "known_amount": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)?$"
+        },
+        "known_attempts": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "known_amount",
+        "known_attempts"
+      ],
+      "additionalProperties": false
+    },
+    "aggregate": {
+      "type": "object",
+      "properties": {
+        "attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "succeeded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "incomplete": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unpaired_terminal": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "subscription_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown_cost_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metrics": {
+          "type": "object",
+          "properties": {
+            "input_tokens": {
+              "$ref": "#/$defs/metric"
+            },
+            "output_tokens": {
+              "$ref": "#/$defs/metric"
+            },
+            "cached_tokens": {
+              "$ref": "#/$defs/metric"
+            },
+            "reasoning_tokens": {
+              "$ref": "#/$defs/metric"
+            },
+            "duration_ms": {
+              "$ref": "#/$defs/metric"
+            }
+          },
+          "required": [
+            "input_tokens",
+            "output_tokens",
+            "cached_tokens",
+            "reasoning_tokens",
+            "duration_ms"
+          ],
+          "additionalProperties": false
+        },
+        "cost_by_currency": {
+          "type": "object",
+          "patternProperties": {
+            "^[A-Z]{3}$": {
+              "$ref": "#/$defs/cost"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "attempts",
+        "succeeded",
+        "failed",
+        "incomplete",
+        "unpaired_terminal",
+        "subscription_attempts",
+        "unknown_cost_attempts",
+        "metrics",
+        "cost_by_currency"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

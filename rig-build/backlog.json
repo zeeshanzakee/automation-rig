@@ -18464,13 +18464,21 @@
             "RIG-0005.4",
             "RIG-0005.5",
             "RIG-0005.21",
-            "RIG-0001.43"
+            "RIG-0001.43",
+            "RIG-0005.29",
+            "RIG-0007.7",
+            "RIG-0007.8",
+            "RIG-0008.6",
+            "RIG-0009.1",
+            "RIG-0009.4",
+            "RIG-0009.5"
           ],
           "dependencies": [
             "RIG-0005.24",
             "RIG-0005.25",
             "RIG-0005.27",
-            "RIG-0005.28"
+            "RIG-0005.28",
+            "RIG-0005.29"
           ],
           "target_milestone": "MS-0.2",
           "target_release": "REL-0.2",
@@ -18535,10 +18543,10 @@
             {
               "wave": 4,
               "backlog_ref": "RIG-0005.28",
-              "engineering": "external_package_prepared_remote_merge_unconfirmed",
+              "engineering": "externally_merged_pre_ci_passed_post_ci_pending",
               "native_acceptance": "pending",
               "items": [
-                "Confirm exact external merge and strict focused/full macOS/Linux regression on reviewed source; reconcile native acceptance separately.",
+                "PR #7 head 884bce39f36faad0a1e78fda231799ec22511f6c, merged main 091b0e9debbdc8c6a44a443fa022342770696149; PR CI 50795821504 passed; post-merge CI 50948781440 pending at planning. Retain original failed run and native acceptance separately.",
                 "Commission the trusted host admission policy in David/Adam existing pathways with actual disjoint workspace effects, lowest approved concurrency ceiling and machine-local state identity; integrate with existing cross-machine task claims, never bypass Git ownership.",
                 "Exercise real multi-role workflow branches, prerequisite/refinement routing, restart/reconciliation, stale reservation/claim inspection and safe release, live permission expiry/revocation/renewal, without creating new dispatch or blanket grants. Verify existing RIG-0005.4/.5/.21 and RIG-0001.43 individually.",
                 "Map shared runner availability to agent and skill E2E commissioning; no active-role or skill subset changes. POSIX lock compatibility and Windows regression tracked in Wave 6."
@@ -18546,9 +18554,13 @@
             },
             {
               "wave": 5,
-              "engineering": "planned",
+              "backlog_ref": "RIG-0005.29",
+              "engineering": "external_scope_planned",
+              "native_acceptance": "pending",
               "items": [
-                "Record exact Wave 5 task IDs, integration/activation gaps and evidence in this same item when planned or delivered."
+                "Retain actual reviewed commit and strict CI evidence; reconcile native acceptance separately.",
+                "Commission central-only daily/token/cost and evidence metadata projections. Do not infer actual usage from estimates or verification from reference coverage.",
+                "Reconcile remaining RIG-0007, RIG-0008.6 and RIG-0009 work individually; advanced dashboard and quality capabilities are not marked complete."
               ]
             },
             {
@@ -18968,6 +18980,170 @@
             "RIG-0005.27"
           ],
           "source_reference": "Owner-approved six-wave plan and explicit Wave 4 request after Wave 3 external merge 159cd0c019c1ede86b1ac17b080df0ce9d4fc7e6, PR #6, GitHub regression 50735233093 (PR) and 50738507508 (main), 1118 passed on both macOS/Linux. Native dependencies remain pending. Existing coordination and grant lifecycle stories retain their own acceptance. Wave 4 PR #7 regression 50786018785: 1123 passed and three lifecycle fixture failures on each of macOS/Linux; correct missing test-only manifest persistence and require fresh full regression. No native acceptance recorded."
+        },
+        {
+          "definition_of_ready": {
+            "required": [
+              "approved requirements and architecture",
+              "satisfied dependencies with current evidence",
+              "bounded scope and concrete cases",
+              "resolved input/output contracts",
+              "passing applicable baseline tests",
+              "required approvals and task capabilities available",
+              "no conflicting human edits"
+            ],
+            "status": "local_validation_required"
+          },
+          "definition_of_done": {
+            "required": [
+              "task acceptance and applicable regression tests pass",
+              "fresh source fingerprints",
+              "required independent or integration gates pass",
+              "no unapproved activation or promotion"
+            ]
+          },
+          "preconditions": [
+            "Required predecessor evidence is current and applicable",
+            "Source scope and linked contracts match this item",
+            "Required permissions and approvals are available",
+            "No unresolved conflicts with human edits"
+          ],
+          "required_permissions_review": "Existing central-only monitoring host; no new agent or runtime permission, no workspace token or cost projections. Agent access/commissioning requires relevant exact existing grants after native reconciliation.",
+          "expected_evidence": [
+            "Actual focused and applicable regression test results",
+            "Current source/test/config fingerprints and changed-file inventory",
+            "Schema, backlog and traceability validation",
+            "git diff --check"
+          ],
+          "exclusions": [
+            "No new data store, no live providers, no raw contents, no data mutation or inference of native acceptance",
+            "Full dashboard design catalogue, machine-local cross-machine analytics ingestion, advanced testing, quality profiles, expanded evidence revalidation and agent commissioning remain individually tracked in existing RIG-0007, RIG-0008.6, RIG-0009, RIG-0005.26."
+          ],
+          "stop_conditions": [
+            "Missing approval, requirement or dependency",
+            "A task-required scope differs materially from this record",
+            "A confirmed defect or required capability is unavailable",
+            "Existing user changes would be overwritten"
+          ],
+          "design_approval": "approved_intent",
+          "readiness": "requires_local_DOR_check",
+          "id": "RIG-0005.29",
+          "parent_id": "RIG-0005",
+          "title": "Wave 5: shared evidence visibility and central observability",
+          "status": "proposed",
+          "type": "implementation",
+          "dispatchable": true,
+          "release": "0.2",
+          "milestone_ref": "MS-0.2",
+          "epic_ref": "EP-0005",
+          "owner": "Idris",
+          "priority": "P1",
+          "priority_group": "release_backlog",
+          "description": "Extend the existing read-only central monitoring and durable event/usage ledger with deterministic daily and per-agent cost/token aggregation, execution-state and canonical evidence-reference visibility. Distinguish actual provider-reported values, incomplete/conflicting attempt records, absent usage, and declared evidence status; no parallel store, provider invocation, new runtime grant, or automatic acceptance.",
+          "dependencies": [
+            "RIG-0005.28"
+          ],
+          "requirement_refs": [
+            "REQ-075"
+          ],
+          "non_functional_requirement_refs": [
+            "NFR-001",
+            "NFR-002",
+            "NFR-003",
+            "NFR-006",
+            "NFR-007",
+            "NFR-010",
+            "NFR-012"
+          ],
+          "architecture_refs": [
+            "SD-005",
+            "SD-006",
+            "SD-028",
+            "SD-036",
+            "SD-037",
+            "SD-038",
+            "SD-039",
+            "SD-041",
+            "SD-044",
+            "SD-045",
+            "SD-050"
+          ],
+          "scope": [
+            "contracts/central-observability.v1.schema.json",
+            "docs/OBSERVABILITY.md",
+            "engine/monitor.py",
+            "engine/observability.py",
+            "monitoring/frontend/index.html",
+            "tests/test_common_observability.py",
+            "tools/ai/execute_coding_task.py"
+          ],
+          "files_to_read": [
+            "AGENTS.md",
+            "contracts/central-observability.v1.schema.json",
+            "docs/OBSERVABILITY.md",
+            "engine/events.py",
+            "engine/monitor.py",
+            "engine/observability.py",
+            "engine/reporting.py",
+            "engine/runtime_paths.py",
+            "engine/state.py",
+            "engine/usage.py",
+            "governance/constitution.md",
+            "governance/decisions/README.md",
+            "monitoring/frontend/index.html",
+            "tests/test_common_observability.py",
+            "tests/test_events.py",
+            "tests/test_monitor_replay.py",
+            "tests/test_monitor_scope.py",
+            "tools/ai/execute_coding_task.py"
+          ],
+          "files_to_modify": [
+            "contracts/central-observability.v1.schema.json",
+            "docs/OBSERVABILITY.md",
+            "engine/monitor.py",
+            "engine/observability.py",
+            "monitoring/frontend/index.html",
+            "tests/test_common_observability.py",
+            "tools/ai/execute_coding_task.py"
+          ],
+          "implementation_steps": [
+            "Build bounded read-only projection of central durable usage rows; validate event identity and terminal reconciliation. Aggregate daily overall and per attributed agent, separate currencies, count known and unknown actual metrics. Attribute newly recorded development coding attempts to Idris at the trusted host recorder; historic missing attribution remains unattributed.",
+            "Use existing monitoring API and SSE-triggered central view; include persisted execution status and canonical evidence reference coverage as declared metadata, never as actual evidence acceptance.",
+            "Run exact mapped tests and full applicable regressions; no workspace cost or token views or new tool grants."
+          ],
+          "input_contract": "Trusted shared state SQLite event/outbox and usage event key tables, canonical Rig backlog, exact bounded date window; local central monitoring only.",
+          "output_contract": "Versioned read-only central observability report with UTC daily/agent aggregates, provider-reported metric completeness, known currency costs, incomplete/conflict counts, durable execution status counts and declared canonical evidence-reference coverage. No raw payload or checkpoint.",
+          "acceptance_criteria": [
+            "Exact central ledger attempt identities aggregate by UTC terminal day and agent; replay does not double count, currency never converted, cached/reasoning tokens not added to totals.",
+            "Incomplete attempts, unavailable usage, absent attribution and conflicting terminal records remain explicit; local estimates never become actual usage.",
+            "Reject corrupt ledger identity or mismatch; ignore nonledger usage events; no raw payload or provider credentials in projection.",
+            "Central read-only endpoint returns bounded normalised metrics; workspace API and SSE do not expose usage; no DB creation by reading an absent store.",
+            "Persisted execution status counts and declared canonical evidence reference coverage are visible; no raw checkpoints, no acceptance mutation or inferred evidence validity.",
+            "Consistent read transaction, bounded date range, stable output, and no state changes."
+          ],
+          "acceptance_criteria_refs": [
+            "AC-RIG-0005.29"
+          ],
+          "test_refs": [
+            "TST-RIG-0005.29"
+          ],
+          "required_tests": [
+            "TST-RIG-0005.29",
+            "Existing applicable strict macOS/Linux regression; platform-specific Wave 6 lane"
+          ],
+          "evidence_status": "not_run",
+          "related_backlog_refs": [
+            "RIG-0007.2",
+            "RIG-0007.7",
+            "RIG-0007.8",
+            "RIG-0008.6",
+            "RIG-0009.1",
+            "RIG-0009.4",
+            "RIG-0009.5",
+            "RIG-0005.26",
+            "RIG-0005.28"
+          ],
+          "source_reference": "Owner-approved combined Waves 5/6 external development after Wave 4 PR #7 merge 091b0e9debbdc8c6a44a443fa022342770696149; PR CI 50795821504 successful; post-merge CI 50948781440 pending at planning; native prerequisite remains pending."
         }
       ],
       "legacy_parent_dependencies": [

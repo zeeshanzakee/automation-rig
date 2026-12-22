@@ -1944,6 +1944,34 @@
       "backlog_refs": [
         "RIG-0005.28"
       ]
+    },
+    {
+      "id": "REQ-075",
+      "title": "Wave 5: shared evidence visibility and central observability",
+      "description": "Extend the existing read-only central monitoring and durable event/usage ledger with deterministic daily and per-agent cost/token aggregation, execution-state and canonical evidence-reference visibility. Distinguish actual provider-reported values, incomplete/conflicting attempt records, absent usage, and declared evidence status; no parallel store, provider invocation, new runtime grant, or automatic acceptance.",
+      "parent_requirement_id": "REQ-049",
+      "design_status": "approved",
+      "implementation_status": "planned_or_partial",
+      "architecture_refs": [
+        "SD-005",
+        "SD-006",
+        "SD-028",
+        "SD-036",
+        "SD-037",
+        "SD-038",
+        "SD-039",
+        "SD-041",
+        "SD-044",
+        "SD-045",
+        "SD-050"
+      ],
+      "epic_ref": "EP-0005",
+      "acceptance_criteria_refs": [
+        "AC-RIG-0005.29"
+      ],
+      "backlog_refs": [
+        "RIG-0005.29"
+      ]
     }
   ]
 }

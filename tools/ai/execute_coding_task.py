@@ -421,7 +421,10 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
         gateway = AIGateway(capabilities=capabilities, adapters={provider_name: adapter},
                          permission_check=permission_check,
                          approval_check=_approval_check(approval_store, "development"),
-                         usage_recorder=usage_ledger, durable_budget_store=budget_store)
+                         # This host builder has already bound the independent development
+                         # approval principal. Do not take agent attribution from payload.
+                         usage_recorder=lambda event: usage_ledger({**event, "agent_id": "idris"}),
+                         durable_budget_store=budget_store)
         gateway.transport_selection = selection
         return gateway
     except (KeyError, OSError, ValueError, TypeError, json.JSONDecodeError):
