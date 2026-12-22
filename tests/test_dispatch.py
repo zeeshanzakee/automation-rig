@@ -1137,7 +1137,7 @@ def test_workspace_discover_inactive_and_invalid_input_do_not_execute(runtime_ro
     assert inactive["error"]["code"] == "tool_not_active"
 
     _set_workspace_discover_status(runtime_root, "active")
-    invalid = dispatch.dispatch_tool(_workspace_discover_invocation({"workspace_root_id": "other"}), permission_check=_allowed_permission)
+    invalid = dispatch.dispatch_tool(_workspace_discover_invocation({"workspace_root_id": "../other"}), permission_check=_allowed_permission)
     assert invalid["status"] == "failed"
     assert invalid["error"]["code"] == "invalid_input"
     assert imports == []

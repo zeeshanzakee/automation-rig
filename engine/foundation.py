@@ -79,12 +79,13 @@ def _port_allocation_lock(root):
         os.close(descriptor)
 
 
-def _available_port_unlocked(root):
+def _available_port_unlocked(root, before_port_probe=None):
     start, end = _configured_port_range(root)
     used = {8000, *[manifest['port'] for _, manifest in discover(root)]}
     for port in range(start, end + 1):
         if port in used:
             continue
+        if before_port_probe is not None: before_port_probe()
         with socket.socket() as listener:
             try:
                 listener.bind(('127.0.0.1', port))
@@ -118,7 +119,7 @@ def populate(path, manifest):
     (path/'README.md').write_text('# '+manifest['name']+'\n')
     (path/'AGENTS.md').write_text('Follow the canonical Automation Rig AGENTS.md and assigned task scope.\n')
     (path/'.gitignore').write_text('.rig/\n__pycache__/\n.env\n')
-def provision(slug,name,root=ROOT, *, initial_requirements=None, initial_backlog=None, git_initializer=None, before_publish=None):
+def provision(slug,name,root=ROOT, *, initial_requirements=None, initial_backlog=None, git_initializer=None, before_publish=None, before_port_probe=None):
     require_native_effects()
     check('project',dict(id=slug,name=name,type='project',port=8002))
     if slug=='rig-build': raise ValueError('Reserved identifier')
@@ -127,7 +128,7 @@ def provision(slug,name,root=ROOT, *, initial_requirements=None, initial_backlog
     target=parent/slug
     with _port_allocation_lock(root):
         if target.exists() or target.is_symlink(): raise FileExistsError(target)
-        port = _available_port_unlocked(root)
+        port = _available_port_unlocked(root, before_port_probe)
         stage=Path(tempfile.mkdtemp(prefix='.stage-',dir=parent))
         try:
             populate(stage,dict(id=slug,name=name,type='project',port=port))

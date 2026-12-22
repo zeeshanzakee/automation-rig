@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/request-match-rules-output.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "status": {
+      "enum": [
+        "matched",
+        "unmatched",
+        "rejected"
+      ]
+    },
+    "intent": {
+      "enum": [
+        "new_project",
+        "enhancement",
+        "defect",
+        "rig_build",
+        "rig_defect",
+        "requirements_update",
+        "backlog_update",
+        "assessment",
+        "maintenance",
+        null
+      ]
+    },
+    "rule_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "status",
+    "intent",
+    "rule_id"
+  ],
+  "additionalProperties": false
+}

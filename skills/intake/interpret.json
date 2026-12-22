@@ -1,12 +1,137 @@
 {
   "id": "intake.interpret",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "hybrid",
+  "input_schema_id": "https://automation-rig.local/contracts/tool-ai-interpret-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/tool-ai-interpret-output.v1.schema.json",
   "proposed_tool_sequence": [
-    "request.match_rules",
-    "ai.interpret",
-    "schema.validate"
+    "ai.interpret"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "ai.interpret",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/tool-ai-interpret-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/tool-ai-interpret-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "execution_id": {
+          "from_input": true,
+          "path": [
+            "execution_id"
+          ]
+        },
+        "provider": {
+          "from_input": true,
+          "path": [
+            "provider"
+          ]
+        },
+        "model": {
+          "from_input": true,
+          "path": [
+            "model"
+          ]
+        },
+        "workflow_id": {
+          "from_input": true,
+          "path": [
+            "workflow_id"
+          ]
+        },
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "task_id": {
+          "from_input": true,
+          "path": [
+            "task_id"
+          ]
+        },
+        "reason": {
+          "from_input": true,
+          "path": [
+            "reason"
+          ]
+        },
+        "approval_id": {
+          "from_input": true,
+          "path": [
+            "approval_id"
+          ]
+        },
+        "cancellation_token": {
+          "from_input": true,
+          "path": [
+            "cancellation_token"
+          ]
+        },
+        "edit_scope": {
+          "from_input": true,
+          "path": [
+            "edit_scope"
+          ]
+        },
+        "context_refs": {
+          "from_input": true,
+          "path": [
+            "context_refs"
+          ]
+        },
+        "input": {
+          "from_input": true,
+          "path": [
+            "input"
+          ]
+        },
+        "budget": {
+          "from_input": true,
+          "path": [
+            "budget"
+          ]
+        },
+        "transport": {
+          "from_input": true,
+          "path": [
+            "transport"
+          ]
+        },
+        "agent_id": {
+          "literal": "adam"
+        },
+        "operation": {
+          "literal": "interpret"
+        },
+        "fallback_reason": {
+          "literal": null
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "output": [
+          "output"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "usage": [
+          "usage"
+        ],
+        "execution_id": [
+          "execution_id"
+        ],
+        "invocation_count": [
+          "invocation_count"
+        ]
+      }
+    }
+  ],
+  "note": "Only unresolved, explicitly scoped intake; requires trusted prepared call, one invocation, exact approved semantic input/output and model route. Never infers workspace or dispatches."
 }

@@ -1,0 +1,41 @@
+{
+  "id": "intake.match_rules",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/request-match-rules-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/request-match-rules-output.v1.schema.json",
+  "proposed_tool_sequence": [
+    "request.match_rules"
+  ],
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "request.match_rules",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/request-match-rules-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/request-match-rules-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "text": {
+          "from_input": true,
+          "path": [
+            "text"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "intent": [
+          "intent"
+        ],
+        "rule_id": [
+          "rule_id"
+        ]
+      }
+    }
+  ],
+  "note": "Exact bounded input-only rule matching; no filesystem, network, provider or user-supplied regex."
+}

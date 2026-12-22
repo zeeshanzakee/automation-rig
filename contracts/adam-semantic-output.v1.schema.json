@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/adam-semantic-output.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "intent": {
+      "enum": [
+        "new_project",
+        "enhancement",
+        "defect",
+        "rig_build",
+        "rig_defect",
+        "requirements_update",
+        "backlog_update",
+        "assessment",
+        "maintenance",
+        null
+      ]
+    }
+  },
+  "required": [
+    "intent"
+  ],
+  "additionalProperties": false
+}

@@ -3,7 +3,14 @@
   "$id": "https://automation-rig.local/contracts/workspace-discover-input.v1.schema.json",
   "title": "Authorised workspace discovery input",
   "type": "object",
-  "properties": {"workspace_root_id": {"const": "rig-build"}},
-  "required": ["workspace_root_id"],
+  "properties": {
+    "workspace_root_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    }
+  },
+  "required": [
+    "workspace_root_id"
+  ],
   "additionalProperties": false
 }

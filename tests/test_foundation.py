@@ -23,8 +23,10 @@ def test_catalogue():
         'delivery.refine_readiness','delivery.refine_source',
     }
     assert continuation_skills <= {s['id'] for s in skills}
-    assert len([s for s in skills if s['id'] not in continuation_skills])==69
-    assert len(skills)==69+len(continuation_skills)
+    adam_commissioning_skills={'intake.match_rules','intake.provision'}
+    assert adam_commissioning_skills <= {s['id'] for s in skills}
+    assert len([s for s in skills if s['id'] not in continuation_skills | adam_commissioning_skills])==69
+    assert len(skills)==69+len(continuation_skills)+len(adam_commissioning_skills)
     tools={read(p)['id'] for p in (ROOT/'tools').rglob('*.json')}
     assert all(set(s['proposed_tool_sequence'])<=tools for s in skills)
     approved_active = {
@@ -33,6 +35,7 @@ def test_catalogue():
         'development.implement', 'development.prepare_changeset', 'development.commit_changeset',
         'development.integrate_candidate', 'testing.execute_retained', 'quality.evaluate_gate',
         'intake.parse', 'intake.classify', 'intake.resolve_target', 'intake.validate',
+        'intake.match_rules', 'intake.interpret', 'intake.provision',
         'release.prepare_integrated_manifest',
     } | {'delivery.activate_story', 'delivery.plan_session', 'delivery.prepare_interpreter', 'delivery.reconcile_story', 'delivery.refine_source'}
     # Wave 1 registers four reusable common skills. Persistence is registered
@@ -66,23 +69,30 @@ def test_scope_and_invalid_edit(tmp_path):
     assert len(TestClient(create_app(tmp_path)).get('/api/snapshot').json()['projects'])==2
 
 @pytest.mark.unit
-def test_authorised_workspace_discovery_filters_unrelated_records(monkeypatch):
-    monkeypatch.setattr(workspace_discovery, 'foundation_discover', lambda _root: [
-        (Path('/trusted/rig-build'), {'id':'rig-build','name':'Automation Rig Build','type':'rig_development','port':9001}),
-        (Path('/trusted/projects/other'), {'id':'other','name':'Other','type':'project','port':9002}),
-    ])
-
-    result = workspace_discovery.run({'workspace_root_id':'rig-build'}, {})
-
+def test_authorised_workspace_discovery_filters_unrelated_records(monkeypatch, tmp_path):
+    # No catalogue scan: only the exact stable Rig Build manifest is read.
+    manifest_dir=tmp_path/'rig-build';manifest_dir.mkdir()
+    manifest=manifest_dir/'project.json'
+    manifest.write_text(json.dumps({'id':'rig-build','name':'Automation Rig Build','type':'rig_development','port':9001}))
+    other=tmp_path/'projects/other';other.mkdir(parents=True)
+    (other/'project.json').write_text('{invalid')
+    monkeypatch.setattr(workspace_discovery,'FOUNDATION_ROOT',tmp_path)
+    opened=[]
+    def exact_read(path):
+        opened.append(path);assert path==manifest
+        return json.loads(path.read_text())
+    monkeypatch.setattr(workspace_discovery,'read',exact_read)
+    result=workspace_discovery.run({'workspace_root_id':'rig-build'}, {})
     assert result['status']=='discovered'
     assert result['workspaces']==[{'id':'rig-build','name':'Automation Rig Build','type':'rig_development'}]
     assert result['warnings']==[]
+    assert opened==[manifest]
+
 
 @pytest.mark.unit
 def test_authorised_workspace_discovery_warns_for_invalid_manifest(monkeypatch, tmp_path):
     manifest_dir=tmp_path/'rig-build'; manifest_dir.mkdir(); (manifest_dir/'project.json').write_text('{invalid')
     monkeypatch.setattr(workspace_discovery, 'FOUNDATION_ROOT', tmp_path)
-    monkeypatch.setattr(workspace_discovery, 'foundation_discover', lambda _root: [])
     monkeypatch.setattr(workspace_discovery, 'read', lambda _path: (_ for _ in ()).throw(ValueError('invalid json')))
 
     result = workspace_discovery.run({'workspace_root_id':'rig-build'}, {})

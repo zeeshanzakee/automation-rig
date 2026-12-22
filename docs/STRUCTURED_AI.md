@@ -64,3 +64,9 @@ approved. These proposed skills remain planned. Post-Wave-6 commissioning
 must establish actual host wiring, permissions, contracts, role bindings and E2E
 evidence before declaring them operational. Track this in RIG-0005.26 and the
 existing RIG-0008 stories. No alternative source of backlog truth.
+
+Adam commissioning update (RIG-0005.34): the existing `intake.interpret` skill
+has an exact trusted binding to `ai.interpret`, scoped to Adam and an explicitly
+prepared local Luna subscription CLI. See [Adam intake](ADAM_INTAKE.md) for
+confirmation and grant boundaries. This does not activate other agent skills
+or install a live provider/grant; real provider acceptance remains pending.

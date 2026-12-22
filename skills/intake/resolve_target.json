@@ -19,7 +19,10 @@
       "depends_on": [],
       "input_mapping": {
         "workspace_root_id": {
-          "literal": "rig-build"
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
         }
       },
       "output_mapping": {
@@ -83,5 +86,5 @@
       }
     }
   ],
-  "note": "Resolves only the authorised Rig Build workspace from deterministic discovery. Any future AI interpretation remains deferred in intake.interpret."
+  "note": "Exact authorized workspace ID; discovery never searches unrelated projects. Legacy rig-build scope is preserved."
 }

@@ -15,10 +15,12 @@ from engine.intake import classify_request
 from engine.runtime_paths import shared_state_database
 from engine.process import ProcessPolicy, run_process
 from engine.permissions import PermissionDecision
+from engine.platform_support import portable_component, require_native_effects, NativePlatformUnavailable
+from engine.foundation import _configured_port_range
 
 ROOT = Path(__file__).resolve().parents[2]
 PERMISSIONS = ('workspace.provision','workspace.read','filesystem.discover','filesystem.read',
-               'filesystem.create','filesystem.write','process.execute','telemetry.publish')
+               'filesystem.create','filesystem.write','process.execute','telemetry.publish','network.local')
 
 
 def permission_scopes(payload, root):
@@ -26,7 +28,7 @@ def permission_scopes(payload, root):
     try:
         request = payload['request']; slug = request['workspace_id']
         if (request['intent'] != 'new_project' or not re.fullmatch(r'[a-z][a-z0-9-]{0,62}', slug)
-                or slug == 'rig-build'):
+                or slug == 'rig-build' or not portable_component(slug)):
             return None
         root = Path(root).resolve(strict=True)
         parent = root / 'projects'; target = parent / slug
@@ -48,6 +50,7 @@ def permission_scopes(payload, root):
             'filesystem.create':transaction,'filesystem.write':dict(transaction),
             'process.execute':{'resource':'process','executable':str(git),'cwd_root':str(parent),
                                'argv_profile':'workspace.provision.git-init.v1',**operation},
+            'network.local':{'resource':'loopback_port_probe','host':'127.0.0.1','port_range':'-'.join(map(str,_configured_port_range(root))),**operation},
             'telemetry.publish':{'resource':'operational_state','path':str(database),'visibility':'workspace',**operation}}
     except (KeyError, TypeError, ValueError, OSError):
         return None
@@ -62,6 +65,7 @@ def _result(status, reason, workspace=None):
 def run(payload, context):
     """Initialise proposed Mary/David-owned records, without impersonating agents."""
     try:
+        require_native_effects()
         if (not isinstance(payload, Mapping) or set(payload) != {'request','name','initial_requirements','initial_backlog'}
                 or classify_request(payload['request'])['status'] != 'accepted'
                 or not isinstance(payload['name'],str) or not payload['name'].strip()):
@@ -102,9 +106,14 @@ def run(payload, context):
         def before_publish():
             if not all(allowed(p) for p in PERMISSIONS):
                 raise PermissionError('permission_revoked')
+        def before_probe():
+            if scopes != permission_scopes(payload, ROOT) or not allowed('network.local'):
+                raise PermissionError('permission_revoked')
         path = provision(slug,payload['name'],ROOT,initial_requirements=requirements,
-                         initial_backlog=backlog,git_initializer=git_init,before_publish=before_publish)
+                         initial_backlog=backlog,git_initializer=git_init,before_publish=before_publish,before_port_probe=before_probe)
         return _result('provisioned','project_provisioned',{'id':slug,'name':payload['name'],'type':'project','path':str(path)})
+    except NativePlatformUnavailable:
+        return _result('blocked','platform_native_effects_unavailable')
     except FileExistsError:
         return _result('rejected','workspace_exists')
     except PermissionError as error:

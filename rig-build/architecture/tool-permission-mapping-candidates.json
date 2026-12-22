@@ -972,7 +972,7 @@
       "original_execution_type": "deterministic",
       "candidate_required_permissions": [],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Resolved implementation candidate: exact bounded input-only code; no filesystem/network/process/AI at runtime. Empty list is appropriate only for this implementation; not a grant. Independent acceptance remains pending."
     },
     {
       "tool_id": "request.parse",
@@ -1292,10 +1292,11 @@
       "namespace": "workspace",
       "original_execution_type": "deterministic",
       "candidate_required_permissions": [
-        "workspace.provision"
+        "workspace.provision",
+        "network.local"
       ],
       "status": "candidate_review_required",
-      "note": "Review exact binding semantics and transitive process, filesystem and network effects. Empty candidate is not a grant and may be incomplete. No activation. Live manifest was not in uploaded snapshot."
+      "note": "Exact target/request fingerprint, scoped catalogue/template reads, transaction, controlled git init, workspace telemetry and bounded loopback port allocation. No grants installed. Independent acceptance pending."
     },
     {
       "tool_id": "workspace.render_template",

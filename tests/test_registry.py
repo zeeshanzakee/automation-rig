@@ -56,7 +56,7 @@ def test_registry_contracts_and_references_are_valid():
         "environment.provision_interpreter", "process.execute",
     }
     wave1_candidate_inventory = {'core.hash', 'core.generate_id', 'core.resolve_references', 'core.evaluate_rules', 'filesystem.metadata', 'core.compare', 'core.merge', 'schema.load', 'filesystem.discover', 'core.deduplicate', 'core.timestamp', 'filesystem.read', 'schema.validate_references', 'filesystem.atomic_write'}
-    approved_active = historical_approved_active | approved_activation_inventory | wave1_candidate_inventory | {"code.analyse_ast", "knowledge.get", "knowledge.search", "ai.interpret", "ai.generate_structured"}
+    approved_active = historical_approved_active | approved_activation_inventory | wave1_candidate_inventory | {"code.analyse_ast", "knowledge.get", "knowledge.search", "ai.interpret", "ai.generate_structured", "request.match_rules", "workspace.provision"}
     assert {tool_id for tool_id, status in statuses.items() if status == "active"} == approved_active
     assert all(status == "planned" for tool_id, status in statuses.items() if tool_id not in approved_active)
     agent = json.loads((ROOT / "agents/delivery.json").read_text())
@@ -431,7 +431,7 @@ REQUEST_REVIEW = {
     "request.check_completeness": (["filesystem.read"], [], "none"),
     # Classifier validates against the canonical request contract and maps only fixed workflow IDs.
     "request.classify": (["filesystem.read"], [], "none"),
-    "request.match_rules": (None, [], "none"),
+    "request.match_rules": ([], [], "none"),
     # Parsing loads only the registered request contract; it performs no writes.
     "request.parse": (["filesystem.read"], [], "none"),
 }
@@ -446,7 +446,7 @@ def test_request_reviewed_declarations_match_catalogue_and_effects():
     for tool_id, (permissions, effects, recovery) in REQUEST_REVIEW.items():
         manifest = json.loads((ROOT / "tools/request/manifests" / f"{tool_id.split('.', 1)[1]}.json").read_text())
         assert manifest["id"] == tool_id
-        assert manifest["status"] == ("active" if tool_id in {"request.parse", "request.classify", "request.check_completeness"} else "planned")
+        assert manifest["status"] == ("active" if tool_id in {"request.parse", "request.classify", "request.check_completeness", "request.match_rules"} else "planned")
         assert manifest["execution_type"] == "deterministic"
         if tool_id in {"request.classify", "request.check_completeness"}:
             assert candidates[tool_id] == []
@@ -474,7 +474,7 @@ def test_request_review_rejects_ambiguous_permission_instead_of_inventing_one():
 WORKSPACE_REVIEW = {
     "workspace.allocate_port": (["workspace.configure", "workspace.read", "filesystem.discover", "network.local"], [{"resource_kind": "local_socket", "reversibility": "reversible"}], "reversible"),
     "workspace.discover": (["workspace.read", "filesystem.discover"], [], "none"),
-    "workspace.provision": (["workspace.provision", "workspace.read", "filesystem.discover", "filesystem.read", "filesystem.create", "filesystem.write", "process.execute", "telemetry.publish"], [
+    "workspace.provision": (["workspace.provision", "workspace.read", "filesystem.discover", "filesystem.read", "filesystem.create", "filesystem.write", "process.execute", "telemetry.publish", "network.local"], [
         {"resource_kind": "workspace", "reversibility": "manual_reconciliation"},
         {"resource_kind": "filesystem", "reversibility": "manual_reconciliation"},
         {"resource_kind": "git_repository", "reversibility": "manual_reconciliation"},
@@ -498,7 +498,7 @@ def test_workspace_reviewed_declarations_match_catalogue_vocabulary_and_effects(
         name = tool_id.split(".", 1)[1]
         manifest = json.loads((ROOT / "tools/workspace/manifests" / f"{name}.json").read_text())
         assert manifest["id"] == tool_id
-        assert manifest["status"] == ("active" if tool_id in {"workspace.discover", "workspace.resolve"} else "planned")
+        assert manifest["status"] == ("active" if tool_id in {"workspace.discover", "workspace.resolve", "workspace.provision"} else "planned")
         assert manifest["execution_type"] == "deterministic"
         assert set(candidates[tool_id]) <= set(permissions)
         assert set(permissions) <= set(vocabulary)
