@@ -10,7 +10,7 @@ from typing import Any, Callable, Mapping
 
 from engine.backlog import (
     BacklogIssue,
-    dependency_is_satisfied,
+    dependency_is_satisfied, dependency_hold_is_recheckable,
     evidence_is_current,
     flatten_items,
     validate_backlog,
@@ -586,7 +586,7 @@ def evaluate_definition_of_ready(
     status = task.get("status", "unknown")
     if issues:
         blockers.append("planning_baseline_invalid")
-    if status not in {"proposed", "ready", "verified"}:
+    if status not in {"proposed", "ready", "verified"} and not dependency_hold_is_recheckable(task):
         blockers.append("task_not_ready")
 
     blockers = list(dict.fromkeys(blockers))

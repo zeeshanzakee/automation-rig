@@ -43,17 +43,38 @@
         "allOf": [
           {
             "if": {
-              "properties": {"status": {"const": "approved"}},
-              "required": ["status"]
+              "properties": {
+                "status": {
+                  "const": "approved"
+                }
+              },
+              "required": [
+                "status"
+              ]
             },
-            "then": {"required": ["approval_ref"]}
+            "then": {
+              "required": [
+                "approval_ref"
+              ]
+            }
           },
           {
             "if": {
-              "properties": {"status": {"const": "verified"}},
-              "required": ["status"]
+              "properties": {
+                "status": {
+                  "const": "verified"
+                }
+              },
+              "required": [
+                "status"
+              ]
             },
-            "then": {"required": ["approval_ref", "evidence_ref"]}
+            "then": {
+              "required": [
+                "approval_ref",
+                "evidence_ref"
+              ]
+            }
           }
         ],
         "additionalProperties": true
@@ -63,5 +84,6 @@
   "required": [
     "items"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$id": "https://automation-rig.local/contracts/requirements.v1.schema.json"
 }

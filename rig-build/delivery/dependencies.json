@@ -1782,6 +1782,25 @@
         "RIG-0001.44",
         "RIG-0005.22"
       ]
+    },
+    {
+      "id": "DEP-RIG-0005.35",
+      "title": "Mary requirements commissioning, David dependency readiness and strict CI optimisation",
+      "backlog_ref": "RIG-0005.35",
+      "depends_on": [
+        "RIG-0005.34",
+        "RIG-0005.27",
+        "RIG-0005.28"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.36",
+      "title": "Repeatable showcase demo use cases and operational UAT",
+      "backlog_ref": "RIG-0005.36",
+      "depends_on": [
+        "RIG-0005.35",
+        "RIG-0005.26"
+      ]
     }
   ]
 }

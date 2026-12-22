@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/requirements-match-criteria-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "document": {
+      "$ref": "https://automation-rig.local/contracts/requirements.v1.schema.json"
+    }
+  },
+  "required": [
+    "workspace_id",
+    "document"
+  ],
+  "additionalProperties": false
+}

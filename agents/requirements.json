@@ -15,8 +15,25 @@
     "common.validate_contract",
     "common.persist_artefact",
     "common.retrieve_context",
-    "common.retrieve_knowledge"
+    "common.retrieve_knowledge",
+    "requirements.inspect",
+    "requirements.interpret"
   ],
   "scope": "assigned_workspace",
-  "status": "planned"
+  "status": "active",
+  "active_skills": [
+    "requirements.extract",
+    "requirements.manage",
+    "requirements.define_acceptance",
+    "requirements.assess_impact",
+    "requirements.identify_gaps",
+    "requirements.validate",
+    "common.read_artefact",
+    "common.compare_artefacts",
+    "common.validate_contract",
+    "common.retrieve_context",
+    "common.retrieve_knowledge",
+    "requirements.inspect",
+    "requirements.interpret"
+  ]
 }

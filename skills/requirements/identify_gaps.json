@@ -1,11 +1,58 @@
 {
   "id": "requirements.identify_gaps",
   "version": "1.0.0",
-  "status": "planned",
-  "execution_type": "hybrid",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/requirements-check-gaps-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/requirements-check-gaps-output.v1.schema.json",
   "proposed_tool_sequence": [
-    "requirements.check_gaps",
-    "ai.interpret"
+    "requirements.check_gaps"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "requirements.check_gaps",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/requirements-check-gaps-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/requirements-check-gaps-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "document": {
+          "from_input": true,
+          "path": [
+            "document"
+          ]
+        },
+        "required_nfr": {
+          "from_input": true,
+          "path": [
+            "required_nfr"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "gaps": [
+          "gaps"
+        ],
+        "questions": [
+          "questions"
+        ],
+        "complete": [
+          "complete"
+        ]
+      }
+    }
+  ]
 }

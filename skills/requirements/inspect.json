@@ -1,0 +1,43 @@
+{
+  "id": "requirements.inspect",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/requirements-load-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/requirements-load-output.v1.schema.json",
+  "proposed_tool_sequence": [
+    "requirements.load"
+  ],
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "requirements.load",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/requirements-load-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/requirements-load-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "document": [
+          "document"
+        ],
+        "revision": [
+          "revision"
+        ]
+      }
+    }
+  ]
+}

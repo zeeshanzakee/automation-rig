@@ -29,6 +29,13 @@ _SKILL_RESULT_SCHEMA_ID = "https://automation-rig.local/contracts/skill-executio
 # Business success belongs to the pinned tool contract, not its dispatch envelope.
 # A new binding needs an explicit policy before it can advance a workflow.
 _SUCCESS_STATUSES = {
+    'requirements.parse': {"ok"},
+    'requirements.load': {"ok"},
+    'requirements.check_gaps': {"ok"},
+    'requirements.match_criteria': {"ok"},
+    'requirements.diff': {"ok"},
+    'requirements.apply_change': {"ok"},
+
     'code.analyse_ast': {"ok"},
     'knowledge.get': {"ok"},
     'knowledge.search': {"ok"},
@@ -300,7 +307,9 @@ def resolve_agent_skill_subset(agent: object, repo_root: str | Path = ROOT) -> A
         adam_hybrid = (agent.get("id") == "intake" and skill_id == "intake.interpret"
                        and skill.get("execution_type") == "hybrid"
                        and skill.get("proposed_tool_sequence") == ["ai.interpret"])
-        if skill.get("execution_type") != "non_generative" and not (idris_hybrid or adam_hybrid):
+        mary_hybrid = (agent.get("id") == "requirements" and skill_id == "requirements.interpret"
+                       and skill.get("execution_type") == "hybrid" and skill.get("proposed_tool_sequence") == ["ai.interpret"])
+        if skill.get("execution_type") != "non_generative" and not (idris_hybrid or adam_hybrid or mary_hybrid):
             return AgentSkillResolution("blocked", error={"code": "non_deterministic_skill", "skill_id": skill_id})
         bindings = skill["bindings"]
         skill_input_schema_id = skill.get("input_schema_id") or bindings[0]["input_schema_id"]
@@ -351,7 +360,7 @@ def resolve_agent_skill_subset(agent: object, repo_root: str | Path = ROOT) -> A
                 idris_hybrid and tool.get("id") == "ai.execute_coding_task"
                 and tool.get("execution_type") == "ai_assisted"
             ) and not (
-                adam_hybrid and tool.get("id") == "ai.interpret" and tool.get("execution_type") == "ai_assisted"
+                (adam_hybrid or mary_hybrid) and tool.get("id") == "ai.interpret" and tool.get("execution_type") == "ai_assisted"
             ) and not (
                 tool.get("execution_type") == "external"
                 and (agent.get("id"), skill_id, tool.get("id")) in fixed_external
@@ -1044,8 +1053,8 @@ def execute_registered_skill(
     execution_id = outcome.get("execution_id") if isinstance(outcome.get("execution_id"), str) else None
     completed = outcome.get("completed_steps", []) if isinstance(outcome.get("completed_steps"), list) else []
     outputs = outcome.get("outputs", {}) if isinstance(outcome.get("outputs"), Mapping) else {}
-    if skill_id in {"development.implement", "intake.interpret"}:
-        count_field = "invocation_count" if skill_id == "intake.interpret" else "ai_invocations"
+    if skill_id in {"development.implement", "intake.interpret", "requirements.interpret"}:
+        count_field = "invocation_count" if skill_id in {"intake.interpret", "requirements.interpret"} else "ai_invocations"
         counts = [output.get(count_field) for output in outputs.values() if isinstance(output, Mapping)]
         # A failed or interrupted dispatch may have an unknown provider outcome.
         trace["ai_invocations"] = sum(counts) if counts and all(type(n) is int and n >= 0 for n in counts) else None

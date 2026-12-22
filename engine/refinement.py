@@ -12,7 +12,7 @@ from pathlib import Path
 
 from engine.backlog import (
     ROOT, _backlog_lock, _atomic_write, _revision, flatten_items, validate_backlog,
-    dependency_is_satisfied,
+    dependency_is_satisfied, dependency_hold_is_recheckable,
 )
 from engine.regression import _artifact, _digest, _json_digest, _passing_nodes, trusted_approval_store
 
@@ -325,10 +325,28 @@ def transition_task_readiness(repo_root, task_id, expected_revision, *, permissi
         if not isinstance(decision,PermissionDecision) or not decision.allowed or decision.reason_code!='allowed':
             return {'status':'denied','task_id':task_id,'reason_code':'readiness_transition_denied'}
         assessment=assess_task_readiness(root,task_id,permission_check=permission_check)
-        if assessment['status']!='ready':return assessment
-        if assessment['backlog_revision']!=expected_revision:
+        if assessment.get('status')=='rejected':return assessment
+        if assessment.get('backlog_revision')!=expected_revision:
             return {'status':'blocked','task_id':task_id,'reason_code':'revision_conflict'}
         task=next(t for t in flatten_items(json.loads((root/'rig-build/backlog.json').read_text())) if t['id']==task_id)
+        if assessment['status']!='ready':
+            # Record only a proven dependency-only hold; never relabel security,
+            # permission, design or manual blockers for automatic release.
+            if (assessment.get('blockers')==['dependency_not_verified'] and task.get('type')=='implementation'
+                    and task.get('dispatchable') is True and not task.get('subtasks') and task.get('status') in {'proposed','ready'}):
+                decision=permission_check('backlog.transition',scope)
+                if not isinstance(decision,PermissionDecision) or not decision.allowed or decision.reason_code!='allowed':
+                    return {'status':'denied','task_id':task_id,'reason_code':'readiness_transition_denied'}
+                result=update_task_status(root/'rig-build',task_id,'blocked',expected_revision,repo_root=root,dependency_hold=True)
+                if result.success:
+                    assessment['backlog_revision']=result.revision
+                    assessment['reason_code']='dependency_hold_recorded'
+            return assessment
+        if task.get('status')=='blocked' and not dependency_hold_is_recheckable(task):
+            return {'status':'blocked','task_id':task_id,'reason_code':'manual_hold_preserved'}
+        decision=permission_check('backlog.transition',scope)
+        if not isinstance(decision,PermissionDecision) or not decision.allowed or decision.reason_code!='allowed':
+            return {'status':'denied','task_id':task_id,'reason_code':'readiness_transition_denied'}
         if task['status']=='ready':
             return {'status':'ready','task_id':task_id,'reason_code':'already_ready','backlog_revision':expected_revision}
         result=update_task_status(root/'rig-build',task_id,'ready',expected_revision,repo_root=root)

@@ -1,7 +1,23 @@
 {
   "id": "requirements.apply_change",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
-  "entrypoint": null
+  "entrypoint": "tools.requirements.commission:apply_change",
+  "permissions": [
+    "requirements.read",
+    "requirements.write",
+    "requirements.transition",
+    "filesystem.read",
+    "filesystem.write",
+    "filesystem.create",
+    "approval.read"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "filesystem",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
 }

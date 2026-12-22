@@ -29,6 +29,12 @@ _TOOL_OUTPUT_SCHEMA_ID = "https://automation-rig.local/contracts/tool-schema-val
 # Manifest entrypoints are data, not import instructions. A tool can run only
 # when this source-controlled table pins its version and complete binding.
 _TRUSTED_BINDINGS: dict[str, dict[str, Any]] = {
+    'requirements.parse': {'version': '1.0.0', 'entrypoint': 'tools.requirements.commission:parse', 'module': 'tools.requirements.commission', 'source_file': 'tools/requirements/commission.py', 'function': 'parse', 'input_schema_id': 'https://automation-rig.local/contracts/requirements-parse-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/requirements-parse-output.v1.schema.json', 'permissions': ['requirements.read'], 'side_effects': [], 'recovery': 'none', 'scope_resolver': 'mary_requirements'},
+    'requirements.load': {'version': '1.0.0', 'entrypoint': 'tools.requirements.commission:load', 'module': 'tools.requirements.commission', 'source_file': 'tools/requirements/commission.py', 'function': 'load', 'input_schema_id': 'https://automation-rig.local/contracts/requirements-load-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/requirements-load-output.v1.schema.json', 'permissions': ['requirements.read', 'filesystem.read'], 'side_effects': [], 'recovery': 'none', 'scope_resolver': 'mary_requirements'},
+    'requirements.check_gaps': {'version': '1.0.0', 'entrypoint': 'tools.requirements.commission:check_gaps', 'module': 'tools.requirements.commission', 'source_file': 'tools/requirements/commission.py', 'function': 'check_gaps', 'input_schema_id': 'https://automation-rig.local/contracts/requirements-check-gaps-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/requirements-check-gaps-output.v1.schema.json', 'permissions': ['requirements.read'], 'side_effects': [], 'recovery': 'none', 'scope_resolver': 'mary_requirements'},
+    'requirements.match_criteria': {'version': '1.0.0', 'entrypoint': 'tools.requirements.commission:match_criteria', 'module': 'tools.requirements.commission', 'source_file': 'tools/requirements/commission.py', 'function': 'match_criteria', 'input_schema_id': 'https://automation-rig.local/contracts/requirements-match-criteria-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/requirements-match-criteria-output.v1.schema.json', 'permissions': ['requirements.read'], 'side_effects': [], 'recovery': 'none', 'scope_resolver': 'mary_requirements'},
+    'requirements.diff': {'version': '1.0.0', 'entrypoint': 'tools.requirements.commission:diff', 'module': 'tools.requirements.commission', 'source_file': 'tools/requirements/commission.py', 'function': 'diff', 'input_schema_id': 'https://automation-rig.local/contracts/requirements-diff-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/requirements-diff-output.v1.schema.json', 'permissions': ['requirements.read'], 'side_effects': [], 'recovery': 'none', 'scope_resolver': 'mary_requirements'},
+    'requirements.apply_change': {'version': '1.0.0', 'entrypoint': 'tools.requirements.commission:apply_change', 'module': 'tools.requirements.commission', 'source_file': 'tools/requirements/commission.py', 'function': 'apply_change', 'input_schema_id': 'https://automation-rig.local/contracts/requirements-apply-change-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/requirements-apply-change-output.v1.schema.json', 'permissions': ['requirements.read', 'requirements.write', 'requirements.transition', 'filesystem.read', 'filesystem.write', 'filesystem.create', 'approval.read'], 'side_effects': [{'resource_kind': 'filesystem', 'reversibility': 'manual_reconciliation'}], 'recovery': 'manual_reconciliation', 'scope_resolver': 'mary_requirements'},
     'code.analyse_ast': {'version': '1.0.0', 'entrypoint': 'tools.code.context:analyse_ast', 'module': 'tools.code.context', 'source_file': 'tools/code/context.py', 'function': 'analyse_ast', 'input_schema_id': 'https://automation-rig.local/contracts/tool-code-analyse_ast-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-code-analyse_ast-output.v1.schema.json', 'permissions': ['filesystem.read', 'git.read'], 'side_effects': [], 'recovery': 'none', 'scope_resolver': 'common_context'},
     'knowledge.get': {'version': '1.0.0', 'entrypoint': 'tools.knowledge.retrieval:get', 'module': 'tools.knowledge.retrieval', 'source_file': 'tools/knowledge/retrieval.py', 'function': 'get', 'input_schema_id': 'https://automation-rig.local/contracts/tool-knowledge-get-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-knowledge-get-output.v1.schema.json', 'permissions': ['filesystem.read', 'knowledge.read'], 'side_effects': [], 'recovery': 'none', 'scope_resolver': 'common_knowledge'},
     'knowledge.search': {'version': '1.0.0', 'entrypoint': 'tools.knowledge.retrieval:search', 'module': 'tools.knowledge.retrieval', 'source_file': 'tools/knowledge/retrieval.py', 'function': 'search', 'input_schema_id': 'https://automation-rig.local/contracts/tool-knowledge-search-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/tool-knowledge-search-output.v1.schema.json', 'permissions': ['filesystem.read', 'knowledge.read'], 'side_effects': [], 'recovery': 'none', 'scope_resolver': 'common_knowledge'},
@@ -1411,7 +1417,7 @@ def dispatch_tool(
     scope_resolver = trusted.get("scope_resolver")
     supported_scope_resolvers = {
         "git_worktree", "testing_run", "git_stage", "git_commit", "quality_assess",
-        "git_merge", "release_manifest", "ai_coding_task", "delivery_plan", "workspace_provision", "delivery_ready", "delivery_reconcile", "delivery_activate", "interpreter_provision", "common_filesystem", "common_context", "common_knowledge", "structured_ai", "workspace_discovery", "workspace_target",
+        "git_merge", "release_manifest", "ai_coding_task", "delivery_plan", "workspace_provision", "delivery_ready", "delivery_reconcile", "delivery_activate", "interpreter_provision", "common_filesystem", "common_context", "common_knowledge", "structured_ai", "workspace_discovery", "workspace_target", "mary_requirements",
     }
     if scope_resolver is not None and scope_resolver not in supported_scope_resolvers:
         result = _outcome(status="denied", tool_id=tool_id, error_code="binding_not_allowed", error_message="Trusted dynamic scope resolver is unsupported", evidence=evidence)
@@ -1446,6 +1452,9 @@ def dispatch_tool(
         dynamic_scopes = _release_manifest_permission_scopes(invocation["payload"], root)
     elif scope_resolver == "ai_coding_task":
         dynamic_scopes = _ai_coding_permission_scopes(invocation["payload"])
+    elif scope_resolver == "mary_requirements":
+        from tools.requirements.commission import scope_for
+        dynamic_scopes = scope_for(invocation["payload"], root, tool_id.split(".")[1])
     elif scope_resolver in {"workspace_discovery", "workspace_target"}:
         from tools.workspace.discover import permission_scopes
         dynamic_scopes = permission_scopes(invocation["payload"], root, resolve=scope_resolver == "workspace_target")
@@ -1476,7 +1485,7 @@ def dispatch_tool(
         if isinstance(task_id, str) and re.fullmatch(r"RIG-[0-9]{4}\.[0-9]+", task_id):
             scope = {"resource": "backlog_task", "workspace_id": "rig-build", "task_id": task_id}
             dynamic_scopes = {p: dict(scope) for p in trusted["permissions"]}
-    if scope_resolver in {"structured_ai", "common_context", "common_knowledge", "common_filesystem", "interpreter_provision", "delivery_activate", "delivery_reconcile", "delivery_ready", "git_worktree", "testing_run", "git_stage", "git_commit", "quality_assess", "git_merge", "release_manifest", "ai_coding_task", "delivery_plan", "workspace_provision", "workspace_discovery", "workspace_target"}:
+    if scope_resolver in {"structured_ai", "common_context", "common_knowledge", "common_filesystem", "interpreter_provision", "delivery_activate", "delivery_reconcile", "delivery_ready", "git_worktree", "testing_run", "git_stage", "git_commit", "quality_assess", "git_merge", "release_manifest", "ai_coding_task", "delivery_plan", "workspace_provision", "workspace_discovery", "workspace_target", "mary_requirements"}:
         if dynamic_scopes is None:
             result = _outcome(status="denied", tool_id=tool_id, error_code="binding_not_allowed", error_message="Trusted dynamic resource scope is invalid", evidence=evidence)
             return result if outcome_validator.is_valid(result) else _outcome(status="failed", tool_id=None, error_code="schema_registry_unavailable")
@@ -1529,7 +1538,7 @@ def dispatch_tool(
         def trusted_permission_check(permission: str, scope: Mapping[str, str]) -> PermissionDecision:
             if not callable(permission_check):
                 return PermissionDecision(False, "policy_unavailable")
-            if scope_resolver in {"delivery_plan", "common_filesystem", "common_context", "common_knowledge", "structured_ai", "workspace_discovery", "workspace_target", "workspace_provision"} and permission not in registration_for_callback["permissions"]:
+            if scope_resolver in {"delivery_plan", "common_filesystem", "common_context", "common_knowledge", "structured_ai", "workspace_discovery", "workspace_target", "workspace_provision", "mary_requirements"} and permission not in registration_for_callback["permissions"]:
                 return PermissionDecision(False, "permission_not_declared")
             try:
                 decision = permission_check({
