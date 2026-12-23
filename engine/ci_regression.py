@@ -18,8 +18,8 @@ import xml.etree.ElementTree as ET
 
 WORKFLOW=".github/workflows/ci.yml"
 LANES={"macos-latest","ubuntu-latest"}
-SMOKE=["tests/test_registry.py::test_registry_contracts_and_references_are_valid","tests/test_ci_regression.py","tests/test_mary_commission.py::TestMaryPortable","tests/test_aharon_commission.py::TestAharonPortable","tests/test_david_commission.py::TestDavidPortable"]
-MIN_FULL=1179
+SMOKE=["tests/test_registry.py::test_registry_contracts_and_references_are_valid","tests/test_ci_regression.py","tests/test_mary_commission.py::TestMaryPortable","tests/test_aharon_commission.py::TestAharonPortable","tests/test_david_commission.py::TestDavidPortable","tests/test_remaining_commission.py::TestRemainingPortable"]
+MIN_FULL=1192
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def command(*args):return subprocess.check_output(args,text=True,timeout=90).strip()
 def git(*args):return command("git",*args)
@@ -114,7 +114,7 @@ def smoke(lane):
     now=identity(lane)
     if old["mode"]!="reuse_pending_smoke" or any(old.get(k)!=v for k,v in now.items()):raise ValueError("reuse identity changed")
     if old["report"]!=report("regression.xml",MIN_FULL):raise ValueError("inherited report changed")
-    save({**old,"mode":"reused","smoke":report("smoke.xml",19)})
+    save({**old,"mode":"reused","smoke":report("smoke.xml",26)})
 def main():
     p=argparse.ArgumentParser();p.add_argument("action",choices=["full","reuse","smoke"]);p.add_argument("--lane",required=True)
     a=p.parse_args()

@@ -1,16 +1,79 @@
 {
   "version": "1.0",
-  "weights": {"scope": 20, "architecture": 20, "dependencies": 15, "security": 15, "implementation": 15, "testing": 10, "operations": 5},
-  "thresholds": [20, 40, 70],
+  "weights": {
+    "scope": 20,
+    "architecture": 20,
+    "dependencies": 15,
+    "security": 15,
+    "implementation": 15,
+    "testing": 10,
+    "operations": 5
+  },
+  "thresholds": [
+    20,
+    40,
+    70
+  ],
   "agents": {
-    "adam": ["deterministic", "deterministic", "luna", "sol"],
-    "mary": ["luna", "luna", "sol", "astra"],
-    "aharon": ["sol", "sol", "astra", "astra"],
-    "david": ["deterministic", "deterministic", "deterministic", "sol"],
-    "idris": ["luna", "luna", "sol", "astra"],
-    "noah": ["deterministic", "deterministic", "luna", "sol"],
-    "solomon": ["luna", "luna", "sol", "astra"],
-    "moshe": ["deterministic", "deterministic", "deterministic", "sol"],
-    "khwarizmi": ["deterministic", "deterministic", "luna", "sol"]
+    "adam": [
+      "deterministic",
+      "deterministic",
+      "luna",
+      "sol"
+    ],
+    "mary": [
+      "luna",
+      "luna",
+      "sol",
+      "astra"
+    ],
+    "aharon": [
+      "sol",
+      "sol",
+      "astra",
+      "astra"
+    ],
+    "david": [
+      "deterministic",
+      "deterministic",
+      "deterministic",
+      "sol"
+    ],
+    "idris": [
+      "luna",
+      "luna",
+      "sol",
+      "astra"
+    ],
+    "noah": [
+      "deterministic",
+      "deterministic",
+      "luna",
+      "sol"
+    ],
+    "solomon": [
+      "luna",
+      "luna",
+      "sol",
+      "astra"
+    ],
+    "moshe": [
+      "deterministic",
+      "deterministic",
+      "deterministic",
+      "sol"
+    ],
+    "khwarizmi": [
+      "deterministic",
+      "deterministic",
+      "luna",
+      "sol"
+    ],
+    "sarratum": [
+      "deterministic",
+      "luna",
+      "sol",
+      "astra"
+    ]
   }
 }

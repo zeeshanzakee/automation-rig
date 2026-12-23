@@ -108,7 +108,7 @@ class UsageLedger:
         # Local measurements are not provider actuals or billing inputs.
         if value.get("operation") in ("execute_coding_task", "interpret", "generate_structured"):
             payload["operation"] = value["operation"]
-        if value.get("agent_id") in ("adam", "mary", "aharon", "david", "idris", "noah", "solomon", "moshe", "khwarizmi"):
+        if value.get("agent_id") in ("adam", "mary", "aharon", "david", "idris", "noah", "solomon", "moshe", "khwarizmi","sarratum"):
             payload["agent_id"] = value["agent_id"]
         digest = value.get("payload_sha256")
         if isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest):

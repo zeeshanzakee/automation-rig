@@ -1,12 +1,53 @@
 {
   "id": "quality.assess_compliance",
   "version": "1.0.0",
-  "status": "planned",
-  "execution_type": "hybrid",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/commission-quality-assess_supplied_policies-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/commission-quality-assess_supplied_policies-output.v1.schema.json",
   "proposed_tool_sequence": [
-    "quality.check_policies",
-    "architecture.check_constraints",
-    "ai.interpret"
+    "quality.assess_supplied_policies"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "note": "Supplied-input analysis or candidate proposal only; no independent evidence or project effect.",
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "quality.assess_supplied_policies",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/commission-quality-assess_supplied_policies-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/commission-quality-assess_supplied_policies-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "input": {
+          "from_input": true,
+          "path": [
+            "input"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "basis": [
+          "basis"
+        ],
+        "request_sha256": [
+          "request_sha256"
+        ],
+        "result": [
+          "result"
+        ]
+      }
+    }
+  ]
 }

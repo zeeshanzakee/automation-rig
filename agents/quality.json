@@ -20,6 +20,16 @@
   "scope": "assigned_workspace",
   "status": "active",
   "active_skills": [
-    "quality.evaluate_gate"
+    "quality.evaluate_gate",
+    "quality.assess_code",
+    "quality.assess_security",
+    "quality.assess_compliance",
+    "quality.validate_traceability",
+    "quality.review_changes",
+    "common.read_artefact",
+    "common.compare_artefacts",
+    "common.validate_contract",
+    "common.retrieve_context",
+    "common.retrieve_knowledge"
   ]
 }

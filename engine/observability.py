@@ -19,7 +19,7 @@ from jsonschema import Draft202012Validator
 from engine.runtime_paths import shared_state_database
 from engine.usage import UsageLedger
 
-_AGENTS = frozenset({"adam", "mary", "aharon", "david", "idris", "noah", "solomon", "moshe", "khwarizmi"})
+_AGENTS = frozenset({"adam", "mary", "aharon", "david", "idris", "noah", "solomon", "moshe", "khwarizmi","sarratum"})
 _STATUSES = ("pending", "running", "completed", "interrupted", "reconciliation_required")
 _METRICS = ("input_tokens", "output_tokens", "cached_tokens", "reasoning_tokens", "duration_ms")
 _LIMIT = 100_000

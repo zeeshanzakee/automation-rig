@@ -1,0 +1,39 @@
+{
+  "id": "design",
+  "name": "Sarratum",
+  "version": "1.0.0",
+  "scope": "assigned_workspace",
+  "purpose": "Optional visual and experience design ownership; no architecture or quality authority",
+  "skills": [
+    "common.read_artefact",
+    "common.compare_artefacts",
+    "common.validate_contract",
+    "common.retrieve_context",
+    "common.retrieve_knowledge",
+    "common.persist_artefact",
+    "design.assess",
+    "design.retrieve_patterns",
+    "design.define_experience",
+    "design.define_language",
+    "design.compose",
+    "design.prototype",
+    "design.manage_assets",
+    "design.validate"
+  ],
+  "status": "active",
+  "active_skills": [
+    "design.assess",
+    "design.retrieve_patterns",
+    "design.define_experience",
+    "design.define_language",
+    "design.compose",
+    "design.prototype",
+    "design.manage_assets",
+    "design.validate",
+    "common.read_artefact",
+    "common.compare_artefacts",
+    "common.validate_contract",
+    "common.retrieve_context",
+    "common.retrieve_knowledge"
+  ]
+}

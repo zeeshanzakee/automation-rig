@@ -1,0 +1,12 @@
+{
+  "id": "release.package_supplied_files",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.release.commission:registered_package_supplied_files",
+  "permissions": [
+    "release.prepare"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

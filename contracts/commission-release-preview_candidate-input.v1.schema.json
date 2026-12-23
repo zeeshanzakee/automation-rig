@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/commission-release-preview_candidate-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "release_id": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "source_fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "baseline_fingerprint": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "test_refs": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "migration_refs": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "gate_ref": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "release_id",
+        "source_fingerprint",
+        "baseline_fingerprint",
+        "test_refs",
+        "migration_refs",
+        "gate_ref"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "workspace_id",
+    "input"
+  ],
+  "additionalProperties": false
+}

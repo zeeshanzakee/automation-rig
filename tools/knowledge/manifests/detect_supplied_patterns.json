@@ -1,0 +1,12 @@
+{
+  "id": "knowledge.detect_supplied_patterns",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.knowledge.commission:registered_detect_supplied_patterns",
+  "permissions": [
+    "knowledge.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

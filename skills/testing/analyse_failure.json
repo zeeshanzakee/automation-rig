@@ -1,13 +1,53 @@
 {
   "id": "testing.analyse_failure",
   "version": "1.0.0",
-  "status": "planned",
-  "execution_type": "hybrid",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/commission-testing-assess_junit-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/commission-testing-assess_junit-output.v1.schema.json",
   "proposed_tool_sequence": [
-    "testing.classify_failure",
-    "knowledge.search",
-    "vector.search",
-    "ai.interpret"
+    "testing.assess_junit"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "note": "Supplied-input analysis or candidate proposal only; no independent evidence or project effect.",
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "testing.assess_junit",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/commission-testing-assess_junit-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/commission-testing-assess_junit-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "input": {
+          "from_input": true,
+          "path": [
+            "input"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "basis": [
+          "basis"
+        ],
+        "request_sha256": [
+          "request_sha256"
+        ],
+        "result": [
+          "result"
+        ]
+      }
+    }
+  ]
 }

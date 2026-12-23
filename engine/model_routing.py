@@ -9,7 +9,7 @@ from typing import Mapping
 
 PROFILES = ('luna', 'sol', 'astra')
 DIMENSIONS = ('scope', 'architecture', 'dependencies', 'security', 'implementation', 'testing', 'operations')
-AGENTS = ('adam','mary','aharon','david','idris','noah','solomon','moshe','khwarizmi')
+AGENTS = ('adam','mary','aharon','david','idris','noah','solomon','moshe','khwarizmi','sarratum')
 VALIDATION_FAILURES = frozenset({'schema_invalid','compilation_failed','functional_test_failed','acceptance_failed','context_exceeded'})
 PROVIDER_FAILURES = frozenset({'provider_unavailable','rate_limited'})
 

@@ -16,8 +16,23 @@
     "common.validate_contract",
     "common.persist_artefact",
     "common.retrieve_context",
-    "common.retrieve_knowledge"
+    "common.retrieve_knowledge",
+    "knowledge.plan_synchronisation"
   ],
   "scope": "rig_wide",
-  "status": "planned"
+  "status": "active",
+  "active_skills": [
+    "knowledge.capture",
+    "knowledge.deduplicate",
+    "knowledge.aggregate",
+    "knowledge.detect_patterns",
+    "knowledge.recommend",
+    "knowledge.assess_effectiveness",
+    "knowledge.plan_synchronisation",
+    "common.read_artefact",
+    "common.compare_artefacts",
+    "common.validate_contract",
+    "common.retrieve_context",
+    "common.retrieve_knowledge"
+  ]
 }

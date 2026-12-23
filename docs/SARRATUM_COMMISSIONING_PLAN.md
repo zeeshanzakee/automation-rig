@@ -1,4 +1,4 @@
-# Sarratum – proposed commissioning RIG-0005.39 (not implemented)
+# Sarratum – proposed commissioning RIG-0005.39 (bounded implementation; operational integration pending)
 
 A tenth agent, optional only for visual/experience requirements. Reuse the
 existing Adam route, Mary's approved requirement revisions, Aharon's technical
@@ -41,3 +41,5 @@ implementation/testing and visual evidence integration; Solomon+Moshe
 independent quality/release; Khwarizmi learning; integrated acceptance and
 showcase in existing RIG-0005.26/.36. Track actual provider capabilities,
 non-LLM deterministic checks, Windows parity and machine UAT separately.
+
+Implementation increment: see [bounded commissioning](REMAINING_AGENT_COMMISSIONING.md). The eight registered skills now provide supplied-input deterministic projections; actual browser capture, source-bound goldens and optional Adam routing remain pending. No native acceptance.

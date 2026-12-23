@@ -16,11 +16,24 @@
     "common.validate_contract",
     "common.persist_artefact",
     "common.retrieve_context",
-    "common.retrieve_knowledge"
+    "common.retrieve_knowledge",
+    "testing.validate_visual"
   ],
   "scope": "assigned_workspace",
   "status": "active",
   "active_skills": [
-    "testing.execute_retained"
+    "testing.execute_retained",
+    "testing.design",
+    "testing.generate",
+    "testing.analyse_failure",
+    "testing.assess_coverage",
+    "testing.report",
+    "testing.validate_visual",
+    "testing.execute",
+    "common.read_artefact",
+    "common.compare_artefacts",
+    "common.validate_contract",
+    "common.retrieve_context",
+    "common.retrieve_knowledge"
   ]
 }

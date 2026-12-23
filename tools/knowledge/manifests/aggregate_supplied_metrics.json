@@ -1,0 +1,12 @@
+{
+  "id": "knowledge.aggregate_supplied_metrics",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.knowledge.commission:registered_aggregate_supplied_metrics",
+  "permissions": [
+    "knowledge.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

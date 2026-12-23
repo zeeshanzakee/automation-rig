@@ -1,0 +1,12 @@
+{
+  "id": "knowledge.compare_supplied_baselines",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.knowledge.commission:registered_compare_supplied_baselines",
+  "permissions": [
+    "knowledge.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "design.define_language",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.design.commission:registered_define_language",
+  "permissions": [
+    "design.propose"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

@@ -3,7 +3,17 @@
     "development.implement",
     "development.prepare_changeset",
     "development.commit_changeset",
-    "development.integrate_candidate"
+    "development.integrate_candidate",
+    "development.analyse",
+    "development.scaffold",
+    "development.fix",
+    "development.refactor",
+    "development.manage_dependencies",
+    "common.read_artefact",
+    "common.compare_artefacts",
+    "common.validate_contract",
+    "common.retrieve_context",
+    "common.retrieve_knowledge"
   ],
   "id": "development",
   "name": "Idris",

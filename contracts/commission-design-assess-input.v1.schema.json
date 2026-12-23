@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/commission-design-assess-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "requirements": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "id",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "visual_required": {
+          "type": "boolean"
+        },
+        "mode": {
+          "enum": [
+            "existing",
+            "new",
+            "sarratum"
+          ]
+        },
+        "audience": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "goal": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "requirements",
+        "visual_required",
+        "mode",
+        "audience",
+        "goal"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "workspace_id",
+    "input"
+  ],
+  "additionalProperties": false
+}

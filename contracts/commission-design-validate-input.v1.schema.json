@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/commission-design-validate-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "expected": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "rect": {
+                "type": "array",
+                "maxItems": 4,
+                "items": {
+                  "type": "number",
+                  "minimum": -1000000,
+                  "maximum": 1000000000
+                },
+                "minItems": 4
+              },
+              "styles": {
+                "type": "object",
+                "maxProperties": 64,
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 256
+                }
+              },
+              "focus_order": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "visible": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "rect",
+              "styles",
+              "focus_order",
+              "visible"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "observed": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "rect": {
+                "type": "array",
+                "maxItems": 4,
+                "items": {
+                  "type": "number",
+                  "minimum": -1000000,
+                  "maximum": 1000000000
+                },
+                "minItems": 4
+              },
+              "styles": {
+                "type": "object",
+                "maxProperties": 64,
+                "additionalProperties": {
+                  "type": "string",
+                  "maxLength": 256
+                }
+              },
+              "focus_order": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              },
+              "visible": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "rect",
+              "styles",
+              "focus_order",
+              "visible"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "tolerance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "expected_environment": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "observed_environment": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "allowed_overlaps": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "type": "string",
+              "maxLength": 4096
+            },
+            "minItems": 2
+          }
+        },
+        "pixels": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "expected_rgb_hex": {
+                  "type": "string",
+                  "pattern": "^(?:[0-9a-fA-F]{6})*$",
+                  "maxLength": 120000
+                },
+                "observed_rgb_hex": {
+                  "type": "string",
+                  "pattern": "^(?:[0-9a-fA-F]{6})*$",
+                  "maxLength": 120000
+                },
+                "max_changed_pixels": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                }
+              },
+              "required": [
+                "expected_rgb_hex",
+                "observed_rgb_hex",
+                "max_changed_pixels"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "expected",
+        "observed",
+        "tolerance",
+        "width",
+        "height",
+        "expected_environment",
+        "observed_environment",
+        "allowed_overlaps",
+        "pixels"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "workspace_id",
+    "input"
+  ],
+  "additionalProperties": false
+}

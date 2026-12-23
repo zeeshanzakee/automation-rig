@@ -1,0 +1,12 @@
+{
+  "id": "quality.assess_supplied_policies",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.quality.commission:registered_assess_supplied_policies",
+  "permissions": [
+    "quality.assess"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

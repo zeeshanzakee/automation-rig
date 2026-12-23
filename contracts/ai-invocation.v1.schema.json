@@ -4,7 +4,7 @@
   "title": "Bounded provider independent AI invocation",
   "type": "object",
   "properties": {
-    "agent_id": {"enum": ["adam", "mary", "aharon", "david", "idris", "noah", "solomon", "moshe", "khwarizmi"]},
+    "agent_id": {"enum": ["adam", "mary", "aharon", "david", "idris", "noah", "solomon", "moshe", "khwarizmi","sarratum"]},
     "operation": {"enum": ["execute_coding_task", "interpret", "generate_structured"]},
     "execution_id": {"type": "string", "minLength": 1, "maxLength": 128},
     "provider": {"type": "string", "minLength": 1},

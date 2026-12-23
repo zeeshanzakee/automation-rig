@@ -1,0 +1,12 @@
+{
+  "id": "testing.compare_visual",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.testing.commission:registered_compare_visual",
+  "permissions": [
+    "evidence.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

@@ -1,0 +1,12 @@
+{
+  "id": "testing.preview_case_matrix",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.testing.commission:registered_preview_case_matrix",
+  "permissions": [
+    "evidence.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

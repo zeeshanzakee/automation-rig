@@ -1,0 +1,12 @@
+{
+  "id": "design.compose",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.design.commission:registered_compose",
+  "permissions": [
+    "design.propose"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

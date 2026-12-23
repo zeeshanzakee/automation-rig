@@ -1,0 +1,12 @@
+{
+  "id": "release.preview_candidate",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.release.commission:registered_preview_candidate",
+  "permissions": [
+    "release.prepare"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

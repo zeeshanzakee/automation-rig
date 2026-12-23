@@ -44,7 +44,7 @@
           "agents": {
             "type": "object",
             "patternProperties": {
-              "^(adam|mary|aharon|david|idris|noah|solomon|moshe|khwarizmi|unattributed)$": {
+              "^(adam|mary|aharon|david|idris|noah|solomon|moshe|khwarizmi|sarratum|unattributed)$": {
                 "$ref": "#/$defs/aggregate"
               }
             },
