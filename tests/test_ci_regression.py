@@ -24,6 +24,20 @@ class TestCIRegression(unittest.TestCase):
             self.assertFalse(compatible(old,{**current,key:"changed"},run,pr,remote),key)
         self.assertFalse(compatible(old,current,{**run,"run_attempt":3},pr,remote))
         self.assertFalse(compatible(old,current,run,pr,{**remote,"sha":"other"}))
+        from unittest.mock import patch
+        from engine import ci_regression as ci
+        # Self-hosted or unknown runners never qualify for report reuse,
+        # including when a stale hosted image variable is present.
+        for runner in ("self-hosted", ""):
+            with patch.dict("os.environ", {"RUNNER_ENVIRONMENT":runner,"ImageOS":"macos","ImageVersion":"1"}, clear=True):
+                self.assertIsNone(ci.environment())
+        with patch.object(ci.platform,"system",return_value="Linux"):
+            with self.assertRaisesRegex(ValueError,"runner_os_mismatch"):
+                ci.identity("macos-latest")
+        with patch.object(ci.platform,"system",return_value="Darwin"), patch.dict("os.environ",{},clear=True):
+            with self.assertRaisesRegex(ValueError,"runner_environment_unknown"):
+                ci.identity("macos-latest")
+
 
     def test_commit_parents_preserved_in_shallow_checkout(self):
         import subprocess

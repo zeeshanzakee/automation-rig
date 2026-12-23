@@ -22,9 +22,21 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    # Owner-controlled opt-in for an isolated private-repository runner.
+    # Forks, manual and scheduled runs always stay on hosted runners.
+    name: regression (${{ matrix.os }})
+    runs-on: ${{ fromJSON(matrix.os == 'macos-latest' && vars.RIG_MACOS_RUNNER == 'isolated' && ((github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.ref == 'main' && startsWith(github.event.pull_request.head.ref, 'rig/contribution/'))) && '["self-hosted","macOS","rig-macos-isolated"]' || format('["{0}"]', matrix.os)) }}
+    timeout-minutes: 90
     steps:
+      - name: Verify selected regression operating system
+        env:
+          EXPECTED_LANE: ${{ matrix.os }}
+          ACTUAL_OS: ${{ runner.os }}
+        run: |
+          case "$EXPECTED_LANE:$ACTUAL_OS" in
+            macos-latest:macOS|ubuntu-latest:Linux) ;;
+            *) echo "Incorrect operating system for regression lane"; exit 1 ;;
+          esac
       - uses: actions/checkout@v4
         with:
           persist-credentials: false

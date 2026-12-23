@@ -42,6 +42,9 @@ def report(path,minimum):
     if total<minimum:raise ValueError("insufficient cases")
     return {"sha256":sha(path),"count":total}
 def environment():
+    # A local runner is not an immutable hosted image. Do not inherit its
+    # full evidence across invocations, even if image variables are set.
+    if os.environ.get("RUNNER_ENVIRONMENT")!="github-hosted":return None
     values={"python":sys.version,"os":platform.system(),"machine":platform.machine(),
             "image_os":os.environ.get("ImageOS"),"image_version":os.environ.get("ImageVersion"),
             "git":git("--version"),"packages":sorted((d.metadata["Name"].lower(),d.version) for d in importlib.metadata.distributions())}
@@ -58,9 +61,12 @@ def commit_parents():
 
 def identity(lane):
     if lane not in LANES:raise ValueError("lane")
+    if platform.system()!={"macos-latest":"Darwin","ubuntu-latest":"Linux"}[lane]:raise ValueError("runner_os_mismatch")
+    runner_environment=os.environ.get("RUNNER_ENVIRONMENT")
+    if runner_environment not in {"github-hosted","self-hosted"}:raise ValueError("runner_environment_unknown")
     if git("status","--porcelain","--untracked-files=no"):raise ValueError("modified tracked files")
     return {"source_sha":git("rev-parse","HEAD"),"tree_sha":git("rev-parse","HEAD^{tree}"),
-            "parents":commit_parents(),"environment":environment(),
+            "parents":commit_parents(),"environment":environment(),"runner_environment":runner_environment,
             "lane":lane,"repository":os.environ["GITHUB_REPOSITORY"],"run_id":int(os.environ["GITHUB_RUN_ID"]),
             "run_attempt":int(os.environ["GITHUB_RUN_ATTEMPT"]),"event":os.environ["GITHUB_EVENT_NAME"]}
 def save(value):Path("ci-evidence.json").write_text(json.dumps(value,indent=2,sort_keys=True)+"\n")

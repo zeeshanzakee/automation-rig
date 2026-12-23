@@ -20651,6 +20651,40 @@
                 "PRN-045",
                 "PRN-052"
               ]
+            },
+            "ci_runner_correction": {
+              "provenance": "Owner-approved CI recovery, PR #13, 2026-12-23; run 51222416627: Ubuntu cancelled after 45 minutes, macOS cancelled, Windows passed; David baseline run 51211076077 is green.",
+              "scope": [
+                ".github/workflows/ci.yml",
+                "engine/ci_regression.py",
+                "tests/test_ci_regression.py",
+                "docs/CI_REGRESSION.md",
+                "rig-build/backlog.json"
+              ],
+              "acceptance": [
+                "90-minute full job timeout; existing three lane names and mandatory counts unchanged",
+                "Optional isolated private-repository macOS runner with owner variable, same-source normal CI for trusted contribution/main only; hosted default",
+                "Wrong OS or unknown execution environment fails closed; self-hosted report never inherited",
+                "Fresh strict full CI, independent review, normal merge and post-merge gate; no native acceptance inferred"
+              ],
+              "remaining": "Actual isolated macOS runner setup/UAT; within-platform safe sharding under RIG-0005.35; all native E2E gaps remain pending.",
+              "principle_trace": [
+                "PRN-025",
+                "PRN-026",
+                "PRN-027",
+                "PRN-028",
+                "PRN-034",
+                "PRN-035",
+                "PRN-045",
+                "PRN-052",
+                "PRN-067"
+              ],
+              "decisions": [
+                "SD-054",
+                "SD-058",
+                "SD-066",
+                "SD-072"
+              ]
             }
           },
           "mandatory_pytest_node_ids": [

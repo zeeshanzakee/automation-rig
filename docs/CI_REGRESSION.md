@@ -34,3 +34,35 @@ actually occurs; no measured speedup is claimed yet.
 David commissioning adds five portable smoke cases (19 total), two native cases, a full floor of 1179 and 63 Windows portable cases. No reduction of existing gates. Reuse must still match exact environment and source identity.
 
 Six-agent commissioning: seven additional portable smoke/Windows cases (26 smoke, 70 Windows) and six native registered-skill cases (1192 full floor). No reduced gate.
+
+## Runner availability and runtime limit (PR #13)
+The previous Linux job was cancelled at the 45-minute job limit, while the
+macOS job was cancelled and Windows passed. Both full lanes now allow 90
+minutes. The two full platform jobs and the portable Windows job remain
+parallel; no tests, thresholds, mandatory evidence, or approvals are removed.
+
+Hosted runners remain the default. For an owner-controlled private repository,
+an isolated, preferably ephemeral macOS GitHub Actions runner with labels
+`self-hosted`, `macOS`, `rig-macos-isolated` can be registered using GitHub's
+repository Settings > Actions > Runners. Provision it in a disposable isolated
+VM/account with no personal, production, provider, signing or broad Git
+credentials, no access to the operator's Rig state, and no untrusted jobs.
+Follow GitHub's official setup and remove/rotate registration on retirement.
+After validating that the runner is isolated and online, the repository owner
+may set the Actions repository variable `RIG_MACOS_RUNNER=isolated` **before
+starting or retrying a workflow**. Otherwise leave it unset. This routes only
+same-repository main-targeted rig/contribution PRs and pushes to main to the
+isolated Mac; forks, manual and scheduled runs remain hosted. Delete the
+variable to restore hosted selection. No automatic runner provisioning or
+credential registration is performed. The job name and required checks stay
+the same. Actual runner OS and environment are verified. Local execution is
+real GitHub CI, not a manually manufactured check or admin override.
+Self-hosted evidence is never reused after merge: a new full run is required.
+Hosted exact-identity reuse with a fresh smoke remains unchanged.
+
+The owner approved the local-runner alternative; selecting it still requires
+the separate runner isolation and repository variable configuration. Actual
+hosted and local lane UAT remain pending. Safe within-platform fixture-aware
+sharding remains tracked in RIG-0005.35; extra jobs are not introduced until
+timings and shared-state isolation justify them. This correction does not
+claim full operational E2E or native acceptance.
