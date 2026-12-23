@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/commission-code-preview_dependencies-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "declared_modules": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        }
+      },
+      "required": [
+        "source",
+        "declared_modules"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "workspace_id",
+    "input"
+  ],
+  "additionalProperties": false
+}

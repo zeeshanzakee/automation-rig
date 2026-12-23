@@ -1,0 +1,12 @@
+{
+  "id": "design.validate",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.design.commission:registered_validate",
+  "permissions": [
+    "design.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

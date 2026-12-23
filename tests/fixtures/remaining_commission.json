@@ -1,0 +1,967 @@
+{
+  "design.assess": {
+    "tool": "design.assess",
+    "role": "design",
+    "input": {
+      "requirements": [
+        {
+          "id": "R1",
+          "text": "Header"
+        }
+      ],
+      "visual_required": true,
+      "mode": "sarratum",
+      "audience": "people",
+      "goal": "clarity"
+    },
+    "expected": {
+      "requirement_ids": [
+        "R1"
+      ],
+      "visual_required": true,
+      "mode": "sarratum",
+      "missing": []
+    }
+  },
+  "design.retrieve_patterns": {
+    "tool": "design.retrieve_patterns",
+    "role": "design",
+    "input": {
+      "mode": "sarratum"
+    },
+    "expected": {
+      "profile": {
+        "id": "sarratum",
+        "philosophy": "Computational Renaissance / Living Canvas",
+        "creative_dna": {
+          "classical_futuristic": [
+            25,
+            75
+          ],
+          "minimal_intricate": [
+            42,
+            58
+          ],
+          "analytical_emotional": [
+            52,
+            48
+          ],
+          "geometric_organic": [
+            40,
+            60
+          ],
+          "restrained_dramatic": [
+            35,
+            65
+          ],
+          "flat_sculptural": [
+            15,
+            85
+          ],
+          "static_interactive": [
+            15,
+            85
+          ],
+          "monochromatic_colourful": [
+            65,
+            35
+          ],
+          "conventional_experimental": [
+            15,
+            85
+          ]
+        },
+        "constitution": "Layered composition; protagonist, selective focus, atmospheric depth, merged and lost edges. Apply only when explicitly selected."
+      },
+      "version": "1.0.0"
+    }
+  },
+  "design.define_experience": {
+    "tool": "design.define_experience",
+    "role": "design",
+    "input": {
+      "screens": [
+        {
+          "id": "home",
+          "next": [
+            "home"
+          ]
+        }
+      ],
+      "entry": "home"
+    },
+    "expected": {
+      "screens": [
+        {
+          "id": "home",
+          "next": [
+            "home"
+          ]
+        }
+      ],
+      "issues": [],
+      "valid": true
+    }
+  },
+  "design.define_language": {
+    "tool": "design.define_language",
+    "role": "design",
+    "input": {
+      "colors": [
+        {
+          "id": "text",
+          "hex": "#000000"
+        },
+        {
+          "id": "surface",
+          "hex": "#ffffff"
+        }
+      ],
+      "contrast_pairs": [
+        {
+          "foreground": "text",
+          "background": "surface",
+          "minimum": 4.5
+        }
+      ]
+    },
+    "expected": {
+      "tokens": [
+        {
+          "id": "text",
+          "hex": "#000000"
+        },
+        {
+          "id": "surface",
+          "hex": "#ffffff"
+        }
+      ],
+      "checks": [
+        {
+          "foreground": "text",
+          "background": "surface",
+          "ratio": 21.0,
+          "minimum": 4.5,
+          "passed": true
+        }
+      ],
+      "valid": true
+    }
+  },
+  "design.compose": {
+    "tool": "design.compose",
+    "role": "design",
+    "input": {
+      "elements": [
+        {
+          "id": "header",
+          "rect": [
+            0,
+            0,
+            10,
+            10
+          ]
+        }
+      ],
+      "width": 100,
+      "height": 100
+    },
+    "expected": {
+      "contract": {
+        "elements": [
+          {
+            "id": "header",
+            "rect": [
+              0,
+              0,
+              10,
+              10
+            ]
+          }
+        ],
+        "width": 100,
+        "height": 100
+      },
+      "contract_sha256": "9f1f7f4890a9f5c3e5df58082b9ccffee5c6c677b04ca6daddd62a2533069dde",
+      "issues": [],
+      "valid": true
+    }
+  },
+  "design.prototype": {
+    "tool": "design.prototype",
+    "role": "design",
+    "input": {
+      "title": "Demo",
+      "elements": [
+        {
+          "id": "header",
+          "label": "<safe>"
+        }
+      ]
+    },
+    "expected": {
+      "html": "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><title>Demo</title><main><section><h2>&lt;safe&gt;</h2></section></main></html>",
+      "interactive": false
+    }
+  },
+  "design.manage_assets": {
+    "tool": "design.manage_assets",
+    "role": "design",
+    "input": {
+      "assets": [
+        {
+          "id": "A",
+          "path": "images/a.png",
+          "license": "owned",
+          "provenance": "owner"
+        }
+      ]
+    },
+    "expected": {
+      "assets": [
+        {
+          "id": "A",
+          "path": "images/a.png",
+          "license": "owned",
+          "provenance": "owner"
+        }
+      ],
+      "issues": [],
+      "valid": true,
+      "generated": false
+    }
+  },
+  "design.validate": {
+    "tool": "design.validate",
+    "role": "design",
+    "input": {
+      "expected": [
+        {
+          "id": "header",
+          "rect": [
+            0,
+            0,
+            10,
+            10
+          ],
+          "styles": {
+            "color": "#000000"
+          },
+          "focus_order": 1,
+          "visible": true
+        }
+      ],
+      "observed": [
+        {
+          "id": "header",
+          "rect": [
+            0,
+            0,
+            10,
+            10
+          ],
+          "styles": {
+            "color": "#000000"
+          },
+          "focus_order": 1,
+          "visible": true
+        }
+      ],
+      "tolerance": 0,
+      "width": 100,
+      "height": 100,
+      "expected_environment": "fixture",
+      "observed_environment": "fixture",
+      "allowed_overlaps": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "pixels": {
+        "expected_rgb_hex": "000000",
+        "observed_rgb_hex": "000000",
+        "max_changed_pixels": 0
+      }
+    },
+    "expected": {
+      "issues": [],
+      "checks_passed": true,
+      "changed_pixels": 0,
+      "capture_verified": false,
+      "basis": "supplied_measurements_only"
+    }
+  },
+  "development.analyse": {
+    "tool": "code.preview_dependencies",
+    "role": "development",
+    "input": {
+      "source": "import os\n",
+      "declared_modules": [
+        "os"
+      ]
+    },
+    "expected": {
+      "imports": [
+        "os"
+      ],
+      "unresolved": [],
+      "source_sha256": "3727adff524e0616022eadd8f4af21a0778b29fc4c77bdfefd1afce2cbf5e4b7"
+    }
+  },
+  "development.scaffold": {
+    "tool": "code.preview_scaffold",
+    "role": "development",
+    "input": {
+      "module": "demo",
+      "kind": "python_cli",
+      "description": "Example"
+    },
+    "expected": {
+      "candidate_files": [
+        {
+          "path": "src/demo/__init__.py",
+          "text": "\"\"\"demo package.\"\"\"\n"
+        },
+        {
+          "path": "README.md",
+          "text": "# demo\n\nExample\n"
+        },
+        {
+          "path": "src/demo/__main__.py",
+          "text": "def main():\n    raise NotImplementedError(\"Implement approved requirements\")\n\nif __name__ == \"__main__\":\n    main()\n"
+        }
+      ],
+      "writes_performed": false
+    }
+  },
+  "development.fix": {
+    "tool": "code.preview_fix",
+    "role": "development",
+    "input": {
+      "path": "src/a.py",
+      "source": "x = 1\n",
+      "old": "1",
+      "new": "2",
+      "expected_sha256": "9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4"
+    },
+    "expected": {
+      "path": "src/a.py",
+      "source_sha256": "9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4",
+      "candidate_sha256": "4205c4809ab1b080fd32b6bf9640e5feaa6d1b69bf9fa684954ab710157ec141",
+      "candidate_text": "x = 2\n",
+      "writes_performed": false
+    }
+  },
+  "development.refactor": {
+    "tool": "code.preview_refactor",
+    "role": "development",
+    "input": {
+      "path": "src/a.py",
+      "source": "x = 1\n",
+      "old": "1",
+      "new": "2",
+      "expected_sha256": "9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4"
+    },
+    "expected": {
+      "path": "src/a.py",
+      "source_sha256": "9e26bf369911c45c243c684147b23fc9e1dcfcf257d299a1c632016a6fcd33f4",
+      "candidate_sha256": "4205c4809ab1b080fd32b6bf9640e5feaa6d1b69bf9fa684954ab710157ec141",
+      "candidate_text": "x = 2\n",
+      "writes_performed": false
+    }
+  },
+  "development.manage_dependencies": {
+    "tool": "code.preview_dependency_plan",
+    "role": "development",
+    "input": {
+      "current": [
+        {
+          "name": "demo",
+          "version": "1.0"
+        }
+      ],
+      "requested": [
+        {
+          "name": "demo",
+          "version": "2.0"
+        }
+      ]
+    },
+    "expected": {
+      "added": [],
+      "removed": [],
+      "changed": [
+        "demo"
+      ],
+      "requirements": [
+        "demo==2.0"
+      ],
+      "installed": false
+    }
+  },
+  "testing.design": {
+    "tool": "testing.preview_cases",
+    "role": "testing",
+    "input": {
+      "criteria": [
+        {
+          "id": "A",
+          "text": "Expected output"
+        }
+      ]
+    },
+    "expected": {
+      "cases": [
+        {
+          "id": "TST-8877120f8b4fbd8d",
+          "criterion_id": "A",
+          "expected": "Expected output",
+          "implementation_required": true
+        }
+      ],
+      "executed": false
+    }
+  },
+  "testing.generate": {
+    "tool": "testing.preview_case_matrix",
+    "role": "testing",
+    "input": {
+      "cases": [
+        {
+          "id": "T",
+          "given": "input",
+          "when": "run",
+          "then": "output"
+        }
+      ]
+    },
+    "expected": {
+      "case_matrix": [
+        {
+          "id": "T",
+          "given": "input",
+          "when": "run",
+          "then": "output"
+        }
+      ],
+      "executed": false
+    }
+  },
+  "testing.analyse_failure": {
+    "tool": "testing.assess_junit",
+    "role": "testing",
+    "input": {
+      "xml": "<testsuite tests=\"1\" failures=\"0\" errors=\"0\" skipped=\"0\"><testcase classname=\"demo\" name=\"test_a\"/></testsuite>"
+    },
+    "expected": {
+      "counts": {
+        "passed": 1,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "id": "demo::test_a",
+          "status": "passed"
+        }
+      ],
+      "total": 1,
+      "all_passed": true,
+      "source_verified": false
+    }
+  },
+  "testing.assess_coverage": {
+    "tool": "testing.assess_acceptance_coverage",
+    "role": "testing",
+    "input": {
+      "criterion_ids": [
+        "A"
+      ],
+      "mappings": [
+        {
+          "test_id": "T",
+          "criterion_id": "A"
+        }
+      ],
+      "observed_passed_ids": [
+        "T"
+      ]
+    },
+    "expected": {
+      "covered": [
+        "A"
+      ],
+      "missing": [],
+      "unknown_criteria": [],
+      "percent": 100.0,
+      "basis": "supplied_acceptance_trace_not_code_coverage"
+    }
+  },
+  "testing.report": {
+    "tool": "testing.preview_report",
+    "role": "testing",
+    "input": {
+      "xml": "<testsuite tests=\"1\" failures=\"0\" errors=\"0\" skipped=\"0\"><testcase classname=\"demo\" name=\"test_a\"/></testsuite>"
+    },
+    "expected": {
+      "counts": {
+        "passed": 1,
+        "failure": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "cases": [
+        {
+          "id": "demo::test_a",
+          "status": "passed"
+        }
+      ],
+      "total": 1,
+      "all_passed": true,
+      "source_verified": false
+    }
+  },
+  "testing.validate_visual": {
+    "tool": "testing.compare_visual",
+    "role": "testing",
+    "input": {
+      "expected": [
+        {
+          "id": "header",
+          "rect": [
+            0,
+            0,
+            10,
+            10
+          ],
+          "styles": {
+            "color": "#000000"
+          },
+          "focus_order": 1,
+          "visible": true
+        }
+      ],
+      "observed": [
+        {
+          "id": "header",
+          "rect": [
+            0,
+            0,
+            10,
+            10
+          ],
+          "styles": {
+            "color": "#000000"
+          },
+          "focus_order": 1,
+          "visible": true
+        }
+      ],
+      "tolerance": 0,
+      "width": 100,
+      "height": 100,
+      "expected_environment": "fixture",
+      "observed_environment": "fixture",
+      "allowed_overlaps": [
+        [
+          "a",
+          "b"
+        ]
+      ],
+      "pixels": {
+        "expected_rgb_hex": "000000",
+        "observed_rgb_hex": "000000",
+        "max_changed_pixels": 0
+      }
+    },
+    "expected": {
+      "issues": [],
+      "checks_passed": true,
+      "changed_pixels": 0,
+      "capture_verified": false,
+      "basis": "supplied_measurements_only"
+    }
+  },
+  "quality.assess_code": {
+    "tool": "quality.assess_supplied_code",
+    "role": "quality",
+    "input": {
+      "files": [
+        {
+          "path": "a.py",
+          "source": "eval(\"1\")"
+        }
+      ]
+    },
+    "expected": {
+      "findings": [
+        {
+          "path": "a.py",
+          "line": 1,
+          "code": "dynamic_execution"
+        }
+      ],
+      "checked_files": 1,
+      "gate_passed": false,
+      "complete_scan": false
+    }
+  },
+  "quality.assess_security": {
+    "tool": "quality.assess_security_findings",
+    "role": "quality",
+    "input": {
+      "findings": [
+        {
+          "id": "F",
+          "severity": "high",
+          "status": "open"
+        }
+      ]
+    },
+    "expected": {
+      "open_or_high": [
+        "F"
+      ],
+      "scanner_evidence_verified": false,
+      "gate_passed": false
+    }
+  },
+  "quality.assess_compliance": {
+    "tool": "quality.assess_supplied_policies",
+    "role": "quality",
+    "input": {
+      "policies": [
+        {
+          "id": "P",
+          "expected": "yes"
+        }
+      ],
+      "observations": [
+        {
+          "id": "P",
+          "observed": "yes"
+        }
+      ]
+    },
+    "expected": {
+      "missing": [],
+      "mismatched": [],
+      "unknown": [],
+      "gate_passed": false
+    }
+  },
+  "quality.validate_traceability": {
+    "tool": "quality.assess_acceptance_trace",
+    "role": "quality",
+    "input": {
+      "criterion_ids": [
+        "A"
+      ],
+      "mappings": [
+        {
+          "test_id": "T",
+          "criterion_id": "A"
+        }
+      ],
+      "observed_passed_ids": [
+        "T"
+      ]
+    },
+    "expected": {
+      "covered": [
+        "A"
+      ],
+      "missing": [],
+      "unknown_criteria": [],
+      "percent": 100.0,
+      "basis": "supplied_acceptance_trace_not_code_coverage"
+    }
+  },
+  "quality.review_changes": {
+    "tool": "quality.assess_change_scope",
+    "role": "quality",
+    "input": {
+      "approved_paths": [
+        "a.py"
+      ],
+      "changed_paths": [
+        "b.py"
+      ]
+    },
+    "expected": {
+      "outside_scope": [
+        "b.py"
+      ],
+      "changed": [
+        "b.py"
+      ],
+      "review_required": true,
+      "gate_passed": false
+    }
+  },
+  "release.prepare": {
+    "tool": "release.preview_candidate",
+    "role": "release",
+    "input": {
+      "release_id": "v1",
+      "source_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "baseline_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "test_refs": [
+        "T"
+      ],
+      "migration_refs": [
+        "M"
+      ],
+      "gate_ref": "G"
+    },
+    "expected": {
+      "candidate": {
+        "schema_version": "1.0.0",
+        "release_id": "v1",
+        "source_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "test_evidence_refs": [
+          "T"
+        ],
+        "migration_refs": [
+          "M"
+        ],
+        "stable_baseline_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "approval_requirements": [
+          "release_promotion"
+        ],
+        "gate_evidence_ref": "G",
+        "evidence_fingerprints": {},
+        "candidate_fingerprint": "be0e4c185bcde5bc718675f36355d1f21c5d6770855b1abc2fba733608836ffe"
+      },
+      "promotion_performed": false
+    }
+  },
+  "release.package": {
+    "tool": "release.package_supplied_files",
+    "role": "release",
+    "input": {
+      "files": [
+        {
+          "path": "README.md",
+          "base64": "aGVsbG8="
+        }
+      ]
+    },
+    "expected": {
+      "archive_base64": "UEsDBBQAAAAAAAAAIQCGphA2BQAAAAUAAAAJAAAAUkVBRE1FLm1kaGVsbG9QSwECFAMUAAAAAAAAACEAhqYQNgUAAAAFAAAACQAAAAAAAAAAAAAApIEAAAAAUkVBRE1FLm1kUEsFBgAAAAABAAEANwAAACwAAAAAAA==",
+      "archive_sha256": "c1e982447c97b962f7131df997db6adb2531a7f7b8333299b72fdcfa47502211",
+      "entries": [
+        {
+          "path": "README.md",
+          "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+        }
+      ],
+      "published": false
+    }
+  },
+  "release.verify": {
+    "tool": "release.verify_supplied_package",
+    "role": "release",
+    "input": {
+      "archive_base64": "UEsDBBQAAAAAAAAAIQCGphA2BQAAAAUAAAAJAAAAUkVBRE1FLm1kaGVsbG9QSwECFAMUAAAAAAAAACEAhqYQNgUAAAAFAAAACQAAAAAAAAAAAAAApIEAAAAAUkVBRE1FLm1kUEsFBgAAAAABAAEANwAAACwAAAAAAA==",
+      "entries": [
+        {
+          "path": "README.md",
+          "sha256": "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"
+        }
+      ],
+      "expected_sha256": "c1e982447c97b962f7131df997db6adb2531a7f7b8333299b72fdcfa47502211"
+    },
+    "expected": {
+      "match": true,
+      "observed_entries": 1,
+      "deployment_verified": false
+    }
+  },
+  "release.plan_rollback": {
+    "tool": "release.preview_rollback",
+    "role": "release",
+    "input": {
+      "candidate_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "baseline_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    },
+    "expected": {
+      "restore_fingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "from_fingerprint": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "steps": [
+        "confirm exact active candidate and baseline",
+        "obtain independent rollback approval",
+        "restore versioned baseline with approved adapter",
+        "verify health and exact state"
+      ],
+      "rollback_performed": false
+    }
+  },
+  "knowledge.capture": {
+    "tool": "knowledge.preview_lessons",
+    "role": "knowledge",
+    "input": {
+      "lessons": [
+        {
+          "id": "L1",
+          "summary": "Repeated test issue",
+          "category": "tests"
+        }
+      ]
+    },
+    "expected": {
+      "proposals": [
+        {
+          "id": "L1",
+          "summary": "Repeated test issue",
+          "category": "tests",
+          "lesson_sha256": "61123ffff8932cf90245654b6165083980e7bb086d9c3cbbdb85ac95bd368dae",
+          "status": "proposed"
+        }
+      ],
+      "stored": false
+    }
+  },
+  "knowledge.deduplicate": {
+    "tool": "knowledge.review_duplicates",
+    "role": "knowledge",
+    "input": {
+      "lessons": [
+        {
+          "id": "L1",
+          "summary": "Repeated test issue",
+          "category": "tests"
+        },
+        {
+          "id": "L2",
+          "summary": "Repeated test issue",
+          "category": "tests"
+        }
+      ]
+    },
+    "expected": {
+      "duplicate_groups": [
+        [
+          "L1",
+          "L2"
+        ]
+      ],
+      "unique_count": 1,
+      "deleted": false
+    }
+  },
+  "knowledge.aggregate": {
+    "tool": "knowledge.aggregate_supplied_metrics",
+    "role": "knowledge",
+    "input": {
+      "records": [
+        {
+          "id": "R1",
+          "status": "passed",
+          "tokens": 3,
+          "category": "tests"
+        }
+      ]
+    },
+    "expected": {
+      "counts": {
+        "passed": 1
+      },
+      "supplied_tokens": 3,
+      "actual_usage_verified": false
+    }
+  },
+  "knowledge.detect_patterns": {
+    "tool": "knowledge.detect_supplied_patterns",
+    "role": "knowledge",
+    "input": {
+      "records": [
+        {
+          "id": "R1",
+          "status": "passed",
+          "tokens": 3,
+          "category": "tests"
+        }
+      ],
+      "threshold": 1
+    },
+    "expected": {
+      "repeated": [
+        {
+          "category": "tests",
+          "count": 1
+        }
+      ],
+      "recommendations_approved": false
+    }
+  },
+  "knowledge.recommend": {
+    "tool": "knowledge.preview_recommendations",
+    "role": "knowledge",
+    "input": {
+      "records": [
+        {
+          "id": "R1",
+          "status": "passed",
+          "tokens": 3,
+          "category": "tests"
+        }
+      ],
+      "threshold": 1
+    },
+    "expected": {
+      "proposals": [
+        {
+          "category": "tests",
+          "observed_count": 1,
+          "action": "Review recurring issue and propose reusable guidance"
+        }
+      ],
+      "approved": false
+    }
+  },
+  "knowledge.assess_effectiveness": {
+    "tool": "knowledge.compare_supplied_baselines",
+    "role": "knowledge",
+    "input": {
+      "baseline_count": 1,
+      "current_count": 1,
+      "baseline_total": 10,
+      "current_total": 9
+    },
+    "expected": {
+      "baseline_mean": 10.0,
+      "current_mean": 9.0,
+      "relative_change_percent": -10.0,
+      "causality_established": false
+    }
+  },
+  "knowledge.plan_synchronisation": {
+    "tool": "knowledge.preview_synchronisation",
+    "role": "knowledge",
+    "input": {
+      "indexed": [
+        {
+          "id": "X",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "sources": [
+        {
+          "id": "X",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      ]
+    },
+    "expected": {
+      "add": [],
+      "remove_candidates": [],
+      "update": [
+        "X"
+      ],
+      "vector_mutation_performed": false
+    }
+  }
+}

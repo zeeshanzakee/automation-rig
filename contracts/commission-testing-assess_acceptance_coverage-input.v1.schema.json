@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/commission-testing-assess_acceptance_coverage-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "criterion_ids": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        },
+        "mappings": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "object",
+            "properties": {
+              "test_id": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "criterion_id": {
+                "type": "string",
+                "maxLength": 4096
+              }
+            },
+            "required": [
+              "test_id",
+              "criterion_id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "observed_passed_ids": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "type": "string",
+            "maxLength": 4096
+          }
+        }
+      },
+      "required": [
+        "criterion_ids",
+        "mappings",
+        "observed_passed_ids"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "workspace_id",
+    "input"
+  ],
+  "additionalProperties": false
+}

@@ -62,7 +62,9 @@
     "governance.read",
     "governance.propose",
     "approval.request",
-    "approval.read"
+    "approval.read",
+    "design.read",
+    "design.propose"
   ],
   "enforcement": "Default deny; intersection of agent, workflow and workspace grants, policy prohibitions and independent human approval; resource scope required; no self-grant."
 }

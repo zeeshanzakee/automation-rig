@@ -1,0 +1,12 @@
+{
+  "id": "code.preview_dependencies",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.code.commission:registered_preview_dependencies",
+  "permissions": [
+    "filesystem.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

@@ -42,7 +42,7 @@ def test_inactive_skill_is_blocked_without_dispatch(monkeypatch, tmp_path):
     flow = _workflow({
         "id": "review",
         "depends_on": [],
-        "skill": {"id": "development.analyse", "version": "1.0.0"},
+        "skill": {"id": "release.promote", "version": "1.0.0"},
         "input_mapping": {},
         "output_mapping": {},
     })

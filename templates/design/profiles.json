@@ -1,0 +1,6 @@
+{
+  "version":"1.0.0",
+  "existing":{"id":"existing","principle":"Preserve approved design language and existing design system."},
+  "new":{"id":"new","principle":"Design for the approved audience, goals, accessibility and product context."},
+  "sarratum":{"id":"sarratum","philosophy":"Computational Renaissance / Living Canvas","creative_dna":{"classical_futuristic":[25,75],"minimal_intricate":[42,58],"analytical_emotional":[52,48],"geometric_organic":[40,60],"restrained_dramatic":[35,65],"flat_sculptural":[15,85],"static_interactive":[15,85],"monochromatic_colourful":[65,35],"conventional_experimental":[15,85]},"constitution":"Layered composition; protagonist, selective focus, atmospheric depth, merged and lost edges. Apply only when explicitly selected."}
+}

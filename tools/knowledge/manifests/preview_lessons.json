@@ -1,0 +1,12 @@
+{
+  "id": "knowledge.preview_lessons",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.knowledge.commission:registered_preview_lessons",
+  "permissions": [
+    "knowledge.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

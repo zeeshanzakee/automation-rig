@@ -16,11 +16,21 @@
     "common.validate_contract",
     "common.persist_artefact",
     "common.retrieve_context",
-    "common.retrieve_knowledge"
+    "common.retrieve_knowledge",
+    "release.plan_rollback"
   ],
   "scope": "assigned_workspace",
   "status": "active",
   "active_skills": [
-    "release.prepare_integrated_manifest"
+    "release.prepare_integrated_manifest",
+    "release.prepare",
+    "release.package",
+    "release.verify",
+    "release.plan_rollback",
+    "common.read_artefact",
+    "common.compare_artefacts",
+    "common.validate_contract",
+    "common.retrieve_context",
+    "common.retrieve_knowledge"
   ]
 }

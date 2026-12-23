@@ -60,6 +60,7 @@ def test_registry_contracts_and_references_are_valid():
     approved_active |= {"requirements.parse","requirements.load","requirements.apply_change","requirements.diff","requirements.check_gaps","requirements.match_criteria"}
     approved_active |= {"architecture."+name for name in ("inventory","match_template","render","generate_interface","check_constraints","check_dependencies","update_decision")} | {"delivery.load_backlog"}
     approved_active |= { "delivery."+op for op in ['match_work_patterns', 'create_items', 'calculate_schedule', 'build_dependency_graph', 'calculate_progress', 'transition_ready'] }
+    approved_active |= set(['code.preview_dependencies', 'code.preview_dependency_plan', 'code.preview_fix', 'code.preview_refactor', 'code.preview_scaffold', 'design.assess', 'design.compose', 'design.define_experience', 'design.define_language', 'design.manage_assets', 'design.prototype', 'design.retrieve_patterns', 'design.validate', 'knowledge.aggregate_supplied_metrics', 'knowledge.compare_supplied_baselines', 'knowledge.detect_supplied_patterns', 'knowledge.preview_lessons', 'knowledge.preview_recommendations', 'knowledge.preview_synchronisation', 'knowledge.review_duplicates', 'quality.assess_acceptance_trace', 'quality.assess_change_scope', 'quality.assess_security_findings', 'quality.assess_supplied_code', 'quality.assess_supplied_policies', 'release.package_supplied_files', 'release.preview_candidate', 'release.preview_rollback', 'release.verify_supplied_package', 'testing.assess_acceptance_coverage', 'testing.assess_junit', 'testing.compare_visual', 'testing.preview_case_matrix', 'testing.preview_cases', 'testing.preview_report'])
     assert {tool_id for tool_id, status in statuses.items() if status == "active"} == approved_active
     assert all(status == "planned" for tool_id, status in statuses.items() if tool_id not in approved_active)
     agent = json.loads((ROOT / "agents/delivery.json").read_text())
@@ -68,14 +69,14 @@ def test_registry_contracts_and_references_are_valid():
     assert skill["status"] == "active"
     release_agent = json.loads((ROOT / "agents/release.json").read_text())
     assert release_agent["status"] == "active"
-    assert release_agent["active_skills"] == ["release.prepare_integrated_manifest"]
+    assert set(release_agent["active_skills"]) == {'common.validate_contract', 'common.retrieve_knowledge', 'release.plan_rollback', 'common.read_artefact', 'release.prepare_integrated_manifest', 'release.prepare', 'release.package', 'common.retrieve_context', 'release.verify', 'common.compare_artefacts'}
     release_skills = [json.loads(p.read_text()) for p in (ROOT / "skills/release").glob("*.json")]
-    assert {s["id"] for s in release_skills if s["status"] == "active"} == {"release.prepare_integrated_manifest"}
-    assert all(s["status"] == "planned" for s in release_skills if s["id"] != "release.prepare_integrated_manifest")
+    assert {s["id"] for s in release_skills if s["status"] == "active"} == {'release.plan_rollback', 'release.prepare_integrated_manifest', 'release.prepare', 'release.package', 'release.verify'}
+    assert all(s["status"] == "planned" for s in release_skills if s["id"] in {"release.promote","release.rollback","release.prepare_candidate_manifest"})
 
 
 def test_planned_legacy_skill_without_executable_bindings_remains_valid():
-    skill = json.loads((ROOT / "skills/development/analyse.json").read_text())
+    skill = json.loads((ROOT / "skills/release/promote.json").read_text())
 
     assert skill["status"] == "planned"
     assert "bindings" not in skill

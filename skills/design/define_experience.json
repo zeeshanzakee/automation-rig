@@ -1,0 +1,53 @@
+{
+  "id": "design.define_experience",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/commission-design-define_experience-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/commission-design-define_experience-output.v1.schema.json",
+  "proposed_tool_sequence": [
+    "design.define_experience"
+  ],
+  "note": "Supplied-input analysis or candidate proposal only; no independent evidence or project effect.",
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "design.define_experience",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/commission-design-define_experience-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/commission-design-define_experience-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "input": {
+          "from_input": true,
+          "path": [
+            "input"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "basis": [
+          "basis"
+        ],
+        "request_sha256": [
+          "request_sha256"
+        ],
+        "result": [
+          "result"
+        ]
+      }
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 {
   "id": "testing.execute",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "non_generative",
   "proposed_tool_sequence": [
     "testing.run"
   ],
-  "note": "Prepared for task-scoped registered pytest execution; remains planned until separately authorised.",
+  "note": "Task-scoped registered pytest execution without named retained evidence; use testing.execute_retained for immutable labelled evidence.",
   "input_schema_id": "https://automation-rig.local/contracts/testing-run-input.v1.schema.json",
   "output_schema_id": "https://automation-rig.local/contracts/testing-run-output.v1.schema.json",
   "bindings": [

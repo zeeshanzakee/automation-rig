@@ -1,0 +1,12 @@
+{
+  "id": "quality.assess_acceptance_trace",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.quality.commission:registered_assess_acceptance_trace",
+  "permissions": [
+    "quality.assess"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

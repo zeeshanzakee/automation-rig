@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/commission-quality-assess_security_findings-output.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "blocked"
+      ]
+    },
+    "reason_code": {
+      "enum": [
+        "analysis_complete",
+        "invalid_input_or_authority"
+      ]
+    },
+    "basis": {
+      "const": "supplied_input_not_independent_acceptance"
+    },
+    "request_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "open_or_high": {},
+        "scanner_evidence_verified": {},
+        "gate_passed": {}
+      },
+      "required": [
+        "open_or_high",
+        "scanner_evidence_verified",
+        "gate_passed"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "status",
+    "reason_code"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "status",
+          "reason_code",
+          "basis",
+          "request_sha256",
+          "result"
+        ]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "basis"
+              ]
+            },
+            {
+              "required": [
+                "request_sha256"
+              ]
+            },
+            {
+              "required": [
+                "result"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

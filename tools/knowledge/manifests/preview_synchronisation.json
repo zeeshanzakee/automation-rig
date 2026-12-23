@@ -1,0 +1,12 @@
+{
+  "id": "knowledge.preview_synchronisation",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.knowledge.commission:registered_preview_synchronisation",
+  "permissions": [
+    "knowledge.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

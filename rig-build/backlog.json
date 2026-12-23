@@ -7306,7 +7306,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-053\u2013057; SD-011/019\u2013021/031/047/073."
+            "**Principles/decisions:** PRN-053–057; SD-011/019–021/031/047/073."
           ]
         },
         {
@@ -7553,7 +7553,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-053\u2013057; SD-011/019\u2013021/031/047/073."
+            "**Principles/decisions:** PRN-053–057; SD-011/019–021/031/047/073."
           ]
         },
         {
@@ -7912,7 +7912,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-053\u2013057; SD-011/019\u2013021/031/047/073."
+            "**Principles/decisions:** PRN-053–057; SD-011/019–021/031/047/073."
           ],
           "commissioning_review_proposal": {
             "status": "proposed_owner_review",
@@ -8549,7 +8549,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-005/006/007/042/049/050/051/060; SD-028/036\u2013050/071."
+            "**Principles/decisions:** PRN-005/006/007/042/049/050/051/060; SD-028/036–050/071."
           ]
         },
         {
@@ -11366,7 +11366,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-005/006/007/042/049/050/051/060; SD-028/036\u2013050/071."
+            "**Principles/decisions:** PRN-005/006/007/042/049/050/051/060; SD-028/036–050/071."
           ]
         },
         {
@@ -11515,7 +11515,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-001/025\u2013028/040/045/052/067; SD-053/054/058/066/072."
+            "**Principles/decisions:** PRN-001/025–028/040/045/052/067; SD-053/054/058/066/072."
           ],
           "superseded_scope_reconciliation": {
             "disposition": "superseded_by_SD-072",
@@ -11779,7 +11779,7 @@
             "Operator assessment request on 2026-12-10, PRN-025/026/027/028/067 and SD-054/058/066/072: batch independent review of RIG-0004.14, RIG-0007.13 and RIG-0005.23 against one exact source manifest while retaining a separate disposition and linked criteria/test evidence for each task. Use their existing implementation evidence locations. Historical and focused test results do not establish independent assurance by themselves.",
             "External review integration remains planned within this item. The trusted stable operator must authenticate the reviewer independently of the implementer, bind assessment content hash, identities, task, acceptance and test references and verdict to the reviewed source digest, and endorse a scoped, expiring decision using the existing ApprovalStore contract where a continuation is applicable. Reuse human test reconciliation and guarded continuation from RIG-0021.2; connect trusted assessment acceptance to backlog CAS before using it for verification. Test correct binding, changed source or assessment, expired or wrong-scope endorsements, and self-attestation denial. No new approval kind or register is authorized.",
             "2026-12-10 human instruction refines external batch assessment intake. Record authenticated operator endorsement in ApprovalStore, preserve separate task verdict and declared reviewed content scope, and recheck scope and conditions to reuse approval on branches. Periodic or risk-triggered traceability assurance remains separate from ordinary planning.",
-            "Bounded review reconciliation authorized in current conversation: use canonical backlog, existing AUD-001\u2013014 source audit, conformance index and restoration_records. Classify retained obligations in existing tasks; preserve accepted implementation scopes and all actual exemptions. Inventory references/generated artifacts without deletion or quarantine. Validate existing planning schemas, dependency and milestone closure projections. Independent acceptance remains required; no per-task historical evidence freshness evaluation."
+            "Bounded review reconciliation authorized in current conversation: use canonical backlog, existing AUD-001–014 source audit, conformance index and restoration_records. Classify retained obligations in existing tasks; preserve accepted implementation scopes and all actual exemptions. Inventory references/generated artifacts without deletion or quarantine. Validate existing planning schemas, dependency and milestone closure projections. Independent acceptance remains required; no per-task historical evidence freshness evaluation."
           ],
           "design_approval": "approved_intent",
           "readiness": "local_validation_required",
@@ -11818,8 +11818,8 @@
           "target_milestone": "MS-0.1.1-ASSURE",
           "target_allocation_rationale": "Human operator approval on 2026-12-10 for bounded bootstrap remediation and deterministic planning in ASSURE.",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-023/027/031/041/045/066; SD-018/027/029/059\u2013062.",
-            "**Principles/decisions:** PRN-001/025\u2013028/040/045/052/067; SD-053/054/058/066/072."
+            "**Principles/decisions:** PRN-023/027/031/041/045/066; SD-018/027/029/059–062.",
+            "**Principles/decisions:** PRN-001/025–028/040/045/052/067; SD-053/054/058/066/072."
           ],
           "evidence_status": "independently_accepted",
           "implementation_evidence_ref": "rig-build/builds/RIG-0004/evidence/implementation-RIG-0004.15-consolidated.json",
@@ -11915,7 +11915,7 @@
           "implementation_steps": [
             "Inspect referenced audit and original work RIG-0004.10. Preserve existing implementation and historical evidence.",
             "Implement only missing conformance behaviour; verify applicable gates and record actual outcomes.",
-            "Bounded review reconciliation authorized in current conversation: use canonical backlog, existing AUD-001\u2013014 source audit, conformance index and restoration_records. Classify retained obligations in existing tasks; preserve accepted implementation scopes and all actual exemptions. Inventory references/generated artifacts without deletion or quarantine. Validate existing planning schemas, dependency and milestone closure projections. Independent acceptance remains required; no per-task historical evidence freshness evaluation.",
+            "Bounded review reconciliation authorized in current conversation: use canonical backlog, existing AUD-001–014 source audit, conformance index and restoration_records. Classify retained obligations in existing tasks; preserve accepted implementation scopes and all actual exemptions. Inventory references/generated artifacts without deletion or quarantine. Validate existing planning schemas, dependency and milestone closure projections. Independent acceptance remains required; no per-task historical evidence freshness evaluation.",
             "Actual full regression: 680 passed, 2 failed. Discovery: active-only milestone work was misclassified no_work by plan_milestone. Correct active work to blocked (awaiting ongoing work/acceptance), preserve true exhausted outcomes, and verify existing CLI and exact-scope dispatcher regressions. This is mandatory lifecycle hygiene, not a scope expansion. Retain original JUnit and rerun comprehensive only after this genuine defect correction."
           ],
           "design_approval": "approved_intent",
@@ -16663,8 +16663,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0005.15",
           "parent_id": "RIG-0005",
-          "title": "Bind request.parse \u2014 Parse structured request",
-          "description": "Bind request.parse \u2014 Parse structured request",
+          "title": "Bind request.parse — Parse structured request",
+          "description": "Bind request.parse — Parse structured request",
           "owner": "Idris",
           "status": "verified",
           "type": "implementation",
@@ -16813,8 +16813,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0005.16",
           "parent_id": "RIG-0005",
-          "title": "Bind request.classify \u2014 Classify structured request",
-          "description": "Bind request.classify \u2014 Classify structured request",
+          "title": "Bind request.classify — Classify structured request",
+          "description": "Bind request.classify — Classify structured request",
           "owner": "Idris",
           "status": "verified",
           "type": "implementation",
@@ -16861,7 +16861,7 @@
           "implementation_steps": [
             "Map exact intent enum to registered workflow route; reject unknown intent; do not invoke AI for a valid structured request.",
             "Use explicit callable(payload, context), versioned input/output schemas, reviewed side-effect declaration and scoped grants. Test through registered dispatcher; activate only this binding after independent checks.",
-            "Add only this task\u2019s static trusted dispatch binding with a validated task-specific scope; preserve the permission evaluator and default deny, and test through the dispatcher without issuing grants."
+            "Add only this task’s static trusted dispatch binding with a validated task-specific scope; preserve the permission evaluator and default deny, and test through the dispatcher without issuing grants."
           ],
           "input_contract": "validated request",
           "output_contract": "route ID or unsupported intent result",
@@ -16962,8 +16962,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0005.17",
           "parent_id": "RIG-0005",
-          "title": "Bind request.check_completeness \u2014 Validate request completeness",
-          "description": "Bind request.check_completeness \u2014 Validate request completeness",
+          "title": "Bind request.check_completeness — Validate request completeness",
+          "description": "Bind request.check_completeness — Validate request completeness",
           "owner": "Idris",
           "status": "verified",
           "type": "implementation",
@@ -17010,7 +17010,7 @@
           "implementation_steps": [
             "Check required request fields and intent-specific fields; distinguish missing from ambiguous; return ordered issues.",
             "Use explicit callable(payload, context), versioned input/output schemas, reviewed side-effect declaration and scoped grants. Test through registered dispatcher; activate only this binding after independent checks.",
-            "Add only this task\u2019s static trusted dispatch binding with a validated task-specific scope; preserve the permission evaluator and default deny, and test through the dispatcher without issuing grants."
+            "Add only this task’s static trusted dispatch binding with a validated task-specific scope; preserve the permission evaluator and default deny, and test through the dispatcher without issuing grants."
           ],
           "input_contract": "validated request",
           "output_contract": "valid flag and issues array",
@@ -17111,8 +17111,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0005.18",
           "parent_id": "RIG-0005",
-          "title": "Bind workspace.discover \u2014 Discover authorised workspace targets",
-          "description": "Bind workspace.discover \u2014 Discover authorised workspace targets",
+          "title": "Bind workspace.discover — Discover authorised workspace targets",
+          "description": "Bind workspace.discover — Discover authorised workspace targets",
           "owner": "Idris",
           "status": "verified",
           "type": "implementation",
@@ -17161,7 +17161,7 @@
           "implementation_steps": [
             "Reuse foundation.discover under canonical allowed workspace root; return authorised IDs only, no filesystem writes; explicit error for invalid manifests.",
             "Use explicit callable(payload, context), versioned input/output schemas, reviewed side-effect declaration and scoped grants. Test through registered dispatcher; activate only this binding after independent checks.",
-            "Add only this task\u2019s static trusted dispatch binding with a validated task-specific scope; preserve the permission evaluator and default deny, and test through the dispatcher without issuing grants."
+            "Add only this task’s static trusted dispatch binding with a validated task-specific scope; preserve the permission evaluator and default deny, and test through the dispatcher without issuing grants."
           ],
           "input_contract": "authorised workspace root and grants",
           "output_contract": "list of authorised workspace IDs and metadata",
@@ -17262,8 +17262,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0005.19",
           "parent_id": "RIG-0005",
-          "title": "Bind workspace.resolve \u2014 Resolve authorised workspace target",
-          "description": "Bind workspace.resolve \u2014 Resolve authorised workspace target",
+          "title": "Bind workspace.resolve — Resolve authorised workspace target",
+          "description": "Bind workspace.resolve — Resolve authorised workspace target",
           "owner": "Idris",
           "status": "verified",
           "type": "implementation",
@@ -17312,7 +17312,7 @@
           "implementation_steps": [
             "Use exact stable workspace ID; handle duplicate display name ambiguity and unknown workspace; reject traversal and unrelated path.",
             "Use explicit callable(payload, context), versioned input/output schemas, reviewed side-effect declaration and scoped grants. Test through registered dispatcher; activate only this binding after independent checks.",
-            "Add only this task\u2019s static trusted dispatch binding with a validated task-specific scope; preserve the permission evaluator and default deny, and test through the dispatcher without issuing grants."
+            "Add only this task’s static trusted dispatch binding with a validated task-specific scope; preserve the permission evaluator and default deny, and test through the dispatcher without issuing grants."
           ],
           "input_contract": "target ID and authorised discovery result",
           "output_contract": "resolved stable workspace reference or structured error",
@@ -18535,7 +18535,7 @@
           "target_milestone": "MS-0.2",
           "target_release": "REL-0.2",
           "target_allocation_status": "proposed",
-          "target_allocation_rationale": "After Wave 6; append actual Wave 3\u20136 story IDs in each subsequent planning patch. Refine into bounded implementation and acceptance leaves before dispatch. No change to existing verified dependencies or milestone closure gates.",
+          "target_allocation_rationale": "After Wave 6; append actual Wave 3–6 story IDs in each subsequent planning patch. Refine into bounded implementation and acceptance leaves before dispatch. No change to existing verified dependencies or milestone closure gates.",
           "principle_trace": [
             "PRN-002",
             "PRN-003",
@@ -19699,7 +19699,7 @@
           "priority": "P0",
           "epic_ref": "EP-0005",
           "description": "Refine existing Adam entrypoint, tools and skill definitions; reuse existing route selection, workflow coordinator and project provisioning. No parallel intake or workflow path. Existing generic route classification is not proof of active downstream dispatch.",
-          "source_reference": "Owner-directed post-Wave-6 reconciliation and agent-by-agent assessment, 2026-12-22. Proposed detailed scope; refine into reviewed bounded leaves before dispatch. Owner explicitly approved complete scoped Adam commissioning while preserving the other agents\u2019 responsibilities on 2026-12-22.",
+          "source_reference": "Owner-directed post-Wave-6 reconciliation and agent-by-agent assessment, 2026-12-22. Proposed detailed scope; refine into reviewed bounded leaves before dispatch. Owner explicitly approved complete scoped Adam commissioning while preserving the other agents’ responsibilities on 2026-12-22.",
           "related_backlog_refs": [
             "RIG-0005.26",
             "RIG-0001.44",
@@ -20127,7 +20127,7 @@
             "SD-029"
           ],
           "acceptance_criteria": [
-            "Six scenarios A\u2013F in docs/SHOWCASE_UAT.md; record actual role trace, constraints, permissions, evidence and cost.",
+            "Six scenarios A–F in docs/SHOWCASE_UAT.md; record actual role trace, constraints, permissions, evidence and cost.",
             "Full showcase after all relevant role commissioning; test real machines separately, preserve native Windows restrictions.",
             "Retain negative scenarios, rollback/recovery and operator independent verdict; no real data or fake successes."
           ],
@@ -20563,7 +20563,22 @@
             "tests.test_david_commission.TestDavidPortable::test_invalid_graphs_and_duplicate_ids",
             "tests.test_david_commission.TestDavidPortable::test_decompose_preserves_source_and_no_dispatch",
             "tests.test_david_commission.TestDavidPortable::test_scope_and_separate_request"
-          ]
+          ],
+          "external_delivery": {
+            "status": "published_and_pr_ci_validated",
+            "merge_sha": "fd0085c4dce9b2abe28a7b3b5a233f5d14502e0d",
+            "pull_request": "https://github.com/zeeshanzakee/automation-rig/pull/12",
+            "pre_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/51084684077",
+            "pre_integration": "all three jobs success independently observed",
+            "pre_integration_passes": {
+              "macos-latest": 1179,
+              "ubuntu-latest": 1179,
+              "windows-latest": 63
+            },
+            "post_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/51211076077",
+            "post_integration": "Windows success; macOS queued and Ubuntu in progress at review; exact strict baseline required before merge",
+            "native_acceptance": "pending"
+          }
         },
         {
           "parent_id": "RIG-0005",
@@ -20619,9 +20634,430 @@
             "Authorised multimodal/image capabilities separately verified; no assumed provider or paid fallback. Coordinate Noah capture and Solomon independent acceptance."
           ],
           "implementation_candidate": {
-            "status": "planned_not_implemented",
-            "native_acceptance": "pending"
-          }
+            "status": "bounded_registered_implementation_pending_review",
+            "native_acceptance": "pending",
+            "remaining": "Approved UI contract, source-bound real browser capture/goldens, authorisation and optional Adam design routing.",
+            "details": "docs/REMAINING_AGENT_COMMISSIONING.md",
+            "delivery_group": "RIG-0005.39–.42",
+            "junit_correction": {
+              "observed": "Owner reported 550 tests and 35 subtests passing on macOS; strict JUnit returned counts=None. Original raw report retained, not accepted as passing evidence.",
+              "cause": "35 unittest subTest events introduce pytest JUnit count/identity ambiguity; exact raw count discrepancy not yet externally inspected.",
+              "resolution": "Remove subTest event wrappers while retaining every assertion, role test identity, and full strict CI inventory. Fresh source-bound local smoke (13 mandatory commissioning cases plus registry and three CI-policy cases); full macOS/Linux and Windows portable gates unchanged.",
+              "evidence": "Required new strict pytest JUnit; no reuse or rewriting of original report.",
+              "principle_trace": [
+                "PRN-025",
+                "PRN-026",
+                "PRN-028",
+                "PRN-045",
+                "PRN-052"
+              ]
+            },
+            "ci_runner_correction": {
+              "provenance": "Owner-approved CI recovery, PR #13, 2026-12-23; run 51222416627: Ubuntu cancelled after 45 minutes, macOS cancelled, Windows passed; David baseline run 51211076077 is green.",
+              "scope": [
+                ".github/workflows/ci.yml",
+                "engine/ci_regression.py",
+                "tests/test_ci_regression.py",
+                "docs/CI_REGRESSION.md",
+                "rig-build/backlog.json"
+              ],
+              "acceptance": [
+                "90-minute full job timeout; existing three lane names and mandatory counts unchanged",
+                "Optional isolated private-repository macOS runner with owner variable, same-source normal CI for trusted contribution/main only; hosted default",
+                "Wrong OS or unknown execution environment fails closed; self-hosted report never inherited",
+                "Fresh strict full CI, independent review, normal merge and post-merge gate; no native acceptance inferred"
+              ],
+              "remaining": "Actual isolated macOS runner setup/UAT; within-platform safe sharding under RIG-0005.35; all native E2E gaps remain pending.",
+              "principle_trace": [
+                "PRN-025",
+                "PRN-026",
+                "PRN-027",
+                "PRN-028",
+                "PRN-034",
+                "PRN-035",
+                "PRN-045",
+                "PRN-052",
+                "PRN-067"
+              ],
+              "decisions": [
+                "SD-054",
+                "SD-058",
+                "SD-066",
+                "SD-072"
+              ]
+            }
+          },
+          "mandatory_pytest_node_ids": [
+            "tests.test_remaining_commission.TestRemainingPortable::test_sarratum",
+            "tests.test_remaining_commission.TestRemainingPortable::test_negative_semantics",
+            "tests.test_remaining_commission.TestRemainingNative::test_sarratum"
+          ],
+          "portable_pytest_node_ids": [
+            "tests.test_remaining_commission.TestRemainingPortable::test_sarratum",
+            "tests.test_remaining_commission.TestRemainingPortable::test_negative_semantics"
+          ],
+          "scope": [
+            ".github/workflows/ci.yml",
+            "agents/design.json",
+            "agents/development.json",
+            "agents/knowledge.json",
+            "agents/quality.json",
+            "agents/release.json",
+            "agents/testing.json",
+            "config/model-routing.json",
+            "contracts/ai-invocation.v1.schema.json",
+            "contracts/central-observability.v1.schema.json",
+            "contracts/commission-code-preview_dependencies-input.v1.schema.json",
+            "contracts/commission-code-preview_dependencies-output.v1.schema.json",
+            "contracts/commission-code-preview_dependency_plan-input.v1.schema.json",
+            "contracts/commission-code-preview_dependency_plan-output.v1.schema.json",
+            "contracts/commission-code-preview_fix-input.v1.schema.json",
+            "contracts/commission-code-preview_fix-output.v1.schema.json",
+            "contracts/commission-code-preview_refactor-input.v1.schema.json",
+            "contracts/commission-code-preview_refactor-output.v1.schema.json",
+            "contracts/commission-code-preview_scaffold-input.v1.schema.json",
+            "contracts/commission-code-preview_scaffold-output.v1.schema.json",
+            "contracts/commission-design-assess-input.v1.schema.json",
+            "contracts/commission-design-assess-output.v1.schema.json",
+            "contracts/commission-design-compose-input.v1.schema.json",
+            "contracts/commission-design-compose-output.v1.schema.json",
+            "contracts/commission-design-define_experience-input.v1.schema.json",
+            "contracts/commission-design-define_experience-output.v1.schema.json",
+            "contracts/commission-design-define_language-input.v1.schema.json",
+            "contracts/commission-design-define_language-output.v1.schema.json",
+            "contracts/commission-design-manage_assets-input.v1.schema.json",
+            "contracts/commission-design-manage_assets-output.v1.schema.json",
+            "contracts/commission-design-prototype-input.v1.schema.json",
+            "contracts/commission-design-prototype-output.v1.schema.json",
+            "contracts/commission-design-retrieve_patterns-input.v1.schema.json",
+            "contracts/commission-design-retrieve_patterns-output.v1.schema.json",
+            "contracts/commission-design-validate-input.v1.schema.json",
+            "contracts/commission-design-validate-output.v1.schema.json",
+            "contracts/commission-knowledge-aggregate_supplied_metrics-input.v1.schema.json",
+            "contracts/commission-knowledge-aggregate_supplied_metrics-output.v1.schema.json",
+            "contracts/commission-knowledge-compare_supplied_baselines-input.v1.schema.json",
+            "contracts/commission-knowledge-compare_supplied_baselines-output.v1.schema.json",
+            "contracts/commission-knowledge-detect_supplied_patterns-input.v1.schema.json",
+            "contracts/commission-knowledge-detect_supplied_patterns-output.v1.schema.json",
+            "contracts/commission-knowledge-preview_lessons-input.v1.schema.json",
+            "contracts/commission-knowledge-preview_lessons-output.v1.schema.json",
+            "contracts/commission-knowledge-preview_recommendations-input.v1.schema.json",
+            "contracts/commission-knowledge-preview_recommendations-output.v1.schema.json",
+            "contracts/commission-knowledge-preview_synchronisation-input.v1.schema.json",
+            "contracts/commission-knowledge-preview_synchronisation-output.v1.schema.json",
+            "contracts/commission-knowledge-review_duplicates-input.v1.schema.json",
+            "contracts/commission-knowledge-review_duplicates-output.v1.schema.json",
+            "contracts/commission-quality-assess_acceptance_trace-input.v1.schema.json",
+            "contracts/commission-quality-assess_acceptance_trace-output.v1.schema.json",
+            "contracts/commission-quality-assess_change_scope-input.v1.schema.json",
+            "contracts/commission-quality-assess_change_scope-output.v1.schema.json",
+            "contracts/commission-quality-assess_security_findings-input.v1.schema.json",
+            "contracts/commission-quality-assess_security_findings-output.v1.schema.json",
+            "contracts/commission-quality-assess_supplied_code-input.v1.schema.json",
+            "contracts/commission-quality-assess_supplied_code-output.v1.schema.json",
+            "contracts/commission-quality-assess_supplied_policies-input.v1.schema.json",
+            "contracts/commission-quality-assess_supplied_policies-output.v1.schema.json",
+            "contracts/commission-release-package_supplied_files-input.v1.schema.json",
+            "contracts/commission-release-package_supplied_files-output.v1.schema.json",
+            "contracts/commission-release-preview_candidate-input.v1.schema.json",
+            "contracts/commission-release-preview_candidate-output.v1.schema.json",
+            "contracts/commission-release-preview_rollback-input.v1.schema.json",
+            "contracts/commission-release-preview_rollback-output.v1.schema.json",
+            "contracts/commission-release-verify_supplied_package-input.v1.schema.json",
+            "contracts/commission-release-verify_supplied_package-output.v1.schema.json",
+            "contracts/commission-testing-assess_acceptance_coverage-input.v1.schema.json",
+            "contracts/commission-testing-assess_acceptance_coverage-output.v1.schema.json",
+            "contracts/commission-testing-assess_junit-input.v1.schema.json",
+            "contracts/commission-testing-assess_junit-output.v1.schema.json",
+            "contracts/commission-testing-compare_visual-input.v1.schema.json",
+            "contracts/commission-testing-compare_visual-output.v1.schema.json",
+            "contracts/commission-testing-preview_case_matrix-input.v1.schema.json",
+            "contracts/commission-testing-preview_case_matrix-output.v1.schema.json",
+            "contracts/commission-testing-preview_cases-input.v1.schema.json",
+            "contracts/commission-testing-preview_cases-output.v1.schema.json",
+            "contracts/commission-testing-preview_report-input.v1.schema.json",
+            "contracts/commission-testing-preview_report-output.v1.schema.json",
+            "contracts/permission-grant.v1.schema.json",
+            "contracts/tool-ai-generate_structured-input.v1.schema.json",
+            "contracts/tool-ai-interpret-input.v1.schema.json",
+            "docs/CI_REGRESSION.md",
+            "docs/REMAINING_AGENT_COMMISSIONING.md",
+            "docs/SARRATUM_COMMISSIONING_PLAN.md",
+            "engine/ci_regression.py",
+            "engine/commissioned_inputs.py",
+            "engine/dispatch.py",
+            "engine/model_routing.py",
+            "engine/observability.py",
+            "engine/usage.py",
+            "engine/workflow.py",
+            "rig-build/architecture/permission-vocabulary.json",
+            "rig-build/backlog.json",
+            "skills/design/assess.json",
+            "skills/design/compose.json",
+            "skills/design/define_experience.json",
+            "skills/design/define_language.json",
+            "skills/design/manage_assets.json",
+            "skills/design/prototype.json",
+            "skills/design/retrieve_patterns.json",
+            "skills/design/validate.json",
+            "skills/development/analyse.json",
+            "skills/development/fix.json",
+            "skills/development/manage_dependencies.json",
+            "skills/development/refactor.json",
+            "skills/development/scaffold.json",
+            "skills/knowledge/aggregate.json",
+            "skills/knowledge/assess_effectiveness.json",
+            "skills/knowledge/capture.json",
+            "skills/knowledge/deduplicate.json",
+            "skills/knowledge/detect_patterns.json",
+            "skills/knowledge/plan_synchronisation.json",
+            "skills/knowledge/recommend.json",
+            "skills/quality/assess_code.json",
+            "skills/quality/assess_compliance.json",
+            "skills/quality/assess_security.json",
+            "skills/quality/review_changes.json",
+            "skills/quality/validate_traceability.json",
+            "skills/release/package.json",
+            "skills/release/plan_rollback.json",
+            "skills/release/prepare.json",
+            "skills/release/verify.json",
+            "skills/testing/analyse_failure.json",
+            "skills/testing/assess_coverage.json",
+            "skills/testing/design.json",
+            "skills/testing/execute.json",
+            "skills/testing/generate.json",
+            "skills/testing/report.json",
+            "skills/testing/validate_visual.json",
+            "templates/design/profiles.json",
+            "tests/fixtures/remaining_commission.json",
+            "tests/test_common_context.py",
+            "tests/test_foundation.py",
+            "tests/test_registry.py",
+            "tests/test_remaining_commission.py",
+            "tests/test_workflow.py",
+            "tools/code/commission.py",
+            "tools/code/manifests/preview_dependencies.json",
+            "tools/code/manifests/preview_dependency_plan.json",
+            "tools/code/manifests/preview_fix.json",
+            "tools/code/manifests/preview_refactor.json",
+            "tools/code/manifests/preview_scaffold.json",
+            "tools/design/commission.py",
+            "tools/design/manifests/assess.json",
+            "tools/design/manifests/compose.json",
+            "tools/design/manifests/define_experience.json",
+            "tools/design/manifests/define_language.json",
+            "tools/design/manifests/manage_assets.json",
+            "tools/design/manifests/prototype.json",
+            "tools/design/manifests/retrieve_patterns.json",
+            "tools/design/manifests/validate.json",
+            "tools/knowledge/commission.py",
+            "tools/knowledge/manifests/aggregate_supplied_metrics.json",
+            "tools/knowledge/manifests/compare_supplied_baselines.json",
+            "tools/knowledge/manifests/detect_supplied_patterns.json",
+            "tools/knowledge/manifests/preview_lessons.json",
+            "tools/knowledge/manifests/preview_recommendations.json",
+            "tools/knowledge/manifests/preview_synchronisation.json",
+            "tools/knowledge/manifests/review_duplicates.json",
+            "tools/quality/commission.py",
+            "tools/quality/manifests/assess_acceptance_trace.json",
+            "tools/quality/manifests/assess_change_scope.json",
+            "tools/quality/manifests/assess_security_findings.json",
+            "tools/quality/manifests/assess_supplied_code.json",
+            "tools/quality/manifests/assess_supplied_policies.json",
+            "tools/release/commission.py",
+            "tools/release/manifests/package_supplied_files.json",
+            "tools/release/manifests/preview_candidate.json",
+            "tools/release/manifests/preview_rollback.json",
+            "tools/release/manifests/verify_supplied_package.json",
+            "tools/testing/commission.py",
+            "tools/testing/manifests/assess_acceptance_coverage.json",
+            "tools/testing/manifests/assess_junit.json",
+            "tools/testing/manifests/compare_visual.json",
+            "tools/testing/manifests/preview_case_matrix.json",
+            "tools/testing/manifests/preview_cases.json",
+            "tools/testing/manifests/preview_report.json"
+          ],
+          "files_to_modify": [
+            ".github/workflows/ci.yml",
+            "agents/design.json",
+            "agents/development.json",
+            "agents/knowledge.json",
+            "agents/quality.json",
+            "agents/release.json",
+            "agents/testing.json",
+            "config/model-routing.json",
+            "contracts/ai-invocation.v1.schema.json",
+            "contracts/central-observability.v1.schema.json",
+            "contracts/commission-code-preview_dependencies-input.v1.schema.json",
+            "contracts/commission-code-preview_dependencies-output.v1.schema.json",
+            "contracts/commission-code-preview_dependency_plan-input.v1.schema.json",
+            "contracts/commission-code-preview_dependency_plan-output.v1.schema.json",
+            "contracts/commission-code-preview_fix-input.v1.schema.json",
+            "contracts/commission-code-preview_fix-output.v1.schema.json",
+            "contracts/commission-code-preview_refactor-input.v1.schema.json",
+            "contracts/commission-code-preview_refactor-output.v1.schema.json",
+            "contracts/commission-code-preview_scaffold-input.v1.schema.json",
+            "contracts/commission-code-preview_scaffold-output.v1.schema.json",
+            "contracts/commission-design-assess-input.v1.schema.json",
+            "contracts/commission-design-assess-output.v1.schema.json",
+            "contracts/commission-design-compose-input.v1.schema.json",
+            "contracts/commission-design-compose-output.v1.schema.json",
+            "contracts/commission-design-define_experience-input.v1.schema.json",
+            "contracts/commission-design-define_experience-output.v1.schema.json",
+            "contracts/commission-design-define_language-input.v1.schema.json",
+            "contracts/commission-design-define_language-output.v1.schema.json",
+            "contracts/commission-design-manage_assets-input.v1.schema.json",
+            "contracts/commission-design-manage_assets-output.v1.schema.json",
+            "contracts/commission-design-prototype-input.v1.schema.json",
+            "contracts/commission-design-prototype-output.v1.schema.json",
+            "contracts/commission-design-retrieve_patterns-input.v1.schema.json",
+            "contracts/commission-design-retrieve_patterns-output.v1.schema.json",
+            "contracts/commission-design-validate-input.v1.schema.json",
+            "contracts/commission-design-validate-output.v1.schema.json",
+            "contracts/commission-knowledge-aggregate_supplied_metrics-input.v1.schema.json",
+            "contracts/commission-knowledge-aggregate_supplied_metrics-output.v1.schema.json",
+            "contracts/commission-knowledge-compare_supplied_baselines-input.v1.schema.json",
+            "contracts/commission-knowledge-compare_supplied_baselines-output.v1.schema.json",
+            "contracts/commission-knowledge-detect_supplied_patterns-input.v1.schema.json",
+            "contracts/commission-knowledge-detect_supplied_patterns-output.v1.schema.json",
+            "contracts/commission-knowledge-preview_lessons-input.v1.schema.json",
+            "contracts/commission-knowledge-preview_lessons-output.v1.schema.json",
+            "contracts/commission-knowledge-preview_recommendations-input.v1.schema.json",
+            "contracts/commission-knowledge-preview_recommendations-output.v1.schema.json",
+            "contracts/commission-knowledge-preview_synchronisation-input.v1.schema.json",
+            "contracts/commission-knowledge-preview_synchronisation-output.v1.schema.json",
+            "contracts/commission-knowledge-review_duplicates-input.v1.schema.json",
+            "contracts/commission-knowledge-review_duplicates-output.v1.schema.json",
+            "contracts/commission-quality-assess_acceptance_trace-input.v1.schema.json",
+            "contracts/commission-quality-assess_acceptance_trace-output.v1.schema.json",
+            "contracts/commission-quality-assess_change_scope-input.v1.schema.json",
+            "contracts/commission-quality-assess_change_scope-output.v1.schema.json",
+            "contracts/commission-quality-assess_security_findings-input.v1.schema.json",
+            "contracts/commission-quality-assess_security_findings-output.v1.schema.json",
+            "contracts/commission-quality-assess_supplied_code-input.v1.schema.json",
+            "contracts/commission-quality-assess_supplied_code-output.v1.schema.json",
+            "contracts/commission-quality-assess_supplied_policies-input.v1.schema.json",
+            "contracts/commission-quality-assess_supplied_policies-output.v1.schema.json",
+            "contracts/commission-release-package_supplied_files-input.v1.schema.json",
+            "contracts/commission-release-package_supplied_files-output.v1.schema.json",
+            "contracts/commission-release-preview_candidate-input.v1.schema.json",
+            "contracts/commission-release-preview_candidate-output.v1.schema.json",
+            "contracts/commission-release-preview_rollback-input.v1.schema.json",
+            "contracts/commission-release-preview_rollback-output.v1.schema.json",
+            "contracts/commission-release-verify_supplied_package-input.v1.schema.json",
+            "contracts/commission-release-verify_supplied_package-output.v1.schema.json",
+            "contracts/commission-testing-assess_acceptance_coverage-input.v1.schema.json",
+            "contracts/commission-testing-assess_acceptance_coverage-output.v1.schema.json",
+            "contracts/commission-testing-assess_junit-input.v1.schema.json",
+            "contracts/commission-testing-assess_junit-output.v1.schema.json",
+            "contracts/commission-testing-compare_visual-input.v1.schema.json",
+            "contracts/commission-testing-compare_visual-output.v1.schema.json",
+            "contracts/commission-testing-preview_case_matrix-input.v1.schema.json",
+            "contracts/commission-testing-preview_case_matrix-output.v1.schema.json",
+            "contracts/commission-testing-preview_cases-input.v1.schema.json",
+            "contracts/commission-testing-preview_cases-output.v1.schema.json",
+            "contracts/commission-testing-preview_report-input.v1.schema.json",
+            "contracts/commission-testing-preview_report-output.v1.schema.json",
+            "contracts/permission-grant.v1.schema.json",
+            "contracts/tool-ai-generate_structured-input.v1.schema.json",
+            "contracts/tool-ai-interpret-input.v1.schema.json",
+            "docs/CI_REGRESSION.md",
+            "docs/REMAINING_AGENT_COMMISSIONING.md",
+            "docs/SARRATUM_COMMISSIONING_PLAN.md",
+            "engine/ci_regression.py",
+            "engine/commissioned_inputs.py",
+            "engine/dispatch.py",
+            "engine/model_routing.py",
+            "engine/observability.py",
+            "engine/usage.py",
+            "engine/workflow.py",
+            "rig-build/architecture/permission-vocabulary.json",
+            "rig-build/backlog.json",
+            "skills/design/assess.json",
+            "skills/design/compose.json",
+            "skills/design/define_experience.json",
+            "skills/design/define_language.json",
+            "skills/design/manage_assets.json",
+            "skills/design/prototype.json",
+            "skills/design/retrieve_patterns.json",
+            "skills/design/validate.json",
+            "skills/development/analyse.json",
+            "skills/development/fix.json",
+            "skills/development/manage_dependencies.json",
+            "skills/development/refactor.json",
+            "skills/development/scaffold.json",
+            "skills/knowledge/aggregate.json",
+            "skills/knowledge/assess_effectiveness.json",
+            "skills/knowledge/capture.json",
+            "skills/knowledge/deduplicate.json",
+            "skills/knowledge/detect_patterns.json",
+            "skills/knowledge/plan_synchronisation.json",
+            "skills/knowledge/recommend.json",
+            "skills/quality/assess_code.json",
+            "skills/quality/assess_compliance.json",
+            "skills/quality/assess_security.json",
+            "skills/quality/review_changes.json",
+            "skills/quality/validate_traceability.json",
+            "skills/release/package.json",
+            "skills/release/plan_rollback.json",
+            "skills/release/prepare.json",
+            "skills/release/verify.json",
+            "skills/testing/analyse_failure.json",
+            "skills/testing/assess_coverage.json",
+            "skills/testing/design.json",
+            "skills/testing/execute.json",
+            "skills/testing/generate.json",
+            "skills/testing/report.json",
+            "skills/testing/validate_visual.json",
+            "templates/design/profiles.json",
+            "tests/fixtures/remaining_commission.json",
+            "tests/test_common_context.py",
+            "tests/test_foundation.py",
+            "tests/test_registry.py",
+            "tests/test_remaining_commission.py",
+            "tests/test_workflow.py",
+            "tools/code/commission.py",
+            "tools/code/manifests/preview_dependencies.json",
+            "tools/code/manifests/preview_dependency_plan.json",
+            "tools/code/manifests/preview_fix.json",
+            "tools/code/manifests/preview_refactor.json",
+            "tools/code/manifests/preview_scaffold.json",
+            "tools/design/commission.py",
+            "tools/design/manifests/assess.json",
+            "tools/design/manifests/compose.json",
+            "tools/design/manifests/define_experience.json",
+            "tools/design/manifests/define_language.json",
+            "tools/design/manifests/manage_assets.json",
+            "tools/design/manifests/prototype.json",
+            "tools/design/manifests/retrieve_patterns.json",
+            "tools/design/manifests/validate.json",
+            "tools/knowledge/commission.py",
+            "tools/knowledge/manifests/aggregate_supplied_metrics.json",
+            "tools/knowledge/manifests/compare_supplied_baselines.json",
+            "tools/knowledge/manifests/detect_supplied_patterns.json",
+            "tools/knowledge/manifests/preview_lessons.json",
+            "tools/knowledge/manifests/preview_recommendations.json",
+            "tools/knowledge/manifests/preview_synchronisation.json",
+            "tools/knowledge/manifests/review_duplicates.json",
+            "tools/quality/commission.py",
+            "tools/quality/manifests/assess_acceptance_trace.json",
+            "tools/quality/manifests/assess_change_scope.json",
+            "tools/quality/manifests/assess_security_findings.json",
+            "tools/quality/manifests/assess_supplied_code.json",
+            "tools/quality/manifests/assess_supplied_policies.json",
+            "tools/release/commission.py",
+            "tools/release/manifests/package_supplied_files.json",
+            "tools/release/manifests/preview_candidate.json",
+            "tools/release/manifests/preview_rollback.json",
+            "tools/release/manifests/verify_supplied_package.json",
+            "tools/testing/commission.py",
+            "tools/testing/manifests/assess_acceptance_coverage.json",
+            "tools/testing/manifests/assess_junit.json",
+            "tools/testing/manifests/compare_visual.json",
+            "tools/testing/manifests/preview_case_matrix.json",
+            "tools/testing/manifests/preview_cases.json",
+            "tools/testing/manifests/preview_report.json"
+          ]
         },
         {
           "parent_id": "RIG-0005",
@@ -20676,9 +21112,52 @@
             "Independent test design, execution, coverage, failure remediation, and visual browser capture against approved design contracts."
           ],
           "implementation_candidate": {
-            "status": "planned_not_implemented",
-            "native_acceptance": "pending"
-          }
+            "status": "bounded_registered_implementation_pending_review",
+            "native_acceptance": "pending",
+            "remaining": "Apply deterministic proposals via existing candidates; executable case generation, independently captured browser evidence and code coverage.",
+            "testing_execute_contract_correction": {
+              "source_reference": "PR #13 GitHub Actions run 51331952959, reviewed head 5a7c9ed297c3d3899ae96fb151fcb016571c89e7",
+              "classification": "regression_defect",
+              "observed": "macOS and Ubuntu: 1191 passed, 1 failed each; Windows portable passed",
+              "root_cause": "testing.execute incorrectly required and mapped evidence_label like testing.execute_retained, rejecting the existing non-retained candidate caller",
+              "disposition": "corrected_candidate_pending_verification",
+              "scope": [
+                "skills/testing/execute.json",
+                "tests/test_remaining_commission.py",
+                "docs/REMAINING_AGENT_COMMISSIONING.md",
+                "rig-build/backlog.json"
+              ],
+              "acceptance": "Both registered testing skills stay active; standard unlabelled input succeeds, retained input requires a valid label, existing isolation and permissions unchanged; exact candidate and completion tests and strict platform CI pass",
+              "required_test_nodes": [
+                "tests.test_remaining_commission.TestRemainingPortable::test_noah",
+                "tests.test_self_build::test_prepared_candidate_registered_idris_and_noah_retains_full_evidence[candidate]",
+                "tests.test_self_build::test_prepared_candidate_registered_idris_and_noah_retains_full_evidence[completion]"
+              ],
+              "principle_trace": [
+                "PRN-003",
+                "PRN-024",
+                "PRN-026",
+                "PRN-027",
+                "PRN-028",
+                "PRN-052",
+                "PRN-065",
+                "SD-005",
+                "SD-029"
+              ]
+            },
+            "details": "docs/REMAINING_AGENT_COMMISSIONING.md",
+            "delivery_group": "RIG-0005.39–.42"
+          },
+          "mandatory_pytest_node_ids": [
+            "tests.test_remaining_commission.TestRemainingPortable::test_idris",
+            "tests.test_remaining_commission.TestRemainingPortable::test_noah",
+            "tests.test_remaining_commission.TestRemainingNative::test_idris",
+            "tests.test_remaining_commission.TestRemainingNative::test_noah"
+          ],
+          "portable_pytest_node_ids": [
+            "tests.test_remaining_commission.TestRemainingPortable::test_idris",
+            "tests.test_remaining_commission.TestRemainingPortable::test_noah"
+          ]
         },
         {
           "parent_id": "RIG-0005",
@@ -20733,9 +21212,22 @@
             "Scoped release packaging/promotion/verification/rollback using retained exact-source evidence and approved lifecycle."
           ],
           "implementation_candidate": {
-            "status": "planned_not_implemented",
-            "native_acceptance": "pending"
-          }
+            "status": "bounded_registered_implementation_pending_review",
+            "native_acceptance": "pending",
+            "remaining": "Real scanners, exact source independent gate, persisted packages, approved deploy/health/rollback adapters.",
+            "details": "docs/REMAINING_AGENT_COMMISSIONING.md",
+            "delivery_group": "RIG-0005.39–.42"
+          },
+          "mandatory_pytest_node_ids": [
+            "tests.test_remaining_commission.TestRemainingPortable::test_solomon",
+            "tests.test_remaining_commission.TestRemainingPortable::test_moshe",
+            "tests.test_remaining_commission.TestRemainingNative::test_solomon",
+            "tests.test_remaining_commission.TestRemainingNative::test_moshe"
+          ],
+          "portable_pytest_node_ids": [
+            "tests.test_remaining_commission.TestRemainingPortable::test_solomon",
+            "tests.test_remaining_commission.TestRemainingPortable::test_moshe"
+          ]
         },
         {
           "parent_id": "RIG-0005",
@@ -20790,9 +21282,19 @@
             "No unapproved shared knowledge or automatic policy/dependency mutations."
           ],
           "implementation_candidate": {
-            "status": "planned_not_implemented",
-            "native_acceptance": "pending"
-          }
+            "status": "bounded_registered_implementation_pending_review",
+            "native_acceptance": "pending",
+            "remaining": "Reviewed persistent lessons and actual scoped vector synchronisation/backend provenance.",
+            "details": "docs/REMAINING_AGENT_COMMISSIONING.md",
+            "delivery_group": "RIG-0005.39–.42"
+          },
+          "mandatory_pytest_node_ids": [
+            "tests.test_remaining_commission.TestRemainingPortable::test_khwarizmi",
+            "tests.test_remaining_commission.TestRemainingNative::test_khwarizmi"
+          ],
+          "portable_pytest_node_ids": [
+            "tests.test_remaining_commission.TestRemainingPortable::test_khwarizmi"
+          ]
         }
       ],
       "legacy_parent_dependencies": [
@@ -21909,7 +22411,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-001/025\u2013028/040/045/052/067; SD-053/054/058/066/072."
+            "**Principles/decisions:** PRN-001/025–028/040/045/052/067; SD-053/054/058/066/072."
           ],
           "outstanding_scope_reconciliation": {
             "capability": "Automated trusted test/regression attestation",
@@ -22114,8 +22616,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0007.11",
           "parent_id": "RIG-0007",
-          "title": "Register minimum Noah path \u2014 testing.run",
-          "description": "Register minimum Noah path \u2014 testing.run",
+          "title": "Register minimum Noah path — testing.run",
+          "description": "Register minimum Noah path — testing.run",
           "owner": "Noah",
           "status": "verified",
           "type": "implementation",
@@ -22324,8 +22826,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0007.12",
           "parent_id": "RIG-0007",
-          "title": "Register minimum Solomon path \u2014 quality.evaluate_rules",
-          "description": "Register minimum Solomon path \u2014 quality.evaluate_rules",
+          "title": "Register minimum Solomon path — quality.evaluate_rules",
+          "description": "Register minimum Solomon path — quality.evaluate_rules",
           "owner": "Solomon",
           "status": "verified",
           "type": "implementation",
@@ -22585,7 +23087,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-023/025\u2013028/045/052; SD-054/058/072."
+            "**Principles/decisions:** PRN-023/025–028/045/052; SD-054/058/072."
           ]
         },
         {
@@ -22717,7 +23219,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-023/025\u2013028/045/052; SD-054/058/072."
+            "**Principles/decisions:** PRN-023/025–028/045/052; SD-054/058/072."
           ],
           "superseded_scope_reconciliation": {
             "disposition": "superseded_by_SD-072",
@@ -22860,7 +23362,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-023/025\u2013028/045/052; SD-054/058/072."
+            "**Principles/decisions:** PRN-023/025–028/045/052; SD-054/058/072."
           ],
           "outstanding_scope_reconciliation": {
             "capability": "Advanced contract-aware selective regression",
@@ -23420,7 +23922,7 @@
             "Implement only missing conformance behaviour; verify applicable gates and record actual outcomes.",
             "2026-12-10 assurance review: shared revalidation awaits a complete approved passing regression on the final candidate and current verified RIG-0007.13 evidence. Reuse mapped passing cases and exact provenance; retain all manual or external gates.",
             "2026-12-10 SD-072 refinement. Reuse one accepted full baseline at the checkpoint and validate applicable profiles and concrete recorded nodes. Keep absent historical mapping separate from known coverage gaps. Independent prerequisite RIG-0007.13 remains active. Reuse baseline results without per-task evidence rewrites.",
-            "2026-12-10 reconciliation under approved SD-072: the lifecycle-only dependency predicate supersedes this proposal\u2019s per-task evidence-freshness, historical mapping, and invalidation obligations. Retain only shared exact-current-source build/release assurance; this reconciliation authorizes no additional evidence-management enhancement.",
+            "2026-12-10 reconciliation under approved SD-072: the lifecycle-only dependency predicate supersedes this proposal’s per-task evidence-freshness, historical mapping, and invalidation obligations. Retain only shared exact-current-source build/release assurance; this reconciliation authorizes no additional evidence-management enhancement.",
             "2026-12-10 bounded checkpoint plan: reuse load_approved_regression for one exact-current-source comprehensive run at build/release checkpoints. Add no historical task evidence evaluation. Require concrete mandatory node coverage and preserve separately supplied pending manual/external/independent gates. Correct baseline ID comparison to its source-bound identity. Reconcile linked AC/TST records to the already approved lifecycle-only scope. Focused regression tests use a disposable approval store; no operational baseline or acceptance is fabricated. Actual comprehensive run remains gated on correction of both known regression defects.",
             "2026-12-10 focused caller regression discovered test_milestone_plan_preserves_mixed_lifecycle_counts_and_reasons inherited the live RIG-0007.15 status. The 108-case run had 107 passes and this single fixture failure after the authorized task transition to active. Make its nine expected lifecycle states explicit; this is a test-isolation correction, not a delivery implementation change or a task revalidation. Run that corrected test and retain actual result.",
             "2026-12-10 checkpoint implementation: 29 focused regression tests passed. Caller suite: 107 passed, 1 fixture failed; explicit nine-state fixture correction passed its targeted rerun. Preserve both artifacts. Existing loader is reused, baseline identity is source-bound, and build/release checks preserve concrete mandatory coverage and non-automated gates without historical task revalidation. Actual comprehensive regression is pending the remaining bare merge-pass defect and prerequisite acceptance; independent review of changed checkpoint scope remains open. Evidence: rig-build/builds/RIG-0007/evidence/implementation-RIG-0007.15-2026-12-10.json",
@@ -23464,7 +23966,7 @@
           "target_milestone": "MS-0.1.1-ASSURE",
           "target_allocation_rationale": "Human operator approval on 2026-12-10 for bounded bootstrap remediation and deterministic planning in ASSURE.",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-023/025\u2013028/045/052; SD-054/058/072."
+            "**Principles/decisions:** PRN-023/025–028/045/052; SD-054/058/072."
           ],
           "implementation_evidence_ref": "rig-build/builds/RIG-0007/evidence/implementation-RIG-0007.15-integration.json",
           "evidence_status": "independently_accepted",
@@ -24972,7 +25474,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-017/020/022/032\u2013035/065; SD-026/029/035/070."
+            "**Principles/decisions:** PRN-017/020/022/032–035/065; SD-026/029/035/070."
           ],
           "retained_scope_allocations": [
             {
@@ -25519,8 +26021,8 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-009/016\u2013022/044/048; SD-010/025/026/055/070.",
-            "**Principles/decisions:** PRN-017/020/022/032\u2013035/065; SD-026/029/035/070."
+            "**Principles/decisions:** PRN-009/016–022/044/048; SD-010/025/026/055/070.",
+            "**Principles/decisions:** PRN-017/020/022/032–035/065; SD-026/029/035/070."
           ],
           "implementation_evidence_ref": "rig-build/builds/RIG-0008/evidence/implementation-RIG-0008.3-cli-integration-2026-12-11.json",
           "unallocated_optional_scope_ref": "RIG-0008.11",
@@ -25824,7 +26326,7 @@
               ],
               "subscription_first_transport_reallocation": {
                 "approved_by": "human-operator",
-                "origin": "SELF continuation \u2014 subscription-first provider execution, sections 2\u20134, 2026-12-11",
+                "origin": "SELF continuation — subscription-first provider execution, sections 2–4, 2026-12-11",
                 "classification": "bounded product transport and allocation correction; no control exemption",
                 "initial_transport": "authenticated Codex CLI, explicit cli_only mode",
                 "api_transport": "optional unallocated future capability RIG-0008.11; provider API execution stays disabled unless separately prioritised, configured and authorised",
@@ -25878,7 +26380,7 @@
               {
                 "classification": "operator-approved transport and allocation correction",
                 "approved_by": "human-operator",
-                "approval_provenance": "SELF continuation \u2014 subscription-first provider execution, sections 2\u20134, 2026-12-11",
+                "approval_provenance": "SELF continuation — subscription-first provider execution, sections 2–4, 2026-12-11",
                 "scope_removed_to_unallocated_item": "RIG-0008.11",
                 "removed_scope": [
                   "providers/openai_responses.py",
@@ -25936,7 +26438,7 @@
               {
                 "classification": "operator-authorised bounded scope correction",
                 "approved_by": "human-operator",
-                "approval_provenance": "SELF continuation \u2014 finish the provider boundary and reduce manual assurance, 2026-12-11, sections 2, 6 and 8",
+                "approval_provenance": "SELF continuation — finish the provider boundary and reduce manual assurance, 2026-12-11, sections 2, 6 and 8",
                 "authorized_files": [
                   "tools/ai/manifests/execute_coding_task.json",
                   "tests/test_registry.py"
@@ -27080,7 +27582,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-017/020/022/032\u2013035/065; SD-026/029/035/070."
+            "**Principles/decisions:** PRN-017/020/022/032–035/065; SD-026/029/035/070."
           ],
           "implementation_evidence_ref": "rig-build/builds/RIG-0008/evidence/provider-transport-candidate-2026-12-09.json",
           "story_refinement": {
@@ -27088,7 +27590,7 @@
             "successor_refs": [
               "RIG-0008.13"
             ],
-            "origin_title": "Register minimum Idris path \u2014 ai.execute_coding_task",
+            "origin_title": "Register minimum Idris path — ai.execute_coding_task",
             "original_criteria": [
               "known deterministic path => no AI",
               "novel authorised task => one bounded gateway call",
@@ -28714,7 +29216,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-005/006/007/042/049/050/051/060; SD-028/036\u2013050/071."
+            "**Principles/decisions:** PRN-005/006/007/042/049/050/051/060; SD-028/036–050/071."
           ],
           "assessment_refs": [
             "SDLC-10",
@@ -31045,8 +31547,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0011.3",
           "parent_id": "RIG-0011",
-          "title": "Register minimum Moshe path \u2014 release.build_manifest",
-          "description": "Register minimum Moshe path \u2014 release.build_manifest",
+          "title": "Register minimum Moshe path — release.build_manifest",
+          "description": "Register minimum Moshe path — release.build_manifest",
           "owner": "Moshe",
           "status": "verified",
           "type": "implementation",
@@ -34118,8 +34620,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0017.3",
           "parent_id": "RIG-0017",
-          "title": "Register minimum Idris path \u2014 git.merge",
-          "description": "Register minimum Idris path \u2014 git.merge",
+          "title": "Register minimum Idris path — git.merge",
+          "description": "Register minimum Idris path — git.merge",
           "owner": "Idris",
           "status": "verified",
           "type": "implementation",
@@ -34366,7 +34868,7 @@
           "target_milestone": "MS-0.1.1-ASSURE",
           "target_allocation_rationale": "Human operator approval on 2026-12-10 for bounded bootstrap remediation and deterministic planning in ASSURE.",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-026/028/030/033/065/067; SD-063\u2013067."
+            "**Principles/decisions:** PRN-026/028/030/033/065/067; SD-063–067."
           ],
           "implementation_evidence_ref": "rig-build/builds/RIG-0017/evidence/implementation-RIG-0017.4-integration.json",
           "evidence_status": "independently_accepted",
@@ -34750,7 +35252,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-001/004/010/012\u2013015/029/030/063/067/068; SD-004/063\u2013071."
+            "**Principles/decisions:** PRN-001/004/010/012–015/029/030/063/067/068; SD-004/063–071."
           ],
           "acceptance_allocation": {
             "provenance": "Operator agreement 2026-12-12: independent story acceptance and separate integration/release work; Mary owns criteria, David triggers continuous refinement.",
@@ -36283,7 +36785,7 @@
       "id": "RIG-0024",
       "title": "Engineering excellence and enterprise evolution",
       "status": "proposed",
-      "release": "0.6\u20131.0",
+      "release": "0.6–1.0",
       "description": "Proposed planning epic to turn the engineering excellence roadmap into governed, measurable capabilities. Existing equivalent work is reused through references in each leaf task and milestone; this epic adds only the reusable excellence standard, verified optimization, enterprise hardening, interoperability, and scorecard gaps.",
       "dependencies": [
         "RIG-0004.6",
@@ -36999,7 +37501,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-038\u2013041/046/047/051/058/061/062/064; SD-007/017/032/040/046/048/069/071."
+            "**Principles/decisions:** PRN-038–041/046/047/051/058/061/062/064; SD-007/017/032/040/046/048/069/071."
           ],
           "outstanding_scope_reconciliation": {
             "capability": "Periodic independent test coverage/effectiveness",

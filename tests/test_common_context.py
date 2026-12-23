@@ -168,8 +168,7 @@ class TestCommonContext(unittest.TestCase):
         for p in (ROOT/"agents").glob("*.json"):
             agent=json.loads(p.read_text())
             self.assertTrue({"common.retrieve_context","common.retrieve_knowledge"}<=set(agent["skills"]))
-            if agent["id"] not in ("intake","delivery","requirements","architecture"):
-                self.assertFalse({"common.retrieve_context","common.retrieve_knowledge"}&set(agent.get("active_skills",[])))
+            self.assertTrue({"common.retrieve_context","common.retrieve_knowledge"}<=set(agent.get("active_skills",[])))
 
     def test_existing_compiler_capsule_and_mandatory_links(self):
         baseline=load_planning_baseline(ROOT)

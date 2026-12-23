@@ -1,0 +1,12 @@
+{
+  "id": "testing.assess_acceptance_coverage",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.testing.commission:registered_assess_acceptance_coverage",
+  "permissions": [
+    "evidence.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

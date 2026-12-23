@@ -18,8 +18,8 @@ import xml.etree.ElementTree as ET
 
 WORKFLOW=".github/workflows/ci.yml"
 LANES={"macos-latest","ubuntu-latest"}
-SMOKE=["tests/test_registry.py::test_registry_contracts_and_references_are_valid","tests/test_ci_regression.py","tests/test_mary_commission.py::TestMaryPortable","tests/test_aharon_commission.py::TestAharonPortable","tests/test_david_commission.py::TestDavidPortable"]
-MIN_FULL=1179
+SMOKE=["tests/test_registry.py::test_registry_contracts_and_references_are_valid","tests/test_ci_regression.py","tests/test_mary_commission.py::TestMaryPortable","tests/test_aharon_commission.py::TestAharonPortable","tests/test_david_commission.py::TestDavidPortable","tests/test_remaining_commission.py::TestRemainingPortable"]
+MIN_FULL=1192
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def command(*args):return subprocess.check_output(args,text=True,timeout=90).strip()
 def git(*args):return command("git",*args)
@@ -42,6 +42,9 @@ def report(path,minimum):
     if total<minimum:raise ValueError("insufficient cases")
     return {"sha256":sha(path),"count":total}
 def environment():
+    # A local runner is not an immutable hosted image. Do not inherit its
+    # full evidence across invocations, even if image variables are set.
+    if os.environ.get("RUNNER_ENVIRONMENT")!="github-hosted":return None
     values={"python":sys.version,"os":platform.system(),"machine":platform.machine(),
             "image_os":os.environ.get("ImageOS"),"image_version":os.environ.get("ImageVersion"),
             "git":git("--version"),"packages":sorted((d.metadata["Name"].lower(),d.version) for d in importlib.metadata.distributions())}
@@ -58,9 +61,12 @@ def commit_parents():
 
 def identity(lane):
     if lane not in LANES:raise ValueError("lane")
+    if platform.system()!={"macos-latest":"Darwin","ubuntu-latest":"Linux"}[lane]:raise ValueError("runner_os_mismatch")
+    runner_environment=os.environ.get("RUNNER_ENVIRONMENT")
+    if runner_environment not in {"github-hosted","self-hosted"}:raise ValueError("runner_environment_unknown")
     if git("status","--porcelain","--untracked-files=no"):raise ValueError("modified tracked files")
     return {"source_sha":git("rev-parse","HEAD"),"tree_sha":git("rev-parse","HEAD^{tree}"),
-            "parents":commit_parents(),"environment":environment(),
+            "parents":commit_parents(),"environment":environment(),"runner_environment":runner_environment,
             "lane":lane,"repository":os.environ["GITHUB_REPOSITORY"],"run_id":int(os.environ["GITHUB_RUN_ID"]),
             "run_attempt":int(os.environ["GITHUB_RUN_ATTEMPT"]),"event":os.environ["GITHUB_EVENT_NAME"]}
 def save(value):Path("ci-evidence.json").write_text(json.dumps(value,indent=2,sort_keys=True)+"\n")
@@ -114,7 +120,7 @@ def smoke(lane):
     now=identity(lane)
     if old["mode"]!="reuse_pending_smoke" or any(old.get(k)!=v for k,v in now.items()):raise ValueError("reuse identity changed")
     if old["report"]!=report("regression.xml",MIN_FULL):raise ValueError("inherited report changed")
-    save({**old,"mode":"reused","smoke":report("smoke.xml",19)})
+    save({**old,"mode":"reused","smoke":report("smoke.xml",26)})
 def main():
     p=argparse.ArgumentParser();p.add_argument("action",choices=["full","reuse","smoke"]);p.add_argument("--lane",required=True)
     a=p.parse_args()

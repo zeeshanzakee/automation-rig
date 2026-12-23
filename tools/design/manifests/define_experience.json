@@ -1,0 +1,12 @@
+{
+  "id": "design.define_experience",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.design.commission:registered_define_experience",
+  "permissions": [
+    "design.propose"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}
