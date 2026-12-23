@@ -1,12 +1,49 @@
 {
   "id": "delivery.resolve_dependencies",
   "version": "1.0.0",
-  "status": "planned",
-  "execution_type": "hybrid",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/delivery-build-dependency-graph-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/delivery-build-dependency-graph-output.v1.schema.json",
   "proposed_tool_sequence": [
-    "delivery.build_dependency_graph",
-    "delivery.detect_cycles",
-    "ai.interpret"
+    "delivery.build_dependency_graph"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "delivery.build_dependency_graph",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/delivery-build-dependency-graph-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/delivery-build-dependency-graph-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "expected_revision": {
+          "from_input": true,
+          "path": [
+            "expected_revision"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "revision": [
+          "revision"
+        ],
+        "data": [
+          "data"
+        ]
+      }
+    }
+  ]
 }

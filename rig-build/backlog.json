@@ -18516,7 +18516,12 @@
             "RIG-0005.34",
             "RIG-0005.35",
             "RIG-0005.36",
-            "RIG-0005.37"
+            "RIG-0005.37",
+            "RIG-0005.38",
+            "RIG-0005.39",
+            "RIG-0005.40",
+            "RIG-0005.41",
+            "RIG-0005.42"
           ],
           "dependencies": [
             "RIG-0005.24",
@@ -18662,10 +18667,20 @@
             },
             "architecture": {
               "backlog_ref": "RIG-0005.37",
-              "engineering": "external_contribution_pending_review",
+              "engineering": "published_and_pr_ci_validated",
               "native_acceptance": "pending",
               "live_provider": "pending",
               "downstream_routes": "David read-only traceability handoff; native project work scheduling remains pending"
+            },
+            "delivery": {
+              "backlog_ref": "RIG-0005.38",
+              "engineering": "external_contribution_pending_review",
+              "native_acceptance": "pending"
+            },
+            "design": {
+              "backlog_ref": "RIG-0005.39",
+              "engineering": "planned_not_implemented",
+              "native_acceptance": "pending"
             }
           }
         },
@@ -20086,7 +20101,12 @@
             "RIG-0005.26",
             "RIG-0005.33",
             "RIG-0004.44",
-            "RIG-0005.37"
+            "RIG-0005.37",
+            "RIG-0005.38",
+            "RIG-0005.39",
+            "RIG-0005.40",
+            "RIG-0005.41",
+            "RIG-0005.42"
           ],
           "dependencies": [
             "RIG-0005.35",
@@ -20354,7 +20374,425 @@
             "tests.test_aharon_commission.TestAharonPortable::test_requirements_must_be_approved_complete_and_exact",
             "tests.test_aharon_commission.TestAharonPortable::test_decision_and_delivery_grants_are_exact",
             "tests.test_ci_regression.TestCIRegression::test_commit_parents_preserved_in_shallow_checkout"
+          ],
+          "external_delivery": {
+            "status": "published_and_pr_ci_validated",
+            "merge_sha": "d5cdfdb39e8157e83f40fde95c662e0140ea73ac",
+            "pull_request": "https://github.com/zeeshanzakee/automation-rig/pull/11",
+            "pre_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/51032238069",
+            "pre_integration": "all 3 jobs success independently observed",
+            "post_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/51058278910",
+            "post_integration": "Windows success; Linux in progress; macOS queued at review. Exact strict baseline required by delivery driver.",
+            "native_acceptance": "pending",
+            "pre_integration_passes": {
+              "macos-latest": 1172,
+              "ubuntu-latest": 1172,
+              "windows-latest": 58
+            }
+          }
+        },
+        {
+          "parent_id": "RIG-0005",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "technical_debt",
+          "priority": "P0",
+          "epic_ref": "EP-0005",
+          "target_milestone": "MS-0.2",
+          "target_release": "REL-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Refine and independently commission through existing gates; no acceptance implied.",
+          "principle_trace": [
+            "PRN-001",
+            "PRN-002",
+            "PRN-003",
+            "PRN-016",
+            "PRN-017",
+            "PRN-021",
+            "PRN-024",
+            "PRN-026",
+            "PRN-027",
+            "PRN-028",
+            "PRN-033",
+            "PRN-034",
+            "PRN-063",
+            "PRN-066",
+            "PRN-067",
+            "SD-029"
+          ],
+          "expected_evidence": [
+            "Canonical contracts and explicit bindings; strict local/CI evidence; independent review and source-bound acceptance; operational UAT with actual host permissions."
+          ],
+          "evidence_status": "not_run",
+          "id": "RIG-0005.38",
+          "title": "David project delivery commissioning and exact backlog proposals",
+          "description": "Owner-directed agent commissioning; see bounded acceptance criteria.",
+          "owner": "David",
+          "source_reference": "Owner-directed next commissioning sequence, 2026-12-22",
+          "related_backlog_refs": [
+            "RIG-0005.26",
+            "RIG-0005.36",
+            "RIG-0005.31",
+            "RIG-0005.37",
+            "RIG-0005.28"
+          ],
+          "dependencies": [
+            "RIG-0005.37",
+            "RIG-0005.28"
+          ],
+          "acceptance_criteria": [
+            "Register existing native source/readiness skills and exact project planning via Adam.",
+            "Project graph/recorded progress, deterministic approved-ADR decomposition and exact independently approved append-only backlog CAS with no readiness or dispatch.",
+            "Keep manual holds, real host admission, calendar/capacity and semantic decomposition independent and pending."
+          ],
+          "implementation_candidate": {
+            "status": "external_contribution_pending_review",
+            "native_acceptance": "pending",
+            "outstanding": [
+              "Actual project story scope/test binding and dispatch readiness",
+              "Live concurrent work admission and restart",
+              "Calendar/resource capacity and semantic refinement",
+              "Sarratum design and visual testing (RIG-0005.39/.40)"
+            ]
+          },
+          "scope": [
+            ".github/workflows/ci.yml",
+            "agents/delivery.json",
+            "contracts/delivery-build-dependency-graph-input.v1.schema.json",
+            "contracts/delivery-build-dependency-graph-output.v1.schema.json",
+            "contracts/delivery-calculate-progress-input.v1.schema.json",
+            "contracts/delivery-calculate-progress-output.v1.schema.json",
+            "contracts/delivery-calculate-schedule-input.v1.schema.json",
+            "contracts/delivery-calculate-schedule-output.v1.schema.json",
+            "contracts/delivery-create-items-input.v1.schema.json",
+            "contracts/delivery-create-items-output.v1.schema.json",
+            "contracts/delivery-match-work-patterns-input.v1.schema.json",
+            "contracts/delivery-match-work-patterns-output.v1.schema.json",
+            "docs/CI_REGRESSION.md",
+            "docs/DAVID_DELIVERY.md",
+            "docs/SARRATUM_COMMISSIONING_PLAN.md",
+            "docs/SHOWCASE_UAT.md",
+            "engine/adam_intake.py",
+            "engine/ci_regression.py",
+            "engine/cli.py",
+            "engine/david_planning.py",
+            "engine/dispatch.py",
+            "engine/workflow.py",
+            "rig-build/architecture/tool-permission-mapping-candidates.json",
+            "rig-build/backlog.json",
+            "rig-build/delivery/dependencies.json",
+            "skills/delivery/assess_progress.json",
+            "skills/delivery/decompose.json",
+            "skills/delivery/manage_plan.json",
+            "skills/delivery/plan_source.json",
+            "skills/delivery/record_proposals.json",
+            "skills/delivery/refine_readiness.json",
+            "skills/delivery/resolve_dependencies.json",
+            "tests/test_david_commission.py",
+            "tests/test_delivery.py",
+            "tests/test_foundation.py",
+            "tests/test_registry.py",
+            "tests/test_runtime.py",
+            "tools/delivery/manifests/build_dependency_graph.json",
+            "tools/delivery/manifests/calculate_progress.json",
+            "tools/delivery/manifests/calculate_schedule.json",
+            "tools/delivery/manifests/create_items.json",
+            "tools/delivery/manifests/match_work_patterns.json",
+            "tools/delivery/manifests/transition_ready.json",
+            "tools/delivery/project_planning.py"
+          ],
+          "files_to_modify": [
+            ".github/workflows/ci.yml",
+            "agents/delivery.json",
+            "contracts/delivery-build-dependency-graph-input.v1.schema.json",
+            "contracts/delivery-build-dependency-graph-output.v1.schema.json",
+            "contracts/delivery-calculate-progress-input.v1.schema.json",
+            "contracts/delivery-calculate-progress-output.v1.schema.json",
+            "contracts/delivery-calculate-schedule-input.v1.schema.json",
+            "contracts/delivery-calculate-schedule-output.v1.schema.json",
+            "contracts/delivery-create-items-input.v1.schema.json",
+            "contracts/delivery-create-items-output.v1.schema.json",
+            "contracts/delivery-match-work-patterns-input.v1.schema.json",
+            "contracts/delivery-match-work-patterns-output.v1.schema.json",
+            "docs/CI_REGRESSION.md",
+            "docs/DAVID_DELIVERY.md",
+            "docs/SARRATUM_COMMISSIONING_PLAN.md",
+            "docs/SHOWCASE_UAT.md",
+            "engine/adam_intake.py",
+            "engine/ci_regression.py",
+            "engine/cli.py",
+            "engine/david_planning.py",
+            "engine/dispatch.py",
+            "engine/workflow.py",
+            "rig-build/architecture/tool-permission-mapping-candidates.json",
+            "rig-build/backlog.json",
+            "rig-build/delivery/dependencies.json",
+            "skills/delivery/assess_progress.json",
+            "skills/delivery/decompose.json",
+            "skills/delivery/manage_plan.json",
+            "skills/delivery/plan_source.json",
+            "skills/delivery/record_proposals.json",
+            "skills/delivery/refine_readiness.json",
+            "skills/delivery/resolve_dependencies.json",
+            "tests/test_david_commission.py",
+            "tests/test_delivery.py",
+            "tests/test_foundation.py",
+            "tests/test_registry.py",
+            "tests/test_runtime.py",
+            "tools/delivery/manifests/build_dependency_graph.json",
+            "tools/delivery/manifests/calculate_progress.json",
+            "tools/delivery/manifests/calculate_schedule.json",
+            "tools/delivery/manifests/create_items.json",
+            "tools/delivery/manifests/match_work_patterns.json",
+            "tools/delivery/manifests/transition_ready.json",
+            "tools/delivery/project_planning.py"
+          ],
+          "mandatory_pytest_node_ids": [
+            "tests.test_david_commission.TestDavidPortable::test_registered_inventory_and_permissions",
+            "tests.test_david_commission.TestDavidPortable::test_graph_and_manual_holds",
+            "tests.test_david_commission.TestDavidPortable::test_invalid_graphs_and_duplicate_ids",
+            "tests.test_david_commission.TestDavidPortable::test_decompose_preserves_source_and_no_dispatch",
+            "tests.test_david_commission.TestDavidPortable::test_scope_and_separate_request",
+            "tests.test_david_commission.TestDavidNative::test_registered_read_and_stale_replay",
+            "tests.test_david_commission.TestDavidNative::test_approved_append_and_exact_replay"
+          ],
+          "portable_pytest_node_ids": [
+            "tests.test_david_commission.TestDavidPortable::test_registered_inventory_and_permissions",
+            "tests.test_david_commission.TestDavidPortable::test_graph_and_manual_holds",
+            "tests.test_david_commission.TestDavidPortable::test_invalid_graphs_and_duplicate_ids",
+            "tests.test_david_commission.TestDavidPortable::test_decompose_preserves_source_and_no_dispatch",
+            "tests.test_david_commission.TestDavidPortable::test_scope_and_separate_request"
           ]
+        },
+        {
+          "parent_id": "RIG-0005",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "technical_debt",
+          "priority": "P0",
+          "epic_ref": "EP-0005",
+          "target_milestone": "MS-0.2",
+          "target_release": "REL-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Refine and independently commission through existing gates; no acceptance implied.",
+          "principle_trace": [
+            "PRN-001",
+            "PRN-002",
+            "PRN-003",
+            "PRN-016",
+            "PRN-017",
+            "PRN-021",
+            "PRN-024",
+            "PRN-026",
+            "PRN-027",
+            "PRN-028",
+            "PRN-033",
+            "PRN-034",
+            "PRN-063",
+            "PRN-066",
+            "PRN-067",
+            "SD-029"
+          ],
+          "expected_evidence": [
+            "Canonical contracts and explicit bindings; strict local/CI evidence; independent review and source-bound acceptance; operational UAT with actual host permissions."
+          ],
+          "evidence_status": "not_run",
+          "id": "RIG-0005.39",
+          "title": "Sarratum optional visual and experience design commissioning",
+          "description": "Owner-directed agent commissioning; see bounded acceptance criteria.",
+          "owner": "Sarratum / Mary / Aharon / David",
+          "source_reference": "Owner-directed next commissioning sequence, 2026-12-22",
+          "related_backlog_refs": [
+            "RIG-0005.26",
+            "RIG-0005.36",
+            "RIG-0005.31",
+            "RIG-0005.38"
+          ],
+          "dependencies": [
+            "RIG-0005.38"
+          ],
+          "acceptance_criteria": [
+            "Register tenth agent, eight design skills, versioned design profile and scoped, separately reviewed design vocabulary; optional visual route only.",
+            "Versioned design contract for geometry, tokens, states, accessibility and approved platform goldens; deterministic DOM/style/layout and image comparisons with source evidence; no automatic rebaseline.",
+            "Authorised multimodal/image capabilities separately verified; no assumed provider or paid fallback. Coordinate Noah capture and Solomon independent acceptance."
+          ],
+          "implementation_candidate": {
+            "status": "planned_not_implemented",
+            "native_acceptance": "pending"
+          }
+        },
+        {
+          "parent_id": "RIG-0005",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "technical_debt",
+          "priority": "P0",
+          "epic_ref": "EP-0005",
+          "target_milestone": "MS-0.2",
+          "target_release": "REL-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Refine and independently commission through existing gates; no acceptance implied.",
+          "principle_trace": [
+            "PRN-001",
+            "PRN-002",
+            "PRN-003",
+            "PRN-016",
+            "PRN-017",
+            "PRN-021",
+            "PRN-024",
+            "PRN-026",
+            "PRN-027",
+            "PRN-028",
+            "PRN-033",
+            "PRN-034",
+            "PRN-063",
+            "PRN-066",
+            "PRN-067",
+            "SD-029"
+          ],
+          "expected_evidence": [
+            "Canonical contracts and explicit bindings; strict local/CI evidence; independent review and source-bound acceptance; operational UAT with actual host permissions."
+          ],
+          "evidence_status": "not_run",
+          "id": "RIG-0005.40",
+          "title": "Idris and Noah complete engineering and testing commissioning",
+          "description": "Owner-directed agent commissioning; see bounded acceptance criteria.",
+          "owner": "Idris / Noah",
+          "source_reference": "Owner-directed next commissioning sequence, 2026-12-22",
+          "related_backlog_refs": [
+            "RIG-0005.26",
+            "RIG-0005.36",
+            "RIG-0005.31",
+            "RIG-0005.39"
+          ],
+          "dependencies": [
+            "RIG-0005.39"
+          ],
+          "acceptance_criteria": [
+            "Registered code analysis, scaffolding, fix/refactor/dependency boundaries; retained candidate isolation.",
+            "Independent test design, execution, coverage, failure remediation, and visual browser capture against approved design contracts."
+          ],
+          "implementation_candidate": {
+            "status": "planned_not_implemented",
+            "native_acceptance": "pending"
+          }
+        },
+        {
+          "parent_id": "RIG-0005",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "technical_debt",
+          "priority": "P0",
+          "epic_ref": "EP-0005",
+          "target_milestone": "MS-0.2",
+          "target_release": "REL-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Refine and independently commission through existing gates; no acceptance implied.",
+          "principle_trace": [
+            "PRN-001",
+            "PRN-002",
+            "PRN-003",
+            "PRN-016",
+            "PRN-017",
+            "PRN-021",
+            "PRN-024",
+            "PRN-026",
+            "PRN-027",
+            "PRN-028",
+            "PRN-033",
+            "PRN-034",
+            "PRN-063",
+            "PRN-066",
+            "PRN-067",
+            "SD-029"
+          ],
+          "expected_evidence": [
+            "Canonical contracts and explicit bindings; strict local/CI evidence; independent review and source-bound acceptance; operational UAT with actual host permissions."
+          ],
+          "evidence_status": "not_run",
+          "id": "RIG-0005.41",
+          "title": "Solomon and Moshe quality and release commissioning",
+          "description": "Owner-directed agent commissioning; see bounded acceptance criteria.",
+          "owner": "Solomon / Moshe",
+          "source_reference": "Owner-directed next commissioning sequence, 2026-12-22",
+          "related_backlog_refs": [
+            "RIG-0005.26",
+            "RIG-0005.36",
+            "RIG-0005.31",
+            "RIG-0005.40"
+          ],
+          "dependencies": [
+            "RIG-0005.40"
+          ],
+          "acceptance_criteria": [
+            "Independent code, security, compliance, traceability gates and reviewed changes.",
+            "Scoped release packaging/promotion/verification/rollback using retained exact-source evidence and approved lifecycle."
+          ],
+          "implementation_candidate": {
+            "status": "planned_not_implemented",
+            "native_acceptance": "pending"
+          }
+        },
+        {
+          "parent_id": "RIG-0005",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "technical_debt",
+          "priority": "P0",
+          "epic_ref": "EP-0005",
+          "target_milestone": "MS-0.2",
+          "target_release": "REL-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Refine and independently commission through existing gates; no acceptance implied.",
+          "principle_trace": [
+            "PRN-001",
+            "PRN-002",
+            "PRN-003",
+            "PRN-016",
+            "PRN-017",
+            "PRN-021",
+            "PRN-024",
+            "PRN-026",
+            "PRN-027",
+            "PRN-028",
+            "PRN-033",
+            "PRN-034",
+            "PRN-063",
+            "PRN-066",
+            "PRN-067",
+            "SD-029"
+          ],
+          "expected_evidence": [
+            "Canonical contracts and explicit bindings; strict local/CI evidence; independent review and source-bound acceptance; operational UAT with actual host permissions."
+          ],
+          "evidence_status": "not_run",
+          "id": "RIG-0005.42",
+          "title": "Khwarizmi knowledge and continuous improvement commissioning",
+          "description": "Owner-directed agent commissioning; see bounded acceptance criteria.",
+          "owner": "Khwarizmi",
+          "source_reference": "Owner-directed next commissioning sequence, 2026-12-22",
+          "related_backlog_refs": [
+            "RIG-0005.26",
+            "RIG-0005.36",
+            "RIG-0005.31",
+            "RIG-0005.41"
+          ],
+          "dependencies": [
+            "RIG-0005.41"
+          ],
+          "acceptance_criteria": [
+            "Scoped knowledge capture, deduplication, review, synchronisation, recommendations, effectiveness and vector backend provenance.",
+            "No unapproved shared knowledge or automatic policy/dependency mutations."
+          ],
+          "implementation_candidate": {
+            "status": "planned_not_implemented",
+            "native_acceptance": "pending"
+          }
         }
       ],
       "legacy_parent_dependencies": [

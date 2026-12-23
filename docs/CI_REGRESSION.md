@@ -30,3 +30,5 @@ real shallow-clone regression on all runner lanes. All existing exact
 reuse checks remain mandatory, and the smoke and Windows suites include
 Aharon's portable cases. The next GitHub merge will verify whether reuse
 actually occurs; no measured speedup is claimed yet.
+
+David commissioning adds five portable smoke cases (19 total), two native cases, a full floor of 1179 and 63 Windows portable cases. No reduction of existing gates. Reuse must still match exact environment and source identity.

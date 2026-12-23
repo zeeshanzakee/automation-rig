@@ -1811,6 +1811,47 @@
         "RIG-0005.25",
         "RIG-0005.27"
       ]
+    },
+    {
+      "id": "DEP-RIG-0005.38",
+      "title": "David project delivery commissioning and exact backlog proposals",
+      "backlog_ref": "RIG-0005.38",
+      "depends_on": [
+        "RIG-0005.37",
+        "RIG-0005.28"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.39",
+      "title": "Sarratum optional visual and experience design commissioning",
+      "backlog_ref": "RIG-0005.39",
+      "depends_on": [
+        "RIG-0005.38"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.40",
+      "title": "Idris and Noah complete engineering and testing commissioning",
+      "backlog_ref": "RIG-0005.40",
+      "depends_on": [
+        "RIG-0005.39"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.41",
+      "title": "Solomon and Moshe quality and release commissioning",
+      "backlog_ref": "RIG-0005.41",
+      "depends_on": [
+        "RIG-0005.40"
+      ]
+    },
+    {
+      "id": "DEP-RIG-0005.42",
+      "title": "Khwarizmi knowledge and continuous improvement commissioning",
+      "backlog_ref": "RIG-0005.42",
+      "depends_on": [
+        "RIG-0005.41"
+      ]
     }
   ]
 }

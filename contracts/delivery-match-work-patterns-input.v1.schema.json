@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/delivery-match-work-patterns-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "expected_revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "decision_id": {
+      "type": "string",
+      "pattern": "^ADR-[A-Z0-9][A-Z0-9-]{0,39}$"
+    },
+    "decision_revision": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "required": [
+    "workspace_id",
+    "expected_revision",
+    "decision_id",
+    "decision_revision"
+  ],
+  "additionalProperties": false
+}

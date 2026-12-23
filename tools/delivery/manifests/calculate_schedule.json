@@ -1,12 +1,13 @@
 {
   "id": "delivery.calculate_schedule",
   "version": "1.0.0",
-  "status": "planned",
+  "status": "active",
   "execution_type": "deterministic",
-  "entrypoint": null,
+  "entrypoint": "tools.delivery.project_planning:calculate_schedule",
   "permissions": [
     "backlog.read",
-    "delivery.plan"
+    "delivery.plan",
+    "filesystem.read"
   ],
   "side_effects": [],
   "recovery": "none"

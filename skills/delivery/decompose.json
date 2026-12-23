@@ -1,12 +1,61 @@
 {
   "id": "delivery.decompose",
   "version": "1.0.0",
-  "status": "planned",
-  "execution_type": "hybrid",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/delivery-match-work-patterns-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/delivery-match-work-patterns-output.v1.schema.json",
   "proposed_tool_sequence": [
-    "delivery.match_work_patterns",
-    "ai.generate_structured",
-    "delivery.create_items"
+    "delivery.match_work_patterns"
   ],
-  "note": "Design mapping only; explicit bindings, branches and contracts required before activation."
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "delivery.match_work_patterns",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/delivery-match-work-patterns-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/delivery-match-work-patterns-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "expected_revision": {
+          "from_input": true,
+          "path": [
+            "expected_revision"
+          ]
+        },
+        "decision_id": {
+          "from_input": true,
+          "path": [
+            "decision_id"
+          ]
+        },
+        "decision_revision": {
+          "from_input": true,
+          "path": [
+            "decision_revision"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "revision": [
+          "revision"
+        ],
+        "data": [
+          "data"
+        ]
+      }
+    }
+  ]
 }

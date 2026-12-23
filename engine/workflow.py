@@ -36,6 +36,11 @@ _SUCCESS_STATUSES = {
     'architecture.check_constraints': {'ok'},
     'architecture.check_dependencies': {'ok'},
     'architecture.update_decision': {'ok'},
+    'delivery.match_work_patterns': {'ok'},
+    'delivery.create_items': {'ok'},
+    'delivery.calculate_schedule': {'ok'},
+    'delivery.build_dependency_graph': {'ok'},
+    'delivery.calculate_progress': {'ok'},
     'delivery.load_backlog': {'ok'},
 
     'requirements.parse': {"ok"},
