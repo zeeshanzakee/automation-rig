@@ -6,8 +6,8 @@
   "proposed_tool_sequence": [
     "testing.run"
   ],
-  "note": "Alias to existing scoped retained runner; identical authority and evidence boundary.",
-  "input_schema_id": "https://automation-rig.local/contracts/testing-retained-input.v1.schema.json",
+  "note": "Task-scoped registered pytest execution without named retained evidence; use testing.execute_retained for immutable labelled evidence.",
+  "input_schema_id": "https://automation-rig.local/contracts/testing-run-input.v1.schema.json",
   "output_schema_id": "https://automation-rig.local/contracts/testing-run-output.v1.schema.json",
   "bindings": [
     {
@@ -41,12 +41,6 @@
           "path": [
             "test_targets"
           ]
-        },
-        "evidence_label": {
-          "from_input": true,
-          "path": [
-            "evidence_label"
-          ]
         }
       },
       "output_mapping": {
@@ -64,9 +58,6 @@
         ],
         "trace": [
           "trace"
-        ],
-        "record_ref": [
-          "record_ref"
         ]
       }
     }

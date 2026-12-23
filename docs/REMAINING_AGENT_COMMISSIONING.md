@@ -6,7 +6,7 @@ Available registered deterministic skills consume exact scoped structured inputs
 |---|---|---|
 | Sarratum | Eight structured design skills, selectable versioned profile, flow/contrast/geometry, static escaped prototype, asset metadata, visual measurements and RGB comparison | Approved design contract, independent capture, environment-bound goldens and real browser, asset/provider approvals, Adam optional design routing |
 | Idris | Python import inventory, scaffold and exact-preimage edit proposals, pinned dependency plans | Apply and validate proposals using existing candidate-only implementation, dependencies actually resolved and tested |
-| Noah | Case matrix, strict supplied JUnit summaries, acceptance trace coverage, visual comparison, existing retained runner alias | Generate executable cases and source-bound browser capture, code coverage and real fixture execution |
+| Noah | Case matrix, strict supplied JUnit summaries, acceptance trace coverage, visual comparison, existing standard and retained runner skills | Generate executable cases and source-bound browser capture, code coverage and real fixture execution |
 | Solomon | Python AST review, supplied scanner findings, policy and trace comparisons, scope review | Independent real scanner evidence, gate composition with existing independent quality gate |
 | Moshe | Candidate manifest projection, reproducible ZIP from supplied bytes, archive verification, rollback plan | Approved artifact persistence, deployment adapters, health and rollback rehearsal with exact source |
 | Khwarizmi | Lesson proposals, duplicates, scoped metrics and pattern/recommendation projections, effectiveness and index change plan | Reviewed durable lesson capture; authorised vector sync with provenance and actual backend integration |
@@ -30,3 +30,17 @@ a fresh 17-test local gate (13 commissioning tests, registry and three CI
 policy tests) followed by the unchanged full macOS/Linux and Windows
 portable CI gates. This avoids repeating the earlier broad local suite
 solely to reach PR CI; it does not credit old results to the changed tree.
+
+## Noah execution contract regression (RIG-0005.40)
+
+PR #13 run 51331952959: macOS and Ubuntu each reported 1191 passing and one
+failing test: the existing unlabelled registered candidate path. Windows
+portable CI passed. Commissioning had replaced the standard execution input
+and mapping with the labelled retained variant, so the existing candidate
+caller was rejected before testing. Restore the standard contract and mapping
+while keeping both skills active, the retained contract unchanged, and all
+existing execution permissions, isolation and evidence gates intact. The
+portable Noah case checks both schemas and mappings; the delivery gate requires
+both existing candidate and completion lifecycle cases alongside the focused
+commissioning, registry and CI policy checks, followed by full CI. Native
+acceptance remains pending.

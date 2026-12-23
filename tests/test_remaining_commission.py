@@ -38,7 +38,35 @@ class TestRemainingPortable(unittest.TestCase):
             self.assertEqual(reg['side_effects'],[],msg=skill)
     def test_sarratum(self):self.role('design')
     def test_idris(self):self.role('development')
-    def test_noah(self):self.role('testing')
+    def test_noah(self):
+        self.role('testing')
+        # Both existing execution paths must remain available and distinct.
+        from jsonschema import Draft202012Validator
+        agent=json.loads((ROOT/'agents/testing.json').read_text())
+        payload={'workspace_id':'rig-build','workspace_root':'/fixture',
+                 'task_id':'RIG-0005.40','test_targets':['tests/test_remaining_commission.py']}
+        labelled={**payload,'evidence_label':'a'*24}
+        for name,contract,retained in (
+            ('execute','testing-run-input.v1.schema.json',False),
+            ('execute_retained','testing-retained-input.v1.schema.json',True),
+        ):
+            skill=json.loads((ROOT/'skills/testing'/f'{name}.json').read_text())
+            schema=json.loads((ROOT/'contracts'/contract).read_text())
+            self.assertIn(skill['id'],agent['active_skills'])
+            self.assertEqual(skill['status'],'active')
+            self.assertEqual(skill['input_schema_id'],schema['$id'])
+            validator=Draft202012Validator(schema)
+            self.assertEqual(validator.is_valid(payload),not retained)
+            self.assertTrue(validator.is_valid(labelled))
+            self.assertFalse(validator.is_valid({**payload,'evidence_label':'invalid'}))
+            binding,=skill['bindings']
+            self.assertEqual(binding['tool_id'],'testing.run')
+            self.assertEqual(set(binding['input_mapping']),set(labelled if retained else payload))
+            for key,source in binding['input_mapping'].items():
+                self.assertEqual(source,{'from_input':True,'path':[key]})
+            self.assertEqual(set(binding['output_mapping']),
+                             {'status','reason_code','evidence','evidence_record','trace'}
+                             | ({'record_ref'} if retained else set()))
     def test_solomon(self):self.role('quality')
     def test_moshe(self):self.role('release')
     def test_khwarizmi(self):self.role('knowledge')
