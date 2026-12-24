@@ -18710,7 +18710,32 @@
             "tests.test_project_integration.TestIntegrationPortable::test_mapped_candidate_and_archive_bytes",
             "tests.test_project_integration.TestIntegrationPortable::test_permission_preview_never_executes",
             "tests.test_project_integration.TestIntegrationNative::test_all_roles_exact_scope_resume_and_revocation"
-          ]
+          ],
+          "operational_commission_increment": {
+            "status": "implementation_candidate",
+            "scope": "Owner-side native Rig Build readiness and deterministic model routing into existing finite goal planner; zero provider calls in preview",
+            "native_acceptance": "pending",
+            "remaining": [
+              "Actual Mac dedicated provider authentication and authorised native story execution, independent quality/merge/release evidence; repeat RIG-0020.5.",
+              "General project-native worktree and candidate/test/quality/release authorities remain pending; the earlier project integration review is bounded read-only.",
+              "Delivery Intelligence dashboards, authorised web controllers, actual browser/Sarratum capture and operational UAT remain pending.",
+              "Windows native parity remains RIG-0005.31."
+            ],
+            "existing_native_preview_node_ids": [
+              "tests.test_operator_session::test_explicit_owner_approval_does_not_provision_grants",
+              "tests.test_session_prepare::test_real_canonical_preview_and_protected_write",
+              "tests.test_session_prepare::test_blocked_task_not_promoted",
+              "tests.test_session_prepare::test_preview_binds_cli_to_native_exact_process_guard",
+              "tests.test_session_prepare::test_preview_rejects_missing_cli_before_issuing_authority",
+              "tests.test_session_prepare::test_preview_rejects_unmapped_mandatory_test_before_provider_authority",
+              "tests.test_session_prepare::test_preview_rejects_incomplete_context_budget",
+              "tests.test_session_prepare::test_context_rejects_unapproved_source_material[untracked]",
+              "tests.test_session_prepare::test_context_rejects_unapproved_source_material[symlink]",
+              "tests.test_session_prepare::test_context_rejects_unapproved_source_material[sensitive]",
+              "tests.test_session_prepare::test_context_rejects_unapproved_source_material[traversal]",
+              "tests.test_session_prepare::test_committed_remediation_context_preserves_original_contract"
+            ]
+          }
         },
         {
           "definition_of_ready": {
@@ -20110,6 +20135,46 @@
             "post_integration": "Linux and Windows jobs passed; macOS job still running at independent review; full regression fallback observed. Delivery gates exact strict baseline on all lanes.",
             "native_acceptance": "pending",
             "independent_quality_acceptance": "not_reconciled"
+          },
+          "parallel_regression_increment": {
+            "owner_instruction": "2026-12-24: optimise CI with parallel test sets and strict evidence; 48-hour operational target",
+            "status": "implementation_candidate",
+            "baseline_main": "58931c7abed73a30576d2b118494282e2fe4500d",
+            "baseline_pr": 14,
+            "baseline_pr_run": 51472503410,
+            "baseline_push_run": 51496966094,
+            "mandatory_pytest_node_ids": [
+              "tests.test_ci_parallel.TestParallelPortable::test_bad_collection_rejected",
+              "tests.test_ci_parallel.TestParallelPortable::test_exact_aggregate",
+              "tests.test_ci_parallel.TestParallelPortable::test_missing_duplicate_and_nonpassing_rejected",
+              "tests.test_ci_parallel.TestParallelPortable::test_partition_exact_module_grouping_and_durations",
+              "tests.test_ci_parallel.TestParallelPortable::test_private_worker_environment",
+              "tests.test_ci_parallel.TestParallelNative::test_real_pytest_isolated_workers_and_retained_retry",
+              "tests.test_operational_commission.TestOperationalPortable::test_native_preflight_reports_no_provider_proof",
+              "tests.test_operational_commission.TestOperationalPortable::test_prepare_reuses_existing_authority_boundary",
+              "tests.test_operational_commission.TestOperationalPortable::test_route_from_scoped_task_zero_paid_fallback",
+              "tests.test_operational_commission.TestOperationalPortable::test_unavailable_and_overbudget_route_rejected"
+            ],
+            "portable_pytest_node_ids": [
+              "tests.test_ci_parallel.TestParallelPortable::test_bad_collection_rejected",
+              "tests.test_ci_parallel.TestParallelPortable::test_exact_aggregate",
+              "tests.test_ci_parallel.TestParallelPortable::test_missing_duplicate_and_nonpassing_rejected",
+              "tests.test_ci_parallel.TestParallelPortable::test_partition_exact_module_grouping_and_durations",
+              "tests.test_ci_parallel.TestParallelPortable::test_private_worker_environment",
+              "tests.test_operational_commission.TestOperationalPortable::test_native_preflight_reports_no_provider_proof",
+              "tests.test_operational_commission.TestOperationalPortable::test_prepare_reuses_existing_authority_boundary",
+              "tests.test_operational_commission.TestOperationalPortable::test_route_from_scoped_task_zero_paid_fallback",
+              "tests.test_operational_commission.TestOperationalPortable::test_unavailable_and_overbudget_route_rejected"
+            ],
+            "acceptance": [
+              "Exact collection and disjoint module partitions, isolated checkout/state/home/temp, strict per-shard and merged JUnit identity coverage.",
+              "Run full macOS/Linux within one runner each, two workers; Windows portable lane fresh. Confirm performance and resource use on real CI.",
+              "Reject a missing/duplicate/failing case or altered retained result; no control bypass."
+            ],
+            "remaining": [
+              "Benchmark real runner performance; optional separate Linux hosted-runner matrix if queue/runner data warrants it.",
+              "No external CI run or native acceptance is manufactured."
+            ]
           }
         },
         {

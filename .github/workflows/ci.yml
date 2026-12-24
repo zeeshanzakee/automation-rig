@@ -63,14 +63,39 @@ jobs:
           fi
       - name: Full regression
         if: steps.evidence.outputs.reuse != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          .venv/bin/python -m pytest -ra --durations=20 --junitxml=regression.xml
-          .venv/bin/python -m engine.ci_regression full --lane "${{ matrix.os }}"
+          # File-group isolation keeps each worker's source, state, home and temp private.
+          # One hosted macOS allocation; bounded worker count avoids memory pressure.
+          work="$(cd "$RUNNER_TEMP" && pwd -P)/rig-regression-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          # Timing hints from the latest successful run only affect partitioning.
+          # A missing artifact never reduces the collected test inventory.
+          timing="$(mktemp -d)"
+          prior=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId' 2>/dev/null || true)
+          args=()
+          if [ -n "$prior" ] && gh run download "$prior" --repo "$GITHUB_REPOSITORY" --name "regression-${{ matrix.os }}" --dir "$timing" >/dev/null 2>&1 && [ -f "$timing/regression.xml" ]; then
+            args+=(--previous-junit "$timing/regression.xml")
+          fi
+          .venv/bin/python -m engine.ci_parallel --workers 2 --work-dir "$work" --output regression.xml "${args[@]}"
+          .venv/bin/python -m engine.ci_regression full --lane "${{ matrix.os }}" --parallel-evidence "$work"
       - name: Fresh post-merge smoke plus inherited full regression
         if: steps.evidence.outputs.reuse == 'true'
         run: |
-          .venv/bin/python -m pytest -ra --durations=20 --junitxml=smoke.xml tests/test_registry.py::test_registry_contracts_and_references_are_valid tests/test_ci_regression.py tests/test_mary_commission.py::TestMaryPortable tests/test_aharon_commission.py::TestAharonPortable tests/test_david_commission.py::TestDavidPortable tests/test_remaining_commission.py::TestRemainingPortable tests/test_project_integration.py::TestIntegrationPortable
+          .venv/bin/python -m pytest -ra --durations=20 --junitxml=smoke.xml tests/test_registry.py::test_registry_contracts_and_references_are_valid tests/test_ci_regression.py tests/test_mary_commission.py::TestMaryPortable tests/test_aharon_commission.py::TestAharonPortable tests/test_david_commission.py::TestDavidPortable tests/test_remaining_commission.py::TestRemainingPortable tests/test_project_integration.py::TestIntegrationPortable tests/test_ci_parallel.py::TestParallelPortable tests/test_operational_commission.py::TestOperationalPortable
           .venv/bin/python -m engine.ci_regression smoke --lane "${{ matrix.os }}"
+      - name: Retain parallel regression diagnostics
+        if: always() && steps.evidence.outputs.reuse != 'true'
+        shell: bash
+        run: |
+          work="$(cd "$RUNNER_TEMP" && pwd -P)/rig-regression-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          if [ -d "$work" ]; then
+            mkdir -p parallel-evidence
+            (cd "$work" && find . -type f \( -name plan.json -o -name nodes.json -o -name collection.log -o -name pytest.log -o -name junit.xml -o -name passed.json \) ! -path '*/source/*' ! -path '*/state/*' ! -path '*/home/*' ! -path '*/tmp/*' -print0 | while IFS= read -r -d '' f; do
+              mkdir -p "$GITHUB_WORKSPACE/parallel-evidence/$(dirname "$f")"
+              cp "$f" "$GITHUB_WORKSPACE/parallel-evidence/$f"
+            done)
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -79,6 +104,7 @@ jobs:
             regression.xml
             ci-evidence.json
             smoke.xml
+            parallel-evidence/
   windows-portable:
     # Explicit bounded lane, not full Windows native regression parity.
     if: ${{ !startsWith(github.ref, 'refs/heads/rig-claims/') }}
@@ -112,7 +138,7 @@ jobs:
       - name: Run portable Windows regression (native parity remains pending)
         shell: pwsh
         run: |
-          & .\.venv\Scripts\python.exe -m pytest -ra --junitxml=regression.xml tests/test_ci_regression.py tests/test_mary_commission.py::TestMaryPortable tests/test_aharon_commission.py::TestAharonPortable tests/test_david_commission.py::TestDavidPortable tests/test_remaining_commission.py::TestRemainingPortable tests/test_project_integration.py::TestIntegrationPortable tests/test_adam_commission.py::TestAdamPortable tests/test_platform_support.py tests/test_common_observability.py tests/test_reporting.py tests/test_monitor_replay.py tests/test_monitor_scope.py tests/test_runtime_paths.py::test_candidate_state_is_outside_worktree_and_separate_from_authoritative tests/test_runtime_paths.py::test_candidate_state_is_restartable_and_not_visible_in_authoritative_store tests/test_runtime_paths.py::test_foundation_events_use_shared_state_outside_worktree tests/test_runtime_paths.py::test_execution_state_rejects_worktree_local_database_before_creation tests/test_runtime_paths.py::test_candidate_state_rejects_path_injection tests/test_runtime_paths.py::test_state_root_must_not_resolve_inside_worktree tests/test_runtime_paths.py::test_state_root_cannot_use_another_worktree
+          & .\.venv\Scripts\python.exe -m pytest -ra --junitxml=regression.xml tests/test_ci_regression.py tests/test_mary_commission.py::TestMaryPortable tests/test_aharon_commission.py::TestAharonPortable tests/test_david_commission.py::TestDavidPortable tests/test_remaining_commission.py::TestRemainingPortable tests/test_project_integration.py::TestIntegrationPortable tests/test_ci_parallel.py::TestParallelPortable tests/test_operational_commission.py::TestOperationalPortable tests/test_adam_commission.py::TestAdamPortable tests/test_platform_support.py tests/test_common_observability.py tests/test_reporting.py tests/test_monitor_replay.py tests/test_monitor_scope.py tests/test_runtime_paths.py::test_candidate_state_is_outside_worktree_and_separate_from_authoritative tests/test_runtime_paths.py::test_candidate_state_is_restartable_and_not_visible_in_authoritative_store tests/test_runtime_paths.py::test_foundation_events_use_shared_state_outside_worktree tests/test_runtime_paths.py::test_execution_state_rejects_worktree_local_database_before_creation tests/test_runtime_paths.py::test_candidate_state_rejects_path_injection tests/test_runtime_paths.py::test_state_root_must_not_resolve_inside_worktree tests/test_runtime_paths.py::test_state_root_cannot_use_another_worktree
           exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         if: always()
