@@ -66,3 +66,52 @@ hosted and local lane UAT remain pending. Safe within-platform fixture-aware
 sharding remains tracked in RIG-0005.35; extra jobs are not introduced until
 timings and shared-state isolation justify them. This correction does not
 claim full operational E2E or native acceptance.
+
+## Operational Patch 1 — parallel bounded regression
+
+PR and full fallback on both macOS and Ubuntu now allocate **one hosted
+runner per OS**, then run two independent pytest processes. This intentionally
+avoids multiplying scarce macOS runner allocations or introducing a new
+Linux aggregation job. Initial Linux multi-runner sharding is deferred until
+real wall-clock and queue evidence establishes it helps. Windows retains its
+fresh portable lane. The exact-tree/runner full-evidence reuse plus fresh
+smoke path is preserved.
+
+Collection occurs against an isolated exact checkout. Complete test modules
+remain intact to preserve class/module fixtures. The planner balances by
+previous successful JUnit module time if available; otherwise test counts.
+Each subprocess has its own shallow detached clone, home, temp, cache,
+configuration and Automation Rig state; Git remote is removed, and provider,
+GitHub and operator environment secrets are not inherited. The subprocess
+runs only the collected module set. Strict JUnit must exactly match each
+planned identity, and all shards must be present, passing and disjoint.
+Full evidence binds the actual collection, report hashes and merged XML to
+the source commit/tree. Missing or duplicate tests, failed workers, missing
+XML, and changed retained reports block; never synthesize or repair passes.
+
+On a committed clean checkout, to benchmark full regression locally (two
+workers; the build Mac has 8 GB RAM):
+
+```sh
+cd ~/AutomationRig/rig
+work="$(cd ~/AutomationRig && pwd -P)/regression-$(date +%Y%m%d-%H%M%S)"
+.venv/bin/python -m engine.ci_parallel --workers 2 --work-dir "$work" \
+  --output "$work.xml"
+```
+
+Optional `--previous-junit /absolute/previous-passing.xml` is a scheduling hint
+only. On a failed local run with a retained plan, repeat the exact command
+with `--resume` to reuse only intact passing shard receipts for the same
+source, Python/dependency environment, collection and plan. This does not
+reuse arbitrary local evidence in GitHub; GitHub retries operate on failed
+platform jobs. Retain the failed attempt log and investigate failures.
+A new result must not overwrite an existing aggregate. Do not use on
+untrusted projects or a credential-bearing shared runner.
+
+The target is 1207 strict full cases on each Unix platform, 83 Windows
+portable cases, and 39 fresh reuse smoke cases. The local fixture tests
+actual concurrent pytest subprocesses with isolated state. Full-suite
+independence, runtime, memory use and speedup must be measured on the real CI
+lanes; no numerical speedup is promised. If worker interactions expose
+hidden dependencies, repair the fixtures or keep affected modules serial
+with full evidence rather than dropping cases.

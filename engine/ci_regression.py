@@ -18,8 +18,8 @@ import xml.etree.ElementTree as ET
 
 WORKFLOW=".github/workflows/ci.yml"
 LANES={"macos-latest","ubuntu-latest"}
-SMOKE=["tests/test_registry.py::test_registry_contracts_and_references_are_valid","tests/test_ci_regression.py","tests/test_mary_commission.py::TestMaryPortable","tests/test_aharon_commission.py::TestAharonPortable","tests/test_david_commission.py::TestDavidPortable","tests/test_remaining_commission.py::TestRemainingPortable","tests/test_project_integration.py::TestIntegrationPortable"]
-MIN_FULL=1197
+SMOKE=["tests/test_registry.py::test_registry_contracts_and_references_are_valid","tests/test_ci_regression.py","tests/test_mary_commission.py::TestMaryPortable","tests/test_aharon_commission.py::TestAharonPortable","tests/test_david_commission.py::TestDavidPortable","tests/test_remaining_commission.py::TestRemainingPortable","tests/test_project_integration.py::TestIntegrationPortable","tests/test_ci_parallel.py::TestParallelPortable","tests/test_operational_commission.py::TestOperationalPortable"]
+MIN_FULL=1207
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def command(*args):return subprocess.check_output(args,text=True,timeout=90).strip()
 def git(*args):return command("git",*args)
@@ -70,8 +70,12 @@ def identity(lane):
             "lane":lane,"repository":os.environ["GITHUB_REPOSITORY"],"run_id":int(os.environ["GITHUB_RUN_ID"]),
             "run_attempt":int(os.environ["GITHUB_RUN_ATTEMPT"]),"event":os.environ["GITHUB_EVENT_NAME"]}
 def save(value):Path("ci-evidence.json").write_text(json.dumps(value,indent=2,sort_keys=True)+"\n")
-def full(lane):
-    save({**identity(lane),"mode":"full","report":report("regression.xml",MIN_FULL)})
+def full(lane,parallel_evidence=None):
+    current=identity(lane)
+    if parallel_evidence is None:raise ValueError("parallel_collection_evidence_required")
+    from engine.ci_parallel import verify_retained
+    parallel=verify_retained(parallel_evidence,Path("regression.xml"),commit=current["source_sha"],tree=current["tree_sha"])
+    save({**current,"mode":"full","report":report("regression.xml",MIN_FULL),"parallel":parallel})
 def compatible(old,current,run,pr,remote_commit):
     return (
         old.get("mode")=="full" and bool(current.get("environment")) and old.get("event")=="pull_request" and current.get("event")=="push"
@@ -120,9 +124,9 @@ def smoke(lane):
     now=identity(lane)
     if old["mode"]!="reuse_pending_smoke" or any(old.get(k)!=v for k,v in now.items()):raise ValueError("reuse identity changed")
     if old["report"]!=report("regression.xml",MIN_FULL):raise ValueError("inherited report changed")
-    save({**old,"mode":"reused","smoke":report("smoke.xml",30)})
+    save({**old,"mode":"reused","smoke":report("smoke.xml",39)})
 def main():
-    p=argparse.ArgumentParser();p.add_argument("action",choices=["full","reuse","smoke"]);p.add_argument("--lane",required=True)
+    p=argparse.ArgumentParser();p.add_argument("action",choices=["full","reuse","smoke"]);p.add_argument("--lane",required=True);p.add_argument("--parallel-evidence",type=Path)
     a=p.parse_args()
     if a.action=="reuse":
         try:
@@ -131,6 +135,6 @@ def main():
             return 0 if reused else 3
         except (OSError,ValueError,KeyError,TypeError,AttributeError,subprocess.SubprocessError,ET.ParseError) as e:
             print("Exact PR evidence unavailable; run full regression:",type(e).__name__);return 3
-    (full if a.action=="full" else smoke)(a.lane)
+    full(a.lane,a.parallel_evidence) if a.action=="full" else smoke(a.lane)
     return 0
 if __name__=="__main__":raise SystemExit(main())
