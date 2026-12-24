@@ -1,0 +1,35 @@
+{
+  "version": "1.0.0",
+  "status": "owner_requested_implementation_contract_independent_visual_approval_pending",
+  "standard": "templates/design/sarratum/Sarratum-Design-Language-v1.0.md",
+  "starter_tokens": "templates/design/sarratum/sarratum.tokens.json",
+  "composition": {
+    "foundation": "responsive 12-column intent, semantic navigation and ordered main content",
+    "atmosphere": "static low-frequency tonal light outside opaque essential surfaces",
+    "environment": "supporting midground data surfaces and scope header",
+    "protagonist": "canonically declared verified leaf-task share, exact numerator and denominator; unknown or empty denominator is unavailable",
+    "narrative": "dependency exceptions, exact record links, evidence and delivery inspection",
+    "interface": "semantic controls, scope selector, keyboard, mode, theme, direct links",
+    "finishing": "nonsemantic soft light and shallow material shadow; no simulated activity"
+  },
+  "required_viewports": [
+    {"width": 1440, "height": 1000},
+    {"width": 820, "height": 1000},
+    {"width": 390, "height": 844},
+    {"width": 320, "height": 844}
+  ],
+  "themes": ["nocturnal", "luminous"],
+  "modes": ["contemplative", "inspector"],
+  "device_scale_factor": 1,
+  "locale": "en-AU",
+  "reduced_motion": "reduce",
+  "contrast": {"normal_text": 4.5, "large_text": 3, "functional_border": 3, "focus": 3},
+  "required_fonts": ["Sarratum Ratio", "Sarratum Nexus", "Sarratum Regalia Monumental", "Sarratum Forma", "Sarratum Regalia Calligraphique", "Sarratum Regalia Imperialis", "Sarratum Regalia Parametrica", "Sarratum Manus", "Sarratum Manus Calligraphique"],
+  "font_probes": {"text": "0123456789, Z.", "sizes_px": [14, 16, 24], "regal_feature": "ss01"},
+  "required_elements": ["nav", "content", "view-title", "workspace", "presentation", "theme", "timestamp", "connection", "source-summary", "panels"],
+  "required_states": ["snapshot", "disconnected", "resynchronising", "stale", "unavailable", "read_only", "font_failure"],
+  "pixel_baseline": {"status": "pending_independent_approval", "auto_update": false},
+  "performance": {"measurement": "navigation timing, snapshot ready lab time and resource count; no field metric inferred", "field_targets": "pending representative target hardware; v1.0 optional targets not automatically gated"},
+  "evidence": ["source_sha", "tree_sha", "asset_sha256", "browser_version", "platform", "viewport", "device_scale_factor", "locale", "theme", "mode", "motion", "font_faces", "actual_computed_roles", "screenshot_sha256", "measurements"],
+  "manual_pending": ["independent source-bound golden comparison", "manual assistive technology review", "native browser zoom", "punctuation legibility and Manus Calligraphique shaping", "Safari and Firefox if adopted", "field performance", "native operational acceptance"]
+}

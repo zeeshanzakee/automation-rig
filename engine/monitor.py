@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any, AsyncIterator
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, StreamingResponse, FileResponse, JSONResponse
 
 from engine.events import event_watermark, read_event_page, read_recent_events
 from engine.foundation import ROOT, check, discover, read
@@ -116,10 +116,47 @@ async def _event_stream(
         await asyncio.sleep(poll_interval)
 
 
-def create_app(root: str | Path = ROOT, scope: str | None = None):
+def create_app(root: str | Path = ROOT, scope: str | None = None, *, control_token: str | None = None, port: int = 9000, enforce_loopback: bool = False):
     root = Path(root).resolve()
     app = FastAPI(title="Automation Rig Monitoring")
     valid: dict[tuple[str, str], Any] = {}
+    if enforce_loopback:
+        @app.middleware("http")
+        async def local_only(request, call_next):
+            if (request.client is None or request.client.host not in {"127.0.0.1","::1"}
+                    or request.headers.get("host") not in {f"127.0.0.1:{port}",f"localhost:{port}"}):
+                return JSONResponse({"detail":"local_monitor_only"},status_code=403)
+            return await call_next(request)
+    if scope is not None and control_token is not None:
+        raise ValueError("workspace_controls_not_supported")
+    if scope is None:
+        from engine.web_controller import install
+        install(app, root, control_token, port)
+
+    @app.get("/api/intelligence")
+    def intelligence(workspace: str | None = None):
+        from engine.delivery_intelligence import project
+        try:
+            return project(root, scope, workspace)
+        except KeyError:
+            raise HTTPException(404, "workspace_not_available") from None
+
+    @app.get("/assets/{asset:path}")
+    def assets(asset: str):
+        from engine.platform_support import is_link_or_reparse
+        fonts = {"Forma","Manus-Calligraphique","Manus","Nexus","Ratio","Regalia-Calligraphique","Regalia-Imperialis","Regalia-Monumental","Regalia-Parametrica"}
+        allowed = {"observatory.css","observatory.js","sarratum/sarratum-fonts.css"} | {f"sarratum/fonts/{name}.woff2" for name in fonts}
+        if asset not in allowed:
+            raise HTTPException(404, "asset_not_found")
+        file = ROOT / "monitoring/frontend" / asset
+        if not file.is_file() or file.resolve()!=file or any(is_link_or_reparse(p) for p in (file,*file.parents) if p.is_relative_to(ROOT)):
+            raise HTTPException(404, "asset_not_found")
+        return FileResponse(file, headers={"X-Content-Type-Options":"nosniff","Cache-Control":"no-cache"})
+
+    @app.get("/intelligence", response_class=HTMLResponse)
+    def intelligence_home():
+        return HTMLResponse((ROOT / "monitoring/frontend/index.html").read_text(encoding="utf-8"),
+                            headers={"Content-Security-Policy":"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"})
 
     def snapshot() -> dict[str, Any]:
         # Capture the cursor before reading files. Any event committed while the
@@ -164,6 +201,9 @@ def create_app(root: str | Path = ROOT, scope: str | None = None):
                 (path / "monitoring/frontend/index.html" for path, manifest in discover(root) if manifest["id"] == scope),
                 ROOT / "templates/monitoring/base/frontend/index.html",
             )
-        return file.read_text()
+        html=file.read_text(encoding="utf-8")
+        if html==(ROOT / "monitoring/frontend/index.html").read_text(encoding="utf-8"):
+            return intelligence_home()
+        return html
 
     return app

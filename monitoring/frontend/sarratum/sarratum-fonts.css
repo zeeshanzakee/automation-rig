@@ -1,0 +1,24 @@
+/* Sarratum: evaluation fonts; only the supplied regular face exists. */
+@font-face { font-family: "Sarratum Regalia Monumental"; src: url("./fonts/Regalia-Monumental.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Sarratum Regalia Calligraphique"; src: url("./fonts/Regalia-Calligraphique.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Sarratum Regalia Imperialis"; src: url("./fonts/Regalia-Imperialis.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Sarratum Regalia Parametrica"; src: url("./fonts/Regalia-Parametrica.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Sarratum Ratio"; src: url("./fonts/Ratio.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Sarratum Nexus"; src: url("./fonts/Nexus.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Sarratum Forma"; src: url("./fonts/Forma.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Sarratum Manus"; src: url("./fonts/Manus.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Sarratum Manus Calligraphique"; src: url("./fonts/Manus-Calligraphique.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+:root {
+  --font-sarratum-title: "Sarratum Regalia Monumental", Georgia, serif;
+  --font-sarratum-calligraphic: "Sarratum Regalia Calligraphique", Georgia, serif;
+  --font-sarratum-ceremonial: "Sarratum Regalia Imperialis", Georgia, serif;
+  --font-sarratum-computational: "Sarratum Regalia Parametrica", Georgia, serif;
+  --font-sarratum-editorial: "Sarratum Forma", Georgia, serif;
+  --font-sarratum-ui: "Sarratum Ratio", system-ui, sans-serif;
+  --font-sarratum-data: "Sarratum Nexus", ui-monospace, monospace;
+  --font-sarratum-handwritten: "Sarratum Manus", cursive;
+  --font-sarratum-brush: "Sarratum Manus Calligraphique", cursive;
+}
+.sarratum-calligraphic { font-family: var(--font-sarratum-calligraphic); font-feature-settings: "calt" 1, "ss01" 1; }
+.sarratum-calligraphic-compact { font-family: var(--font-sarratum-calligraphic); font-feature-settings: "calt" 1, "ss01" 0; }
+.sarratum-data { font-family: var(--font-sarratum-data); font-variant-numeric: tabular-nums; }

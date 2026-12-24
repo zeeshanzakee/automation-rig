@@ -1,47 +1,43 @@
-<!doctype html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Automation Rig</title>
-<style>
-body{font:15px system-ui;background:#f4f6fa;color:#172235;margin:0}header{background:#172235;color:white;padding:24px}main{max-width:1050px;margin:auto;padding:24px}section{background:white;border:1px solid #dbe2ec;border-radius:10px;padding:20px;margin-bottom:16px}h2{font-size:19px}li{padding:5px}small{color:#64748b}.warn{color:#a33}.summary{display:flex;flex-wrap:wrap;gap:12px}.metric{flex:1;min-width:130px;background:#f4f6fa;padding:12px;border-radius:8px}.metric strong{display:block;font-size:21px}.scroller{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:9px;border-bottom:1px solid #dbe2ec;white-space:nowrap}
-</style></head><body>
-<header><h1>Automation Rig | Delivery Intelligence</h1><span id="status">Connecting</span></header>
-<main><section id="observability"><h2>Central operations &amp; AI usage</h2><p>Loading…</p></section><div id="projects"></div></main>
-<script>
-const projects=document.getElementById('projects'),status=document.getElementById('status'),obs=document.getElementById('observability');
-function el(tag,text,parent){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
-function render(s){projects.replaceChildren();for(const p of s.projects){const c=el('section','',projects);el('h2',p.manifest.name,c);for(const warning of p.warnings)el('p',warning,c).className='warn';for(const [key,val] of Object.entries(p.artefacts)){el('h3',key,c);const list=el('ul','',c);for(const i of val.items)el('li',i.id+' — '+i.title+(i.status?' ['+i.status+']':''),list);if(!val.items.length)el('small','No records',c)}}const c=el('section','',projects);el('h2','Recent execution events',c);for(const e of s.events)el('p',e.timestamp+' | '+e.project_id+' | '+e.event_type,c);if(!s.events.length)el('small','No events recorded',c)}
-const fmt=m=>m.known_total===null?'Unavailable':m.known_total.toLocaleString()+(m.unknown_attempts?' (partial)':'');
-const costs=a=>Object.entries(a.cost_by_currency).map(([currency,v])=>currency+' '+v.known_amount).join('; ')||'Unavailable';
-function metric(c,name,value,note){const x=el('div','',c);x.className='metric';el('small',name,x);el('strong',String(value),x);if(note)el('small',note,x)}
-function renderObservability(s){
-  obs.replaceChildren();el('h2','Central operations & AI usage',obs);
-  el('small',s.from_utc+' – '+s.through_utc+' UTC · Event '+s.event_watermark,obs);
-  if(s.usage_status==='unavailable')el('p','No central usage ledger available.',obs).className='warn';
-  const a=s.overall,m=el('div','',obs);m.className='summary';
-  metric(m,'Recorded attempts',a.attempts,a.succeeded+' succeeded · '+a.failed+' failed · '+a.incomplete+' unresolved');
-  metric(m,'Provider input tokens',fmt(a.metrics.input_tokens),a.metrics.input_tokens.unknown_attempts+' unknown');
-  metric(m,'Provider output tokens',fmt(a.metrics.output_tokens),a.metrics.output_tokens.unknown_attempts+' unknown');
-  metric(m,'Known metered cost',costs(a),a.unknown_cost_attempts+' unknown · '+a.subscription_attempts+' subscription');
-  if(s.conflicting_attempts||a.unpaired_terminal)el('p',s.conflicting_attempts+' conflicting attempts excluded; '+a.unpaired_terminal+' terminal records without a retained start.',obs).className='warn';
-  el('h3','Daily usage by agent',obs);
-  const wrapper=el('div','',obs);wrapper.className='scroller';const table=el('table','',wrapper);
-  const head=el('tr','',el('thead','',table));for(const v of ['UTC day','Agent','Attempts','Input tokens','Output tokens','Known cost','Incomplete'])el('th',v,head);
-  const body=el('tbody','',table);
-  for(const day of [...s.daily].reverse())for(const [agent,a] of [['All agents',day.overall],...Object.entries(day.agents).sort()]){
-    const row=el('tr','',body);for(const v of [day.day_utc,agent,a.attempts,fmt(a.metrics.input_tokens),fmt(a.metrics.output_tokens),costs(a),a.incomplete])el('td',String(v),row);
-  }
-  if(!s.daily.length)el('p','No recorded usage in this period.',obs);
-  el('h3','Persisted execution state',obs);
-  if(s.execution_status==='unavailable')el('p','Execution store unavailable.',obs);
-  else {const row=el('div','',obs);row.className='summary';for(const [k,v] of Object.entries(s.execution_counts))metric(row,k.replaceAll('_',' '),v,'')}
-  const e=s.evidence_inventory;el('h3','Declared evidence coverage',obs);
-  if(e.status==='unavailable')el('p','Canonical backlog unavailable.',obs);
-  else{const row=el('div','',obs);row.className='summary';metric(row,'Leaf tasks',e.leaf_tasks,'');metric(row,'Declared verified',e.declared_verified,'Not a fresh verification');metric(row,'With evidence reference',e.with_evidence_reference,'Reference is not acceptance');metric(row,'Verified without reference',e.verified_without_reference,'')}
-}
-let pending=null,requestGeneration=0;
-async function refreshObservability(){const seq=++requestGeneration;try{const response=await fetch('/api/observability',{cache:'no-store'});if(!response.ok)throw Error();const data=await response.json();if(seq===requestGeneration)renderObservability(data)}catch{if(seq===requestGeneration){obs.replaceChildren();el('h2','Central operations & AI usage',obs);el('p','Observability unavailable. No data inferred.',obs).className='warn'}}}
-function queueRefresh(){if(pending!==null)return;pending=setTimeout(()=>{pending=null;refreshObservability()},300)}
-const es=new EventSource('/api/events');es.onopen=()=>{status.textContent='SSE connected';queueRefresh()};es.onerror=()=>status.textContent='Reconnecting — data may be stale';
-es.addEventListener('snapshot',e=>{render(JSON.parse(e.data));queueRefresh()});
-es.addEventListener('resync',e=>{render(JSON.parse(e.data).snapshot);queueRefresh()});
-for(const type of ['usage.token_accounting','execution.created','execution.step_started','execution.step_completed','execution.completed','execution.interrupted','execution.step_interrupted','execution.step_reconciled','execution.waiting_approval','execution.approval_rejected','execution.pause_requested','execution.pause_cleared','execution.cancel_requested','backlog.updated'])es.addEventListener(type,queueRefresh);
-</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Automation Rig · Delivery Intelligence</title>
+<link rel="stylesheet" href="/assets/sarratum/sarratum-fonts.css">
+<link rel="stylesheet" href="/assets/observatory.css">
+<script src="/assets/observatory.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to delivery intelligence</a>
+<aside class="rail">
+  <div class="identity">Automation Rig<small>Delivery Intelligence</small></div>
+  <nav aria-label="Dashboard views" id="nav">
+    <button data-view="overview" aria-current="page">Overview</button>
+    <button data-view="delivery">Delivery &amp; roadmap</button>
+    <button data-view="requirements">Requirements &amp; architecture</button>
+    <button data-view="capabilities">Agents &amp; capabilities</button>
+    <button data-view="quality">Quality &amp; evidence</button>
+    <button data-view="operations">Execution &amp; coordination</button>
+    <button data-view="usage" data-central>AI &amp; efficiency</button>
+    <button data-view="governance">Risk &amp; release</button>
+    <button data-view="analytics">Engineering analytics</button>
+    <button data-view="control" data-central>Owner console</button>
+  </nav>
+  <div class="rail-foot"><span id="connection" role="status" data-state="connecting">Connecting to event stream</span><small id="event-time">No event received yet</small></div>
+</aside>
+<main id="content">
+<header class="topbar">
+  <div><span id="mode">Delivery Intelligence</span><div id="timestamp">Waiting for source</div></div>
+  <div class="selector"><label for="workspace">Workspace</label><select id="workspace"><option value="">Loading</option></select><button id="refresh" class="secondary">Refresh</button></div>
+  <div class="presentation"><label for="presentation">View mode</label><select id="presentation"><option value="contemplative">Contemplative</option><option value="inspector">Engineering Inspector</option></select><label for="theme">Theme</label><select id="theme"><option value="nocturnal">Nocturnal</option><option value="luminous">Luminous</option></select></div>
+</header>
+<section id="notice" role="status" aria-live="polite"></section>
+<section class="hero" aria-labelledby="view-title"><h1 id="view-title">Delivery intelligence</h1><p id="view-description">Evidence, execution and delivery in one view.</p><p id="source-summary" class="source-summary">Waiting for canonical records.</p></section>
+<div id="filters" class="filters" hidden><label for="query">Search records</label><input id="query" type="search" placeholder="ID, title or owner"><label for="status-filter">Status</label><select id="status-filter"><option value="">All statuses</option></select><label for="release-filter">Release</label><select id="release-filter"><option value="">All releases</option></select></div>
+<div id="panels" aria-live="off"></div>
+<dialog id="detail" aria-labelledby="detail-title"><form method="dialog"><button class="close" value="close">Close</button></form><h2 id="detail-title">Record</h2><div id="detail-body"></div></dialog>
+<footer>Canonical records · evidence-aware metrics · independent acceptance remains separate</footer>
+</main>
+</body>
+</html>

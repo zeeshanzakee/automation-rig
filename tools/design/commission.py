@@ -1,5 +1,5 @@
 """Sarratum's bounded structured design and deterministic visual checks."""
-import html, math, json
+import html, math, json, hashlib
 from pathlib import Path
 from engine.commissioned_inputs import unique,digest,safe_relative
 
@@ -9,7 +9,17 @@ def assess(value):
             "mode":value["mode"],"missing":[k for k in ("audience","goal") if not value[k].strip()]}
 def retrieve_patterns(value):
     profiles=json.loads(PROFILE_PATH.read_text(encoding="utf-8"))
-    return {"profile":profiles[value["mode"]],"version":profiles["version"]}
+    profile=profiles[value["mode"]]
+    if value["mode"]=="sarratum":
+        # Trusted, repository-relative reference only. Do not ingest untrusted
+        # request-provided files or duplicate the normative creative baseline.
+        root=PROFILE_PATH.parents[2]
+        reference=profile["reference"]
+        for key,expected in (("standard","templates/design/sarratum/Sarratum-Design-Language-v1.0.md"),("starter_tokens","templates/design/sarratum/sarratum.tokens.json")):
+            path=root/expected
+            if reference[key]!=expected or path.resolve(strict=True)!=path or hashlib.sha256(path.read_bytes()).hexdigest()!=reference[key+"_sha256"]:
+                raise ValueError("sarratum_reference_identity_mismatch")
+    return {"profile":profile,"version":profiles["version"]}
 def define_experience(value):
     screens=unique(value["screens"]);issues=[]
     for screen in screens.values():

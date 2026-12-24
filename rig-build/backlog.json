@@ -21150,7 +21150,12 @@
             "tools/testing/manifests/preview_case_matrix.json",
             "tools/testing/manifests/preview_cases.json",
             "tools/testing/manifests/preview_report.json"
-          ]
+          ],
+          "sarratum_dashboard_increment": {
+            "reference": "docs/SARRATUM_DASHBOARD_ACCEPTANCE.md",
+            "status": "external_contribution_prepared; native acceptance pending",
+            "remaining": "Independent acceptance and relevant canonical criteria remain pending; no agent grant or lifecycle change."
+          }
         },
         {
           "parent_id": "RIG-0005",
@@ -28820,7 +28825,64 @@
               "proposed_priority": "P1",
               "phase": "measured improvement wave"
             }
-          ]
+          ],
+          "delivery_intelligence_increment": {
+            "source": "Operational Patch 2; owner requested central and workspace observatory and controllers, 2026-12-24",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "See docs/DELIVERY_INTELLIGENCE.md; canonical statuses unchanged",
+            "test_ref": "tests/test_delivery_intelligence.py",
+            "browser_evidence": "Required on exact PR and main CI; independent baseline and manual accessibility/typography remain pending",
+            "remaining": "Independent native acceptance and remaining catalogue criteria not satisfied by this increment.",
+            "mandatory_pytest_node_ids": [
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_leaf_denominator_and_dependency_status",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_milestone_unresolved_is_not_counted_as_verified",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_scope_cannot_select_other_workspace_or_read_central",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_invalid_backlog_not_zero_certification",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_custom_home_preserved_and_upgrade_opt_in",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_assets_exact_allowlist_and_all_font_hashes",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_default_controls_disabled_and_scoped_never_enabled",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_auth_origin_and_host_are_required",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_no_arbitrary_operation_or_path",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_submit_revalidates_exact_preview_no_provider_configuration",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_pause_cancel_use_native_permission_path",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_body_limit_and_content_type",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_normative_standard_and_token_identity",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_all_nine_normative_dna_pairs_and_seven_layers",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_role_registration_is_not_runtime_authority",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_invalid_and_empty_backlog_are_distinct",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_duplicate_delivery_references_do_not_double_count",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_requirements_source_and_backlog_digest_not_fresh_acceptance",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_same_shell_two_modes_and_themes",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_visual_contract_candidate_only_and_palette_normal_text"
+            ],
+            "portable_pytest_node_ids": [
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_leaf_denominator_and_dependency_status",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_milestone_unresolved_is_not_counted_as_verified",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_scope_cannot_select_other_workspace_or_read_central",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_invalid_backlog_not_zero_certification",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_custom_home_preserved_and_upgrade_opt_in",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_assets_exact_allowlist_and_all_font_hashes",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_default_controls_disabled_and_scoped_never_enabled",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_auth_origin_and_host_are_required",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_no_arbitrary_operation_or_path",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_submit_revalidates_exact_preview_no_provider_configuration",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_pause_cancel_use_native_permission_path",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_body_limit_and_content_type",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_normative_standard_and_token_identity",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_all_nine_normative_dna_pairs_and_seven_layers",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_role_registration_is_not_runtime_authority",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_invalid_and_empty_backlog_are_distinct",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_duplicate_delivery_references_do_not_double_count",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_requirements_source_and_backlog_digest_not_fresh_acceptance",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_same_shell_two_modes_and_themes",
+              "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_visual_contract_candidate_only_and_palette_normal_text"
+            ],
+            "font_package": "Sarratum supplied evaluation fonts; checksums verified, internal review only",
+            "standard_ref": "templates/design/sarratum/Sarratum-Design-Language-v1.0.md",
+            "visual_contract_ref": "templates/design/sarratum/observatory.visual-contract.json",
+            "acceptance_matrix_ref": "docs/SARRATUM_DASHBOARD_ACCEPTANCE.md"
+          }
         },
         {
           "id": "RIG-0009.2",
@@ -28934,7 +28996,16 @@
               "no unapproved activation or promotion"
             ]
           },
-          "priority_group": "release_backlog"
+          "priority_group": "release_backlog",
+          "delivery_intelligence_increment": {
+            "source": "Operational Patch 2; owner requested central and workspace observatory and controllers, 2026-12-24",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "See docs/DELIVERY_INTELLIGENCE.md; canonical statuses unchanged",
+            "test_ref": "tests/test_delivery_intelligence.py",
+            "browser_evidence": "required on exact PR and main CI",
+            "remaining": "Independent native acceptance and remaining catalogue criteria not satisfied by this increment."
+          }
         },
         {
           "id": "RIG-0009.3",
@@ -29051,7 +29122,16 @@
           "non_functional_requirement_refs": [
             "NFR-009"
           ],
-          "priority_group": "release_backlog"
+          "priority_group": "release_backlog",
+          "delivery_intelligence_increment": {
+            "source": "Operational Patch 2; owner requested central and workspace observatory and controllers, 2026-12-24",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "See docs/DELIVERY_INTELLIGENCE.md; canonical statuses unchanged",
+            "test_ref": "tests/test_delivery_intelligence.py",
+            "browser_evidence": "required on exact PR and main CI",
+            "remaining": "Independent native acceptance and remaining catalogue criteria not satisfied by this increment."
+          }
         },
         {
           "id": "RIG-0009.4",
@@ -29181,6 +29261,15 @@
               "Denied, malformed, cross-principal or missing-evidence scenario fails closed"
             ],
             "accepted_scope_preserved": true
+          },
+          "delivery_intelligence_increment": {
+            "source": "Operational Patch 2; owner requested central and workspace observatory and controllers, 2026-12-24",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "See docs/DELIVERY_INTELLIGENCE.md; canonical statuses unchanged",
+            "test_ref": "tests/test_delivery_intelligence.py",
+            "browser_evidence": "required on exact PR and main CI",
+            "remaining": "Independent native acceptance and remaining catalogue criteria not satisfied by this increment."
           }
         },
         {
@@ -29351,7 +29440,21 @@
               "dependencies": [],
               "applicable_practices": []
             }
-          ]
+          ],
+          "delivery_intelligence_increment": {
+            "source": "Operational Patch 2; owner requested central and workspace observatory and controllers, 2026-12-24",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "See docs/DELIVERY_INTELLIGENCE.md; canonical statuses unchanged",
+            "test_ref": "tests/test_delivery_intelligence.py",
+            "browser_evidence": "required on exact PR and main CI",
+            "remaining": "Independent native acceptance and remaining catalogue criteria not satisfied by this increment."
+          },
+          "sarratum_dashboard_increment": {
+            "reference": "docs/SARRATUM_DASHBOARD_ACCEPTANCE.md",
+            "status": "external_contribution_prepared; native acceptance pending",
+            "remaining": "Independent acceptance and relevant canonical criteria remain pending; no agent grant or lifecycle change."
+          }
         },
         {
           "id": "RIG-0009.6",
@@ -29464,7 +29567,21 @@
               "no unapproved activation or promotion"
             ]
           },
-          "priority_group": "release_backlog"
+          "priority_group": "release_backlog",
+          "delivery_intelligence_increment": {
+            "source": "Operational Patch 2; owner requested central and workspace observatory and controllers, 2026-12-24",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "See docs/DELIVERY_INTELLIGENCE.md; canonical statuses unchanged",
+            "test_ref": "tests/test_delivery_intelligence.py",
+            "browser_evidence": "required on exact PR and main CI",
+            "remaining": "Existing custom project index preserved; /intelligence available; three-way template upgrade and independently approved visual baselines pending."
+          },
+          "sarratum_dashboard_increment": {
+            "reference": "docs/SARRATUM_DASHBOARD_ACCEPTANCE.md",
+            "status": "external_contribution_prepared; native acceptance pending",
+            "remaining": "Independent acceptance and relevant canonical criteria remain pending; no agent grant or lifecycle change."
+          }
         },
         {
           "id": "RIG-0009.7",
@@ -29547,7 +29664,12 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-01",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "implementation_status": "measurement_readiness_visible",
+            "native_acceptance": "pending",
+            "remaining": "Trusted measurements, canonical metric contracts and criterion-level acceptance still pending; no simulated or zero values."
+          }
         },
         {
           "id": "RIG-0009.8",
@@ -29630,7 +29752,12 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-02",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "implementation_status": "measurement_readiness_visible",
+            "native_acceptance": "pending",
+            "remaining": "Trusted measurements, canonical metric contracts and criterion-level acceptance still pending; no simulated or zero values."
+          }
         },
         {
           "id": "RIG-0009.9",
@@ -29713,7 +29840,12 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-03",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "implementation_status": "measurement_readiness_visible",
+            "native_acceptance": "pending",
+            "remaining": "Trusted measurements, canonical metric contracts and criterion-level acceptance still pending; no simulated or zero values."
+          }
         },
         {
           "id": "RIG-0009.10",
@@ -29796,7 +29928,12 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-04",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "implementation_status": "measurement_readiness_visible",
+            "native_acceptance": "pending",
+            "remaining": "Trusted measurements, canonical metric contracts and criterion-level acceptance still pending; no simulated or zero values."
+          }
         },
         {
           "id": "RIG-0009.11",
@@ -29879,7 +30016,12 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-05",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "implementation_status": "measurement_readiness_visible",
+            "native_acceptance": "pending",
+            "remaining": "Trusted measurements, canonical metric contracts and criterion-level acceptance still pending; no simulated or zero values."
+          }
         },
         {
           "id": "RIG-0009.12",
@@ -29962,7 +30104,12 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-06",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "implementation_status": "measurement_readiness_visible",
+            "native_acceptance": "pending",
+            "remaining": "Trusted measurements, canonical metric contracts and criterion-level acceptance still pending; no simulated or zero values."
+          }
         },
         {
           "id": "RIG-0009.13",
@@ -30045,7 +30192,12 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-07",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "implementation_status": "measurement_readiness_visible",
+            "native_acceptance": "pending",
+            "remaining": "Trusted measurements, canonical metric contracts and criterion-level acceptance still pending; no simulated or zero values."
+          }
         },
         {
           "id": "RIG-0009.14",
@@ -30130,7 +30282,12 @@
           "visual_reference": "VIS-SDLC-08",
           "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
           "additional_target_release": "REL-0.7",
-          "additional_target_milestone": "MS-0.7"
+          "additional_target_milestone": "MS-0.7",
+          "delivery_intelligence_increment": {
+            "implementation_status": "measurement_readiness_visible",
+            "native_acceptance": "pending",
+            "remaining": "Trusted measurements, canonical metric contracts and criterion-level acceptance still pending; no simulated or zero values."
+          }
         },
         {
           "id": "RIG-0009.15",
@@ -30213,7 +30370,12 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-09",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "implementation_status": "measurement_readiness_visible",
+            "native_acceptance": "pending",
+            "remaining": "Trusted measurements, canonical metric contracts and criterion-level acceptance still pending; no simulated or zero values."
+          }
         },
         {
           "id": "RIG-0009.16",
@@ -30296,7 +30458,12 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-10",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "implementation_status": "measurement_readiness_visible",
+            "native_acceptance": "pending",
+            "remaining": "Trusted measurements, canonical metric contracts and criterion-level acceptance still pending; no simulated or zero values."
+          }
         },
         {
           "id": "RIG-0009.17",
@@ -30379,7 +30546,16 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-11",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "source": "Operational Patch 2; owner requested central and workspace observatory and controllers, 2026-12-24",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "See docs/DELIVERY_INTELLIGENCE.md; canonical statuses unchanged",
+            "test_ref": "tests/test_delivery_intelligence.py",
+            "browser_evidence": "required on exact PR and main CI",
+            "remaining": "Independent native acceptance and remaining catalogue criteria not satisfied by this increment."
+          }
         },
         {
           "id": "RIG-0009.18",
@@ -30463,7 +30639,16 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-12",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "source": "Operational Patch 2; owner requested central and workspace observatory and controllers, 2026-12-24",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "See docs/DELIVERY_INTELLIGENCE.md; canonical statuses unchanged",
+            "test_ref": "tests/test_delivery_intelligence.py",
+            "browser_evidence": "required on exact PR and main CI",
+            "remaining": "Independent native acceptance and remaining catalogue criteria not satisfied by this increment."
+          }
         },
         {
           "id": "RIG-0009.19",
@@ -30546,7 +30731,16 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-13",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "source": "Operational Patch 2; owner requested central and workspace observatory and controllers, 2026-12-24",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "See docs/DELIVERY_INTELLIGENCE.md; canonical statuses unchanged",
+            "test_ref": "tests/test_delivery_intelligence.py",
+            "browser_evidence": "required on exact PR and main CI",
+            "remaining": "Independent native acceptance and remaining catalogue criteria not satisfied by this increment."
+          }
         },
         {
           "id": "RIG-0009.20",
@@ -30630,7 +30824,12 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-14",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "implementation_status": "measurement_readiness_visible",
+            "native_acceptance": "pending",
+            "remaining": "Trusted measurements, canonical metric contracts and criterion-level acceptance still pending; no simulated or zero values."
+          }
         },
         {
           "id": "RIG-0009.21",
@@ -30713,7 +30912,12 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-15",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "implementation_status": "measurement_readiness_visible",
+            "native_acceptance": "pending",
+            "remaining": "Trusted measurements, canonical metric contracts and criterion-level acceptance still pending; no simulated or zero values."
+          }
         },
         {
           "id": "RIG-0009.22",
@@ -30796,7 +31000,16 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-16",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "source": "Operational Patch 2; owner requested central and workspace observatory and controllers, 2026-12-24",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "See docs/DELIVERY_INTELLIGENCE.md; canonical statuses unchanged",
+            "test_ref": "tests/test_delivery_intelligence.py",
+            "browser_evidence": "required on exact PR and main CI",
+            "remaining": "Independent native acceptance and remaining catalogue criteria not satisfied by this increment."
+          }
         },
         {
           "id": "RIG-0009.23",
@@ -30879,7 +31092,12 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-17",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "implementation_status": "measurement_readiness_visible",
+            "native_acceptance": "pending",
+            "remaining": "Trusted measurements, canonical metric contracts and criterion-level acceptance still pending; no simulated or zero values."
+          }
         },
         {
           "id": "RIG-0009.24",
@@ -30962,7 +31180,12 @@
             "rig-build/backlog.json"
           ],
           "visual_reference": "VIS-SDLC-18",
-          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md"
+          "visual_catalogue": "rig-build/architecture/monitoring/Automation-Rig-Delivery-Intelligence-Visual-Catalogue.md",
+          "delivery_intelligence_increment": {
+            "implementation_status": "measurement_readiness_visible",
+            "native_acceptance": "pending",
+            "remaining": "Trusted measurements, canonical metric contracts and criterion-level acceptance still pending; no simulated or zero values."
+          }
         }
       ],
       "legacy_parent_dependencies": [
@@ -36693,7 +36916,12 @@
               "no unapproved activation or promotion"
             ]
           },
-          "priority_group": "release_backlog"
+          "priority_group": "release_backlog",
+          "delivery_intelligence_increment": {
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "remaining": "Local Git and canonical observation projection only; live remote claim freshness and full defect lifecycle controls pending."
+          }
         }
       ],
       "dispatchable": false,

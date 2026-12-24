@@ -1,0 +1,181 @@
+{
+  "$schemaNote": "Portable starter token object; not a claim of compliance with any external token schema. Values are proposed defaults, not mandatory project palettes. The Markdown specification is normative.",
+  "name": "Sarratum Computational Renaissance",
+  "version": "1.0",
+  "dna": {
+    "classicalFuturistic": {
+      "classical": 25,
+      "futuristic": 75
+    },
+    "minimalIntricate": {
+      "minimal": 42,
+      "intricate": 58
+    },
+    "analyticalEmotional": {
+      "analytical": 52,
+      "emotional": 48
+    },
+    "geometricOrganic": {
+      "geometric": 40,
+      "organic": 60
+    },
+    "restrainedDramatic": {
+      "restrained": 35,
+      "dramatic": 65
+    },
+    "flatSculptural": {
+      "flat": 15,
+      "sculptural": 85
+    },
+    "staticInteractive": {
+      "static": 15,
+      "interactive": 85
+    },
+    "monochromaticColourful": {
+      "monochromatic": 65,
+      "colourful": 35
+    },
+    "conventionalExperimental": {
+      "conventional": 15,
+      "experimental": 85
+    }
+  },
+  "colour": {
+    "material": {
+      "carrara": "#F2EEE5",
+      "graphite": "#303633",
+      "antiqueBronze": "#A68C60",
+      "verdigris": "#40665F",
+      "titanium": "#A9B1AF",
+      "lapis": "#365A84",
+      "vermilion": "#A84636"
+    },
+    "nocturnal": {
+      "canvas": "#101819",
+      "surface": "#1D2927",
+      "raised": "#293834",
+      "text": "#F2EEE5",
+      "textSecondary": "#B5C5BD",
+      "accentText": "#DFC89F",
+      "borderFunctional": "#788B82",
+      "focus": "#F2D5A0",
+      "successText": "#A8D3B5",
+      "warningText": "#F2CA88",
+      "errorText": "#FFB3AA",
+      "infoText": "#B4D0F1"
+    },
+    "luminous": {
+      "canvas": "#F2EEE5",
+      "surface": "#FFFFFF",
+      "raised": "#E7E2D7",
+      "text": "#182320",
+      "textSecondary": "#48574F",
+      "accentText": "#705630",
+      "borderFunctional": "#747E75",
+      "focus": "#365A84",
+      "successText": "#236345",
+      "warningText": "#805000",
+      "errorText": "#A3332D",
+      "infoText": "#365A84"
+    }
+  },
+  "typography": {
+    "display": [
+      "Bodoni Moda",
+      "Georgia",
+      "serif"
+    ],
+    "body": [
+      "Inter",
+      "system-ui",
+      "sans-serif"
+    ],
+    "technical": [
+      "IBM Plex Mono",
+      "ui-monospace",
+      "monospace"
+    ],
+    "sizePx": {
+      "annotation": 12,
+      "compact": 14,
+      "body": 16,
+      "section": 20,
+      "feature": 28,
+      "display": 40,
+      "hero": 56
+    },
+    "lineHeight": {
+      "body": 1.5,
+      "heading": 1.2
+    }
+  },
+  "layout": {
+    "gridColumns": {
+      "desktop": 12,
+      "tablet": 8,
+      "mobile": 4
+    },
+    "spacingPx": [
+      4,
+      8,
+      12,
+      16,
+      24,
+      32,
+      48,
+      64,
+      96
+    ]
+  },
+  "motion": {
+    "durationMs": {
+      "feedback": 120,
+      "state": 200,
+      "focus": 320,
+      "scene": 500
+    },
+    "easing": [
+      0.2,
+      0.8,
+      0.2,
+      1
+    ],
+    "reducedMotion": {
+      "parallax": false,
+      "ambient": false,
+      "cameraMotion": false,
+      "nonessentialMorphs": false
+    }
+  },
+  "compositionLayers": [
+    "foundation",
+    "atmosphere",
+    "environment",
+    "protagonist",
+    "narrative",
+    "interface",
+    "finishing"
+  ],
+  "review": {
+    "thresholdProposed": 80,
+    "minimumCriterionRating": 3,
+    "ratingMax": 5,
+    "weights": {
+      "compositionUnity": 15,
+      "depthAndEdges": 15,
+      "originalityAndDNA": 12,
+      "emotionalCraft": 10,
+      "interaction": 13,
+      "functionalTruth": 15,
+      "accessibilityResponsive": 12,
+      "performanceEngineering": 8
+    }
+  },
+  "notes": [
+    "All DNA values are artistic preferences, not CSS parameters.",
+    "Contrast must be tested on actual composited surfaces and state pairings.",
+    "Decorative material colours are not semantic text colours.",
+    "Reduced-motion must preserve all essential functionality.",
+    "No project lifecycle, permission or operational state is changed by these tokens."
+  ]
+}
