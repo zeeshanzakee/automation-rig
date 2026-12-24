@@ -123,6 +123,8 @@ def preview_adam_request(value, *, repo_root=ROOT):
     if not isinstance(request,Mapping) or not _key_valid(request.get("request_id")) or not valid_workspace_id(request.get("workspace_id")):
         return {"status":"needs_clarification","reason_code":"explicit_request_and_workspace_required"}
     if "text" in request:
+        from engine.project_integration import requested as integration_requested
+        if integration_requested(request):return {"status":"rejected","reason_code":"structured_integration_review_required"}
         from engine.aharon_architecture import requested as architecture_requested
         from engine.david_planning import requested as delivery_requested
         if architecture_requested(request) or delivery_requested(request):return {"status":"rejected","reason_code":"architecture_requires_structured_enhancement"}
@@ -134,6 +136,12 @@ def preview_adam_request(value, *, repo_root=ROOT):
         request={**{k:v for k,v in request.items() if k!="text"},"intent":match["intent"]}
     from engine.aharon_architecture import requested as architecture_requested
     from engine.david_planning import requested as delivery_requested, preview as delivery_preview
+    from engine.project_integration import requested as integration_requested, input_for as integration_input
+    if integration_requested(request):
+        if "text" in request:return {"status":"rejected","reason_code":"structured_integration_review_required"}
+        try:integration_input(root,request)
+        except (ValueError,TypeError,KeyError,OSError):
+            return {"status":"rejected","reason_code":"invalid_integration_review"}
     if delivery_requested(request) and (request["intent"]!="enhancement" or architecture_requested(request)):
         return {"status":"rejected","reason_code":"separate_delivery_enhancement_required"}
     if architecture_requested(request) and request["intent"]!="enhancement":
@@ -161,11 +169,15 @@ def preview_adam_request(value, *, repo_root=ROOT):
                 if wanted not in rows:rows.append(wanted)
         from engine.mary_requirements import requested, preview as mary_preview
         from engine.aharon_architecture import preview as architecture_preview
-        if request["intent"]=="enhancement" and delivery_requested(request):rows.extend(delivery_preview(root,request))
+        if integration_requested(request):
+            from engine.project_integration import preview as integration_preview
+            rows.extend(integration_preview(root,request))
+        elif request["intent"]=="enhancement" and delivery_requested(request):rows.extend(delivery_preview(root,request))
         elif request["intent"]=="enhancement" and architecture_requested(request):rows.extend(architecture_preview(root,request))
         elif request["intent"]=="enhancement" and requested(request):rows.extend(mary_preview(root,request))
         return {"status":"preview","request_id":request["request_id"],"workspace_id":request["workspace_id"],
-                "required_grants":rows,"downstream_grants_separate":True,"provider_invocations":0}
+                "required_grants":rows,"downstream_grants_separate":True,"provider_invocations":0,
+                **({"integration_review":"exact downstream scopes presented at each contract checkpoint; no automatic grants"} if integration_requested(request) else {})}
     except (OSError,TypeError,ValueError,KeyError):
         return {"status":"blocked","reason_code":"permission_scope_unavailable"}
 
@@ -188,6 +200,12 @@ def submit_adam_request(value, *, repo_root=ROOT, state_store=None,
         return _result("needs_clarification",request,reason="explicit_stable_workspace_id_required")
     from engine.aharon_architecture import requested as architecture_requested, handoff as architecture_handoff
     from engine.david_planning import requested as delivery_requested, handoff as delivery_handoff
+    from engine.project_integration import requested as integration_requested, input_for as integration_input, handoff as integration_handoff
+    if integration_requested(request):
+        if "text" in request:return _result("rejected",request,reason="structured_integration_review_required")
+        try:integration_input(root,request)
+        except (ValueError,TypeError,KeyError,OSError):
+            return _result("rejected",request,reason="invalid_integration_review")
     if delivery_requested(request) and (request.get("intent")!="enhancement" or architecture_requested(request)):
         return _result("rejected",request,reason="separate_delivery_enhancement_required")
     if architecture_requested(request) and request.get("intent")!="enhancement":
@@ -326,6 +344,12 @@ def submit_adam_request(value, *, repo_root=ROOT, state_store=None,
         trace["repository_mutations"]=0 if trace["skills"][-1].get("replayed") else 1
         return _result("provisioned",request,route=route,workspace=result["workspace"],
                        handoff=result["handoff"],reason=result["reason_code"],trace=trace)
+    if route=="enhance_project" and integration_requested(request):
+        review=integration_handoff(request,repo_root=root,state_store=store)
+        trace["skills"].extend(review["trace"]["skills"])
+        return {**_result(review["status"],request,route=route,workspace=workspace,
+                         handoff={"owner":"delivery","status":review["status"],"dispatch_authorised":False},
+                         reason=review["reason_code"],trace=trace),"integration_review":review}
     if route=="enhance_project" and delivery_requested(request):
         d=delivery_handoff(request,repo_root=root,state_store=store)
         trace["repository_mutations"]=d["trace"]["repository_mutations"]

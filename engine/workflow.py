@@ -449,14 +449,26 @@ def _ordered_steps(steps: list[dict[str, Any]]) -> tuple[dict[str, Any], ...] | 
     return tuple(result)
 
 
+def _mapping_leaves(source):
+    if "object" in source:
+        for item in source["object"].values():
+            yield from _mapping_leaves(item)
+    elif "array" in source:
+        for item in source["array"]:
+            yield from _mapping_leaves(item)
+    else:
+        yield source
+
+
 def _mapping_sources(step: Mapping[str, Any]) -> set[str]:
     sources = set()
     predicate = step.get("predicate")
-    if isinstance(predicate, Mapping):
+    if isinstance(predicate, Mapping) and "from_step" in predicate:
         sources.add(predicate["from_step"])
     for source in step.get("input_mapping", {}).values():
-        if isinstance(source, Mapping) and "from_step" in source:
-            sources.add(source["from_step"])
+        for leaf in _mapping_leaves(source):
+            if "from_step" in leaf:
+                sources.add(leaf["from_step"])
     for path in step.get("output_mapping", {}).values():
         if not isinstance(path, list):
             continue
@@ -519,7 +531,10 @@ def validate_workflow(workflow: object, repo_root: str | Path = ROOT) -> Workflo
     by_id = {s["id"]: s for s in ordered}
     for step in ordered:
         predicate = step.get("predicate")
-        if predicate and predicate["path"]:
+        if predicate and "from_input" in predicate:
+            if input_schema is None or _schema_path(input_schema, predicate["path"]) is None:
+                return WorkflowPlan("rejected", error={"code":"invalid_predicate_mapping","path":f"steps.{step['id']}.predicate"})
+        if predicate and "from_step" in predicate and predicate["path"]:
             mapped = by_id[predicate["from_step"]]["output_mapping"]
             if mapped and predicate["path"][0] not in mapped:
                 return WorkflowPlan("rejected", error={"code": "invalid_predicate_mapping", "path": f"steps.{step['id']}.predicate"})
@@ -540,29 +555,31 @@ def validate_workflow(workflow: object, repo_root: str | Path = ROOT) -> Workflo
                     return WorkflowPlan('blocked', error={'code':'skill_not_active_in_agent','path':f"steps.{step['id']}.skill"})
             except (OSError, ValueError, KeyError):
                 return WorkflowPlan('blocked', error={'code':'skill_owner_unavailable','path':f"steps.{step['id']}.skill"})
-        for target, source in step["input_mapping"].items():
-            if "from_input" not in source:
-                continue
-            if source.get("from_input") is not True or input_schema is None:
-                return WorkflowPlan("rejected", error={"code": "workflow_input_contract_required", "path": f"steps.{step['id']}.input_mapping.{target}"})
-            source_schema = _schema_path(input_schema, source["path"])
-            if source_schema is None:
-                return WorkflowPlan("rejected", error={"code": "invalid_input_mapping", "path": f"steps.{step['id']}.input_mapping.{target}"})
+        for target, mapping in step["input_mapping"].items():
+            for source in _mapping_leaves(mapping):
+                if "from_input" not in source:
+                    continue
+                if source.get("from_input") is not True or input_schema is None:
+                    return WorkflowPlan("rejected", error={"code": "workflow_input_contract_required", "path": f"steps.{step['id']}.input_mapping.{target}"})
+                if _schema_path(input_schema, source["path"]) is None:
+                    return WorkflowPlan("rejected", error={"code": "invalid_input_mapping", "path": f"steps.{step['id']}.input_mapping.{target}"})
     return WorkflowPlan("ready", ordered)
 
 
 def _input_payload(
     step: Mapping[str, Any], outputs: Mapping[str, Any], input_payload: Mapping[str, Any] | None = None
 ) -> dict[str, Any]:
-    payload: dict[str, Any] = {}
-    for target, source in step["input_mapping"].items():
+    def value(source):
+        if "object" in source:
+            return {key:value(item) for key,item in source["object"].items()}
+        if "array" in source:
+            return [value(item) for item in source["array"]]
         if "literal" in source:
-            payload[target] = source["literal"]
-        elif source.get("from_input") is True and input_payload is not None:
-            payload[target] = _path_value(input_payload, source["path"])
-        else:
-            payload[target] = _path_value(outputs[source["from_step"]], source["path"])
-    return payload
+            return source["literal"]
+        if source.get("from_input") is True and input_payload is not None:
+            return _path_value(input_payload, source["path"])
+        return _path_value(outputs[source["from_step"]], source["path"])
+    return {target:value(source) for target,source in step["input_mapping"].items()}
 
 
 def _registry_pins(plan: WorkflowPlan, root: Path) -> dict[str, str]:
@@ -702,6 +719,15 @@ def _execute_admitted_workflow(workflow, plan, task_record, pins, *, permission_
         if existing is not None and existing.registry_versions != pins:
             return _result(existing, {}, [], "blocked", {"code": "registry_changed"})
         return {"status": "blocked", "completed_steps": [], "outputs": {}, "error": {"code": str(error)}}
+    # The commissioned cross-role path rechecks every completed child's
+    # actual scoped inputs before restoring any outputs or resuming.
+    from engine.project_integration import ProjectRoleChecks
+    role_checks = permission_check if isinstance(permission_check, ProjectRoleChecks) else None
+    if workflow.get("id") == "enhance_project" and role_checks is None:
+        return _result(record, {}, [], "blocked", {"code":"project_role_authority_required"})
+    if role_checks is not None:
+        if not role_checks.reauthorize(workflow, record, state_store, repo_root):
+            return _result(record, {}, [], "blocked", {"code":"project_handoff_authority_or_revision_changed"})
     if record.status == "completed":
         restored = {step["step_id"]: step.get("checkpoint", {}).get("output") for step in record.steps if step["status"] == "completed" and isinstance(step.get("checkpoint"), dict)}
         return _result(record, restored, list(restored), "success")
@@ -783,7 +809,7 @@ def _execute_admitted_workflow(workflow, plan, task_record, pins, *, permission_
         predicate = step.get("predicate")
         if predicate is not None:
             try:
-                actual = _path_value(outputs[predicate["from_step"]], predicate["path"])
+                actual = _path_value(input_payload if predicate.get("from_input") else outputs[predicate["from_step"]], predicate["path"])
                 matched = _predicate_matches(predicate, actual)
             except (KeyError, IndexError, TypeError, ValueError):
                 record = state_store.stop_execution(record.execution_id)
@@ -799,6 +825,9 @@ def _execute_admitted_workflow(workflow, plan, task_record, pins, *, permission_
                     continue
                 record = state_store.stop_execution(record.execution_id)
                 return _result(record, outputs, completed, "blocked", {"code": "predicate_not_met", "step_id": step["id"]})
+        if role_checks is not None and not role_checks.reauthorize(workflow,record,state_store,repo_root,selected=set(step["depends_on"])|{"requirements","architecture","traceability"}):
+            record=state_store.stop_execution(record.execution_id)
+            return _result(record, {}, completed, "blocked", {"code":"project_handoff_authority_or_revision_changed"})
         try:
             payload = _input_payload(step, outputs, input_payload if isinstance(input_payload, Mapping) else None)
         except (KeyError, IndexError, TypeError):
@@ -808,12 +837,18 @@ def _execute_admitted_workflow(workflow, plan, task_record, pins, *, permission_
             # The parent's step is replay-safe because the registered child owns
             # its tool checkpoints and ambiguous-effect reconciliation boundary.
             skill_id = step['skill']['id']
-            _, actor = _skill_owner(step, Path(repo_root))
+            owner, actor = _skill_owner(step, Path(repo_root))
+            child_check = permission_check
+            if role_checks is not None:
+                child_check = role_checks.for_role(owner)
+                if not role_checks.authorize_step(step, payload, repo_root):
+                    record = state_store.stop_execution(record.execution_id)
+                    return _result(record, outputs, completed, "blocked", {"code":"project_handoff_permission_required","step_id":step["id"]})
             prior = next((s for s in record.steps if s['step_id'] == step['id']), None)
             if prior and prior['status'] == 'running':
                 record = state_store.interrupt_step(record.execution_id)
             record = state_store.start_step(record.execution_id,step['id'],idempotent=True,checkpoint={'input':payload})
-            child = execute_registered_skill(actor,skill_id,payload,workflow_id=workflow['id'],permission_check=permission_check,
+            child = execute_registered_skill(actor,skill_id,payload,workflow_id=workflow['id'],permission_check=child_check,
                 state_store=state_store,idempotency_key=f"{idempotency_key}:skill:{step['id']}",max_attempts=max_attempts,
                 time_limit_seconds=max(0.001,time_limit_seconds-(time.monotonic()-started)),repo_root=repo_root,
                 cli_authenticated=cli_authenticated)

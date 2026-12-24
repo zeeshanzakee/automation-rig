@@ -24,13 +24,28 @@
               "base64": {
                 "type": "string",
                 "maxLength": 200000
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 200000
               }
             },
             "required": [
-              "path",
-              "base64"
+              "path"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "oneOf": [
+              {
+                "required": [
+                  "base64"
+                ]
+              },
+              {
+                "required": [
+                  "text"
+                ]
+              }
+            ]
           }
         }
       },

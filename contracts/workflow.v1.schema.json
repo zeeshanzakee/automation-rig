@@ -120,6 +120,38 @@
             "path"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "object": {
+              "type": "object",
+              "maxProperties": 64,
+              "additionalProperties": {
+                "$ref": "#/$defs/mapping_source"
+              }
+            }
+          },
+          "required": [
+            "object"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "array": {
+              "type": "array",
+              "maxItems": 256,
+              "items": {
+                "$ref": "#/$defs/mapping_source"
+              }
+            }
+          },
+          "required": [
+            "array"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -155,10 +187,12 @@
               "$ref": "#/$defs/path"
             },
             "equals": {},
-            "not_equals": {}
+            "not_equals": {},
+            "from_input": {
+              "const": true
+            }
           },
           "required": [
-            "from_step",
             "path"
           ],
           "additionalProperties": false,
@@ -171,6 +205,32 @@
             {
               "required": [
                 "not_equals"
+              ]
+            }
+          ],
+          "allOf": [
+            {
+              "oneOf": [
+                {
+                  "required": [
+                    "from_step"
+                  ],
+                  "not": {
+                    "required": [
+                      "from_input"
+                    ]
+                  }
+                },
+                {
+                  "required": [
+                    "from_input"
+                  ],
+                  "not": {
+                    "required": [
+                      "from_step"
+                    ]
+                  }
+                }
               ]
             }
           ]

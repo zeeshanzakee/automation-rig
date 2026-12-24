@@ -11,7 +11,8 @@ def package(v):
     with zipfile.ZipFile(buffer,"w",compression=zipfile.ZIP_STORED) as z:
         for path,item in sorted(files.items()):
             if not safe_relative(path):raise ValueError("unsafe_path")
-            data=base64.b64decode(item["base64"],validate=True)
+            data=item["text"].encode("utf-8") if "text" in item else base64.b64decode(item["base64"],validate=True)
+            if len(data)>200000:raise ValueError("package_file_limit")
             if SECRET.search(data):raise ValueError("potential_secret")
             info=zipfile.ZipInfo(path,(1980,1,1,0,0,0));info.create_system=3;info.external_attr=0o100644<<16
             z.writestr(info,data);entries.append({"path":path,"sha256":hashlib.sha256(data).hexdigest()})

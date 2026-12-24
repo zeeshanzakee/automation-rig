@@ -4,7 +4,17 @@ from engine.commissioned_inputs import unique,digest
 from tools.design.commission import compare_visual
 
 def design(v):
-    rows=unique(v["criteria"])
+    if "requirement_criteria" in v:
+        groups=unique(v["requirement_criteria"],"requirement_id")
+        if not set(v["requirement_refs"]) <= set(groups):raise ValueError("unknown_requirement")
+        groups={k:groups[k] for k in v["requirement_refs"]}
+        if any(r["missing"] or not r["criteria"] for r in groups.values()):
+            raise ValueError("criteria_incomplete")
+        criteria=[{"id":k+":"+str(i+1),"text":text} for k,r in sorted(groups.items()) for i,text in enumerate(r["criteria"])]
+        if not criteria or len(criteria)>256:raise ValueError("criteria_limit")
+        rows=unique(criteria)
+    else:
+        rows=unique(v["criteria"])
     return {"cases":[{"id":"TST-"+digest({"criterion":k})[:16],"criterion_id":k,"expected":r["text"],"implementation_required":True} for k,r in sorted(rows.items())],"executed":False}
 def generate(v):
     # Structured cases (not executable tests or evidence).

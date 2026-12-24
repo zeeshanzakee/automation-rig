@@ -31,3 +31,12 @@ and actual end-to-end operating evidence remain RIG-0005.36.
 
 ## David and optional Sarratum journey
 Demonstrate approved ADR to non-dispatchable proposal, independent backlog append, dependency plan and recorded progress. Exercise missing authority, stale revision and manual-block preservation. Sarratum is proposed in RIG-0005.39; see docs/SARRATUM_COMMISSIONING_PLAN.md for deterministic visual checks, then test approved design-to-implementation evidence in the Idris/Noah and Solomon stages.
+
+## Contract-linked review rehearsal
+
+The disposable integration fixture documented in
+[PROJECT_INTEGRATION_REVIEW.md](PROJECT_INTEGRATION_REVIEW.md) exercises
+scenario D's registered role-to-role contracts including optional Sarratum.
+It is a repeatable zero-provider rehearsal, not completion of scenario D:
+actual project-native candidate testing, independent acceptance, publication,
+and persisted knowledge remain separate operational UAT obligations.
