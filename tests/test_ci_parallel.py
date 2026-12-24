@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shutil
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -73,18 +74,35 @@ def test_isolated():
     assert not marker.exists()
     marker.write_text('fixture')
 """
-            for name in ("a","b"):(root/f"tests/test_{name}.py").write_text(body)
+            for name in ("a","b","c","d","e"):(root/f"tests/test_{name}.py").write_text(body)
             (root/".gitignore").write_text("__pycache__/\n.pytest_cache/\n")
             def git(*args):subprocess.run(["git","-C",str(root),*args],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             git("init","-b","main");git("add",".");git("-c","user.name=Fixture","-c","user.email=fixture@example.invalid","commit","-m","fixture")
             with patch.dict(os.environ,{"RIG_TEST_PROVIDER_SECRET":"fixture-only"}):
-                self.assertEqual(run(root,p/"evidence",p/"all.xml",2,minimum=2)["count"],2)
+                self.assertEqual(run(root,p/"evidence",p/"all.xml",5,minimum=5)["count"],5)
                 source=identity(root)
-                proof=verify_retained(p/"evidence",p/"all.xml",commit=source["commit"],tree=source["tree"],minimum=2)
-                self.assertEqual(proof["expected_count"],2)
-                self.assertEqual(run(root,p/"evidence",p/"resumed.xml",2,minimum=2,resume=True)["count"],2)
+                proof=verify_retained(p/"evidence",p/"all.xml",commit=source["commit"],tree=source["tree"],minimum=5)
+                self.assertEqual(proof["expected_count"],5)
+                observed=json.loads((p/"evidence/performance.json").read_text())
+                self.assertEqual(observed["status"],"strict_parallel_regression_passed")
+                self.assertEqual(observed["report"]["count"],5)
+                self.assertEqual(observed["samples"][-1]["shards"][0]["finished"],1)
+                from engine.ci_insights import inspect
+                from engine.ci_parallel import digest
+                from engine.ci_regression import report
+                artifact=p/"artifact";artifact.mkdir()
+                shutil.copytree(p/"evidence",artifact/"parallel-evidence")
+                shutil.copyfile(p/"all.xml",artifact/"regression.xml")
+                full={"lane":"ubuntu-latest","run_id":1,"run_attempt":1,"mode":"full","event":"pull_request",
+                      "source_sha":source["commit"],"tree_sha":source["tree"],"report":report(artifact/"regression.xml",5),
+                      "parallel":proof,"performance_sha256":digest(artifact/"parallel-evidence/performance.json")}
+                (artifact/"ci-evidence.json").write_text(json.dumps(full))
+                self.assertEqual(inspect(artifact)["performance"]["workers"],5)
+                (artifact/"parallel-evidence/performance.json").write_text("{}")
+                with self.assertRaises(ValueError):inspect(artifact)
+                self.assertEqual(run(root,p/"evidence",p/"resumed.xml",5,minimum=5,resume=True)["count"],5)
             receipt=p/"evidence/shard-0/passed.json"
             data=json.loads(receipt.read_text());data["plan_sha256"]="0"*64;receipt.write_text(json.dumps(data))
-            with self.assertRaises(ValueError):run(root,p/"evidence",p/"rejected.xml",2,minimum=2,resume=True)
+            with self.assertRaises(ValueError):run(root,p/"evidence",p/"rejected.xml",5,minimum=5,resume=True)
             self.assertFalse((p/"rejected.xml").exists())
-            with self.assertRaises(ValueError):verify_retained(p/"evidence",p/"all.xml",commit=source["commit"],tree=source["tree"],minimum=2)
+            with self.assertRaises(ValueError):verify_retained(p/"evidence",p/"all.xml",commit=source["commit"],tree=source["tree"],minimum=5)

@@ -1,0 +1,6 @@
+{
+  "request": {"request_id": "showcase-csv-001", "intent": "new_project", "workspace_id": "showcase-csv"},
+  "name": "Showcase CSV Reporter",
+  "initial_requirements": {"items": [{"id":"REQ-001","title":"Report the sum of the amount column by category from a local CSV file; clarify malformed-row handling and currency semantics","status":"proposed"}]},
+  "initial_backlog": {"items": [{"id":"PRJ-001","title":"Define CSV report and acceptance criteria","status":"proposed","requirement_refs":["REQ-001"]}]}
+}
