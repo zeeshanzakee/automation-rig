@@ -1,5 +1,473 @@
 {
   "id": "enhance_project",
-  "status": "planned",
-  "steps": []
+  "version": "1.0.0",
+  "status": "active",
+  "input_schema_id": "https://automation-rig.local/contracts/project-integration-review-input.v1.schema.json",
+  "steps": [
+    {
+      "id": "requirements",
+      "skill": {
+        "id": "requirements.inspect",
+        "version": "1.0.0"
+      },
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        }
+      },
+      "output_mapping": {}
+    },
+    {
+      "id": "criteria",
+      "skill": {
+        "id": "requirements.define_acceptance",
+        "version": "1.0.0"
+      },
+      "depends_on": [
+        "requirements"
+      ],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "document": {
+          "from_step": "requirements",
+          "path": [
+            "document"
+          ]
+        }
+      },
+      "output_mapping": {}
+    },
+    {
+      "id": "architecture",
+      "skill": {
+        "id": "architecture.assess",
+        "version": "1.0.0"
+      },
+      "depends_on": [
+        "requirements"
+      ],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "decision_id": {
+          "from_input": true,
+          "path": [
+            "decision_id"
+          ]
+        }
+      },
+      "output_mapping": {},
+      "predicate": {
+        "from_step": "requirements",
+        "path": [
+          "status"
+        ],
+        "equals": "ok"
+      }
+    },
+    {
+      "id": "traceability",
+      "skill": {
+        "id": "delivery.validate_traceability",
+        "version": "1.0.0"
+      },
+      "depends_on": [
+        "architecture"
+      ],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "decision_id": {
+          "from_input": true,
+          "path": [
+            "decision_id"
+          ]
+        },
+        "expected_revision": {
+          "from_step": "architecture",
+          "path": [
+            "decision_revision"
+          ]
+        }
+      },
+      "output_mapping": {},
+      "predicate": {
+        "from_step": "architecture",
+        "path": [
+          "decision",
+          "status"
+        ],
+        "equals": "approved"
+      }
+    },
+    {
+      "id": "plan",
+      "skill": {
+        "id": "delivery.manage_plan",
+        "version": "1.0.0"
+      },
+      "depends_on": [
+        "traceability"
+      ],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "expected_revision": {
+          "from_step": "traceability",
+          "path": [
+            "backlog_revision"
+          ]
+        }
+      },
+      "output_mapping": {}
+    },
+    {
+      "id": "visual",
+      "skill": {
+        "id": "design.validate",
+        "version": "1.0.0"
+      },
+      "depends_on": [
+        "traceability"
+      ],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "input": {
+          "from_input": true,
+          "path": [
+            "visual"
+          ]
+        }
+      },
+      "output_mapping": {},
+      "predicate": {
+        "from_input": true,
+        "path": [
+          "visual_required"
+        ],
+        "equals": true
+      },
+      "on_predicate_false": "skip"
+    },
+    {
+      "id": "visual_review",
+      "skill": {
+        "id": "testing.validate_visual",
+        "version": "1.0.0"
+      },
+      "depends_on": [
+        "visual"
+      ],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "input": {
+          "from_input": true,
+          "path": [
+            "visual"
+          ]
+        }
+      },
+      "output_mapping": {},
+      "predicate": {
+        "from_step": "visual",
+        "path": [
+          "result",
+          "checks_passed"
+        ],
+        "equals": true
+      }
+    },
+    {
+      "id": "candidate",
+      "skill": {
+        "id": "development.fix",
+        "version": "1.0.0"
+      },
+      "depends_on": [
+        "plan"
+      ],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "input": {
+          "from_input": true,
+          "path": [
+            "edit"
+          ]
+        }
+      },
+      "output_mapping": {}
+    },
+    {
+      "id": "test_design",
+      "skill": {
+        "id": "testing.design",
+        "version": "1.0.0"
+      },
+      "depends_on": [
+        "criteria",
+        "architecture",
+        "traceability"
+      ],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "input": {
+          "object": {
+            "requirement_criteria": {
+              "from_step": "criteria",
+              "path": [
+                "criteria"
+              ]
+            },
+            "requirement_refs": {
+              "from_step": "architecture",
+              "path": [
+                "decision",
+                "proposal",
+                "requirement_refs"
+              ]
+            }
+          }
+        }
+      },
+      "output_mapping": {}
+    },
+    {
+      "id": "code_review",
+      "skill": {
+        "id": "quality.assess_code",
+        "version": "1.0.0"
+      },
+      "depends_on": [
+        "candidate",
+        "test_design"
+      ],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "input": {
+          "object": {
+            "files": {
+              "array": [
+                {
+                  "object": {
+                    "path": {
+                      "from_step": "candidate",
+                      "path": [
+                        "result",
+                        "path"
+                      ]
+                    },
+                    "source": {
+                      "from_step": "candidate",
+                      "path": [
+                        "result",
+                        "candidate_text"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "output_mapping": {}
+    },
+    {
+      "id": "package_preview",
+      "skill": {
+        "id": "release.package",
+        "version": "1.0.0"
+      },
+      "depends_on": [
+        "candidate",
+        "code_review"
+      ],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "input": {
+          "object": {
+            "files": {
+              "array": [
+                {
+                  "object": {
+                    "path": {
+                      "from_step": "candidate",
+                      "path": [
+                        "result",
+                        "path"
+                      ]
+                    },
+                    "text": {
+                      "from_step": "candidate",
+                      "path": [
+                        "result",
+                        "candidate_text"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "output_mapping": {},
+      "predicate": {
+        "from_step": "code_review",
+        "path": [
+          "result",
+          "findings"
+        ],
+        "equals": []
+      }
+    },
+    {
+      "id": "package_check",
+      "skill": {
+        "id": "release.verify",
+        "version": "1.0.0"
+      },
+      "depends_on": [
+        "package_preview"
+      ],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "input": {
+          "object": {
+            "archive_base64": {
+              "from_step": "package_preview",
+              "path": [
+                "result",
+                "archive_base64"
+              ]
+            },
+            "entries": {
+              "from_step": "package_preview",
+              "path": [
+                "result",
+                "entries"
+              ]
+            },
+            "expected_sha256": {
+              "from_step": "package_preview",
+              "path": [
+                "result",
+                "archive_sha256"
+              ]
+            }
+          }
+        }
+      },
+      "output_mapping": {}
+    },
+    {
+      "id": "lesson_preview",
+      "skill": {
+        "id": "knowledge.capture",
+        "version": "1.0.0"
+      },
+      "depends_on": [
+        "package_preview",
+        "package_check"
+      ],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "input": {
+          "object": {
+            "lessons": {
+              "array": [
+                {
+                  "object": {
+                    "id": {
+                      "from_step": "package_preview",
+                      "path": [
+                        "result",
+                        "archive_sha256"
+                      ]
+                    },
+                    "summary": {
+                      "literal": "Supplied candidate archive verified; native execution, independent gate and deployment not established."
+                    },
+                    "category": {
+                      "literal": "candidate_review"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "output_mapping": {},
+      "predicate": {
+        "from_step": "package_check",
+        "path": [
+          "result",
+          "match"
+        ],
+        "equals": true
+      }
+    }
+  ]
 }

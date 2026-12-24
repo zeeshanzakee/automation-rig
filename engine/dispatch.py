@@ -1377,6 +1377,7 @@ def dispatch_tool(
     *,
     permission_check: PermissionCheck | None,
     cli_authenticated: bool = False,
+    authorization_only: bool = False,
 ) -> dict[str, Any]:
     """Invoke a pinned registered tool through one fail-closed boundary.
 
@@ -1551,6 +1552,7 @@ def dispatch_tool(
             return result if outcome_validator.is_valid(result) else _outcome(status="failed", tool_id=None, error_code="schema_registry_unavailable")
 
     registration = {key: manifest[key] for key in ("id", "status", "permissions")}
+    denied = False
     for permission in manifest["permissions"]:
         if (tool_id == "ai.execute_coding_task" and invocation["payload"].get("deterministic_edit") is not None
                 and permission in {"ai.execute_coding", "ai.invoke", "network.external", "process.execute", "telemetry.publish", "approval.read"}):
@@ -1579,9 +1581,16 @@ def dispatch_tool(
             record = {"decision": "deny", "reason_code": "policy_unavailable"}
         evidence["permission_decisions"].append({"permission": permission, **record})
         if record["decision"] != "allow" or record["reason_code"] != "allowed":
+            denied = True
+            if authorization_only:
+                continue
             result = _outcome(status="denied", tool_id=tool_id, error_code="permission_denied", error_message="Permission policy denied tool invocation", evidence=evidence)
             return result if outcome_validator.is_valid(result) else _outcome(status="failed", tool_id=None, error_code="schema_registry_unavailable")
 
+    # Host-only permission preview: never import or run a tool. This is not
+    # a successful tool invocation, and never enters the execution ledger.
+    if authorization_only:
+        return {"status": "denied" if denied else "authorized", "evidence": evidence}
     try:
         function = _import_trusted_binding(trusted, root)
     except Exception:
