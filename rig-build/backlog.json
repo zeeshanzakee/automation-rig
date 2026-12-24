@@ -29121,7 +29121,14 @@
               "tests.test_showcase.TestPatch3Portable::test_central_only_commissioning_and_ci",
               "tests.test_showcase.TestPatch3Portable::test_showcase_rejects_existing_or_internal_workdir",
               "tests.test_showcase.TestPatch3Portable::test_demo_live_input_is_preview_only"
-            ]
+            ],
+            "local_macos_correction": {
+              "source": "Owner-reported Patch 3 local focused regression: TestPatch3Portable.test_retained_ci_reused_report_not_fresh_performance, 42 passed / 1 failed",
+              "classification": "test fixture portability defect; uncanonical mocked shared state root",
+              "resolution": "Exercise actual shared_state_root with configured path; cover aliased POSIX state root and reject linked observation namespace. No production path guard or CI gate relaxed.",
+              "test_ref": "tests/test_showcase.py::TestPatch3Portable::test_retained_ci_reused_report_not_fresh_performance",
+              "native_acceptance": "pending"
+            }
           }
         },
         {

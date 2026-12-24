@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -56,7 +57,7 @@ class TestPatch3Portable(unittest.TestCase):
 
     def test_retained_ci_reused_report_not_fresh_performance(self):
         with tempfile.TemporaryDirectory() as tmp:
-            folder=Path(tmp)
+            folder=Path(tmp).resolve()
             xml='<testsuite tests="1" failures="0" errors="0" skipped="0"><testcase classname="tests.test_a" name="test_one" time="2.5"/></testsuite>'
             for n in ("regression.xml","smoke.xml"):(folder/n).write_text(xml)
             sha=hashlib.sha256(xml.encode()).hexdigest()
@@ -67,11 +68,33 @@ class TestPatch3Portable(unittest.TestCase):
             row=inspect(folder)
             self.assertIsNone(row["performance"])
             self.assertEqual(row["slow_tests"][0]["seconds"],2.5)
-            with patch("engine.ci_insights.shared_state_root",return_value=folder/"private"):
+            # Exercise the real shared-state resolver. Mac tempfile paths can
+            # contain /var -> /private/var; mocking a noncanonical state root
+            # violates the resolver contract and causes the history read to
+            # correctly fail closed once the observation directory exists.
+            state=folder/"private"
+            if os.name!="nt":
+                actual=folder/"actual";actual.mkdir()
+                alias=folder/"alias";alias.symlink_to(actual,target_is_directory=True)
+                state=alias/"private"
+            with patch.dict(os.environ,{"AUTOMATION_RIG_STATE_DIR":str(state)}):
+                from engine.runtime_paths import shared_state_root
+                self.assertEqual(shared_state_root(ROOT),state.resolve())
                 self.assertEqual(history(ROOT)["status"],"not_imported")
                 record(ROOT,folder)
-                self.assertEqual(history(ROOT)["runs"][0]["id"],row["id"])
+                current=history(ROOT)
+                self.assertEqual(current["status"],"available",current)
+                self.assertEqual(current["runs"][0]["id"],row["id"])
                 self.assertEqual(record(ROOT,folder)["id"],row["id"])
+                if os.name!="nt":
+                    # A link beneath the canonical root is NOT equivalent
+                    # to an OS-level alias on the configured state root.
+                    observed=shared_state_root(ROOT)/"ci-observations"
+                    saved=observed.with_name("retained-observations")
+                    observed.rename(saved)
+                    observed.symlink_to(saved,target_is_directory=True)
+                    self.assertEqual(history(ROOT)["status"],"unavailable")
+                    with self.assertRaises(ValueError):record(ROOT,folder)
             (folder/"regression.xml").write_text(xml+" ")
             with self.assertRaises(ValueError):inspect(folder)
 
