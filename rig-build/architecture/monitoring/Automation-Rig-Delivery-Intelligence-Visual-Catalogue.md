@@ -88,3 +88,6 @@ These are design specifications reconstructed from the dashboard examples and in
 ## Continuous refinement views (approved design direction, 2026-12-12)
 
 Extend VIS-023 and VIS-SDLC-12/13/14, not a separate dashboard or data authority: show acceptance-level allocation, complete story/criterion/evidence/gate dependency paths, circular bootstrap dependencies, blocked-story redispatches, time to unblock, actual refinement outcomes and remaining independent eligible work. Reconcile RIG-0009.18/20/5 with Mary and David's RIG-0004.30/35/41/44 and RIG-0004.23. Show actual versus illustrative values, drill through canonical records, keep initial views read-only, and keep token/cost metrics central only.
+
+### Implementation reference: Operational Patch 2
+The versioned [Sarratum v1.0 standard](../../../templates/design/sarratum/Sarratum-Design-Language-v1.0.md) governs the Observatory expression; starter tokens are illustrative. See [operational view coverage](../../../docs/DELIVERY_INTELLIGENCE.md) and [candidate acceptance matrix](../../../docs/SARRATUM_DASHBOARD_ACCEPTANCE.md). This catalogue remains a design reference, not proof of delivered measurements or native acceptance.

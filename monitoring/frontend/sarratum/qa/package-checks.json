@@ -1,0 +1,87 @@
+{
+  "faces": [
+    {
+      "face": "Regalia-Monumental",
+      "ttf_woff2_same": true,
+      "ascii_coverage": true,
+      "punctuation_hollow": true,
+      "visible_render": true,
+      "checksum": true,
+      "vertical_bounds": true
+    },
+    {
+      "face": "Regalia-Calligraphique",
+      "ttf_woff2_same": true,
+      "ascii_coverage": true,
+      "punctuation_hollow": true,
+      "visible_render": true,
+      "checksum": true,
+      "vertical_bounds": true
+    },
+    {
+      "face": "Regalia-Imperialis",
+      "ttf_woff2_same": true,
+      "ascii_coverage": true,
+      "punctuation_hollow": true,
+      "visible_render": true,
+      "checksum": true,
+      "vertical_bounds": true
+    },
+    {
+      "face": "Regalia-Parametrica",
+      "ttf_woff2_same": true,
+      "ascii_coverage": true,
+      "punctuation_hollow": true,
+      "visible_render": true,
+      "checksum": true,
+      "vertical_bounds": true
+    },
+    {
+      "face": "Ratio",
+      "ttf_woff2_same": true,
+      "ascii_coverage": true,
+      "punctuation_hollow": true,
+      "visible_render": true,
+      "checksum": true,
+      "vertical_bounds": true
+    },
+    {
+      "face": "Nexus",
+      "ttf_woff2_same": true,
+      "ascii_coverage": true,
+      "punctuation_hollow": true,
+      "visible_render": true,
+      "checksum": true,
+      "vertical_bounds": true
+    },
+    {
+      "face": "Forma",
+      "ttf_woff2_same": true,
+      "ascii_coverage": true,
+      "punctuation_hollow": true,
+      "visible_render": true,
+      "checksum": true,
+      "vertical_bounds": true
+    },
+    {
+      "face": "Manus",
+      "ttf_woff2_same": true,
+      "ascii_coverage": true,
+      "punctuation_hollow": true,
+      "visible_render": true,
+      "checksum": true,
+      "vertical_bounds": true
+    },
+    {
+      "face": "Manus-Calligraphique",
+      "ttf_woff2_same": true,
+      "ascii_coverage": true,
+      "punctuation_hollow": true,
+      "visible_render": true,
+      "checksum": true,
+      "vertical_bounds": true
+    }
+  ],
+  "regal_z_ss01_renders_differently": true,
+  "scope": "Local FontTools and Pillow/RAQM checks only; no browser or operating system certification."
+}

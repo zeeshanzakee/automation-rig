@@ -1,0 +1,217 @@
+"use strict";
+const $=id=>document.getElementById(id);
+const make=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=String(text);if(cls)e.className=cls;return e};
+const append=(p,...children)=>{for(const c of children)p.append(c);return p};
+let data=null,usage=null,config=null,view="overview",workspace="",busy=false,queued=false,refreshTimer,token="",requestDigest="",source=null;
+let currentSignature="", connectionState="connecting", lastRead=0, pendingRender=false;
+const tableState=new Map();
+const initial=new URL(location.href).searchParams;
+let requestedWorkspace=initial.get("workspace")||"";
+let deepRecord=initial.has("record")?{table:initial.get("table"),id:initial.get("record"),scope:initial.get("recordScope")||""}:null;
+const root=document.documentElement;
+function setPresentation(mode,theme){
+ root.dataset.presentation=mode==="inspector"?"inspector":"contemplative";
+ root.dataset.theme=theme==="luminous"?"luminous":"nocturnal";
+ $("presentation").value=root.dataset.presentation;$("theme").value=root.dataset.theme;
+}
+function syncURL(record=null){
+ const url=new URL(location.href);url.search="";
+ for(const [k,v] of Object.entries({view,workspace,presentation:root.dataset.presentation,theme:root.dataset.theme}))if(v)url.searchParams.set(k,v);
+ if(record)for(const [k,v] of Object.entries({table:record.table,record:record.id,recordScope:record.scope}))url.searchParams.set(k,v||"");
+ history.replaceState(null,"",url);
+}
+function connection(state,label){connectionState=state;$("connection").dataset.state=state;$("connection").textContent=label}
+function eventTime(e){$("event-time").textContent="Last stream event received "+new Date().toLocaleTimeString()+(e.lastEventId?" · sequence "+e.lastEventId:"")}
+function staleLabel(){if(lastRead&&Date.now()-lastRead>45000)$("timestamp").textContent="Stale snapshot · last read "+new Date(lastRead).toLocaleString()}
+
+const views={
+overview:["Delivery intelligence","Canonical progress and delivery risk across the selected workspaces."],
+delivery:["Delivery & roadmap","Release and milestone gates, epic progress, dependencies and the authoritative backlog."],
+requirements:["Requirements & architecture","Requirements readiness, traceability and actual delivery dependencies."],
+capabilities:["Agents & capabilities","Registered agents, skills, tool activation and declared permissions."],
+quality:["Quality & evidence","Retained test results, source freshness and quality evidence references."],
+operations:["Execution & coordination","Native sessions, current ownership, remote claim receipts and local Git state."],
+usage:["AI & efficiency","Central-only consumption; known totals remain separate from unknown attempts."],
+governance:["Risk & release","Restoration obligations, defects, release gates and technical debt."],
+analytics:["Engineering analytics","Measured observations and explicit gaps in historical engineering intelligence."],
+control:["Owner console","Local native controls. Independent quality, merge, acceptance and release decisions remain separate."]};
+const show=(title,description)=>{const el=make("section",undefined,"panel");append(el,make("h2",title));if(description)append(el,make("p",description,"sub"));return el};
+const add=(title,description)=>{const el=show(title,description);$("panels").append(el);return el};
+const fmt=v=>v===null||v===undefined||v===""?"Unavailable":Array.isArray(v)?v.join(", ")||"—":typeof v==="object"?JSON.stringify(v):String(v);
+const badge=v=>make("span",fmt(v),"badge "+(["verified","passed","success","approved","available"].includes(v)?"good":["failed","blocked","denied","rejected"].includes(v)?"bad":"warn"));
+const rowIdentity=(row)=>String(row.id??row.session_id??row.record??"");
+function detail(row,tableName){
+ const record={table:tableName,id:rowIdentity(row),scope:row.workspace||""};
+ $("detail-title").textContent=row.title||row.name||row.id||"Record";
+ $("detail-body").replaceChildren();const t=make("dl");
+ for(const [k,v] of Object.entries(row))append(t,make("dt",k.replaceAll("_"," "),"sub"),make("dd",fmt(v)));
+ $("detail-body").append(t);const link=make("a","Direct record link");syncURL(record);link.href=location.href;$("detail-body").append(link);
+ if(!$("detail").open)$("detail").showModal();
+}
+$("detail").addEventListener("close",()=>{syncURL();if(pendingRender){pendingRender=false;render()}});
+
+
+function table(parent,rows,cols){
+ if(!rows.length){parent.append(make("p","No records returned; source unavailable or empty.","empty"));return}
+ const title=parent.querySelector("h2")?.textContent||"Records";
+ const key=[view,workspace,title].join("|");
+ const state=tableState.get(key)||{page:0,sortKey:"",asc:true};tableState.set(key,state);
+ const frame=make("div",undefined,"table-scroll"),t=make("table"),head=make("thead"),hr=make("tr"),body=make("tbody");
+ frame.tabIndex=0;frame.setAttribute("role","region");frame.setAttribute("aria-label",title+" table scroll region");
+ t.setAttribute("aria-label",title);
+ let sorted=[...rows];const pager=make("div",undefined,"pagination"),prev=make("button","Previous"),next=make("button","Next"),info=make("span");
+ function order(){sorted=[...rows];if(state.sortKey)sorted.sort((a,b)=>fmt(a[state.sortKey]).localeCompare(fmt(b[state.sortKey]),undefined,{numeric:true})*(state.asc?1:-1))}
+ for(const [field,label] of cols){const th=make("th");th.scope="col";th.dataset.field=field;
+  const btn=make("button",label,"record");btn.onclick=()=>{state.asc=state.sortKey===field?!state.asc:true;state.sortKey=field;state.page=0;order();draw()};th.append(btn);hr.append(th)}
+ append(head,hr);append(t,head,body);frame.append(t);append(parent,frame,append(pager,prev,info,next));
+ function draw(){state.page=Math.max(0,Math.min(state.page,Math.ceil(sorted.length/30)-1));body.replaceChildren();
+  for(const th of hr.children){th.removeAttribute("aria-sort");if(th.dataset.field===state.sortKey)th.setAttribute("aria-sort",state.asc?"ascending":"descending")}
+  for(const row of sorted.slice(state.page*30,state.page*30+30)){const tr=make("tr");for(const [field] of cols){const td=make("td");
+   if(field==="status"||field==="manifest_status")td.append(badge(row[field]));
+   else if(["id","session_id","record"].includes(field)){const b=make("button",fmt(row[field]),"record");b.onclick=()=>detail(row,title);td.append(b)}
+   else td.textContent=fmt(row[field]);tr.append(td)}body.append(tr)}
+  info.textContent=(state.page*30+1)+"–"+Math.min((state.page+1)*30,sorted.length)+" of "+sorted.length;
+  prev.disabled=state.page===0;next.disabled=(state.page+1)*30>=sorted.length}
+ prev.onclick=()=>{state.page--;draw()};next.onclick=()=>{state.page++;draw()};order();draw();
+ if(deepRecord&&deepRecord.table===title){const match=rows.find(r=>rowIdentity(r)===deepRecord.id&&(r.workspace||"")===deepRecord.scope);
+  if(match){deepRecord=null;detail(match,title)}}
+}
+const list=(k)=>data.projects.flatMap(p=>(p[k]||[]).map(r=>({...r,workspace:p.manifest.id})));
+function filtered(rows){const q=$("query").value.toLowerCase(),s=$("status-filter").value,r=$("release-filter").value;return rows.filter(x=>(!q||JSON.stringify(x).toLowerCase().includes(q))&&(!s||x.status===s)&&(!r||x.release===r||x.release_ref===r))}
+function bar(parent,counts){
+ const entries=Object.entries(counts).filter(([_,v])=>Number.isFinite(v)&&v>=0),max=Math.max(1,...entries.map(x=>x[1]));
+ if(!entries.length){parent.append(make("p","No measured records.","empty"));return}
+ const b=make("div",undefined,"bars");b.setAttribute("aria-label","Exact observed counts");
+ const alt=make("div",undefined,"bar-table"),t=make("table"),h=make("thead"),r=make("tr"),body=make("tbody");t.setAttribute("aria-label","Exact observed counts");
+ for(const label of ["Record","Count"]){const th=make("th",label);th.scope="col";r.append(th)}h.append(r);append(t,h,body);alt.append(t);
+ for(const [k,v] of entries){const track=make("div",undefined,"track"),fill=make("div",undefined,"fill");track.setAttribute("aria-hidden","true");fill.style.width=(100*v/max)+"%";track.append(fill);b.append(append(make("div",undefined,"bar-row"),make("span",k),track,make("span",v,"number")));body.append(append(make("tr"),make("td",k),make("td",v,"number")))}
+ append(parent,b,alt)
+}
+function overviewHero(all,status,missing){
+ const n=all.length,v=status.verified||0,known=!missing&&n>0,percent=known?Math.round(v/n*100):null;
+ const section=make("section",undefined,"protagonist");section.setAttribute("aria-labelledby","outcome-title");
+ const dial=make("div",undefined,"dial");dial.dataset.unknown=String(!known);if(known)dial.style.setProperty("--share",(v/n*100)+"%");
+ const inner=make("div",undefined,"dial-inner");append(inner,make("div",known?percent+"%":"—","metric"),make("p",known?v+" / "+n+" leaf tasks":"Denominator unavailable","sub"));dial.append(inner);
+ const copy=make("div",undefined,"outcome-content"),title=make("h2","Declared delivery progress");title.id="outcome-title";
+ append(copy,title,make("p","A count of canonical leaf tasks marked verified, not a fresh independent acceptance verdict."));
+ const blockers=missing?null:all.filter(x=>x.unverified_dependencies.length).length;
+ const exception=make("div",undefined,"exception");append(exception,make("div",blockers??"—","number"),make("div","Tasks with unverified predecessors"));
+ const route=make("div",undefined,"route-buttons");for(const [label,target] of [["Inspect delivery","delivery"],["Inspect evidence","quality"]]){const b=make("button",label);b.onclick=()=>navigate(target);route.append(b)}
+ append(copy,exception,route);append(section,dial,copy);$("panels").append(section)
+}
+function metrics(values){const grid=make("div",undefined,"grid");for(const [k,v,note] of values){const p=make("article",undefined,"panel");append(p,make("div",k,"kpi-label"),make("div",v,"metric"),make("div",note,"sub"));grid.append(p)}$("panels").append(grid)}
+const common=[["id","ID"],["title","Title"],["status","Status"],["workspace","Workspace"]];
+const backlogCols=[...common,["priority","Priority"],["owner","Owner"],["release","Release"],["unverified_dependencies","Unverified dependencies"]];
+const gates=[...common,["verified_leaves","Verified"],["linked_leaves","Linked"],["unresolved_refs","Unresolved refs"]];
+function gridtable(title,desc,rows,cols=common){table(add(title,desc),rows,cols)}
+function render(){
+ if(!data)return;pendingRender=false;
+ $("view-title").textContent=views[view][0];$("view-description").textContent=views[view][1];
+ $("filters").hidden=!["delivery","requirements","governance"].includes(view);
+ $("panels").replaceChildren();
+ const all=list("backlog"),req=list("requirements"),status=Object.create(null);for(const i of all)status[i.status]=(status[i.status]||0)+1;
+ for(const [id,opts] of [["status-filter",[...new Set([...all,...req].map(x=>x.status).filter(Boolean))]],["release-filter",[...new Set(all.map(x=>x.release).filter(Boolean))]]]){const e=$(id),old=e.value;e.replaceChildren(new Option(id==="status-filter"?"All statuses":"All releases",""));opts.sort().forEach(v=>e.add(new Option(v,v)));e.value=opts.includes(old)?old:""}
+ const missing=!data.projects.length||data.projects.some(p=>!p.kpi.available);const missingRequirements=!data.projects.length||data.projects.some(p=>!p.requirements_available||!p.kpi.available);
+ const gatesDesc="Declared native verification only; external delivery and independent acceptance are not inferred.";
+ if(view==="overview"){
+  const verified=status.verified||0;overviewHero(all,status,missing);metrics([["Leaf tasks",missing?"Unavailable":all.length,"Canonical backlog; no parent double-counting"],["Declared verified",missing?"Unavailable":verified,"Not a fresh acceptance verdict"],["Read scopes",data.projects.length,"Selected workspace records"]]);
+  const pair=make("div",undefined,"two"),a=show("Work distribution","Canonical leaf states"),b=show("Workspace readiness","One row per discovered workspace");if(missing)a.append(make("p","One or more backlog sources unavailable; no complete distribution.","empty"));else bar(a,status);table(b,data.projects.map(p=>({...p.manifest,...p.kpi,...p.backlog_source})),[["id","Workspace"],["declared_verified","Declared verified"],["leaf_tasks","Total"],["blocked_dependencies","Dependency blockers"],["freshness","Evidence basis"]]);append(pair,a,b);$("panels").append(pair);
+  gridtable("Milestone readiness",gatesDesc,list("milestones"),gates);
+  gridtable("Release roadmap",gatesDesc,list("releases"),gates);
+ }else if(view==="delivery"){
+  gridtable("Release roadmap",gatesDesc,filtered(list("releases")),gates);gridtable("Milestones & exit gates",gatesDesc,filtered(list("milestones")),gates);gridtable("Epic explorer","Backlog references resolved against canonical leaves.",filtered(list("epics")),gates);gridtable("Unified backlog","Filter, sort, and open an ID to inspect source references.",filtered(all),backlogCols);
+ }else if(view==="requirements"){
+  gridtable("Requirements readiness","Linked tasks are references, not proof of satisfaction.",filtered(req),[...common,["design_status","Design status"],["linked_tasks","Linked tasks"]]);gridtable("Canonical traceability","Requirement → task → criterion → test → milestone.",filtered(list("traceability")),[...common,["requirement_ref","Requirement"],["backlog_ref","Task"],["acceptance_criteria_ref","Criterion"],["test_ref","Test"],["milestone_ref","Milestone"]]);gridtable("Architecture components","Declared architecture catalogue.",list("components"),[["id","ID"],["name","Name"],["title","Title"],["status","Status"]]);gridtable("Architecture interfaces","Declared interface catalogue.",list("interfaces"),[["id","ID"],["name","Name"],["title","Title"],["status","Status"]]);gridtable("Bidirectional traceability & dependency topology","Declared requirements and test references; missing/unverified dependencies are surfaced.",filtered(all),[...common,["requirement_refs","Requirements"],["required_tests","Tests"],["unverified_dependencies","Dependency blockers"]]);
+ }else if(view==="capabilities"){
+  if(!data.agents){add("Capability visibility","Platform registry is displayed on the central observatory.");return}
+  metrics([["Agent manifests",data.agents.length,"Registered, not operationally authorised"],["Skills declared active",data.skills.filter(s=>s.status==="active").length,"Manifest status only"],["Tools declared active",data.tools.filter(s=>s.status==="active").length,"Not runtime permission"]]);
+  gridtable("Agent readiness","Registry declarations, operational authorisation and acceptance are distinct.",data.agents,[["id","ID"],["name","Agent"],["manifest_status","Manifest status"],["runtime_authorisation","Runtime authority"],["operational_acceptance","Operational acceptance"],["active_skills","Declared active skills"]]);gridtable("Skill catalogue","Declared manifest status.",data.skills,[["id","Skill"],["status","Status"]]);gridtable("Tool capabilities & permission vocabulary","Declarations do not imply installed runtime grants.",data.tools,[["id","Tool"],["status","Status"],["required_permissions","Required permission"]]);const design=add("Sarratum design reference","The normative v1.0 document and illustrative tokens are versioned under templates/design/sarratum. Operational role reconciliation remains pending.");const specimen=make("details"),summary=make("summary","Optional typography specimen");specimen.append(summary,make("p","Regal Z · 012, 34.","sarratum-calligraphic"),make("p","Manus · 012, 34.","manus-specimen"),make("p","Evaluation fonts; independently review hollow punctuation, the slashed zero and shaping at actual size.","sub"));design.append(specimen);
+ }else if(view==="quality"){
+  gridtable("Quality gates","Canonical declared gate status; not an independent new verdict.",list("quality_gates"),[...common,["backlog_refs","Backlog"],["acceptance_criteria_refs","Criteria"]]);const runs=list("test_runs");const p=add("Retained regression history","Historical native Noah results; source freshness is not inferred from an XML digest.");
+  bar(p,Object.fromEntries(runs.map((r,i)=>[(r.finished_at||r.record)+" #"+(i+1),r.result.passed_count??null])));gridtable("Test evidence","JUnit digest checked against retained neighbour file; current source still requires native verification.",runs,[["record","Evidence"],["finished_at","Finished"],["result","Result"],["junit_digest_matches","Digest match"],["freshness","Freshness"]]);gridtable("Evidence references","Canonical verified status is distinct from fresh evidence.",all.filter(r=>r.evidence_ref||r.implementation_evidence_ref),[...common,["required_tests","Required tests"],["evidence_status","Evidence status"]]);
+ }else if(view==="operations"){
+  gridtable("Native session checkpoints","Last persisted checkpoints; no remote claim freshness implied.",data.sessions||[],[["session_id","Session"],["status","Status"],["active_task_id","Task"],["phase","Phase"],["claim","Claim receipt"],["reason_code","Reason"],["updated_at","Updated"]]);
+  gridtable("Recent execution and workflow events","Sanitised central event metadata; private payloads stay in the authoritative store.",data.events||[],[["sequence","Sequence"],["timestamp","Time"],["event_type","Event"],["project_id","Workspace"]]);gridtable("Git & work readiness","Local tracked worktree observations; no remote mutations or claims.",data.projects.map(p=>({id:p.manifest.id,...p.git})),[["id","Workspace"],["status","Status"],["branch","Branch"],["head","HEAD"],["tracked_changes","Changes"]]);const p=add("Platform & environment","Native execution availability, not UAT certification.");p.append(make("pre",fmt(data.platform||"Central view only")));if(data.knowledge){const k=add("Knowledge & learning","Local inventory counts; Chroma health is not inferred.");bar(k,Object.fromEntries(Object.entries(data.knowledge).filter(([_,v])=>typeof v==="number")));k.append(make("p",data.knowledge.vector_status,"sub"))}gridtable("Current and pending tasks","Canonical priority and dependency state.",all.filter(i=>i.status!=="verified"),backlogCols);
+ }else if(view==="usage"){
+  const p=add("AI usage & cost","All Rig Operations (independent of workspace filter), last 31 UTC days; unavailable is not zero. Provider-reported usage only. Local estimates excluded; metered amount is not independently billed/invoice verified.");
+  if(!usage){p.append(make("p","Usage source unavailable.","empty"));return}p.append(make("p","Source status: "+usage.usage_status+" · "+usage.from_utc+" – "+usage.through_utc,"sub"));
+  const overall=usage.overall||{};const m=overall.metrics||{};metrics([["AI attempts",usage.usage_status==="available"?overall.attempts:"—","Deduplicated invocation records"],["Input tokens",m.input_tokens?.known_total??"—","Unknown attempts: "+(usage.usage_status==="available"?(m.input_tokens?.unknown_attempts??"—"):"—")],["Output tokens",m.output_tokens?.known_total??"—","Unknown attempts: "+(usage.usage_status==="available"?(m.output_tokens?.unknown_attempts??"—"):"—")],["Recorded metered cost",Object.entries(overall.cost_by_currency||{}).map(([k,v])=>k+" "+v.known_amount).join(" · ")||"—","Unknown cost attempts: "+(usage.usage_status==="available"?(overall.unknown_cost_attempts??"—"):"—")+" · not invoice verified"]]);const daily=(usage.daily||[]).flatMap(d=>Object.entries(d.agents).map(([agent,v])=>({id:d.day_utc+" / "+agent,day:d.day_utc,agent,attempts:v.attempts,input:v.metrics.input_tokens.known_total,output:v.metrics.output_tokens.known_total,unknown:v.metrics.input_tokens.unknown_attempts,cost:Object.entries(v.cost_by_currency||{}).map(([k,c])=>k+" "+c.known_amount).join(" · ")})));bar(p,Object.fromEntries((usage.daily||[]).map(d=>[d.day_utc,d.overall.attempts])));gridtable("Daily usage by agent","Known tokens, unknown attempts and costs in original currencies.",daily,[["day","UTC day"],["agent","Agent"],["attempts","Attempts"],["input","Input"],["output","Output"],["unknown","Unknown input"],["cost","Recorded metered cost"]]);const e=add("Execution efficiency","Actual execution state counts, no fabricated savings.");if(usage.execution_status==="available")bar(e,usage.execution_counts||{});else e.append(make("p","Execution counts unavailable.","empty"));
+ }else if(view==="governance"){
+  gridtable("Release readiness",gatesDesc,filtered(list("releases")),gates);if(data.mode==="central")gridtable("Human approval records","Immutable records, not proof of active grants or a quality verdict.",data.approvals||[],[["id","Reference"],["approval_kind","Kind"],["principal","Principal"],["action","Action"],["status","Status"],["expires_at","Expiry"]]);gridtable("Defects & observations","Recorded product/environment observations.",filtered(list("observations")),[...common,["classification","Classification"],["backlog_ref","Backlog ref"]]);gridtable("Restoration obligations","Authoritative backlog restoration records.",filtered(list("restoration")),[...common,["backlog_refs","Restoration tasks"],["target_milestones","Target"]]);gridtable("Technical debt & pending controls","Canonical task records, not an alternate debt register.",filtered(all.filter(r=>["technical_debt","control_restoration","defect","security_remediation"].includes(r.classification)||/debt|restor|exemption|defect|control/i.test(r.title||""))),backlogCols);
+ }else if(view==="analytics"){
+  metrics([["Linked requirements",missingRequirements?"Unavailable":req.filter(r=>r.linked_tasks?.length).length,"Declared traceability"],["Missing task links",missingRequirements?"Unavailable":req.filter(r=>!r.linked_tasks?.length).length,"Requirements without a leaf reference"],["Dependency blockers",missing?"Unavailable":all.filter(r=>r.unverified_dependencies.length).length,"Undelivered predecessors"]]);
+  gridtable("Risk-based verification & standards","Declared test coverage and blocked dependencies, not certified compliance.",all,[...common,["required_tests","Required tests"],["unverified_dependencies","Dependency blockers"]]);
+  const gaps=[["Critical path & float","Duration and schedule baseline required"],["Schedule variance","Approved time baseline required"],["Historical forecasts","Comparable completion history required"],["Resource capacity","Time-based allocation required"],["Probabilistic forecasts","Sufficient calibrated history required"],["What-if simulator","Approved schedule and capacity inputs required"],["Five DORA metrics","Deployment, incident and recovery records required"],["SLO & error budgets","Service telemetry and SLO targets required"],["Runtime topology","Observed runtime dependencies required"],["Product quality","Product quality measurements required"],["Risk verification","Risk-to-test evidence required"],["Requirements readiness","Available in requirements view; criterion-level readiness pending"],["Bidirectional traceability","Available in requirements view; criterion-level evidence pending"],["Requirements volatility","Historical baselines required"],["Progressive release","Promotion and rollout telemetry required"],["Standards assurance","Independent compliance evidence required"],["Benefits realisation","Approved baselines and measured outcomes required"],["Engineering maturity","Approved model and assessment evidence required"],["Knowledge & vector health","Independent live health verification required"]];
+  gridtable("Analytics measurement readiness","Unavailable metrics are not zero, simulated or inferred.",gaps.map(([title,reason],i)=>({id:"SDLC-"+(i+1),title,status:"not measured / partial",reason})),[["id","View"],["title","Metric"],["status","Status"],["reason","Missing source"]]);
+ }else if(view==="control"){controller()}
+}
+function controller(){
+ const p=add("Owner access","Start central monitor with --enable-controls. Copy the process-local token; it stays in this tab's memory.");
+ if(!config||!config.enabled){p.append(make("p","Controls disabled. Read-only monitoring remains available.","alert"));return}
+ const container=make("div",undefined,"controls");p.append(container);
+ const field=(label,id,type="text")=>{const l=make("label",label);l.htmlFor=id;const i=make("input");i.id=id;i.type=type;i.autocomplete="off";append(container,l,i);return i};
+ const password=field("Local owner token","owner-token","password");password.value=token;password.oninput=()=>{token=password.value};
+ const label=make("label","Adam request · structured JSON");label.htmlFor="adam-request";const area=make("textarea");area.id="adam-request";area.placeholder='{"request_id":"demo-01","workspace_id":"demo","intent":"new_project"}';append(container,label,area);
+ const digest=field("Reviewed request digest","request-digest");digest.value=requestDigest;const session=field("Prepared native session ID","session-id"),goal=field("Exact reviewed native envelope digest","goal-digest"),out=make("pre","No control operation submitted.");
+ const actions=make("div",undefined,"actions");container.append(actions,out);
+ async function call(action,body){if(!token){out.textContent="Owner token required.";return}if(!["preview-request","status","review-goal"].includes(action)&&!confirm("Authorise "+action+" through Rig's existing controls?"))return;try{const r=await fetch("/api/control/"+action,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(body)});const d=await r.json();out.textContent=JSON.stringify(d,null,2);if(action==="preview-request"&&d.digest){requestDigest=d.digest;digest.value=d.digest}if(action==="review-goal"&&d.digest)out.textContent+="\nReview the exact private file on disk before manually entering its digest.";if(!r.ok)return;queue()}catch(e){out.textContent="Controller unavailable: "+e.message}}
+ function button(label,action,body){const b=make("button",label);b.onclick=async()=>{b.disabled=true;try{await call(action,body())}catch(e){out.textContent="Invalid input: "+e.message}finally{b.disabled=false}};actions.append(b)}
+ button("Preview Adam request","preview-request",()=>({request:JSON.parse(area.value)}));button("Submit reviewed request","submit-request",()=>({request:JSON.parse(area.value),digest:digest.value}));for(const [action,label] of [["status","Session status"],["pause","Pause"],["cancel","Cancel"],["review-goal","Review native goal"]])button(label,action,()=>({session_id:session.value}));button("Approve reviewed goal","approve-goal",()=>({session_id:session.value,digest:goal.value}));button("Run / resume approved goal","run-goal",()=>({session_id:session.value,digest:goal.value}));
+}
+async function load(){
+ if(busy){queued=true;return}busy=true;
+ const requested=workspace;
+ try{
+  const r=await fetch("/api/intelligence"+(requested?"?workspace="+encodeURIComponent(requested):""),{cache:"no-store"});
+  if(!r.ok)throw Error("Source unavailable");const fresh=await r.json();
+  if(requested!==workspace){queued=true;return}
+  if(requestedWorkspace&&fresh.mode==="central"&&fresh.workspaces.some(w=>w.id===requestedWorkspace)&&requestedWorkspace!==workspace){workspace=requestedWorkspace;requestedWorkspace="";queued=true;return}
+  requestedWorkspace="";
+  data=fresh;lastRead=Date.now();
+  const select=$("workspace"),opts=data.workspaces,old=Array.from(select.options).map(o=>[o.value,o.textContent]);
+  const next=[...(data.mode==="central"?[["","All workspaces"]]:[]),...opts.map(w=>[w.id,w.name])];
+  if(JSON.stringify(old)!==JSON.stringify(next)){select.replaceChildren(...next.map(([v,k])=>new Option(k,v)))}
+  select.value=workspace||(data.mode==="workspace"?opts[0]?.id||"":"");select.disabled=data.mode==="workspace";
+  $("mode").textContent=data.mode==="central"?"Rig Operations":"Workspace observatory";
+  $("timestamp").textContent="Source read "+new Date(data.generated_at).toLocaleString();
+  $("source-summary").textContent="Scope: "+(workspace|| (data.mode==="workspace"?opts[0]?.id||"Unavailable":"All discovered workspaces"))+" · canonical backlog / declared status · current snapshot, acceptance not revalidated";
+  document.querySelectorAll("[data-central]").forEach(e=>e.hidden=data.mode!=="central");
+  if(data.mode!=="central"&&["usage","control"].includes(view))navigate("overview",false);
+  if(data.mode==="central"){if(view==="usage")usage=await fetch("/api/observability").then(r=>r.ok?r.json():null).catch(()=>null);if(config===null)config=await fetch("/api/control/config").then(r=>r.ok?r.json():null).catch(()=>null)}
+  if(requested!==workspace){queued=true;return}
+  $("notice").replaceChildren();const warnings=data.projects.flatMap(p=>p.warnings);if(warnings.length)$("notice").append(make("div",warnings.join(" · "),"alert"));
+  const signature=JSON.stringify([view,workspace,data.projects,data.agents,data.skills,data.tools,data.sessions,data.events,data.approvals,data.platform,data.knowledge,usage,config]);
+  if(signature!==currentSignature||!$("panels").children.length){
+   if($("detail").open||$("panels").contains(document.activeElement)||view==="control"&&$("owner-token"))pendingRender=true;
+   else{currentSignature=signature;render()}
+  }
+  if(deepRecord&&!$("detail").open){$("notice").append(make("div","Requested record not present in the current scope or view.","alert"));deepRecord=null;syncURL()}
+  if(connectionState==="resync")connection("connected","Stream connected · snapshot reconciled");
+  if(!deepRecord&&!$("detail").open)syncURL();
+ }catch(e){if(requested===workspace){$("notice").replaceChildren(make("div","Unable to refresh: "+e.message+". Last displayed records may be stale.","alert"));$("timestamp").textContent=lastRead?"Stale snapshot · last read "+new Date(lastRead).toLocaleString():"Source unavailable"}}
+ finally{busy=false;if(queued){queued=false;queue()}}
+}
+function queue(){clearTimeout(refreshTimer);refreshTimer=setTimeout(load,500)}
+function navigate(target,reset=true){
+ if(!views[target])return;view=target;
+ for(const el of $("nav").querySelectorAll("button")){el.removeAttribute("aria-current");if(el.dataset.view===view)el.setAttribute("aria-current","page")}
+ if(reset){$("query").value="";$("status-filter").value="";$("release-filter").value="";deepRecord=null}
+ render();if(!deepRecord&&!$("detail").open)syncURL();if(view==="usage")load()
+}
+$("nav").addEventListener("click",e=>{const b=e.target.closest("button[data-view]");if(b&&!b.hidden)navigate(b.dataset.view)});
+$("workspace").onchange=()=>{workspace=$("workspace").value;data=null;usage=null;lastRead=0;deepRecord=null;currentSignature="";$("panels").replaceChildren(make("p","Loading selected scope…","empty"));$("source-summary").textContent="Loading selected scope";$("timestamp").textContent="Waiting for source";syncURL();load()};
+$("refresh").onclick=load;
+for(const id of ["query","status-filter","release-filter"])$(id).addEventListener(id==="query"?"input":"change",render);
+$("presentation").onchange=()=>{setPresentation($("presentation").value,$("theme").value);syncURL()};
+$("theme").onchange=()=>{setPresentation($("presentation").value,$("theme").value);syncURL()};
+$("panels").addEventListener("focusout",()=>setTimeout(()=>{if(pendingRender&&!$("panels").contains(document.activeElement)&&!$("detail").open&&view!=="control"){pendingRender=false;render()}},0));
+function connect(){
+ source=new EventSource("/api/events");source.onopen=()=>{connection("resync","Stream connected · reconciling");queue()};
+ source.onerror=()=>connection("disconnected","Stream disconnected · snapshot fallback");
+ for(const name of ["snapshot","resync"]){source.addEventListener(name,e=>{eventTime(e);connection("resync","Resynchronising snapshot");queue()})}
+ for(const event of ["workspace.created","backlog.updated","requirements.updated","execution.started","execution.completed","execution.updated","ai.invocation.completed","workflow.updated"])source.addEventListener(event,e=>{eventTime(e);queue()})
+}
+setPresentation(initial.get("presentation"),initial.get("theme"));
+view=views[initial.get("view")]?initial.get("view"):"overview";
+for(const el of $("nav").querySelectorAll("button")){el.removeAttribute("aria-current");if(el.dataset.view===view)el.setAttribute("aria-current","page")}
+load();connect();setInterval(()=>{staleLabel();if(!document.hidden)queue()},15000);

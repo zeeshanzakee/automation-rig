@@ -1,0 +1,74 @@
+[
+  {
+    "face": "Manus-Calligraphique",
+    "unchanged_other_glyphs": true,
+    "advance_widths_preserved": true,
+    "other_layout_tables_preserved": true,
+    "counter_contours": true,
+    "woff2_parity": true
+  },
+  {
+    "face": "Forma",
+    "unchanged_other_glyphs": true,
+    "advance_widths_preserved": true,
+    "other_layout_tables_preserved": true,
+    "counter_contours": true,
+    "woff2_parity": true
+  },
+  {
+    "face": "Regalia-Imperialis",
+    "unchanged_other_glyphs": true,
+    "advance_widths_preserved": true,
+    "other_layout_tables_preserved": true,
+    "counter_contours": true,
+    "woff2_parity": true
+  },
+  {
+    "face": "Regalia-Monumental",
+    "unchanged_other_glyphs": true,
+    "advance_widths_preserved": true,
+    "other_layout_tables_preserved": true,
+    "counter_contours": true,
+    "woff2_parity": true
+  },
+  {
+    "face": "Ratio",
+    "unchanged_other_glyphs": true,
+    "advance_widths_preserved": true,
+    "other_layout_tables_preserved": true,
+    "counter_contours": true,
+    "woff2_parity": true
+  },
+  {
+    "face": "Nexus",
+    "unchanged_other_glyphs": true,
+    "advance_widths_preserved": true,
+    "other_layout_tables_preserved": true,
+    "counter_contours": true,
+    "woff2_parity": true
+  },
+  {
+    "face": "Regalia-Calligraphique",
+    "unchanged_other_glyphs": true,
+    "advance_widths_preserved": true,
+    "other_layout_tables_preserved": true,
+    "counter_contours": true,
+    "woff2_parity": true
+  },
+  {
+    "face": "Regalia-Parametrica",
+    "unchanged_other_glyphs": true,
+    "advance_widths_preserved": true,
+    "other_layout_tables_preserved": true,
+    "counter_contours": true,
+    "woff2_parity": true
+  },
+  {
+    "face": "Manus",
+    "unchanged_other_glyphs": true,
+    "advance_widths_preserved": true,
+    "other_layout_tables_preserved": true,
+    "counter_contours": true,
+    "woff2_parity": true
+  }
+]

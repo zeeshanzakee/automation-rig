@@ -43,3 +43,6 @@ showcase in existing RIG-0005.26/.36. Track actual provider capabilities,
 non-LLM deterministic checks, Windows parity and machine UAT separately.
 
 Implementation increment: see [bounded commissioning](REMAINING_AGENT_COMMISSIONING.md). The eight registered skills now provide supplied-input deterministic projections; actual browser capture, source-bound goldens and optional Adam routing remain pending. No native acceptance.
+
+### Observatory standard adoption (Operational Patch 2 revision)
+See [Sarratum v1.0 full design language](../templates/design/sarratum/Sarratum-Design-Language-v1.0.md), companion starter tokens and [dashboard acceptance reconciliation](SARRATUM_DASHBOARD_ACCEPTANCE.md). The supplied reference calls Sarratum a design persona/skill; existing Rig decisions register an optional design agent. This increment preserves registration and all permissions and lifecycle boundaries; manifest activation is not runtime authorisation or native acceptance. RIG-0005.39 remains pending. CI captures candidate browser evidence against the exact source; independent baselines and operational visual integration are not approved by these captures.

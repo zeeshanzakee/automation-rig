@@ -71,7 +71,15 @@
             85
           ]
         },
-        "constitution": "Layered composition; protagonist, selective focus, atmospheric depth, merged and lost edges. Apply only when explicitly selected."
+        "constitution": "Layered composition; protagonist, selective focus, atmospheric depth, merged and lost edges. Apply only when explicitly selected.",
+        "reference": {
+          "version": "1.0",
+          "standard": "templates/design/sarratum/Sarratum-Design-Language-v1.0.md",
+          "standard_sha256": "6d1b7928c283d2a2fb1c2d55967ece8c7e617a52e81165b8b8e9fe494504ce4c",
+          "starter_tokens": "templates/design/sarratum/sarratum.tokens.json",
+          "starter_tokens_sha256": "5e979203d52671876829b1c3894a4e2efc1d488b29a24536221273734d81e3b5",
+          "authority": "Owner supplied and adopted as normative creative baseline for the Delivery Intelligence dashboard; tokens illustrative; no lifecycle authority."
+        }
       },
       "version": "1.0.0"
     }

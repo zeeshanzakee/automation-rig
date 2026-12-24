@@ -82,8 +82,12 @@ jobs:
       - name: Fresh post-merge smoke plus inherited full regression
         if: steps.evidence.outputs.reuse == 'true'
         run: |
-          .venv/bin/python -m pytest -ra --durations=20 --junitxml=smoke.xml tests/test_registry.py::test_registry_contracts_and_references_are_valid tests/test_ci_regression.py tests/test_mary_commission.py::TestMaryPortable tests/test_aharon_commission.py::TestAharonPortable tests/test_david_commission.py::TestDavidPortable tests/test_remaining_commission.py::TestRemainingPortable tests/test_project_integration.py::TestIntegrationPortable tests/test_ci_parallel.py::TestParallelPortable tests/test_operational_commission.py::TestOperationalPortable
+          .venv/bin/python -m pytest -ra --durations=20 --junitxml=smoke.xml tests/test_registry.py::test_registry_contracts_and_references_are_valid tests/test_ci_regression.py tests/test_mary_commission.py::TestMaryPortable tests/test_aharon_commission.py::TestAharonPortable tests/test_david_commission.py::TestDavidPortable tests/test_remaining_commission.py::TestRemainingPortable tests/test_project_integration.py::TestIntegrationPortable tests/test_ci_parallel.py::TestParallelPortable tests/test_operational_commission.py::TestOperationalPortable tests/test_delivery_intelligence.py::TestDeliveryIntelligencePortable
           .venv/bin/python -m engine.ci_regression smoke --lane "${{ matrix.os }}"
+      - name: Deterministic dashboard browser smoke
+        run: |
+          .venv/bin/python -m pip install playwright==1.56.0
+          .venv/bin/python -m engine.dashboard_browser --output dashboard-browser
       - name: Retain parallel regression diagnostics
         if: always() && steps.evidence.outputs.reuse != 'true'
         shell: bash
@@ -105,6 +109,7 @@ jobs:
             ci-evidence.json
             smoke.xml
             parallel-evidence/
+            dashboard-browser/
   windows-portable:
     # Explicit bounded lane, not full Windows native regression parity.
     if: ${{ !startsWith(github.ref, 'refs/heads/rig-claims/') }}
@@ -138,10 +143,19 @@ jobs:
       - name: Run portable Windows regression (native parity remains pending)
         shell: pwsh
         run: |
-          & .\.venv\Scripts\python.exe -m pytest -ra --junitxml=regression.xml tests/test_ci_regression.py tests/test_mary_commission.py::TestMaryPortable tests/test_aharon_commission.py::TestAharonPortable tests/test_david_commission.py::TestDavidPortable tests/test_remaining_commission.py::TestRemainingPortable tests/test_project_integration.py::TestIntegrationPortable tests/test_ci_parallel.py::TestParallelPortable tests/test_operational_commission.py::TestOperationalPortable tests/test_adam_commission.py::TestAdamPortable tests/test_platform_support.py tests/test_common_observability.py tests/test_reporting.py tests/test_monitor_replay.py tests/test_monitor_scope.py tests/test_runtime_paths.py::test_candidate_state_is_outside_worktree_and_separate_from_authoritative tests/test_runtime_paths.py::test_candidate_state_is_restartable_and_not_visible_in_authoritative_store tests/test_runtime_paths.py::test_foundation_events_use_shared_state_outside_worktree tests/test_runtime_paths.py::test_execution_state_rejects_worktree_local_database_before_creation tests/test_runtime_paths.py::test_candidate_state_rejects_path_injection tests/test_runtime_paths.py::test_state_root_must_not_resolve_inside_worktree tests/test_runtime_paths.py::test_state_root_cannot_use_another_worktree
+          & .\.venv\Scripts\python.exe -m pytest -ra --junitxml=regression.xml tests/test_ci_regression.py tests/test_mary_commission.py::TestMaryPortable tests/test_aharon_commission.py::TestAharonPortable tests/test_david_commission.py::TestDavidPortable tests/test_remaining_commission.py::TestRemainingPortable tests/test_project_integration.py::TestIntegrationPortable tests/test_ci_parallel.py::TestParallelPortable tests/test_operational_commission.py::TestOperationalPortable tests/test_delivery_intelligence.py::TestDeliveryIntelligencePortable tests/test_adam_commission.py::TestAdamPortable tests/test_platform_support.py tests/test_common_observability.py tests/test_reporting.py tests/test_monitor_replay.py tests/test_monitor_scope.py tests/test_runtime_paths.py::test_candidate_state_is_outside_worktree_and_separate_from_authoritative tests/test_runtime_paths.py::test_candidate_state_is_restartable_and_not_visible_in_authoritative_store tests/test_runtime_paths.py::test_foundation_events_use_shared_state_outside_worktree tests/test_runtime_paths.py::test_execution_state_rejects_worktree_local_database_before_creation tests/test_runtime_paths.py::test_candidate_state_rejects_path_injection tests/test_runtime_paths.py::test_state_root_must_not_resolve_inside_worktree tests/test_runtime_paths.py::test_state_root_cannot_use_another_worktree
+          exit $LASTEXITCODE
+      - name: Deterministic dashboard browser smoke
+        shell: pwsh
+        run: |
+          & .\.venv\Scripts\python.exe -m pip install playwright==1.56.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\.venv\Scripts\python.exe -m engine.dashboard_browser --output dashboard-browser
           exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: portable-regression-windows-latest
-          path: regression.xml
+          path: |
+            regression.xml
+            dashboard-browser/

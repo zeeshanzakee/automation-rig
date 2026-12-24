@@ -1,0 +1,5 @@
+# Vendored evaluation typography is byte-exact across platforms.
+monitoring/frontend/sarratum/** -text -diff
+# Owner-supplied design baseline and starter tokens are byte-exact.
+templates/design/sarratum/Sarratum-Design-Language-v1.0.md -text
+templates/design/sarratum/sarratum.tokens.json -text
