@@ -121,6 +121,7 @@ def prepare(root,source,workspace,trees,interpreter,*,milestone,task_ids,author_
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__);subs=p.add_subparsers(dest="command",required=True)
+    subs.add_parser("reconcile",help="show canonical commissioning and external delivery declarations, never change status")
     status=subs.add_parser("status");status.add_argument("--source",type=Path);status.add_argument("--milestone")
     status.add_argument("--inventory",type=Path)
     create=subs.add_parser("prepare")
@@ -133,7 +134,10 @@ def main(argv=None):
     mode.add_argument("--standalone",action="store_true");mode.add_argument("--remote")
     a=p.parse_args(argv)
     try:
-        if a.command=="status":
+        if a.command=="reconcile":
+            from engine.commissioning_status import project
+            value=project(ROOT)
+        elif a.command=="status":
             value,_=native_check(ROOT,inventory_path=a.inventory)
             if (a.source is None)!=(a.milestone is None):raise ValueError("source_and_milestone_required_together")
             if a.source is not None:

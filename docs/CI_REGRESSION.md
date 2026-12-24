@@ -115,3 +115,6 @@ independence, runtime, memory use and speedup must be measured on the real CI
 lanes; no numerical speedup is promised. If worker interactions expose
 hidden dependencies, repair the fixtures or keep affected modules serial
 with full evidence rather than dropping cases.
+
+## Operational Patch 3
+Resource-aware 1–5 within-runner workers; exact source and full collection retained. Explicit owner ceiling via RIG_CI_MAX_WORKERS (1–5), memory/CPU observation and 15-second count-only progress. Samples are lab observations, not quality evidence. Slow test durations and recorded full wall time can be imported from verified retained CI artifacts into central-only Delivery Intelligence. No speedup claim before real CI comparison. See OPERATIONAL_PATCH_3.md.

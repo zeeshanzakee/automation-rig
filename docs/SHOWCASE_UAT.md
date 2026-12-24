@@ -40,3 +40,6 @@ scenario D's registered role-to-role contracts including optional Sarratum.
 It is a repeatable zero-provider rehearsal, not completion of scenario D:
 actual project-native candidate testing, independent acceptance, publication,
 and persisted knowledge remain separate operational UAT obligations.
+
+### Runnable rehearsals (Operational Patch 3)
+Use `python -m engine.showcase list` and `python -m engine.showcase run --scenario all --work-dir /absolute/disposable-directory` (add `--portable` for portable lane). A fresh isolated exact checkout runs a fixed scenario selection of contract-aware pytest cases and retains strict JUnit plus rehearsal receipt. This is fixture evidence, not live native acceptance. For actual guided demonstration use the supplied `templates/showcase/csv-new-project.json` and `sample.csv`, and the owner steps in [Operational Patch 3](OPERATIONAL_PATCH_3.md). No provider authentication or real project release is implied.

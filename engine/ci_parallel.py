@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import argparse
 from collections import defaultdict
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 import hashlib
 import importlib.metadata
 import json
@@ -24,6 +24,7 @@ import xml.etree.ElementTree as ET
 
 from engine.ci_regression import report as strict_report, MIN_FULL
 from engine.regression import _passing_nodes
+from engine.ci_resources import observe, choose_workers
 
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -45,7 +46,7 @@ def junit_identity(node):
     return ".".join([module,*parts[1:-1]])+"::"+parts[-1]+bracket+params
 
 def make_plan(nodes,workers,weights=None):
-    if type(workers) is not int or not 1<=workers<=4 or not isinstance(nodes,list) or not nodes:
+    if type(workers) is not int or not 1<=workers<=5 or not isinstance(nodes,list) or not nodes:
         raise ValueError("invalid_worker_or_collection")
     groups=defaultdict(list); identities=set()
     for node in nodes:
@@ -111,6 +112,9 @@ def clean_env(base,source):
                AUTOMATION_RIG_STATE_DIR=str(base/"state"),PYTHONDONTWRITEBYTECODE="1",
                PYTHONPATH=str(source),GIT_CONFIG_NOSYSTEM="1",GIT_CONFIG_GLOBAL=os.devnull,
                GIT_TERMINAL_PROMPT="0",PYTHONUTF8="1")
+    if os.name=="nt":
+        # Path.home() and Windows program caches use these rather than HOME.
+        env.update(USERPROFILE=str(base/"home"),APPDATA=str(base/"config"),LOCALAPPDATA=str(base/"cache"))
     return env
 
 def checkout(root,base,commit,tree):
@@ -147,6 +151,24 @@ def durations(path):
         print("Prior timing unavailable; balance by test count.",flush=True)
         return {}
 
+def progress_snapshot(work,plan):
+    rows=[]
+    for spec in plan:
+        slot=work/f"shard-{spec['index']}"
+        row={"index":spec["index"],"expected":len(spec["expected"]),"finished":None,"failed_cases":None}
+        try:
+            attempts=sorted(slot.glob("attempt-*"),key=lambda p:p.stat().st_mtime_ns,reverse=True)
+            if attempts:
+                path=attempts[0]/"progress.json"
+                if path.is_symlink() or path.stat().st_size>4096:raise ValueError()
+                data=json.loads(path.read_text())
+                n,f=data["finished"],data["failed_cases"]
+                if data["collected"]==row["expected"] and type(n) is int and type(f) is int and 0<=f<=n<=row["expected"]:
+                    row.update(finished=n,failed_cases=f)
+        except (OSError,ValueError,TypeError,KeyError):pass
+        rows.append(row)
+    return rows
+
 def run(root,work,destination,workers,*,prior=None,resume=False,minimum=MIN_FULL):
     root=root.resolve(strict=True);work=work.absolute();destination=destination.absolute()
     # Never use a real worktree as scratch or allow an existing path alias.
@@ -154,6 +176,7 @@ def run(root,work,destination,workers,*,prior=None,resume=False,minimum=MIN_FULL
         raise ValueError("external_private_work_directory_required")
     if destination.exists() or destination.is_symlink() or destination.resolve()!=destination:raise ValueError("aggregate_destination_exists_or_aliased")
     current=identity(root)
+    started=time.monotonic();initial_resources=observe();samples=[]
     if resume:
         info=work.stat()
         if not work.is_dir() or work.is_symlink() or info.st_uid!=os.getuid() or info.st_mode&0o077:
@@ -217,8 +240,9 @@ def run(root,work,destination,workers,*,prior=None,resume=False,minimum=MIN_FULL
         attempt=Path(tempfile.mkdtemp(prefix="attempt-",dir=slot));start=time.monotonic()
         source,env=checkout(root,attempt,current["commit"],current["tree"])
         path=attempt/"junit.xml"
+        env["RIG_CI_PROGRESS"]=str(attempt/"progress.json")
         with (attempt/"pytest.log").open("w") as log:
-            p=subprocess.run([sys.executable,"-B","-m","pytest","-ra","--durations=20",f"--junitxml={path}",*spec["files"]],
+            p=subprocess.run([sys.executable,"-B","-m","pytest","-p","engine.ci_collection","-ra","--durations=20",f"--junitxml={path}",*spec["files"]],
                              cwd=source,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=5400)
         if p.returncode:
             print(f"Shard {spec['index']} failed; inspect {attempt/'pytest.log'}",flush=True)
@@ -232,9 +256,19 @@ def run(root,work,destination,workers,*,prior=None,resume=False,minimum=MIN_FULL
     print(f"Collected {len(nodes)} cases across {workers} isolated processes; retained evidence {work}",flush=True)
     with ThreadPoolExecutor(max_workers=workers) as pool:
         futures=[pool.submit(execute,spec) for spec in plan]
+        while True:
+            done,pending=wait(futures,timeout=15)
+            sample={"elapsed_seconds":round(time.monotonic()-started,2),"resources":observe(),"shards":progress_snapshot(work,plan)}
+            samples.append(sample)
+            # Counts only. Raw pytest logs may contain sensitive fixture details.
+            print("CI progress "+json.dumps(sample,separators=(",",":")),flush=True)
+            json_write(work/"performance.json",{"source":current,"workers":workers,"initial_resources":initial_resources,"samples":samples,"status":"running" if pending else "workers_finished"})
+            if not pending:break
         reports=[f.result() for f in futures]
     if identity(root)!=current:raise ValueError("source_or_environment_changed")
     result=merge_reports(plan,reports,destination,minimum)
+    json_write(work/"performance.json",{"source":current,"workers":workers,"initial_resources":initial_resources,"samples":samples,
+               "status":"strict_parallel_regression_passed","wall_seconds":round(time.monotonic()-started,2),"report":result})
     print(json.dumps({"status":"strict_parallel_regression_passed","workers":workers,"report":result,"evidence":str(work)}))
     return result
 
@@ -263,11 +297,18 @@ def verify_retained(work,aggregate,*,commit,tree,minimum=MIN_FULL):
 
 def main(argv=None):
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--workers",type=int,default=2,choices=range(1,5));p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--workers",default="auto",choices=["auto","1","2","3","4","5"]);p.add_argument("--max-workers",type=int,choices=range(1,6),default=5);p.add_argument("--output",type=Path,required=True)
     p.add_argument("--work-dir",type=Path,required=True);p.add_argument("--previous-junit",type=Path);p.add_argument("--resume",action="store_true")
     a=p.parse_args(argv)
     try:
-        run(Path.cwd(),a.work_dir,a.output,a.workers,prior=a.previous_junit,resume=a.resume)
+        if a.resume and a.workers=="auto":
+            workers=json.loads((a.work_dir/"plan.json").read_text())["workers"]
+        else:
+            observed=observe();cap=choose_workers(observed,a.max_workers)
+            workers=cap if a.workers=="auto" else int(a.workers)
+            if workers>cap:raise ValueError("requested_workers_exceed_observed_resource_ceiling")
+            print(json.dumps({"selected_workers":workers,"resource_ceiling":cap,"observed":observed}),flush=True)
+        run(Path.cwd(),a.work_dir,a.output,workers,prior=a.previous_junit,resume=a.resume)
         return 0
     except (OSError,ValueError,KeyError,TypeError,RuntimeError,subprocess.SubprocessError,ET.ParseError) as exc:
         print(f"Parallel regression blocked: {exc}. Evidence preserved at {a.work_dir}",file=sys.stderr)

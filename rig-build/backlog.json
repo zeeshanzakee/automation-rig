@@ -7022,6 +7022,11 @@
               "Preview and live planning/context/test mappings use the same canonical source and pin controller version by Git commit for one finite session; future approved controller activation only between sessions.",
               "Preserve SD-072/SD-074: verified dependency lifecycle is sufficient; routine Git commits, unrelated edits, priority updates and pending-plan edits must not invalidate unrelated historical evidence, restart whole-project verification or require renewed ordinary source approval. No recurring full-tree fingerprint equality at readiness, selection, handoff or routine effect boundaries in Git mode. Exact current evidence and independent gates still apply where required."
             ]
+          },
+          "operational_followup": {
+            "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
+            "status": "pending",
+            "remaining": "Exact controller/source and stale claims reconciliation; no fabricated grants"
           }
         }
       ],
@@ -7307,7 +7312,12 @@
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
             "**Principles/decisions:** PRN-053–057; SD-011/019–021/031/047/073."
-          ]
+          ],
+          "operational_followup": {
+            "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
+            "status": "pending",
+            "remaining": "Embedded Chroma implementation and isolated real verification; HTTP deployment remains separate"
+          }
         },
         {
           "id": "RIG-0002.2",
@@ -18735,6 +18745,45 @@
               "tests.test_session_prepare::test_context_rejects_unapproved_source_material[traversal]",
               "tests.test_session_prepare::test_committed_remediation_context_preserves_original_contract"
             ]
+          },
+          "operational_patch3_increment": {
+            "source": "Owner 2026-12-24 Patch 3; docs/OPERATIONAL_PATCH_3.md",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "Role/commissioning status from authoritative registry and task status, existing contract rehearsal",
+            "remaining": "Native acceptance of every wave and agent, independent source-bound assessment, Windows full parity, actual scoped permissions and project-native effects remain pending.",
+            "test_ref": "tests/test_showcase.py",
+            "mandatory_pytest_node_ids": [
+              "tests.test_showcase.TestPatch3Portable::test_resource_aware_worker_caps",
+              "tests.test_showcase.TestPatch3Portable::test_five_worker_plan_exact_collected_modules",
+              "tests.test_showcase.TestPatch3Portable::test_progress_unknown_or_measured_not_acceptance",
+              "tests.test_showcase.TestPatch3Portable::test_six_demo_allowlist_and_portable_subset",
+              "tests.test_showcase.TestPatch3Portable::test_registry_and_native_acceptance_distinct",
+              "tests.test_showcase.TestPatch3Portable::test_retained_ci_reused_report_not_fresh_performance",
+              "tests.test_showcase.TestPatch3Portable::test_central_only_commissioning_and_ci",
+              "tests.test_showcase.TestPatch3Portable::test_showcase_rejects_existing_or_internal_workdir",
+              "tests.test_showcase.TestPatch3Portable::test_demo_live_input_is_preview_only"
+            ],
+            "portable_pytest_node_ids": [
+              "tests.test_showcase.TestPatch3Portable::test_resource_aware_worker_caps",
+              "tests.test_showcase.TestPatch3Portable::test_five_worker_plan_exact_collected_modules",
+              "tests.test_showcase.TestPatch3Portable::test_progress_unknown_or_measured_not_acceptance",
+              "tests.test_showcase.TestPatch3Portable::test_six_demo_allowlist_and_portable_subset",
+              "tests.test_showcase.TestPatch3Portable::test_registry_and_native_acceptance_distinct",
+              "tests.test_showcase.TestPatch3Portable::test_retained_ci_reused_report_not_fresh_performance",
+              "tests.test_showcase.TestPatch3Portable::test_central_only_commissioning_and_ci",
+              "tests.test_showcase.TestPatch3Portable::test_showcase_rejects_existing_or_internal_workdir",
+              "tests.test_showcase.TestPatch3Portable::test_demo_live_input_is_preview_only"
+            ]
+          },
+          "external_delivery": {
+            "status": "published_and_pr_ci_validated",
+            "merge_sha": "58931c7abed73a30576d2b118494282e2fe4500d",
+            "pull_request": "https://github.com/zeeshanzakee/automation-rig/pull/14",
+            "pre_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/51472503410",
+            "native_acceptance": "pending",
+            "scope": "bounded commissioned implementation; not full criteria",
+            "post_integration": "not asserted green"
           }
         },
         {
@@ -19642,7 +19691,12 @@
             "Per-agent positive and negative end-to-end results, actual usage and cross-agent handoffs, retained defect and restoration references."
           ],
           "commissioning_route": "Refine into explicit scoped implementation leaves and independent Windows security review; use existing David/Adam paths and normal protected PR delivery.",
-          "evidence_status": "not_run"
+          "evidence_status": "not_run",
+          "operational_followup": {
+            "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
+            "status": "pending",
+            "remaining": "Native Windows candidate sandbox and full parity; no Windows native dispatch authorization"
+          }
         },
         {
           "id": "RIG-0005.32",
@@ -19690,7 +19744,12 @@
           "expected_evidence": [
             "Exact commit and test/config identities, actual environment observations, authorized execution and independent assurance, traced defects and unresolved capabilities."
           ],
-          "evidence_status": "not_run"
+          "evidence_status": "not_run",
+          "operational_followup": {
+            "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
+            "status": "pending",
+            "remaining": "Real Linux host UAT; hosted Linux regression is not device UAT"
+          }
         },
         {
           "id": "RIG-0005.33",
@@ -19738,7 +19797,12 @@
           "expected_evidence": [
             "Exact commit and test/config identities, actual environment observations, authorized execution and independent assurance, traced defects and unresolved capabilities."
           ],
-          "evidence_status": "not_run"
+          "evidence_status": "not_run",
+          "operational_followup": {
+            "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
+            "status": "pending",
+            "remaining": "Real Windows machine UAT after verified sandbox; portable CI is not native parity"
+          }
         },
         {
           "id": "RIG-0005.34",
@@ -20174,6 +20238,45 @@
             "remaining": [
               "Benchmark real runner performance; optional separate Linux hosted-runner matrix if queue/runner data warrants it.",
               "No external CI run or native acceptance is manufactured."
+            ],
+            "external_publication": {
+              "merge_sha": "256eacaff515cb39b5aa099ef9f59f84e8a76cb0",
+              "pull_request": 15,
+              "pre_integration_run": 51501060363,
+              "pre_integration": "success",
+              "post_integration_run": 51507541239,
+              "post_integration_at_preparation": "cancelled Unix jobs; Windows success; retry required",
+              "native_acceptance": "pending"
+            }
+          },
+          "operational_patch3_increment": {
+            "source": "Owner 2026-12-24 Patch 3; docs/OPERATIONAL_PATCH_3.md",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "Adaptive 1–5 isolated local processes per platform, safe live progress and performance observations; unchanged strict evidence",
+            "remaining": "Measured speedup and target-machine benchmark; multi-host sharding, runner provisioning and failure recovery across GitHub jobs not verified.",
+            "test_ref": "tests/test_ci_parallel.py",
+            "mandatory_pytest_node_ids": [
+              "tests.test_showcase.TestPatch3Portable::test_resource_aware_worker_caps",
+              "tests.test_showcase.TestPatch3Portable::test_five_worker_plan_exact_collected_modules",
+              "tests.test_showcase.TestPatch3Portable::test_progress_unknown_or_measured_not_acceptance",
+              "tests.test_showcase.TestPatch3Portable::test_six_demo_allowlist_and_portable_subset",
+              "tests.test_showcase.TestPatch3Portable::test_registry_and_native_acceptance_distinct",
+              "tests.test_showcase.TestPatch3Portable::test_retained_ci_reused_report_not_fresh_performance",
+              "tests.test_showcase.TestPatch3Portable::test_central_only_commissioning_and_ci",
+              "tests.test_showcase.TestPatch3Portable::test_showcase_rejects_existing_or_internal_workdir",
+              "tests.test_showcase.TestPatch3Portable::test_demo_live_input_is_preview_only"
+            ],
+            "portable_pytest_node_ids": [
+              "tests.test_showcase.TestPatch3Portable::test_resource_aware_worker_caps",
+              "tests.test_showcase.TestPatch3Portable::test_five_worker_plan_exact_collected_modules",
+              "tests.test_showcase.TestPatch3Portable::test_progress_unknown_or_measured_not_acceptance",
+              "tests.test_showcase.TestPatch3Portable::test_six_demo_allowlist_and_portable_subset",
+              "tests.test_showcase.TestPatch3Portable::test_registry_and_native_acceptance_distinct",
+              "tests.test_showcase.TestPatch3Portable::test_retained_ci_reused_report_not_fresh_performance",
+              "tests.test_showcase.TestPatch3Portable::test_central_only_commissioning_and_ci",
+              "tests.test_showcase.TestPatch3Portable::test_showcase_rejects_existing_or_internal_workdir",
+              "tests.test_showcase.TestPatch3Portable::test_demo_live_input_is_preview_only"
             ]
           }
         },
@@ -20227,7 +20330,37 @@
           "expected_evidence": [
             "Exact source, strict platform-specific testing, independent native acceptance and actual authorised operational evidence."
           ],
-          "evidence_status": "not_run"
+          "evidence_status": "not_run",
+          "operational_patch3_increment": {
+            "source": "Owner 2026-12-24 Patch 3; docs/OPERATIONAL_PATCH_3.md",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "Runnable bounded A–F fixture rehearsals and guided live UAT; exact source and evidence receipts",
+            "remaining": "Real user-facing scenarios, provider authentication, use/cost evidence, independent real test, promotion, release, knowledge persistence, source-bound screenshots and device UAT still needed.",
+            "test_ref": "tests/test_showcase.py",
+            "mandatory_pytest_node_ids": [
+              "tests.test_showcase.TestPatch3Portable::test_resource_aware_worker_caps",
+              "tests.test_showcase.TestPatch3Portable::test_five_worker_plan_exact_collected_modules",
+              "tests.test_showcase.TestPatch3Portable::test_progress_unknown_or_measured_not_acceptance",
+              "tests.test_showcase.TestPatch3Portable::test_six_demo_allowlist_and_portable_subset",
+              "tests.test_showcase.TestPatch3Portable::test_registry_and_native_acceptance_distinct",
+              "tests.test_showcase.TestPatch3Portable::test_retained_ci_reused_report_not_fresh_performance",
+              "tests.test_showcase.TestPatch3Portable::test_central_only_commissioning_and_ci",
+              "tests.test_showcase.TestPatch3Portable::test_showcase_rejects_existing_or_internal_workdir",
+              "tests.test_showcase.TestPatch3Portable::test_demo_live_input_is_preview_only"
+            ],
+            "portable_pytest_node_ids": [
+              "tests.test_showcase.TestPatch3Portable::test_resource_aware_worker_caps",
+              "tests.test_showcase.TestPatch3Portable::test_five_worker_plan_exact_collected_modules",
+              "tests.test_showcase.TestPatch3Portable::test_progress_unknown_or_measured_not_acceptance",
+              "tests.test_showcase.TestPatch3Portable::test_six_demo_allowlist_and_portable_subset",
+              "tests.test_showcase.TestPatch3Portable::test_registry_and_native_acceptance_distinct",
+              "tests.test_showcase.TestPatch3Portable::test_retained_ci_reused_report_not_fresh_performance",
+              "tests.test_showcase.TestPatch3Portable::test_central_only_commissioning_and_ci",
+              "tests.test_showcase.TestPatch3Portable::test_showcase_rejects_existing_or_internal_workdir",
+              "tests.test_showcase.TestPatch3Portable::test_demo_live_input_is_preview_only"
+            ]
+          }
         },
         {
           "id": "RIG-0005.37",
@@ -21155,6 +21288,20 @@
             "reference": "docs/SARRATUM_DASHBOARD_ACCEPTANCE.md",
             "status": "external_contribution_prepared; native acceptance pending",
             "remaining": "Independent acceptance and relevant canonical criteria remain pending; no agent grant or lifecycle change."
+          },
+          "external_delivery": {
+            "status": "published_and_pr_ci_validated",
+            "merge_sha": "e5a8fca02ef3701ebf470ef9257df4c1fed454bf",
+            "pull_request": "https://github.com/zeeshanzakee/automation-rig/pull/13",
+            "pre_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/51414763317",
+            "native_acceptance": "pending",
+            "scope": "bounded commissioned implementation; not full criteria",
+            "post_integration": "not asserted green"
+          },
+          "operational_followup": {
+            "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
+            "status": "pending",
+            "remaining": "Optional design role clarification; manual browser/visual golden and WCAG review, font production/Manus shaping and punctuation legibility"
           }
         },
         {
@@ -21255,7 +21402,21 @@
           "portable_pytest_node_ids": [
             "tests.test_remaining_commission.TestRemainingPortable::test_idris",
             "tests.test_remaining_commission.TestRemainingPortable::test_noah"
-          ]
+          ],
+          "external_delivery": {
+            "status": "published_and_pr_ci_validated",
+            "merge_sha": "e5a8fca02ef3701ebf470ef9257df4c1fed454bf",
+            "pull_request": "https://github.com/zeeshanzakee/automation-rig/pull/13",
+            "pre_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/51414763317",
+            "native_acceptance": "pending",
+            "scope": "bounded commissioned implementation; not full criteria",
+            "post_integration": "not asserted green"
+          },
+          "operational_followup": {
+            "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
+            "status": "pending",
+            "remaining": "Actual isolated project-native candidate and independent retained tests; source-bound captures"
+          }
         },
         {
           "parent_id": "RIG-0005",
@@ -21325,7 +21486,21 @@
           "portable_pytest_node_ids": [
             "tests.test_remaining_commission.TestRemainingPortable::test_solomon",
             "tests.test_remaining_commission.TestRemainingPortable::test_moshe"
-          ]
+          ],
+          "external_delivery": {
+            "status": "published_and_pr_ci_validated",
+            "merge_sha": "e5a8fca02ef3701ebf470ef9257df4c1fed454bf",
+            "pull_request": "https://github.com/zeeshanzakee/automation-rig/pull/13",
+            "pre_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/51414763317",
+            "native_acceptance": "pending",
+            "scope": "bounded commissioned implementation; not full criteria",
+            "post_integration": "not asserted green"
+          },
+          "operational_followup": {
+            "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
+            "status": "pending",
+            "remaining": "Actual independent quality gate, authorised Git integration/release and deployment"
+          }
         },
         {
           "parent_id": "RIG-0005",
@@ -21392,7 +21567,21 @@
           ],
           "portable_pytest_node_ids": [
             "tests.test_remaining_commission.TestRemainingPortable::test_khwarizmi"
-          ]
+          ],
+          "external_delivery": {
+            "status": "published_and_pr_ci_validated",
+            "merge_sha": "e5a8fca02ef3701ebf470ef9257df4c1fed454bf",
+            "pull_request": "https://github.com/zeeshanzakee/automation-rig/pull/13",
+            "pre_integration_run": "https://github.com/zeeshanzakee/automation-rig/actions/runs/51414763317",
+            "native_acceptance": "pending",
+            "scope": "bounded commissioned implementation; not full criteria",
+            "post_integration": "not asserted green"
+          },
+          "operational_followup": {
+            "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
+            "status": "pending",
+            "remaining": "Actual persistent scoped lesson, vector integration and weekly effectiveness"
+          }
         }
       ],
       "legacy_parent_dependencies": [
@@ -27355,6 +27544,11 @@
               "RIG-0024.24"
             ],
             "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
+          },
+          "operational_followup": {
+            "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
+            "status": "pending",
+            "remaining": "Actual owner-authorised provider and model route verification; no inference from labels"
           }
         },
         {
@@ -27506,7 +27700,12 @@
               "proposed_priority": "P1",
               "phase": "measured improvement wave"
             }
-          ]
+          ],
+          "operational_followup": {
+            "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
+            "status": "pending",
+            "remaining": "Actual Claude/Copilot/Codex supported operation verification; no paid fallback inferred"
+          }
         },
         {
           "release": "0.1.1",
@@ -28408,6 +28607,11 @@
               "Known overrun has distinct reason and machine-readable exposure; missing tokens or ambiguous provider effect stays unknown and fail-closed. Reconcile via append-only authorised receipt, not UPDATE of prior session.",
               "Account cumulative actual and reservations distinctly without double counting; new execution cannot exceed newly authorised finite limits; duplicate settlement is idempotent."
             ]
+          },
+          "operational_followup": {
+            "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
+            "status": "pending",
+            "remaining": "Known vs unknown provider accounting and actual billed usage evidence"
           }
         },
         {
@@ -28881,7 +29085,43 @@
             "font_package": "Sarratum supplied evaluation fonts; checksums verified, internal review only",
             "standard_ref": "templates/design/sarratum/Sarratum-Design-Language-v1.0.md",
             "visual_contract_ref": "templates/design/sarratum/observatory.visual-contract.json",
-            "acceptance_matrix_ref": "docs/SARRATUM_DASHBOARD_ACCEPTANCE.md"
+            "acceptance_matrix_ref": "docs/SARRATUM_DASHBOARD_ACCEPTANCE.md",
+            "external_delivery_candidate": {
+              "expected_tree": "05185d5c89feb0c5b06bf93459bf985a8228b34e",
+              "pull_request": 16,
+              "status": "PR raised at preparation; independent merge and CI required by Patch 3 driver",
+              "native_acceptance": "pending"
+            }
+          },
+          "operational_patch3_increment": {
+            "source": "Owner 2026-12-24 Patch 3; docs/OPERATIONAL_PATCH_3.md",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "Central-only CI and commissioning source-labelled observations",
+            "remaining": "Live remote GitHub status/stream import and historical trends need real authenticated data source; no inferred live data.",
+            "test_ref": "tests/test_showcase.py",
+            "mandatory_pytest_node_ids": [
+              "tests.test_showcase.TestPatch3Portable::test_resource_aware_worker_caps",
+              "tests.test_showcase.TestPatch3Portable::test_five_worker_plan_exact_collected_modules",
+              "tests.test_showcase.TestPatch3Portable::test_progress_unknown_or_measured_not_acceptance",
+              "tests.test_showcase.TestPatch3Portable::test_six_demo_allowlist_and_portable_subset",
+              "tests.test_showcase.TestPatch3Portable::test_registry_and_native_acceptance_distinct",
+              "tests.test_showcase.TestPatch3Portable::test_retained_ci_reused_report_not_fresh_performance",
+              "tests.test_showcase.TestPatch3Portable::test_central_only_commissioning_and_ci",
+              "tests.test_showcase.TestPatch3Portable::test_showcase_rejects_existing_or_internal_workdir",
+              "tests.test_showcase.TestPatch3Portable::test_demo_live_input_is_preview_only"
+            ],
+            "portable_pytest_node_ids": [
+              "tests.test_showcase.TestPatch3Portable::test_resource_aware_worker_caps",
+              "tests.test_showcase.TestPatch3Portable::test_five_worker_plan_exact_collected_modules",
+              "tests.test_showcase.TestPatch3Portable::test_progress_unknown_or_measured_not_acceptance",
+              "tests.test_showcase.TestPatch3Portable::test_six_demo_allowlist_and_portable_subset",
+              "tests.test_showcase.TestPatch3Portable::test_registry_and_native_acceptance_distinct",
+              "tests.test_showcase.TestPatch3Portable::test_retained_ci_reused_report_not_fresh_performance",
+              "tests.test_showcase.TestPatch3Portable::test_central_only_commissioning_and_ci",
+              "tests.test_showcase.TestPatch3Portable::test_showcase_rejects_existing_or_internal_workdir",
+              "tests.test_showcase.TestPatch3Portable::test_demo_live_input_is_preview_only"
+            ]
           }
         },
         {
@@ -29454,6 +29694,14 @@
             "reference": "docs/SARRATUM_DASHBOARD_ACCEPTANCE.md",
             "status": "external_contribution_prepared; native acceptance pending",
             "remaining": "Independent acceptance and relevant canonical criteria remain pending; no agent grant or lifecycle change."
+          },
+          "operational_patch3_increment": {
+            "source": "Owner 2026-12-24 Patch 3; docs/OPERATIONAL_PATCH_3.md",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "Measured test durations, count denominator and resource observations",
+            "remaining": "End-to-end historical performance metrics, baseline benchmark and CI cost not measured.",
+            "test_ref": "tests/test_showcase.py"
           }
         },
         {
@@ -29581,6 +29829,14 @@
             "reference": "docs/SARRATUM_DASHBOARD_ACCEPTANCE.md",
             "status": "external_contribution_prepared; native acceptance pending",
             "remaining": "Independent acceptance and relevant canonical criteria remain pending; no agent grant or lifecycle change."
+          },
+          "operational_patch3_increment": {
+            "source": "Owner 2026-12-24 Patch 3; docs/OPERATIONAL_PATCH_3.md",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "Retain prior Sarratum visual contract and browser gate",
+            "remaining": "Independent golden, real browser/assistive tech, font legibility/shaping, target rendering performance and template upgrade pending.",
+            "test_ref": "engine/dashboard_browser.py"
           }
         },
         {
@@ -30648,6 +30904,11 @@
             "test_ref": "tests/test_delivery_intelligence.py",
             "browser_evidence": "required on exact PR and main CI",
             "remaining": "Independent native acceptance and remaining catalogue criteria not satisfied by this increment."
+          },
+          "operational_followup": {
+            "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
+            "status": "pending",
+            "remaining": "Requirement readiness by approved criteria and current evidence, not merely links"
           }
         },
         {
@@ -30740,6 +31001,11 @@
             "test_ref": "tests/test_delivery_intelligence.py",
             "browser_evidence": "required on exact PR and main CI",
             "remaining": "Independent native acceptance and remaining catalogue criteria not satisfied by this increment."
+          },
+          "operational_followup": {
+            "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
+            "status": "pending",
+            "remaining": "Criterion-level bidirectional trace, not mere reference projection"
           }
         },
         {
@@ -31315,7 +31581,12 @@
               "no unapproved activation or promotion"
             ]
           },
-          "priority_group": "release_backlog"
+          "priority_group": "release_backlog",
+          "operational_followup": {
+            "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
+            "status": "pending",
+            "remaining": "Actual scheduled/catch-up weekly learning on operational machine"
+          }
         },
         {
           "id": "RIG-0010.2",
@@ -36707,6 +36978,14 @@
               "RIG-0008.7"
             ],
             "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
+          },
+          "operational_patch3_increment": {
+            "source": "Owner 2026-12-24 Patch 3; docs/OPERATIONAL_PATCH_3.md",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "Owner launch guidance, current native preflight and actual eligibility inspection; no new executor",
+            "remaining": "Three real consecutive governed stories, live provider, independent acceptance, recovery and actual publication not demonstrated by rehearsal.",
+            "test_ref": "tests/test_operational_commission.py"
           }
         },
         {
@@ -36783,7 +37062,15 @@
             "No paid fallback or live provider call without separate finite authority"
           ],
           "commissioning_route": "PATCH-FIRST: reuse registered engineering path with explicit external candidate input, zero LLM, normal Git; no second execution engine.",
-          "evidence_status": "not_run"
+          "evidence_status": "not_run",
+          "operational_patch3_increment": {
+            "source": "Owner 2026-12-24 Patch 3; docs/OPERATIONAL_PATCH_3.md",
+            "implementation_status": "external_contribution_prepared",
+            "native_acceptance": "pending",
+            "scope": "Reconcile known external publication and bounded fixture readiness; preserve native adoption dependency",
+            "remaining": "Independent native adoption of exact published code, active claims, permission and provenance reconciliation; no automatic closure.",
+            "test_ref": "tests/test_showcase.py"
+          }
         }
       ],
       "dispatchable": false,

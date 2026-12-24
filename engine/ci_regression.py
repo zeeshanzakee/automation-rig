@@ -18,8 +18,8 @@ import xml.etree.ElementTree as ET
 
 WORKFLOW=".github/workflows/ci.yml"
 LANES={"macos-latest","ubuntu-latest"}
-SMOKE=["tests/test_registry.py::test_registry_contracts_and_references_are_valid","tests/test_ci_regression.py","tests/test_mary_commission.py::TestMaryPortable","tests/test_aharon_commission.py::TestAharonPortable","tests/test_david_commission.py::TestDavidPortable","tests/test_remaining_commission.py::TestRemainingPortable","tests/test_project_integration.py::TestIntegrationPortable","tests/test_ci_parallel.py::TestParallelPortable","tests/test_operational_commission.py::TestOperationalPortable","tests/test_delivery_intelligence.py::TestDeliveryIntelligencePortable"]
-MIN_FULL=1227
+SMOKE=["tests/test_registry.py::test_registry_contracts_and_references_are_valid","tests/test_ci_regression.py","tests/test_mary_commission.py::TestMaryPortable","tests/test_aharon_commission.py::TestAharonPortable","tests/test_david_commission.py::TestDavidPortable","tests/test_remaining_commission.py::TestRemainingPortable","tests/test_project_integration.py::TestIntegrationPortable","tests/test_ci_parallel.py::TestParallelPortable","tests/test_operational_commission.py::TestOperationalPortable","tests/test_delivery_intelligence.py::TestDeliveryIntelligencePortable","tests/test_showcase.py::TestPatch3Portable"]
+MIN_FULL=1236
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 def command(*args):return subprocess.check_output(args,text=True,timeout=90).strip()
 def git(*args):return command("git",*args)
@@ -75,7 +75,9 @@ def full(lane,parallel_evidence=None):
     if parallel_evidence is None:raise ValueError("parallel_collection_evidence_required")
     from engine.ci_parallel import verify_retained
     parallel=verify_retained(parallel_evidence,Path("regression.xml"),commit=current["source_sha"],tree=current["tree_sha"])
-    save({**current,"mode":"full","report":report("regression.xml",MIN_FULL),"parallel":parallel})
+    performance=Path(parallel_evidence)/"performance.json"
+    if not performance.is_file() or performance.is_symlink():raise ValueError("performance_observation_missing")
+    save({**current,"mode":"full","report":report("regression.xml",MIN_FULL),"parallel":parallel,"performance_sha256":sha(performance)})
 def compatible(old,current,run,pr,remote_commit):
     return (
         old.get("mode")=="full" and bool(current.get("environment")) and old.get("event")=="pull_request" and current.get("event")=="push"
@@ -124,7 +126,7 @@ def smoke(lane):
     now=identity(lane)
     if old["mode"]!="reuse_pending_smoke" or any(old.get(k)!=v for k,v in now.items()):raise ValueError("reuse identity changed")
     if old["report"]!=report("regression.xml",MIN_FULL):raise ValueError("inherited report changed")
-    save({**old,"mode":"reused","smoke":report("smoke.xml",59)})
+    save({**old,"mode":"reused","smoke":report("smoke.xml",68)})
 def main():
     p=argparse.ArgumentParser();p.add_argument("action",choices=["full","reuse","smoke"]);p.add_argument("--lane",required=True);p.add_argument("--parallel-evidence",type=Path)
     a=p.parse_args()

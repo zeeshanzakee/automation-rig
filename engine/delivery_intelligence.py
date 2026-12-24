@@ -219,6 +219,9 @@ def project(root,scope,workspace=None):
         result.update(catalogue(root))
     if scope is None:
         from engine.events import read_recent_events
+        from engine.ci_insights import history
+        from engine.commissioning_status import project as commissioning
+        result["ci_observations"]=history(root);result["commissioning"]=commissioning(root)
         result["sessions"]=sessions(root);result["platform"]=platform_status()
         result["approvals"]=approval_inventory(root)
         result["events"]=[select(e,("sequence","timestamp","event_type","project_id","visibility")) for e in read_recent_events(root,limit=100)]

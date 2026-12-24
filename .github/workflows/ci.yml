@@ -65,6 +65,7 @@ jobs:
         if: steps.evidence.outputs.reuse != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          RIG_CI_MAX_WORKERS: ${{ vars.RIG_CI_MAX_WORKERS }}
         run: |
           # File-group isolation keeps each worker's source, state, home and temp private.
           # One hosted macOS allocation; bounded worker count avoids memory pressure.
@@ -77,12 +78,12 @@ jobs:
           if [ -n "$prior" ] && gh run download "$prior" --repo "$GITHUB_REPOSITORY" --name "regression-${{ matrix.os }}" --dir "$timing" >/dev/null 2>&1 && [ -f "$timing/regression.xml" ]; then
             args+=(--previous-junit "$timing/regression.xml")
           fi
-          .venv/bin/python -m engine.ci_parallel --workers 2 --work-dir "$work" --output regression.xml "${args[@]}"
+          .venv/bin/python -m engine.ci_parallel --workers auto --max-workers "${RIG_CI_MAX_WORKERS:-5}" --work-dir "$work" --output regression.xml "${args[@]}"
           .venv/bin/python -m engine.ci_regression full --lane "${{ matrix.os }}" --parallel-evidence "$work"
       - name: Fresh post-merge smoke plus inherited full regression
         if: steps.evidence.outputs.reuse == 'true'
         run: |
-          .venv/bin/python -m pytest -ra --durations=20 --junitxml=smoke.xml tests/test_registry.py::test_registry_contracts_and_references_are_valid tests/test_ci_regression.py tests/test_mary_commission.py::TestMaryPortable tests/test_aharon_commission.py::TestAharonPortable tests/test_david_commission.py::TestDavidPortable tests/test_remaining_commission.py::TestRemainingPortable tests/test_project_integration.py::TestIntegrationPortable tests/test_ci_parallel.py::TestParallelPortable tests/test_operational_commission.py::TestOperationalPortable tests/test_delivery_intelligence.py::TestDeliveryIntelligencePortable
+          .venv/bin/python -m pytest -ra --durations=20 --junitxml=smoke.xml tests/test_registry.py::test_registry_contracts_and_references_are_valid tests/test_ci_regression.py tests/test_mary_commission.py::TestMaryPortable tests/test_aharon_commission.py::TestAharonPortable tests/test_david_commission.py::TestDavidPortable tests/test_remaining_commission.py::TestRemainingPortable tests/test_project_integration.py::TestIntegrationPortable tests/test_ci_parallel.py::TestParallelPortable tests/test_operational_commission.py::TestOperationalPortable tests/test_delivery_intelligence.py::TestDeliveryIntelligencePortable tests/test_showcase.py::TestPatch3Portable
           .venv/bin/python -m engine.ci_regression smoke --lane "${{ matrix.os }}"
       - name: Deterministic dashboard browser smoke
         run: |
@@ -95,7 +96,7 @@ jobs:
           work="$(cd "$RUNNER_TEMP" && pwd -P)/rig-regression-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           if [ -d "$work" ]; then
             mkdir -p parallel-evidence
-            (cd "$work" && find . -type f \( -name plan.json -o -name nodes.json -o -name collection.log -o -name pytest.log -o -name junit.xml -o -name passed.json \) ! -path '*/source/*' ! -path '*/state/*' ! -path '*/home/*' ! -path '*/tmp/*' -print0 | while IFS= read -r -d '' f; do
+            (cd "$work" && find . -type f \( -name plan.json -o -name nodes.json -o -name collection.log -o -name pytest.log -o -name junit.xml -o -name passed.json -o -name performance.json -o -name progress.json \) ! -path '*/source/*' ! -path '*/state/*' ! -path '*/home/*' ! -path '*/tmp/*' -print0 | while IFS= read -r -d '' f; do
               mkdir -p "$GITHUB_WORKSPACE/parallel-evidence/$(dirname "$f")"
               cp "$f" "$GITHUB_WORKSPACE/parallel-evidence/$f"
             done)
@@ -143,7 +144,7 @@ jobs:
       - name: Run portable Windows regression (native parity remains pending)
         shell: pwsh
         run: |
-          & .\.venv\Scripts\python.exe -m pytest -ra --junitxml=regression.xml tests/test_ci_regression.py tests/test_mary_commission.py::TestMaryPortable tests/test_aharon_commission.py::TestAharonPortable tests/test_david_commission.py::TestDavidPortable tests/test_remaining_commission.py::TestRemainingPortable tests/test_project_integration.py::TestIntegrationPortable tests/test_ci_parallel.py::TestParallelPortable tests/test_operational_commission.py::TestOperationalPortable tests/test_delivery_intelligence.py::TestDeliveryIntelligencePortable tests/test_adam_commission.py::TestAdamPortable tests/test_platform_support.py tests/test_common_observability.py tests/test_reporting.py tests/test_monitor_replay.py tests/test_monitor_scope.py tests/test_runtime_paths.py::test_candidate_state_is_outside_worktree_and_separate_from_authoritative tests/test_runtime_paths.py::test_candidate_state_is_restartable_and_not_visible_in_authoritative_store tests/test_runtime_paths.py::test_foundation_events_use_shared_state_outside_worktree tests/test_runtime_paths.py::test_execution_state_rejects_worktree_local_database_before_creation tests/test_runtime_paths.py::test_candidate_state_rejects_path_injection tests/test_runtime_paths.py::test_state_root_must_not_resolve_inside_worktree tests/test_runtime_paths.py::test_state_root_cannot_use_another_worktree
+          & .\.venv\Scripts\python.exe -m pytest -ra --junitxml=regression.xml tests/test_ci_regression.py tests/test_mary_commission.py::TestMaryPortable tests/test_aharon_commission.py::TestAharonPortable tests/test_david_commission.py::TestDavidPortable tests/test_remaining_commission.py::TestRemainingPortable tests/test_project_integration.py::TestIntegrationPortable tests/test_ci_parallel.py::TestParallelPortable tests/test_operational_commission.py::TestOperationalPortable tests/test_delivery_intelligence.py::TestDeliveryIntelligencePortable tests/test_showcase.py::TestPatch3Portable tests/test_adam_commission.py::TestAdamPortable tests/test_platform_support.py tests/test_common_observability.py tests/test_reporting.py tests/test_monitor_replay.py tests/test_monitor_scope.py tests/test_runtime_paths.py::test_candidate_state_is_outside_worktree_and_separate_from_authoritative tests/test_runtime_paths.py::test_candidate_state_is_restartable_and_not_visible_in_authoritative_store tests/test_runtime_paths.py::test_foundation_events_use_shared_state_outside_worktree tests/test_runtime_paths.py::test_execution_state_rejects_worktree_local_database_before_creation tests/test_runtime_paths.py::test_candidate_state_rejects_path_injection tests/test_runtime_paths.py::test_state_root_must_not_resolve_inside_worktree tests/test_runtime_paths.py::test_state_root_cannot_use_another_worktree
           exit $LASTEXITCODE
       - name: Deterministic dashboard browser smoke
         shell: pwsh
