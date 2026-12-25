@@ -26,8 +26,15 @@ class RecoveryCommissioningFixture(unittest.TestCase):
             root=workspace/'rig'; remote=top/'remote.git';remote.mkdir()
             git(remote,'init','--bare','-q')
             git(workspace,'clone','-q','--shared',str(repo),str(root))
+            # CI shards use depth-one clones. Seed the local fixture with the
+            # exact committed tree but no historical parents, so the new bare
+            # remote need not accept a shallow update or fetch external history.
+            tree=git(root,'rev-parse','HEAD^{tree}')
+            base=r.git_effect(root,'commit-tree',tree,'-m','Fixture baseline',
+                              author=('Fixture','f@invalid'))
+            git(root,'checkout','--detach',base)
+            assert git(root,'rev-parse','HEAD^{tree}')==tree
             git(root,'remote','set-url','origin',str(remote));git(root,'push','origin','HEAD:refs/heads/main')
-            base=git(root,'rev-parse','HEAD')
             trees=workspace/'candidates';trees.mkdir();source=workspace/'session-source'
             candidate=trees/'old-0-candidate';branch='rig/rig-build/implementation/rig-0007-9'
             git(root,'worktree','add','-b',branch,str(candidate),base)
