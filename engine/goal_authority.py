@@ -126,6 +126,9 @@ def approval_records(path, owner, root):
                  and payload['source_root']=='$session.source_root'
                  and not any(k in payload for k in ('retained_origin','postmerge_origin'))
                  ,'native_generation_scope_mismatch:'+tid)
+        if 'rework' in coding:
+            from engine.quality_rework import validate_preview
+            validate_preview(root,parent,payload)
         budget=coding['budget']
         from engine.external_change import is_external, compile_change, ZERO_BUDGET
         external=coding.get('deterministic_edit')

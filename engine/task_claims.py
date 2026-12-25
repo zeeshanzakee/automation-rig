@@ -86,7 +86,7 @@ def inspect_claim(repo, remote, task_id):
 
 
 def transfer_claim(repo, remote, task_id, *, expected_commit, machine_id,
-                   old_session_id, new_session_id, feature_branch):
+                   old_session_id, new_session_id, feature_branch, new_feature_branch=None):
     """Owner-side CAS handover, never an automatic stale takeover.
 
     The caller must first verify quiescence, exact candidate evidence and new
@@ -99,6 +99,8 @@ def transfer_claim(repo, remote, task_id, *, expected_commit, machine_id,
     if not isinstance(expected_commit,str) or not re.fullmatch(r'[0-9a-f]{40}|[0-9a-f]{64}',expected_commit):
         raise ValueError('invalid_claim_commit')
     _git(repo,'check-ref-format','--branch',feature_branch)
+    if new_feature_branch is not None:
+        _git(repo,'check-ref-format','--branch',new_feature_branch)
     try:
         old=inspect_claim(repo,remote,task_id)
     except RuntimeError as exc:
@@ -108,7 +110,7 @@ def transfer_claim(repo, remote, task_id, *, expected_commit, machine_id,
             or old['session_id']!=old_session_id or old['feature_branch']!=feature_branch):
         return {'status':'not_owner_or_changed','task_id':task_id}
     metadata={'task_id':task_id,'machine_id':machine_id,'session_id':new_session_id,
-              'feature_branch':feature_branch,'base_commit':_git(repo,'rev-parse','HEAD').stdout.strip(),
+              'feature_branch':new_feature_branch or feature_branch,'base_commit':_git(repo,'rev-parse','HEAD').stdout.strip(),
               'claim_id':uuid.uuid4().hex,'acquired_at':datetime.now(timezone.utc).isoformat()}
     blob=_git(repo,'hash-object','-w','--stdin',data=json.dumps(metadata,sort_keys=True)+'\n').stdout.strip()
     tree=_git(repo,'mktree',data=f'100644 blob {blob}\tclaim.json\n').stdout.strip()

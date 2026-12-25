@@ -35,3 +35,31 @@ Approve only after inspecting the exact finite capability inventory. Preview/app
 - Owner priority changes to tasks outside a finite allowlist do not expand authority. New task ingestion, automatic plan generation, resource/authority amendment during a session, recovery after owner/agent process termination and concurrent integration reconciliation require further work. An excluded task may need a fresh session after its blocker is resolved.
 - Prior Homebrew admin-group trust exception and new-file publication race/empty-directory handling still need independent security review. No claim of fixing these issues is made here.
 - No protected branch merge, stable promotion, grant issuance or independent verdict is performed by installing the patch.
+
+### Bounded independent quality rework (commissioning)
+
+A live pre-quality pause is not a successful independent assessment. The
+owner-side `engine.quality_rework prepare` command proves the original
+registered implementation and Noah receipt, exact candidate bytes, current
+quality preparation, released envelopes and settled subscription accounting.
+It includes the reviewed rejection and original scoped diff in a fresh
+controller-bound plan. The rejected candidate is not edited or staged.
+Only tracked existing source files with unchanged scoped baseline blobs are
+supported in this commissioning lane. The new plan permits one additional
+subscription call, zero retries, and no paid API fallback.
+
+`engine.quality_rework authorise` requires exact new goal digest confirmation.
+It records a separate retirement receipt (no historical row rewrites), then
+CAS-transfers the claim to a session-specific implementation branch; the
+original claim commit is the new claim's direct parent. If the CAS fails, no
+provider call is permitted. Re-running the same authorisation can complete a
+previously interrupted transfer; a different successor is denied. The normal
+operator session runs the registered lifecycle, including fresh tests, quality,
+integration and whole-task acceptance. No prior passing test is treated as
+evidence for corrected bytes. Independent endorsement and release remain
+separate owner decisions. This is one corrective attempt, not general
+unattended quality retry or in-place authority amendment.
+
+Traceability: RIG-0007.35 / RIG-0020.5, observed RIG-0020.11 native reference
+trial. Native Mac acceptance remains pending until an actual corrective
+session completes; portable fixtures are not live-provider evidence.

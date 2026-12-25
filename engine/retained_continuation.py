@@ -50,7 +50,7 @@ def completed(store, key, workflow):
     return record, output
 
 
-def accounting(store, key, provider_execution, expected_expiry):
+def accounting(store, key, provider_execution, expected_expiry, *, allow_unexpired=False):
     """Read exact settled provider accounting without creating tables or resetting clocks."""
     uri = Path(store.database).resolve(strict=True).as_uri()+'?mode=ro'
     with closing(sqlite3.connect(uri,uri=True,timeout=10)) as c:
@@ -58,7 +58,7 @@ def accounting(store, key, provider_execution, expected_expiry):
         b=c.execute('SELECT * FROM continuation_budgets WHERE session_id=?',(key,)).fetchone()
         require(b is not None and b['expires_at']==expected_expiry and b['unknown']==0
                 and b['invocations']==1 and b['stories']==1
-                and b['expires_at']<datetime.now(timezone.utc).timestamp(),
+                and (allow_unexpired or b['expires_at']<datetime.now(timezone.utc).timestamp()),
                 'retained_session_accounting_invalid')
         p=c.execute('SELECT * FROM continuation_reservations WHERE session_id=? AND effect_key=?',
                     (key,'provider:'+provider_execution)).fetchone()
@@ -141,7 +141,7 @@ def _zero_authority(env):
                     for c in env['capabilities']))
 
 
-def historical(root, store, old_session, *, new_key=None, _seen=(), stage_review=False, merge_review=False):
+def historical(root, store, old_session, *, new_key=None, _seen=(), stage_review=False, merge_review=False, rework_review=False):
 
     """Derive adoption identity exclusively from trusted historical records and live bytes."""
     require(old_session not in _seen and len(_seen)<32,'retained_handover_cycle_or_depth')
@@ -158,10 +158,14 @@ def historical(root, store, old_session, *, new_key=None, _seen=(), stage_review
     denied_stage=cp.get('reason_code')=='stage_not_successful:'+str(tid)
     from engine.session_retirement import retirement
     denied_merge=cp.get('reason_code')=='merge_not_successful:'+str(tid)
-    retired=retirement(store.database,old_session) if denied_stage or denied_merge else None
+    retired=retirement(store.database,old_session)
+    require(rework_review or not retired or retired.get('kind')!='independent_quality_rejection',
+            'retained_origin_rejected_for_rework')
     require(env['session_id']==old_session and (expiry<datetime.now(timezone.utc).timestamp()
-            or denied_stage and (stage_review or retired) or denied_merge and (merge_review or retired))
+            or denied_stage and (stage_review or retired) or denied_merge and (merge_review or retired) or rework_review)
             and env.get('coordination') and env.get('controller_commit'),'retained_parent_not_expired')
+    require(not rework_review or (not denied_stage and not denied_merge and env['limits']['max_provider_invocations']==1),
+            'rework_original_quality_boundary_required')
     require(not stage_review or denied_stage,'retained_stage_denial_required')
     require(not merge_review or denied_merge,'retained_merge_denial_required')
     require(tid in env['task_allowlist'] and not cp['completed'] and active.get('phase')=='selected'
@@ -192,6 +196,7 @@ def historical(root, store, old_session, *, new_key=None, _seen=(), stage_review
     # not mistake the adoption for a new implementation or new Noah capture.
     prior=payload.get('retained_origin')
     if prior is not None:
+        require(not rework_review,'rework_retained_origin_not_supported')
         require(isinstance(prior,dict) and last.get('retained_origin')==prior
                 and last.get('ai_invocations')==0 and payload.get('max_ai_invocations')==0
                 and _zero_authority(env) and _zero_authority(active['plan']['task_envelope']),
@@ -333,7 +338,7 @@ def historical(root, store, old_session, *, new_key=None, _seen=(), stage_review
            'implementation_execution_id':i.execution_id,'test_execution_id':t.execution_id,
            'candidate_fingerprint':source['digest'],'test_evidence_ref':ref,
            'old_claim_commit':claim['commit'],
-           'accounting_digest':(zero_handover_accounting(store,key,effect,expiry) if adopted else accounting(store,key,coding['execution_id'],expiry)),
+           'accounting_digest':(zero_handover_accounting(store,key,effect,expiry) if adopted else accounting(store,key,coding['execution_id'],expiry,allow_unexpired=rework_review)),
            'receipt_digest':digest({'worktree':w.task,'candidate':candidate,'implementation':impl,
                                     'implementation_input':i.task['input'],'test':tests,'test_input':t.task['input']})}
     return proof,env,payload,candidate,tests,claim,list(targets)

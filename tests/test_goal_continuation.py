@@ -123,6 +123,25 @@ class OwnerApprovalTests(unittest.TestCase):
                 self.assertEqual(git(root,'status','--porcelain'),'')
                 self.assertEqual(git(source,'status','--porcelain'),'')
 
+                # A corrective plan uses the same registered route, a unique
+                # branch and exact prior diff as context, not a provider call here.
+                state.mkdir(exist_ok=True)
+                machine=state/'machine-id';machine.write_text('fixture-machine');machine.chmod(0o600)
+                rework={'proof':{'old_session':'prior-fixture'},'task_id':tid,
+                        'edit_scope':task['files_to_modify'],'feedback':'Fix the observed missing check.',
+                        'rejected_diff':'diff --git a/example b/example\n-old\n+new'}
+                repair=preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],
+                               routing={tid:route},session_id='rework-fixture',remote='origin',
+                               author_name='Fixture',author_email='test@invalid',max_context_bytes=65536,rework=rework)
+                native=repair['plans'][tid]['input']
+                self.assertEqual(native['worktree']['workspace_type'],'implementation-rework-fixture')
+                self.assertEqual(native['integration']['workspace_type'],'integration-rework-fixture')
+                self.assertEqual(native['coding']['rework'],rework)
+                self.assertEqual(repair['parent']['limits']['max_provider_invocations'],1)
+                self.assertIn('independent_rework',repair['coding_context_previews'][tid]['component_bytes'])
+                self.assertFalse(repair['approvals_issued'])
+                self.assertEqual(list(trees.iterdir()),[])
+
                 # A normal independent Git commit, with new implementation and test.
                 # No provider executable is needed for the external route.
                 external_tree=workspace/'contribution'

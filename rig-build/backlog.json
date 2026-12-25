@@ -25771,9 +25771,13 @@
           "acceptance_criteria": [
             "One approved bounded goal proceeds through registered agents and real Git/test/quality lifecycle; independent technical judgments have actual verified provenance.",
             "Only policy-required human decisions, genuine uncertainty, scope and budget exceptions stop the operator; resumable DI decisions do not require JSON transcription.",
-            "Real macOS live-provider and retained zero-provider commissioning demonstrate closed lifecycle, accounting, recovery and unchanged protected stable checkout."
+            "Real macOS live-provider and retained zero-provider commissioning demonstrate closed lifecycle, accounting, recovery and unchanged protected stable checkout.",
+            "Independent rejection at a settled single-provider pre-quality checkpoint produces a scoped corrective attempt with a fresh bounded goal, unchanged original proposal and prior ledger, CAS claim handover, and new Noah/Solomon evidence; unknown effects, wider scope or changed reviewed input block."
           ],
-          "evidence_status": "not_run"
+          "evidence_status": "not_run",
+          "expected_evidence": [
+            "Portable quality rework tests (tests/test_quality_rework.py), exact retirement and claim lineage review, one live Mac corrective continuation, full integration evidence."
+          ]
         },
         {
           "id": "RIG-0007.32",
@@ -37789,6 +37793,12 @@
                 "action": "register",
                 "note": "Owner-supplied commissioning observation registered as open, proposed planning work; remediation not implemented or accepted.",
                 "evidence_ref": "session:0b378edf99de40aaa47570d396430c4d"
+              },
+              {
+                "at": "2026-12-25T22:30:00+00:00",
+                "action": "quality_rework_required",
+                "note": "Owner-observed RIG-0007.8 reports task_not_ready despite actual readiness blocker dependency_not_verified. Original native candidate passed seven tests but does not satisfy the existing structured blocker criterion. Preserve the rejected candidate and add a regression for the actual dependency-not-verified case; no acceptance or dependency transition.",
+                "evidence_ref": "session:0af9e2f061834110a46d69c0997acd11"
               }
             ],
             "remediation_requirements": [

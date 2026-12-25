@@ -75,6 +75,16 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(first,rc.accounting(self.store,KEY,EXEC,self.expiry))
         self.assertEqual(before,self.db.read_bytes())
 
+    def test_unexpired_accounting_requires_explicit_review_mode(self):
+        future=(datetime.now(timezone.utc)+timedelta(hours=1)).timestamp()
+        with sqlite3.connect(self.db) as c:
+            c.execute('UPDATE continuation_budgets SET expires_at=?',(future,))
+        with self.assertRaisesRegex(ValueError,'retained_session_accounting_invalid'):
+            rc.accounting(self.store,KEY,EXEC,future)
+        before=self.db.read_bytes()
+        self.assertTrue(rc.accounting(self.store,KEY,EXEC,future,allow_unexpired=True))
+        self.assertEqual(before,self.db.read_bytes())
+
     def test_ambiguous_and_live_provider_effects_fail_closed(self):
         for update in ('UPDATE continuation_budgets SET unknown=1',
                        'UPDATE ai_budget_executions SET in_flight=1',
