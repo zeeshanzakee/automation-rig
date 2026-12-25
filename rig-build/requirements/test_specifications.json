@@ -6654,6 +6654,36 @@
       "execution_status": "not_run_current_source",
       "test_type": "unit_and_applicable_integration",
       "procedure": "Actual portable Windows lane and unchanged strict full macOS/Linux; full Windows native suite pending separately."
+    },
+    {
+      "id": "TST-RIG-0020.11",
+      "title": "Expose actionable story admission blockers",
+      "backlog_ref": "RIG-0020.11",
+      "requirement_ref": "REQ-069",
+      "acceptance_criteria_ref": "AC-RIG-0020.11",
+      "cases": [
+        {
+          "id": "TST-RIG-0020.11-01",
+          "input_or_setup": "active story rejected by existing eligibility evaluator",
+          "expected": "structured task_not_ready and no effects",
+          "pytest_node_id": "tests/test_operational_commission.py::test_prepare_cli_reports_active_story_blocker_without_effects"
+        },
+        {
+          "id": "TST-RIG-0020.11-02",
+          "input_or_setup": "mixed eligible and deferred and blocked requested stories",
+          "expected": "exact requested identities and deferrals; rejected overall with no replacement, grant, preview or provider effect",
+          "pytest_node_id": "tests/test_operational_commission.py::test_prepare_cli_reports_mixed_admission_without_replacement"
+        },
+        {
+          "id": "TST-RIG-0020.11-03",
+          "input_or_setup": "externally published story requires native reconciliation",
+          "expected": "structured external_delivery_requires_native_reconciliation; no provider, grant, plan or replacement",
+          "pytest_node_id": "tests/test_operational_commission.py::test_prepare_cli_preserves_external_delivery_reconciliation_blocker"
+        }
+      ],
+      "execution_status": "not_run_current_source",
+      "test_type": "unit_and_applicable_integration",
+      "procedure": "Implement all three focused cases, execute existing applicable regression suite, preserve fail-closed readiness and evidence."
     }
   ]
 }

@@ -1852,6 +1852,12 @@
       "depends_on": [
         "RIG-0005.41"
       ]
+    },
+    {
+      "id": "DEP-RIG-0020.11",
+      "title": "Expose actionable story admission blockers",
+      "backlog_ref": "RIG-0020.11",
+      "depends_on": []
     }
   ]
 }

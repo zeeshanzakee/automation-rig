@@ -2886,6 +2886,22 @@
         "SD-055",
         "SD-066"
       ]
+    },
+    {
+      "id": "TR-RIG-0020.11",
+      "title": "Expose actionable story admission blockers",
+      "requirement_ref": "REQ-069",
+      "backlog_ref": "RIG-0020.11",
+      "acceptance_criteria_ref": "AC-RIG-0020.11",
+      "test_ref": "TST-RIG-0020.11",
+      "epic_ref": "EP-0020",
+      "milestone_ref": "MS-0.2",
+      "release_ref": "REL-0.2",
+      "architecture_refs": [
+        "SD-070",
+        "SD-072",
+        "SD-074"
+      ]
     }
   ]
 }

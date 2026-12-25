@@ -2371,6 +2371,18 @@
         "Platform report explicitly separates portable foundation from unimplemented native controls; no inferred sandbox availability."
       ],
       "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0020.11",
+      "title": "Expose actionable story admission blockers",
+      "requirement_ref": "REQ-069",
+      "backlog_ref": "RIG-0020.11",
+      "criteria": [
+        "Return structured per-story admission blockers, dependency deferrals and safe diagnostic references with finite reason codes.",
+        "Preserve all existing readiness checks and no-grant/no-provider preview behaviour; do not automatically choose replacement work or override active ownership.",
+        "No weakening of candidate isolation, provider grants, budget enforcement, claim ownership or independent gates. No historical receipt rewrite or unsupported inference of zero provider usage."
+      ],
+      "status": "unverified_current_source"
     }
   ]
 }

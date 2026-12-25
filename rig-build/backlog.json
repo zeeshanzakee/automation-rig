@@ -37731,13 +37731,13 @@
           "parent_id": "RIG-0020",
           "title": "Expose actionable story admission blockers",
           "status": "proposed",
-          "type": "planning",
-          "dispatchable": false,
+          "type": "implementation",
+          "dispatchable": true,
           "classification": "defect",
           "owner": "David / Idris",
           "priority": "P2",
           "epic_ref": "EP-0020",
-          "description": "A generic selection rejection concealed the actual active lifecycle blocker and required a separate Python diagnostic. Register for governed refinement; do not dispatch, activate, or close this planning record from the bootstrap patch.",
+          "description": "A generic selection rejection concealed the actual active lifecycle blocker and required a separate Python diagnostic. Refined solely for an isolated candidate: expose existing deterministic eligibility rejection details through the normal prepare CLI without changing admission policy. The original registration and scope remain in the defect record; this planning refinement makes no implementation or acceptance claim.",
           "source_reference": "Owner-supplied native commissioning transcript, 24–25 December 2026 (Melbourne); session:0b378edf99de40aaa47570d396430c4d; stable commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
           "related_backlog_refs": [
             "RIG-0020"
@@ -37745,7 +37745,6 @@
           "dependencies": [],
           "scope": [
             "engine/operational_commission.py",
-            "engine/dependency_queue.py",
             "tests/test_operational_commission.py"
           ],
           "acceptance_criteria": [
@@ -37759,7 +37758,8 @@
             "Focused positive and negative regression tests; actual owner-side native validation where applicable; independent review of source-bound evidence."
           ],
           "exclusions": [
-            "No change to original interrupted session, candidate, remote claim, approvals or accounting in this registration."
+            "No change to original interrupted session, candidate, remote claim, approvals or accounting in this registration.",
+            "engine/dependency_queue.py is read-only context; no changes to admission, routing, permission or provider execution logic."
           ],
           "evidence_status": "not_run",
           "defect_record": {
@@ -37795,6 +37795,99 @@
               "Return structured per-story admission blockers, dependency deferrals and safe diagnostic references with finite reason codes.",
               "Preserve all existing readiness checks and no-grant/no-provider preview behaviour; do not automatically choose replacement work or override active ownership."
             ]
+          },
+          "release": "0.2",
+          "milestone_ref": "MS-0.2",
+          "target_milestone": "MS-0.2",
+          "target_allocation_status": "approved",
+          "target_allocation_rationale": "Owner-directed clean native reference trial, 2026-12-26; existing diagnostic defect, no operational controller changes by this planning refinement.",
+          "priority_group": "self_development",
+          "requirement_refs": [
+            "REQ-069"
+          ],
+          "architecture_refs": [
+            "SD-070",
+            "SD-072",
+            "SD-074"
+          ],
+          "design_approval": "approved_intent",
+          "readiness": "requires_local_DOR_check",
+          "files_to_read": [
+            "AGENTS.md",
+            "governance/decisions/README.md",
+            "rig-build/requirements/functional.json",
+            "engine/operational_commission.py",
+            "engine/dependency_queue.py",
+            "tests/test_operational_commission.py"
+          ],
+          "files_to_modify": [
+            "engine/operational_commission.py",
+            "tests/test_operational_commission.py"
+          ],
+          "implementation_steps": [
+            "Expose safe structured per-story eligibility blockers, eligible IDs and dependency deferrals from the existing eligible_tasks result when prepare rejects selected stories. Preserve status blocked, reason_code selected_stories_not_admissible and existing ValueError compatibility.",
+            "Keep only finite known diagnostic fields and exact requested task identities; never emit request payloads, credentials, paths or arbitrary exception strings in this diagnostic. Preserve no grants, provider calls, preview writes, automatic replacement or lifecycle changes on rejection.",
+            "Add the three mapped top-level pytest functions in tests/test_operational_commission.py using deterministic fixtures and spies; assert safe diagnostic shape and no side effects, not fabricated readiness. Preserve existing tests and normal ready-path behavior.",
+            "Append new top-level tests to preserve the existing test file byte-for-byte; dependency queue is read-only reference context."
+          ],
+          "input_contract": "Existing operational_commission prepare request and trusted eligible_tasks result. No new runtime permission or caller-supplied diagnostic.",
+          "output_contract": "Existing blocked response and reason_code plus structured blocked_stories, eligible and deferred_dependencies; provider_invocations 0 and approvals_issued false; no effects for rejected selection.",
+          "acceptance_criteria_refs": [
+            "AC-RIG-0020.11"
+          ],
+          "test_refs": [
+            "TST-RIG-0020.11"
+          ],
+          "required_tests": [
+            "TST-RIG-0020.11",
+            "Existing applicable regression suite"
+          ],
+          "definition_of_ready": {
+            "required": [
+              "approved requirements and architecture",
+              "satisfied dependencies with current evidence",
+              "bounded scope and concrete cases",
+              "resolved input/output contracts",
+              "passing applicable baseline tests",
+              "required approvals and task capabilities available",
+              "no conflicting human edits"
+            ],
+            "status": "local_validation_required"
+          },
+          "definition_of_done": {
+            "required": [
+              "task acceptance and applicable regression tests pass",
+              "fresh source fingerprints",
+              "required independent or integration gates pass",
+              "no unapproved activation or promotion"
+            ]
+          },
+          "preconditions": [
+            "Required predecessor evidence is current and applicable",
+            "Source scope and linked contracts match this item",
+            "Required permissions and approvals are available",
+            "No unresolved conflicts with human edits"
+          ],
+          "required_permissions_review": "Derive minimum permissions only from approved bindings; do not invent grants.",
+          "stop_conditions": [
+            "Missing approval, requirement or dependency",
+            "A task-required scope differs materially from this record",
+            "A confirmed defect or required capability is unavailable",
+            "Existing user changes would be overwritten"
+          ],
+          "evidence_ref": null,
+          "coding_context_selection": {
+            "tests/test_operational_commission.py": {
+              "mode": "append_only",
+              "symbols": []
+            },
+            "engine/dependency_queue.py": {
+              "mode": "interfaces",
+              "symbols": [
+                "goal_candidates",
+                "pending_dependencies"
+              ]
+            }
           }
         },
         {
