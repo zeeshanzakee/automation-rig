@@ -8,7 +8,8 @@
     "testing.execute",
     "process.execute",
     "filesystem.read",
-    "evidence.write"
+    "evidence.write",
+    "network.local"
   ],
   "side_effects": [
     {

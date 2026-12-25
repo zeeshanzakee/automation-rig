@@ -25497,6 +25497,67 @@
             ],
             "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
           }
+        },
+        {
+          "id": "RIG-0007.30",
+          "parent_id": "RIG-0007",
+          "title": "Correct native test port-reservation authority on macOS",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "Noah",
+          "priority": "P0",
+          "epic_ref": "EP-0007",
+          "description": "The unmerged native-loopback-recovery-01 candidate incorrectly promised loopback-only bind filtering: the owner’s native test demonstrated that the approved port also binds 0.0.0.0. macOS Seatbelt cannot enforce the original address distinction. The replacement contribution uses separately reviewable finite IPv4 TCP port-reservation authority, denies inbound and outbound networking and leaves the original story and receipts unchanged. If the owner declines wildcard local reservation, use a separately reviewed trusted host probe instead; do not activate this profile.",
+          "source_reference": "Owner native test_test_network.py result, 2026-12-25: test_actual_sandbox_allows_only_scoped_loopback_bind failed at child line 15 with unauthorised networking succeeded. Candidate patch had not been merged.",
+          "related_backlog_refs": [
+            "RIG-0007.9"
+          ],
+          "dependencies": [],
+          "target_milestone": "MS-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Commissioning correction for RIG-0007.9; proposed tracking only, no grant or milestone closure.",
+          "acceptance_criteria": [
+            "Native positive scoped TCP4 bind and negative unapproved-port, TCP listen, UDP bind/send, IPv6 bind and TCP connect probes pass without skipping on the commissioning Mac.",
+            "Owner explicitly reviews machine-local/wildcard reservation within the fixed ports and protocol; v1 authority cannot be reused.",
+            "Preserve original retained proposal, failed evidence and quality gates; chained zero-provider recovery and full regression pass."
+          ],
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S2",
+            "priority": "P0",
+            "signature": "macOS Seatbelt localhost bind selector admits wildcard local address",
+            "scope": [
+              "engine/test_network.py",
+              "tests/test_test_network.py",
+              "engine/candidate_isolation.py",
+              "engine/operation_authority.py"
+            ],
+            "affected_refs": [
+              "RIG-0007"
+            ],
+            "evidence_refs": [
+              "tests/test_test_network.py",
+              "docs/native-test-loopback-recovery.md"
+            ],
+            "impact": "Original address boundary not enforced in the unmerged candidate. No evidence of network service exposure; inbound and outbound must be independently tested.",
+            "reproduction": "Run original candidate native TestNetworkProfile test; permitted-port wildcard bind succeeds instead of returning EPERM.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-25T10:35:42Z",
+                "action": "register",
+                "note": "Owner-reported native test failure; replacement scope proposed, not authorised or accepted. Defect affects shared controller test infrastructure, not the retained RIG-0007.9 change scope."
+              }
+            ],
+            "remediation_requirements": [
+              "Do not describe a macOS local bind rule as loopback-only; require exact revised scope review.",
+              "Retain deny by default, finite TCP4 port list and explicit ingress/egress denies.",
+              "Require native tests and full regression before closure."
+            ]
+          }
         }
       ],
       "legacy_parent_dependencies": [

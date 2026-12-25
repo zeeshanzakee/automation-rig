@@ -344,6 +344,7 @@ class MacOSCandidateIsolation:
     writable_outputs: tuple[Path, ...] = ()
     authentication_home: Path | None = None
     provider_egress: bool = False
+    local_tcp4_bind_ports: tuple[int, ...] = ()
 
     @contextmanager
     def prepare(self, command: list[str], cwd: Path, *, deadline_monotonic: float) -> Iterator[tuple[list[str], dict[str, str]]]:
@@ -363,6 +364,10 @@ class MacOSCandidateIsolation:
         protected = {stable, *(p.resolve() for p in self.protected_roots),
                      *(p.resolve() for p in operator_auth_roots)}
         authentication_home = _private_auth_home(self.authentication_home) if self.authentication_home else None
+        from engine.test_network import bind_rules
+        if self.local_tcp4_bind_ports and (self.provider_egress or self.authentication_home is not None):
+            raise ValueError('test_network_provider_combination_denied')
+        network_rules = bind_rules(self.local_tcp4_bind_ports)
         if self.provider_egress and authentication_home is None:
             raise ValueError("candidate_authentication_unavailable")
         if authentication_home is not None and any(
@@ -412,7 +417,7 @@ class MacOSCandidateIsolation:
                         f"(remote ip \"localhost:{int(proxy_url.rsplit(':', 1)[1])}\"))))"
                     )
                 else:
-                    restrictions.append("(deny network*)")
+                    restrictions.extend(network_rules)
                 # Protect host-owned trees even if a write allowance overlaps.
                 restrictions.extend(
                     f"(deny file-write* {predicate('subpath', path)})"

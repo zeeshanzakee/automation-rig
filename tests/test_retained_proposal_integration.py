@@ -101,3 +101,74 @@ class RecoveryCommissioningFixture(unittest.TestCase):
             assert budgets.inspect_session(db,key)==orig
             assert git(candidate,'rev-parse','HEAD')==base and git(candidate,'status','--porcelain')==''
             assert inspect_claim(root,'origin',tid)['base_commit']==current
+            # Simulate the adopted proposal applying successfully but hitting the
+            # exact native sandbox bind denial. Preserve both historical ledgers.
+            plan=json.loads(Path(new['preview']).read_text())
+            env2=plan['parent'];payload2=plan['plans'][tid]['input']
+            retry=new['session_id'];retry_key='continuation:'+retry;effect=retry_key+':story:'+tid
+            candidate2=Path(payload2['worktree']['target_path'])
+            git(root,'worktree','add','-b',branch,str(candidate2),current)
+            external=payload2['coding']['deterministic_edit']
+            for entry in external['changes']:
+                (candidate2/entry['path']).write_text(entry['content'])
+            label='a'*24
+            junit=candidate2/f'rig-build/builds/RIG-0007/evidence/noah-test-run-{tid}-{label}.xml'
+            junit.parent.mkdir(parents=True,exist_ok=True)
+            import xml.etree.ElementTree as ET
+            suite=ET.Element('testsuite')
+            for name in ('test_provision','test_dashboard_transport_without_deprecation_warning',
+                         'test_scope_and_invalid_edit','test_concurrent_project_provisioning_persists_distinct_ports'):
+                case=ET.SubElement(suite,'testcase',name=name)
+                ET.SubElement(case,'failure',message='PermissionError: [Errno 1] Dashboard port allocation permission denied: 9000').text='Operation not permitted'
+            junit.write_bytes(ET.tostring(suite))
+            expiry2=datetime.fromtimestamp(time.time()-10,timezone.utc)
+            env2['expires_at']=expiry2.isoformat()
+            budgets.begin_session(retry_key,{k:v for k,v in env2['limits'].items() if k in limits},time.time()+100)
+            budgets.reserve_session_effect(retry_key,effect,stories=1)
+            claim2=inspect_claim(root,'origin',tid)
+            cp2=dict(reason_code='tool_business_outcome_unsuccessful:'+tid,completed=[],
+                     active=dict(task_id=tid,phase='selected',remote_claim=claim2,resolved_input=payload2))
+            test_input=dict(workspace_id='rig-build',workspace_root=str(candidate2),
+                            task_id=tid,test_targets=['tests/test_foundation.py'],evidence_label=label)
+            def insert2(key,workflow,inp,cp,status,**fields):
+                task2={'workflow':{'id':workflow},'input':inp,**fields}
+                with sqlite3.connect(db) as c:
+                    c.execute('INSERT INTO executions VALUES (?,?,?,?,?,?,?,?,?)',
+                              (key,key,json.dumps(task2),'{}',status,None,json.dumps([{'status':status,'checkpoint':cp}]),'fixture','fixture'))
+            insert2(retry_key,'continue_backlog',{},cp2,'interrupted',envelope=env2)
+            insert2(effect+':native:implement','skill-development-implement',{},
+                    {'output':{'status':'succeeded','ai_invocations':0,
+                    'changed_files':[{'path':x['path'],'sha256':r.sha(x['content'].encode())} for x in external['changes']]}},'completed')
+            insert2(effect+':native:test','skill-testing-execute_retained',test_input,
+                    {'input':test_input,'last_outcome':{'error':{'code':'tool_business_outcome_unsuccessful','business_status':'failed'}}},
+                    'reconciliation_required')
+            with sqlite3.connect(db) as c:
+                c.execute('UPDATE continuation_budgets SET expires_at=? WHERE session_id=?',(expiry2.timestamp(),retry_key))
+            retry_before=budgets.inspect_session(db,retry_key)
+            # A new maintenance commit must not alter the original reviewed scope.
+            (root/'docs'/'fixture-retest-marker.md').write_text('Offline retest fixture\n')
+            git(root,'add','docs/fixture-retest-marker.md')
+            r.git_effect(root,'commit','-qm','Fixture retest maintenance',author=('Fixture','f@invalid'))
+            git(root,'push','origin','HEAD:refs/heads/main')
+            nextbase=git(root,'rev-parse','HEAD')
+            third=workspace/'third-source';thirdtrees=workspace/'third-candidates';thirdtrees.mkdir()
+            git(root,'worktree','add','-b','fixture-retest',str(third),nextbase)
+            retry_audit=r.audit(root,old,retry_session=retry)
+            assert retry_audit['proof']['failed_test_execution']==effect+':native:test'
+            before_junit=junit.read_bytes()
+            junit.write_bytes(before_junit.replace(b'Operation not permitted',b'unrelated failure',1))
+            with self.assertRaisesRegex(ValueError,'retest_unrelated_failure'):
+                r.audit(root,old,retry_session=retry)
+            junit.write_bytes(before_junit)
+            retest=r.prepare(root,old,third,workspace,thirdtrees,interpreter,
+                             retry_session=retry,review_digest=retry_audit['review_digest'],
+                             author_name='Fixture',author_email='f@invalid')
+            assert retest['provider_invocations']==0
+            approve_goal(Path(retest['preview']),'Fixture',retest['approval_digest'],root)
+            result2=r.handover(root,old,Path(retest['preview']),'Fixture',retest['approval_digest'],retry_session=retry)
+            assert result2['status']=='claim_transferred',result2
+            assert inspect_claim(root,'origin',tid)['session_id']==retest['session_id']
+            assert budgets.inspect_session(db,retry_key)==retry_before
+            assert budgets.inspect_session(db,key)==orig
+            assert junit.read_bytes()==before_junit
+            assert store.get_execution(effect+':native:test').status=='reconciliation_required'

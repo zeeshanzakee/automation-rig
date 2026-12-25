@@ -698,7 +698,7 @@ def test_self_release_manifest_rejects_unknown_permission_without_grant():
 TESTING_SELF_REVIEW = {
     "testing.run": (
         "run", "tools.testing.run:run",
-        ["testing.execute", "process.execute", "filesystem.read", "evidence.write"],
+        ["testing.execute", "process.execute", "filesystem.read", "evidence.write", "network.local"],
         [
             {"resource_kind": "test_execution", "reversibility": "manual_reconciliation"},
             {"resource_kind": "test_evidence", "reversibility": "reversible"},
@@ -731,5 +731,5 @@ def test_self_testing_run_rejects_unknown_permission_without_grant():
 
     errors = validate_tool_manifest(manifest)
 
-    assert any("permissions.4" in error for error in errors)
+    assert any("permissions.5" in error for error in errors)
     assert manifest["status"] == "active"

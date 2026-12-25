@@ -403,6 +403,9 @@ def preview(root, old_session, *, duration=10800, postmerge_successor=None):
             if postmerge_successor is not None and tool in {'git.merge','delivery.activate_story','delivery.refine_source'}:
                 continue
             for perm in manifests[tool]['permissions']:
+                if tool=='testing.run' and perm=='network.local':
+                    from engine.test_network import profile
+                    if profile(tid) is None:continue
                 if postmerge_successor is not None and tool=='quality.evaluate_rules' and perm!='filesystem.read':
                     continue
                 add(principal,wf,perm,operation_scope(parent,child,tid,tool,perm),'task')

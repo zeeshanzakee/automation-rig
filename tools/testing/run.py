@@ -139,6 +139,12 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
                 decision = None
             if not isinstance(decision, PermissionDecision) or not decision.allowed or decision.reason_code != "allowed":
                 return _result("denied", f"{permission.replace('.', '_')}_denied")
+        from engine.test_network import scope as network_scope, profile as network_profile
+        network = network_scope(task_id, root, targets)
+        if network is not None:
+            decision = permission_check('network.local', network)
+            if not isinstance(decision, PermissionDecision) or not decision.allowed or decision.reason_code != 'allowed':
+                return _result('denied', 'test_local_tcp4_bind_denied')
         git_value = shutil.which("git")
         if git_value is None:
             return _result("blocked_environment", "git_unavailable_for_source_fingerprint")
@@ -212,6 +218,7 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
             stable_root=ROOT,
             protected_roots=(shared_state_root(ROOT),),
             writable_outputs=(root / junit_relative,),
+            local_tcp4_bind_ports=network_profile(task_id, targets) or (),
         ))
         result = capture_pytest_evidence(
             root, task_id=task_id, test_paths=targets, interpreter=interpreter.path,

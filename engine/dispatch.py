@@ -355,7 +355,7 @@ _TRUSTED_BINDINGS: dict[str, dict[str, Any]] = {
         "execution_type": "external",
         "input_schema_id": "https://automation-rig.local/contracts/testing-run-input.v1.schema.json",
         "output_schema_id": "https://automation-rig.local/contracts/testing-run-output.v1.schema.json",
-        "permissions": ["testing.execute", "process.execute", "filesystem.read", "evidence.write"],
+        "permissions": ["testing.execute", "process.execute", "filesystem.read", "evidence.write", "network.local"],
         "side_effects": [
             {"resource_kind": "test_execution", "reversibility": "manual_reconciliation"},
             {"resource_kind": "test_evidence", "reversibility": "reversible"},
@@ -570,7 +570,7 @@ def _testing_run_permission_scopes(payload: Mapping[str, Any]) -> dict[str, dict
             "executable": str(interpreter.canonical_path), "invocation": invocation,
             "cwd": str(root), "argv": json.dumps(argv, separators=(",", ":"), ensure_ascii=False),
         }
-        return {
+        scopes = {
             "testing.execute": {
                 "resource": "test_execution", "workspace_id": "rig-build",
                 "task_id": task_id, "profile": "pytest.task_scoped.v1", "targets": encoded_targets,
@@ -583,6 +583,10 @@ def _testing_run_permission_scopes(payload: Mapping[str, Any]) -> dict[str, dict
                 "resource": "test_evidence", "workspace_id": "rig-build", "path": str(junit_path),
             },
         }
+        from engine.test_network import scope as network_scope
+        network = network_scope(task_id, root, canonical_targets)
+        if network is not None: scopes["network.local"] = network
+        return scopes
     except (KeyError, OSError, RuntimeError, TypeError, ValueError):
         return None
 
@@ -1554,6 +1558,8 @@ def dispatch_tool(
     registration = {key: manifest[key] for key in ("id", "status", "permissions")}
     denied = False
     for permission in manifest["permissions"]:
+        if tool_id == "testing.run" and permission == "network.local" and dynamic_scopes is not None and permission not in dynamic_scopes:
+            continue
         if (tool_id == "ai.execute_coding_task" and invocation["payload"].get("deterministic_edit") is not None
                 and permission in {"ai.execute_coding", "ai.invoke", "network.external", "process.execute", "telemetry.publish", "approval.read"}):
             continue

@@ -179,8 +179,16 @@ def derive(root,sid,*,retired=False):
     return proof,changes,env,payload,review
 
 
-def audit(root,sid):
-    proof,_,_,_,review=derive(root,sid)
+def recovery_origin(root,sid,*,retired=False,retry_session=None):
+    proof,changes,env,payload,review=derive(root,sid,retired=retired or retry_session is not None)
+    if retry_session is not None:
+        from engine.failed_test_recovery import derive_retry
+        proof,env,payload=derive_retry(Path(root).resolve(strict=True),proof,changes,env,retry_session)
+    return proof,changes,env,payload,review
+
+
+def audit(root,sid,*,retry_session=None):
+    proof,_,_,_,review=recovery_origin(root,sid,retry_session=retry_session)
     return {'status':'recovery_review_required','proof':proof,'review_digest':digest(proof),
             'retirement_status':review['status'],'provider_invocations':0,'claim_mutation':False}
 
@@ -213,11 +221,11 @@ def materialise(repo,base,changes,proof,author):
     return commit
 
 
-def prepare(root,sid,source,workspace,trees,interpreter,*,review_digest,author_name,author_email,duration=10800):
+def prepare(root,sid,source,workspace,trees,interpreter,*,review_digest,author_name,author_email,duration=10800,retry_session=None):
     from engine.session_prepare import preview,write_preview
     from engine.task_claims import inspect_claim
     root=Path(root).resolve(strict=True);source=Path(source).resolve(strict=True)
-    proof,changes,old,payload,_=derive(root,sid,retired=True)
+    proof,changes,old,payload,_=recovery_origin(root,sid,retired=True,retry_session=retry_session)
     require(digest(proof)==review_digest,'proposal_review_digest_mismatch')
     base=proof['controller_commit']
     require(verify_checkout(source,base) and
@@ -242,7 +250,7 @@ def prepare(root,sid,source,workspace,trees,interpreter,*,review_digest,author_n
     folder=write_preview(b,root)
     return {'status':'preview_written','session_id':new,'preview':str(folder/'preview.json'),
             'session':str(folder/'session.json'),'approval_digest':b['parent_approval']['envelope_fingerprint'],
-            'recovered_commit':commit,'recovered_ref':ref,'old_session':sid,'task_id':proof['task_id'],
+            'recovered_commit':commit,'recovered_ref':ref,'old_session':proof['old_session'],'task_id':proof['task_id'],
             'provider_invocations':0,'approvals_issued':False}
 
 
@@ -258,14 +266,14 @@ def new_lock(db,sid):
     finally:os.close(fd)
 
 
-def handover(root,sid,path,owner,confirm_digest):
+def handover(root,sid,path,owner,confirm_digest,*,retry_session=None):
     from engine.approvals import ApprovalStore
     from engine.task_claims import inspect_claim,remote_story_status,transfer_claim
     root=Path(root).resolve(strict=True);path=Path(path).absolute()
     identity,records=approval_records(path,owner,root)
     require(identity==confirm_digest,'proposal_new_goal_digest_mismatch')
     b=json.loads(_read(path));parent=b['parent'];new=parent['session_id']
-    require(ID.fullmatch(new) and new!=sid,'proposal_new_session_invalid')
+    require(ID.fullmatch(new) and new not in {sid,retry_session},'proposal_new_session_invalid')
     db=shared_state_database(root)
     with new_lock(db,new):
         require(approval_records(path,owner,root)==(identity,records) and
@@ -276,7 +284,7 @@ def handover(root,sid,path,owner,confirm_digest):
         store=ApprovalStore(db.parent/'approvals.db')
         require(all((stored:=store.lookup(r['approval_ref'])) is not None and
                     all(stored.get(k)==v for k,v in r.items()) for r in records),'proposal_new_goal_not_approved')
-        proof,changes,old,_,_=derive(root,sid,retired=True)
+        proof,changes,old,_,_=recovery_origin(root,sid,retired=True,retry_session=retry_session)
         tid=proof['task_id'];claim=proof['old_claim']
         require(parent['task_allowlist']==[tid] and parent['coordination']==old['coordination']
                 and parent['workspace_root']==old['workspace_root'] and
@@ -309,7 +317,7 @@ def handover(root,sid,path,owner,confirm_digest):
         require(git(candidate,'branch','--show-current')==archive and
                 not git(root,'branch','--list',claim['feature_branch']),'proposal_feature_branch_not_available')
         result=transfer_claim(root,remote,tid,expected_commit=claim['commit'],machine_id=claim['machine_id'],
-                              old_session_id=sid,new_session_id=new,feature_branch=claim['feature_branch'])
+                              old_session_id=proof["old_session"],new_session_id=new,feature_branch=claim['feature_branch'])
         require(result['status']=='transferred','proposal_claim_transfer_not_confirmed')
         return {'status':'claim_transferred','claim':result,'archived_branch':archive,
                 'provider_invocations':0,'historical_accounting_modified':False}
@@ -318,19 +326,19 @@ def handover(root,sid,path,owner,confirm_digest):
 def main(argv=None):
     from engine.registry import ROOT
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='command',required=True)
-    a=sub.add_parser('audit');a.add_argument('old_session')
-    a=sub.add_parser('prepare');a.add_argument('old_session')
+    a=sub.add_parser('audit');a.add_argument('old_session');a.add_argument('--retry-session')
+    a=sub.add_parser('prepare');a.add_argument('old_session');a.add_argument('--retry-session')
     for n in ('source','workspace','trees','interpreter'):a.add_argument('--'+n,type=Path,required=True)
     for n in ('review-digest','author-name','author-email'):a.add_argument('--'+n,required=True)
     a.add_argument('--duration',type=int,default=10800)
-    a=sub.add_parser('handover');a.add_argument('old_session');a.add_argument('--preview',type=Path,required=True)
+    a=sub.add_parser('handover');a.add_argument('old_session');a.add_argument('--retry-session');a.add_argument('--preview',type=Path,required=True)
     a.add_argument('--approved-by',required=True);a.add_argument('--confirm-digest',required=True)
     x=p.parse_args(argv)
     try:
-        if x.command=='audit':result=audit(ROOT,x.old_session)
+        if x.command=='audit':result=audit(ROOT,x.old_session,retry_session=x.retry_session)
         elif x.command=='prepare':result=prepare(ROOT,x.old_session,x.source,x.workspace,x.trees,x.interpreter,
-             review_digest=x.review_digest,author_name=x.author_name,author_email=x.author_email,duration=x.duration)
-        else:result=handover(ROOT,x.old_session,x.preview,x.approved_by,x.confirm_digest)
+             review_digest=x.review_digest,author_name=x.author_name,author_email=x.author_email,duration=x.duration,retry_session=x.retry_session)
+        else:result=handover(ROOT,x.old_session,x.preview,x.approved_by,x.confirm_digest,retry_session=x.retry_session)
         print(json.dumps(result,indent=2));return 0
     except (ValueError,OSError,RuntimeError,TypeError,KeyError,IndexError,sqlite3.Error,subprocess.SubprocessError) as exc:
         code=str(exc) if type(exc) is ValueError and re.fullmatch(r'[a-z0-9_]+',str(exc)) else type(exc).__name__

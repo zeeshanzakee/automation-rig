@@ -17,10 +17,16 @@ POLICY='registered_task_operations_v1'
 
 
 def operation_scope(parent,task,task_id,tool_id,permission):
-    return {'resource':'registered_task_operation','workspace_id':'rig-build','session_id':task['session_id'],
+    result={'resource':'registered_task_operation','workspace_id':'rig-build','session_id':task['session_id'],
         'task_id':task_id,'tool_id':tool_id,'permission':permission,
         'controller_source':parent['source_fingerprint'],'lineage_origin':parent['target_fingerprint'],
         'workspace_root':parent['workspace_root'],'worktree_root':parent['worktree_root']}
+    if tool_id=='testing.run' and permission=='network.local':
+        from engine.test_network import scope
+        network=scope(task_id,'')
+        if network is None:raise ValueError('test_network_profile_missing')
+        result.update({k:network[k] for k in ('profile','host','protocol','ports')})
+    return result
 
 
 def _under(value,roots):
@@ -102,6 +108,13 @@ def authorised_scope(context,principal,workflow,permission,registration,scope):
             raise ValueError('shell_execution_prohibited')
         if executable is not None and executable not in parent.get('approved_executables',[]):
             raise ValueError('process_executable_not_approved')
+    if registration.get('id')=='testing.run' and permission=='network.local':
+        from engine.test_network import scope as network_scope
+        if (principal!='testing' or workflow!='improve_rig' or
+                scope.get('path')!=record.task.get('input',{}).get('workspace_root') or
+                not _under(scope.get('path'),[worktrees]) or
+                scope!=network_scope(task_id,scope.get('path'))):
+            raise ValueError('test_network_scope_mismatch')
     raw=dict(scope)
     explicit=any(c['principal']==principal and c['workflow']==workflow and c['permission']==permission
                  and c['scope']==raw for c in task['capabilities'])

@@ -185,6 +185,12 @@ def native_session(runtime,monkeypatch,request):
         for role,wf,toolids in catalogs:
             for toolid in toolids:
                 for permission in manifests[toolid]['permissions']:
+                    # Network authority is optional and only
+                    # emitted for explicitly profiled tasks.
+                    if toolid == 'testing.run' and permission == 'network.local':
+                        from engine.test_network import profile
+                        if profile(tid) is None:
+                            continue
                     if external_first and index==0 and toolid=='ai.execute_coding_task' and permission not in {'filesystem.read','filesystem.write','filesystem.create'}:continue
                     catalog=cap(role,wf,permission,operation_scope(parent,child,tid,toolid,permission),'task')
                     child['capabilities'].append({**catalog,'approval_ref':f'task-{index}-{len(child["capabilities"])}'})

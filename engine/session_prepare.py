@@ -164,6 +164,9 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
             for tool in tools:
                 if manifests[tool]['status']!='active':raise ValueError('registered_tool_inactive:'+tool)
                 for perm in manifests[tool]['permissions']:
+                    if tool=='testing.run' and perm=='network.local':
+                        from engine.test_network import profile
+                        if profile(tid) is None:continue
                     if external and tool=='ai.execute_coding_task' and perm not in {'filesystem.read','filesystem.write','filesystem.create'}:continue
                     c=cap(role,wf,perm,operation_scope(parent,child,tid,tool,perm),'task')
                     child['capabilities'].append({**c,'approval_ref':f'{suffix}-cap-{len(child["capabilities"])}'})
