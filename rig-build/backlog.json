@@ -37078,6 +37078,377 @@
             "remaining": "Independent native adoption of exact published code, active claims, permission and provenance reconciliation; no automatic closure.",
             "test_ref": "tests/test_showcase.py"
           }
+        },
+        {
+          "id": "RIG-0020.7",
+          "parent_id": "RIG-0020",
+          "title": "Align dedicated authentication setup with native isolation",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "David / Idris",
+          "priority": "P0",
+          "epic_ref": "EP-0020",
+          "description": "Documented credential location overlaps the protected operational state root; candidate isolation rejects the resulting launch. Register for governed refinement; do not dispatch, activate, or close this planning record from the bootstrap patch.",
+          "source_reference": "Owner-supplied native commissioning transcript, 24–25 December 2026 (Melbourne); session:0b378edf99de40aaa47570d396430c4d; stable commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
+          "related_backlog_refs": [
+            "RIG-0020"
+          ],
+          "dependencies": [],
+          "scope": [
+            "README.md",
+            "docs/OPERATIONAL_COMMISSIONING.md",
+            "engine/candidate_isolation.py",
+            "tests/test_process.py"
+          ],
+          "acceptance_criteria": [
+            "Document a canonical private authentication home disjoint from protected state, controller, source, candidate and operator credential roots; preserve credential protection.",
+            "Cover canonical paths, symlinks, overlap and private ownership/permissions; separate setup from live provider authority."
+          ],
+          "negative_acceptance_criteria": [
+            "No weakening of candidate isolation, provider grants, budget enforcement, claim ownership or independent gates. No historical receipt rewrite or unsupported inference of zero provider usage."
+          ],
+          "expected_evidence": [
+            "Focused positive and negative regression tests; actual owner-side native validation where applicable; independent review of source-bound evidence."
+          ],
+          "exclusions": [
+            "No change to original interrupted session, candidate, remote claim, approvals or accounting in this registration."
+          ],
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S2",
+            "priority": "P0",
+            "signature": "Align dedicated authentication setup with native isolation",
+            "scope": [
+              "README.md",
+              "docs/OPERATIONAL_COMMISSIONING.md",
+              "engine/candidate_isolation.py",
+              "tests/test_process.py"
+            ],
+            "affected_refs": [
+              "RIG-0020"
+            ],
+            "evidence_refs": [
+              "commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
+              "session:0b378edf99de40aaa47570d396430c4d",
+              "execution:e1db8cce-7893-4dd5-8da6-cc0d234077c5"
+            ],
+            "impact": "Documented credential location overlaps the protected operational state root; candidate isolation rejects the resulting launch.",
+            "reproduction": "The documented services/codex-auth directory was inside shared state; owner diagnostic showed authentication_overlaps_protected_state=true. A separate private home and isolated codex --version succeeded.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-25T00:01:10+00:00",
+                "action": "register",
+                "note": "Owner-supplied commissioning observation registered as open, proposed planning work; remediation not implemented or accepted.",
+                "evidence_ref": "session:0b378edf99de40aaa47570d396430c4d"
+              }
+            ],
+            "remediation_requirements": [
+              "Document a canonical private authentication home disjoint from protected state, controller, source, candidate and operator credential roots; preserve credential protection.",
+              "Cover canonical paths, symlinks, overlap and private ownership/permissions; separate setup from live provider authority."
+            ]
+          }
+        },
+        {
+          "id": "RIG-0020.8",
+          "parent_id": "RIG-0020",
+          "title": "Detect candidate isolation prerequisites in commissioning preflight",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "David / Idris",
+          "priority": "P1",
+          "epic_ref": "EP-0020",
+          "description": "A positive metadata preflight did not predict the actual isolation rejection, consuming an invocation reservation and leaving accounting unresolved. Register for governed refinement; do not dispatch, activate, or close this planning record from the bootstrap patch.",
+          "source_reference": "Owner-supplied native commissioning transcript, 24–25 December 2026 (Melbourne); session:0b378edf99de40aaa47570d396430c4d; stable commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
+          "related_backlog_refs": [
+            "RIG-0020"
+          ],
+          "dependencies": [],
+          "scope": [
+            "engine/operational_commission.py",
+            "engine/candidate_isolation.py",
+            "tests/test_operational_commission.py",
+            "tests/test_process.py"
+          ],
+          "acceptance_criteria": [
+            "Use shared deterministic prerequisite validation in preflight and native candidate setup; reject protected-root overlap before provider reservation.",
+            "Return actionable finite reason codes without secrets; preflight must never claim a live provider authentication or sandbox execution proof it did not obtain."
+          ],
+          "negative_acceptance_criteria": [
+            "No weakening of candidate isolation, provider grants, budget enforcement, claim ownership or independent gates. No historical receipt rewrite or unsupported inference of zero provider usage."
+          ],
+          "expected_evidence": [
+            "Focused positive and negative regression tests; actual owner-side native validation where applicable; independent review of source-bound evidence."
+          ],
+          "exclusions": [
+            "No change to original interrupted session, candidate, remote claim, approvals or accounting in this registration."
+          ],
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S2",
+            "priority": "P1",
+            "signature": "Detect candidate isolation prerequisites in commissioning preflight",
+            "scope": [
+              "engine/operational_commission.py",
+              "engine/candidate_isolation.py",
+              "tests/test_operational_commission.py",
+              "tests/test_process.py"
+            ],
+            "affected_refs": [
+              "RIG-0020"
+            ],
+            "evidence_refs": [
+              "commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
+              "session:0b378edf99de40aaa47570d396430c4d",
+              "execution:e1db8cce-7893-4dd5-8da6-cc0d234077c5"
+            ],
+            "impact": "A positive metadata preflight did not predict the actual isolation rejection, consuming an invocation reservation and leaving accounting unresolved.",
+            "reproduction": "Preflight reported ready for a private auth home inside shared state; native execution failed with cli_process_candidate_isolation_unavailable.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-25T00:01:10+00:00",
+                "action": "register",
+                "note": "Owner-supplied commissioning observation registered as open, proposed planning work; remediation not implemented or accepted.",
+                "evidence_ref": "session:0b378edf99de40aaa47570d396430c4d"
+              }
+            ],
+            "remediation_requirements": [
+              "Use shared deterministic prerequisite validation in preflight and native candidate setup; reject protected-root overlap before provider reservation.",
+              "Return actionable finite reason codes without secrets; preflight must never claim a live provider authentication or sandbox execution proof it did not obtain."
+            ]
+          }
+        },
+        {
+          "id": "RIG-0020.9",
+          "parent_id": "RIG-0020",
+          "title": "Provide governed recovery of expired sessions with unknown provider accounting",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "David / Idris",
+          "priority": "P1",
+          "epic_ref": "EP-0020",
+          "description": "An interrupted, expired session with an unknown outcome retains its story claim and cannot use the existing known-overrun retirement path. Register for governed refinement; do not dispatch, activate, or close this planning record from the bootstrap patch.",
+          "source_reference": "Owner-supplied native commissioning transcript, 24–25 December 2026 (Melbourne); session:0b378edf99de40aaa47570d396430c4d; stable commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
+          "related_backlog_refs": [
+            "RIG-0020.6",
+            "RIG-0008.15",
+            "RIG-0001.49"
+          ],
+          "dependencies": [],
+          "scope": [
+            "engine/budgets.py",
+            "engine/ai_gateway.py",
+            "engine/session_retirement.py",
+            "engine/task_claims.py",
+            "engine/operator_session.py"
+          ],
+          "acceptance_criteria": [
+            "Differentiate provable pre-launch rejection from ambiguous provider effect without inventing usage or erasing the original ledger.",
+            "Design an explicit owner-reviewed recovery/abandonment path that verifies writer and provider quiescence, candidate evidence and exact claim identity; retain original receipts and unknown outcome if unresolvable.",
+            "Prohibit automatic provider replay, forced claim release, stale takeover, and unapproved budget reset; use exact compare-and-swap for separately authorised claim operations."
+          ],
+          "negative_acceptance_criteria": [
+            "No weakening of candidate isolation, provider grants, budget enforcement, claim ownership or independent gates. No historical receipt rewrite or unsupported inference of zero provider usage."
+          ],
+          "expected_evidence": [
+            "Focused positive and negative regression tests; actual owner-side native validation where applicable; independent review of source-bound evidence."
+          ],
+          "exclusions": [
+            "No change to original interrupted session, candidate, remote claim, approvals or accounting in this registration."
+          ],
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S2",
+            "priority": "P1",
+            "signature": "Provide governed recovery of expired sessions with unknown provider accounting",
+            "scope": [
+              "engine/budgets.py",
+              "engine/ai_gateway.py",
+              "engine/session_retirement.py",
+              "engine/task_claims.py",
+              "engine/operator_session.py"
+            ],
+            "affected_refs": [
+              "RIG-0020.6",
+              "RIG-0008.15",
+              "RIG-0001.49"
+            ],
+            "evidence_refs": [
+              "commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
+              "session:0b378edf99de40aaa47570d396430c4d",
+              "execution:e1db8cce-7893-4dd5-8da6-cc0d234077c5"
+            ],
+            "impact": "An interrupted, expired session with an unknown outcome retains its story claim and cannot use the existing known-overrun retirement path.",
+            "reproduction": "RIG-0003.3 session interrupted with session_accounting_reconciliation_required; actual tokens null, reservation 12000/6000, no pending provider effect, remote claim retained.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-25T00:01:10+00:00",
+                "action": "register",
+                "note": "Owner-supplied commissioning observation registered as open, proposed planning work; remediation not implemented or accepted.",
+                "evidence_ref": "session:0b378edf99de40aaa47570d396430c4d"
+              }
+            ],
+            "remediation_requirements": [
+              "Differentiate provable pre-launch rejection from ambiguous provider effect without inventing usage or erasing the original ledger.",
+              "Design an explicit owner-reviewed recovery/abandonment path that verifies writer and provider quiescence, candidate evidence and exact claim identity; retain original receipts and unknown outcome if unresolvable.",
+              "Prohibit automatic provider replay, forced claim release, stale takeover, and unapproved budget reset; use exact compare-and-swap for separately authorised claim operations."
+            ]
+          }
+        },
+        {
+          "id": "RIG-0020.10",
+          "parent_id": "RIG-0020",
+          "title": "Persist reviewed non-secret native machine configuration",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "David / Idris",
+          "priority": "P1",
+          "epic_ref": "EP-0020",
+          "description": "A new terminal lost configured environment variables; commissioning failed despite valid existing plan and authentication files. Register for governed refinement; do not dispatch, activate, or close this planning record from the bootstrap patch.",
+          "source_reference": "Owner-supplied native commissioning transcript, 24–25 December 2026 (Melbourne); session:0b378edf99de40aaa47570d396430c4d; stable commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
+          "related_backlog_refs": [
+            "RIG-0020"
+          ],
+          "dependencies": [],
+          "scope": [
+            "engine/runtime_paths.py",
+            "engine/operational_commission.py",
+            "engine/operator_session.py",
+            "docs/OPERATIONAL_COMMISSIONING.md"
+          ],
+          "acceptance_criteria": [
+            "Provide owner-reviewed non-secret host configuration and canonical session path discovery across terminal restarts, with secure ownership and permissions.",
+            "Distinguish missing configuration from missing or unsafe credentials and expiry; never persist tokens, silently re-authorise, or infer a session to execute."
+          ],
+          "negative_acceptance_criteria": [
+            "No weakening of candidate isolation, provider grants, budget enforcement, claim ownership or independent gates. No historical receipt rewrite or unsupported inference of zero provider usage."
+          ],
+          "expected_evidence": [
+            "Focused positive and negative regression tests; actual owner-side native validation where applicable; independent review of source-bound evidence."
+          ],
+          "exclusions": [
+            "No change to original interrupted session, candidate, remote claim, approvals or accounting in this registration."
+          ],
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S3",
+            "priority": "P1",
+            "signature": "Persist reviewed non-secret native machine configuration",
+            "scope": [
+              "engine/runtime_paths.py",
+              "engine/operational_commission.py",
+              "engine/operator_session.py",
+              "docs/OPERATIONAL_COMMISSIONING.md"
+            ],
+            "affected_refs": [
+              "RIG-0020"
+            ],
+            "evidence_refs": [
+              "commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
+              "session:0b378edf99de40aaa47570d396430c4d",
+              "execution:e1db8cce-7893-4dd5-8da6-cc0d234077c5"
+            ],
+            "impact": "A new terminal lost configured environment variables; commissioning failed despite valid existing plan and authentication files.",
+            "reproduction": "RIG_PLAN_DIR was unset, the original plan files remained owner-only, and RIG_CODEX_AUTH_HOME had to be restored before preflight could pass.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-25T00:01:10+00:00",
+                "action": "register",
+                "note": "Owner-supplied commissioning observation registered as open, proposed planning work; remediation not implemented or accepted.",
+                "evidence_ref": "session:0b378edf99de40aaa47570d396430c4d"
+              }
+            ],
+            "remediation_requirements": [
+              "Provide owner-reviewed non-secret host configuration and canonical session path discovery across terminal restarts, with secure ownership and permissions.",
+              "Distinguish missing configuration from missing or unsafe credentials and expiry; never persist tokens, silently re-authorise, or infer a session to execute."
+            ]
+          }
+        },
+        {
+          "id": "RIG-0020.11",
+          "parent_id": "RIG-0020",
+          "title": "Expose actionable story admission blockers",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "David / Idris",
+          "priority": "P2",
+          "epic_ref": "EP-0020",
+          "description": "A generic selection rejection concealed the actual active lifecycle blocker and required a separate Python diagnostic. Register for governed refinement; do not dispatch, activate, or close this planning record from the bootstrap patch.",
+          "source_reference": "Owner-supplied native commissioning transcript, 24–25 December 2026 (Melbourne); session:0b378edf99de40aaa47570d396430c4d; stable commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
+          "related_backlog_refs": [
+            "RIG-0020"
+          ],
+          "dependencies": [],
+          "scope": [
+            "engine/operational_commission.py",
+            "engine/dependency_queue.py",
+            "tests/test_operational_commission.py"
+          ],
+          "acceptance_criteria": [
+            "Return structured per-story admission blockers, dependency deferrals and safe diagnostic references with finite reason codes.",
+            "Preserve all existing readiness checks and no-grant/no-provider preview behaviour; do not automatically choose replacement work or override active ownership."
+          ],
+          "negative_acceptance_criteria": [
+            "No weakening of candidate isolation, provider grants, budget enforcement, claim ownership or independent gates. No historical receipt rewrite or unsupported inference of zero provider usage."
+          ],
+          "expected_evidence": [
+            "Focused positive and negative regression tests; actual owner-side native validation where applicable; independent review of source-bound evidence."
+          ],
+          "exclusions": [
+            "No change to original interrupted session, candidate, remote claim, approvals or accounting in this registration."
+          ],
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S3",
+            "priority": "P2",
+            "signature": "Expose actionable story admission blockers",
+            "scope": [
+              "engine/operational_commission.py",
+              "engine/dependency_queue.py",
+              "tests/test_operational_commission.py"
+            ],
+            "affected_refs": [
+              "RIG-0020"
+            ],
+            "evidence_refs": [
+              "commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
+              "session:0b378edf99de40aaa47570d396430c4d",
+              "execution:e1db8cce-7893-4dd5-8da6-cc0d234077c5"
+            ],
+            "impact": "A generic selection rejection concealed the actual active lifecycle blocker and required a separate Python diagnostic.",
+            "reproduction": "Reprepare returned selected_stories_not_admissible; exact readiness inspection showed RIG-0003.3 status active and task_not_ready.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-25T00:01:10+00:00",
+                "action": "register",
+                "note": "Owner-supplied commissioning observation registered as open, proposed planning work; remediation not implemented or accepted.",
+                "evidence_ref": "session:0b378edf99de40aaa47570d396430c4d"
+              }
+            ],
+            "remediation_requirements": [
+              "Return structured per-story admission blockers, dependency deferrals and safe diagnostic references with finite reason codes.",
+              "Preserve all existing readiness checks and no-grant/no-provider preview behaviour; do not automatically choose replacement work or override active ownership."
+            ]
+          }
         }
       ],
       "dispatchable": false,

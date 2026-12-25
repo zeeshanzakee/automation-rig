@@ -3937,17 +3937,37 @@
       "acceptance_criteria_ref": "AC-RIG-0007.9",
       "cases": [
         {
-          "input_or_setup": "full dashboard test group on supported transport",
-          "expected": "tests pass without the deprecation warning"
+          "input_or_setup": "full dashboard test group on supported transport; implement the mapped new test using the actual ASGI dashboard app and supported client transport; treat the targeted Starlette/httpx deprecation warning as an error during the relevant import, client creation and requests; run applicable dashboard regression",
+          "expected": "tests pass without the deprecation warning; the test exercises actual successful dashboard requests, not a mock or a suppressed warning; no warning suppression, skip, xfail or coverage reduction; stop for scope refinement if changes outside the approved files are required",
+          "id": "TST-RIG-0007.9-01",
+          "pytest_node_id": "tests/test_foundation.py::test_dashboard_transport_without_deprecation_warning",
+          "verification_mode": "automated"
         },
         {
-          "input_or_setup": "invalid transport configuration",
-          "expected": "test setup fails clearly without skipping tests"
+          "input_or_setup": "invalid transport configuration; implement the mapped new negative test against the actual configured test-client setup, not a disconnected artificial fixture",
+          "expected": "test setup fails clearly without skipping tests; explicit actionable failure for unsupported transport, no fallback masking the failure",
+          "id": "TST-RIG-0007.9-02",
+          "pytest_node_id": "tests/test_foundation.py::test_dashboard_transport_invalid_configuration_fails",
+          "verification_mode": "automated"
+        },
+        {
+          "id": "TST-RIG-0007.9-03",
+          "input_or_setup": "existing workspace provisioning and event recording",
+          "expected": "existing provisioning, discovery, duplicate/invalid rejection and created-event assertions remain passing",
+          "pytest_node_id": "tests/test_foundation.py::test_provision",
+          "verification_mode": "automated"
+        },
+        {
+          "id": "TST-RIG-0007.9-04",
+          "input_or_setup": "existing dashboard scoped and central snapshot with malformed backlog",
+          "expected": "existing workspace isolation, absence of central token data, warning and central catalogue assertions remain passing",
+          "pytest_node_id": "tests/test_foundation.py::test_scope_and_invalid_edit",
+          "verification_mode": "automated"
         }
       ],
       "execution_status": "not_run_current_source",
       "test_type": "unit_and_applicable_integration",
-      "procedure": "Implement these focused cases; execute applicable regression gates; preserve actual outcomes and source-fingerprinted evidence."
+      "procedure": "Implement these focused cases; execute applicable regression gates; preserve actual outcomes and source-fingerprinted evidence. The first two exact pytest nodes are required new tests, not existing evidence: implement them in tests/test_foundation.py. Exercise the real supported dashboard test-client transport, treating the targeted deprecation warning as an error rather than suppressing/filtering it; prove invalid transport fails explicitly without skipping tests. Preserve the two existing mapped tests and their assertions, and run the applicable dashboard regression group with the targeted warning treated as error. Do not alter unrelated production code or weaken test coverage. If accomplishing the acceptance criteria requires edits outside the approved scope, stop for governed scope refinement."
     },
     {
       "id": "TST-RIG-0008.1",
