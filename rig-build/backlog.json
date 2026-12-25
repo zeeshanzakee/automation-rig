@@ -25683,6 +25683,99 @@
           }
         },
         {
+          "id": "RIG-0007.34",
+          "parent_id": "RIG-0007",
+          "title": "Recover reviewed committed candidate after merge-gate denial",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "Idris / Solomon",
+          "priority": "P0",
+          "epic_ref": "EP-0007",
+          "description": "Validate genuine captured Noah evidence when the exact merge identity reuses the mandatory test reference. Reconcile provable no-effect merge denial, preserve commit and reviewed evidence, renew identical prior independent decisions with the same owner, and continue under a fresh zero-provider envelope of up to 48 hours.",
+          "source_reference": "retained-61775580cd74; 006dba42-8342-46cd-8783-08952023ff27; candidate_merge_scope_invalid after all six permission checks allowed. Owner approved consolidated local commissioning.",
+          "related_backlog_refs": [
+            "RIG-0007.9",
+            "RIG-0007.33"
+          ],
+          "dependencies": [],
+          "target_milestone": "MS-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Controller correction, independent of original story scope.",
+          "acceptance_criteria": [
+            "Real native merge gate accepts exact source-bound captured Noah evidence, never arbitrary captured check assertions.",
+            "Denied no-effect merge is reconciled against Git, ledger and released grants; original candidate commit and evidence preserved.",
+            "Same owner explicitly renews exact previous decisions; 48-hour finite zero-provider authority and fresh isolated integration branch; postcheck and lifecycle gates remain mandatory."
+          ],
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S2",
+            "priority": "P0",
+            "signature": "candidate_merge_scope_invalid after captured Noah receipt reused for merge_identity",
+            "scope": [
+              "tools/quality/evaluate_rules.py",
+              "tools/git/merge.py",
+              "engine/merge_denial_recovery.py",
+              "engine/retained_continuation.py",
+              "engine/self_build.py",
+              "engine/goal_authority.py"
+            ],
+            "affected_refs": [
+              "RIG-0007"
+            ],
+            "evidence_refs": [
+              "tests/test_native_continuation_cycles.py",
+              "tests/test_retained_proposal_integration.py"
+            ],
+            "impact": "Prevents integration of already reviewed and committed source.",
+            "reproduction": "Build exact merge gate with mandatory tests receipt as merge_identity reference and invoke the real registered merge.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-26T00:00:00Z",
+                "action": "register",
+                "note": "Owner requested consolidated local commissioning; acceptance pending."
+              }
+            ],
+            "remediation_requirements": [
+              "Real native merge gate accepts exact source-bound captured Noah evidence, never arbitrary captured check assertions.",
+              "Denied no-effect merge is reconciled against Git, ledger and released grants; original candidate commit and evidence preserved.",
+              "Same owner explicitly renews exact previous decisions; 48-hour finite zero-provider authority and fresh isolated integration branch; postcheck and lifecycle gates remain mandatory."
+            ]
+          }
+        },
+        {
+          "id": "RIG-0007.35",
+          "parent_id": "RIG-0007",
+          "title": "Complete autonomous commissioning across independent assessment, recovery and operator decisions",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "feature",
+          "owner": "Solomon / David / Moshe",
+          "priority": "P0",
+          "epic_ref": "EP-0007",
+          "description": "Owner requested autonomous bounded goal-to-completion operation instead of terminal mediation. Independent checks must derive from actual evidence or an explicitly authorised semantic host. Existing human-governance decisions remain genuine. Generalise interrupted-stage reconciliation and present human-only decisions and diagnostics in DI Dashboard. No fabricated technical judgments or automatic stable promotion.",
+          "source_reference": "Owner consolidated commissioning acceptance, 2026-12-26; distinguish zero-provider retained recovery from new-story autonomy.",
+          "related_backlog_refs": [
+            "RIG-0007.34",
+            "RIG-0007.32",
+            "RIG-0007.9"
+          ],
+          "dependencies": [],
+          "target_milestone": "MS-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Proposed follow-up for full operational autonomy; this patch implements only the proved committed-candidate recovery and tested lifecycle boundaries.",
+          "acceptance_criteria": [
+            "One approved bounded goal proceeds through registered agents and real Git/test/quality lifecycle; independent technical judgments have actual verified provenance.",
+            "Only policy-required human decisions, genuine uncertainty, scope and budget exceptions stop the operator; resumable DI decisions do not require JSON transcription.",
+            "Real macOS live-provider and retained zero-provider commissioning demonstrate closed lifecycle, accounting, recovery and unchanged protected stable checkout."
+          ],
+          "evidence_status": "not_run"
+        },
+        {
           "id": "RIG-0007.32",
           "parent_id": "RIG-0007",
           "title": "Wire source-bound Solomon review preparation and independent decisions into native handoff",

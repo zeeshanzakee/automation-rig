@@ -100,7 +100,7 @@ def run(payload: object, context: object) -> dict[str, Any]:
     return _run(payload, context, ROOT.resolve())
 
 
-def _run(payload: object, context: object, root: Path) -> dict[str, Any]:
+def _run(payload: object, context: object, root: Path, verified_merge_identity: str | None = None) -> dict[str, Any]:
     """Evaluate using a stable caller-selected trusted workspace."""
     if not isinstance(payload, Mapping) or not isinstance(payload.get("request"), Mapping):
         return _failure("rejected", "quality_request_invalid", None, [])
@@ -151,7 +151,21 @@ def _run(payload: object, context: object, root: Path) -> dict[str, Any]:
         if not isinstance(check, Mapping):
             return _failure("rejected", "quality_request_invalid", task_id, evidence_refs)
         artifact = by_reference[check["evidence_ref"]]
-        if "source_root" in request and check.get("category") == "tests":
+        # A merge identity check can reference the same genuine Noah capture
+        # already required by the mandatory tests check. "captured" is its
+        # valid on-disk status, not an independently assessed generic artifact.
+        # Revalidate the actual capture rather than accepting a status label.
+        merge_capture = (verified_merge_identity is not None
+                         and check.get("summary") == verified_merge_identity
+                         and check.get("check_id") == "merge_identity"
+                         and check.get("category") == "other"
+                         and check.get("mandatory") is True
+                         and any(isinstance(c, Mapping) and c.get("category") == "tests"
+                                 and c.get("mandatory") is True
+                                 and c.get("evidence_ref") == check["evidence_ref"]
+                                 and c.get("source_fingerprint") == check.get("source_fingerprint")
+                                 for c in checks))
+        if "source_root" in request and (check.get("category") == "tests" or merge_capture):
             # Actual Noah capture, including JUnit bytes and counts; a generic
             # caller assertion cannot stand in for a candidate test record.
             if (artifact.get("actor") != "Noah" or validate_candidate_test_run(

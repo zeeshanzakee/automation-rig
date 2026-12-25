@@ -133,3 +133,48 @@ evidence. Re-prepare the source-bound review and independently endorse the
 same judgments under the new session expiry, then use ordinary stage, commit,
 merge and independent acceptance. No paid or subscription provider call is
 needed. Do not manually stage/commit or edit the historical session.
+
+## Committed-candidate merge denial recovery (zero provider)
+
+The merge gate may refer to the genuine Noah JUnit capture for the exact
+merge identity. A capture has status `captured`, not a generic independent
+assessment's `passed`. The registered merge adapter validates exact identity
+and the evaluator revalidates the capture and the separately endorsed
+assessment. It does not reinterpret arbitrary captured artifacts as passing.
+
+For a retained session stopped at `merge_not_successful` with a known denied
+pre-effect merge, use the reviewed recovery command from a clean, committed
+controller checkout:
+
+```sh
+.venv/bin/python -m engine.merge_denial_recovery recover <old-session-id> \
+  --approved-by "<same independent owner>" --duration 172800
+```
+
+The operator confirms the exact retirement proof, then the new finite goal
+and renewal of identical prior quality and merge endorsements. The command
+reuses the existing candidate commit and Noah evidence; it never stages or
+commits the implementation a second time. It creates a new isolated
+integration branch from the exact reviewed target commit. It leaves the old
+denied target, historical records and original approvals unchanged. No AI
+provider capability is installed. A new remote claim CAS is necessary for
+coordinated sessions; no controller/main push is performed by this command.
+
+At the genuine whole-task independent acceptance boundary, the command
+presents the current integrated evidence and criteria and requires the
+owner's actual rationale and endorsement. Leave the rationale blank to
+pause; subsequently run:
+
+```sh
+.venv/bin/python -m engine.merge_denial_recovery resume <preview.json> \
+  --approved-by "<independent owner>"
+```
+
+A stopped or expired session cannot be blindly replayed. The recovery path
+fails closed unless receipts, Git identities, released grants, accounting,
+and exact prior approvals match. It does not automatically release or promote
+stable main. Native macOS isolation and local acceptance still require
+validation on the target machine, and the broader independent semantic
+assessment, generalized recovery and DI approval interaction work is
+tracked under RIG-0007.35. The fixture tests do not constitute production
+acceptance or permission grants.

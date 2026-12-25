@@ -472,3 +472,149 @@ class RecoveryCommissioningFixture(unittest.TestCase):
             assert committed['status']=='success' and committed['output']['status']=='committed',committed
             assert not git(root,'status','--short')
             assert retained.historical(root,store,ad_sid,new_key=final_effect+':native')[0]==audit_ad['proof']
+
+            # Reproduce the actual pre-merge contract mismatch after an
+            # independently reviewed commit. An expired exact endorsement
+            # induces a real pre-effect denial; Git and dispatch are real.
+            from engine import merge_denial_recovery as mr
+            final_sid=final_env['session_id']; final_key='continuation:'+final_sid
+            final_payload=final_plan['input']; final_claim=inspect_claim(root,'origin',tid)
+            final_cp={'reason_code':'exact_merge_approval_required:'+tid,'completed':[],
+                      'active':{'task_id':tid,'phase':'selected','remote_claim':final_claim,
+                                'resolved_input':final_payload,'plan':final_plan}}
+            final_last={**ad_last,'status':'paused','reason_code':'exact_merge_approval_required',
+                        'retained_origin':final_payload['retained_origin'],'integration_performed':False,
+                        'source_sha':committed['output']['commit_sha']}
+            insert2(final_key,'continue_backlog',{},final_cp,'interrupted',envelope=final_env)
+            expiry_final=datetime.fromisoformat(final_env['expires_at']).timestamp()
+            budgets.begin_session(final_key,{k:v for k,v in final_env['limits'].items() if k in limits},expiry_final)
+            budgets.reserve_session_effect(final_key,final_effect,stories=1)
+            qc.write_immutable(qc.safe_file(candidate4,final_payload['decisions_ref']),qc.encode({'quality_request':q}))
+            def role_checked(role):
+                def check(req):
+                    try:
+                        authorised_scope(final_context,role,'improve_rig',req['permission'],req['tool_registration'],req['scope'])
+                        return PermissionDecision(True,'allowed')
+                    except ValueError as exc:return PermissionDecision(False,str(exc))
+                return check
+            token=task_authority_context.set(final_context)
+            try:
+                with patch('engine.workflow.ROOT',root):
+                    qfinal=execute_registered_skill(json.loads((root/'agents/quality.json').read_text()),
+                        'quality.evaluate_gate',{'request':q},workflow_id='improve_rig',permission_check=role_checked('quality'),
+                        state_store=store,idempotency_key=final_effect+':native:quality:'+qkey,repo_root=root,max_attempts=1,time_limit_seconds=30)
+                    dest=execute_registered_skill(json.loads((root/'agents/delivery.json').read_text()),
+                        'delivery.prepare_worktree',final_payload['integration'],workflow_id='improve_rig',
+                        permission_check=role_checked('delivery'),state_store=store,
+                        idempotency_key=final_effect+':native:integration-worktree',repo_root=root,max_attempts=1,time_limit_seconds=30)
+            finally:task_authority_context.reset(token)
+            assert qfinal['status']=='success',qfinal
+            assert dest['status']=='success',dest
+            dest=dest['output']; final_last.update(target_sha=dest['baseline_sha'],integration_path=dest['worktree_path'])
+            def checkpoint_last():
+                with sqlite3.connect(db) as c:
+                    c.execute('UPDATE executions SET steps_json=? WHERE idempotency_key=?',
+                              (json.dumps([{'status':'interrupted','checkpoint':final_cp}]),final_key))
+                    c.execute('UPDATE executions SET steps_json=? WHERE idempotency_key=?',
+                              (json.dumps([{'status':'interrupted','checkpoint':{'phase':'engineering','last_native_result':final_last}}]),final_effect))
+            checkpoint_last()
+            mg=qc.prepare_merge(root,final_sid,'Fixture')
+            # Real denial: the exact merge approval expired prior to dispatch.
+            # This exercises the same no-effect business denial without a mock.
+            qc.write_immutable(qc.safe_file(workspace,mg['artifact_ref']),qc.encode(mg['artifact']))
+            from engine.approvals import ApprovalStore
+            approval_store=ApprovalStore(db.parent/'approvals.db')
+            assert approval_store.record({**mg['approval'],'created_at':'2020-01-01T00:00:00Z',
+                'expires_at':'2020-01-02T00:00:00Z'}).status=='stored'
+            merge_input={'workspace_id':'rig-build','workspace_root':str(workspace),
+                         'repository_path':final_payload['source_root'],'approved_worktree_root':final_payload['worktree']['worktree_root'],
+                         'target_path':dest['worktree_path'],'expected_repository_id':dest['repository_id'],
+                         'expected_target_branch':dest['branch'],'expected_target_sha':dest['baseline_sha'],
+                         'source_sha':committed['output']['commit_sha'],
+                         'gate_evidence':{**{k:v for k,v in mg['artifact'].items() if k!='quality_request'},
+                             'evidence_ref':mg['artifact_ref'],'source_root':str(candidate4),'test_evidence_ref':ref+'.json'}}
+            # An expired independently endorsed gate denies before Git effects.
+            token=task_authority_context.set(final_context)
+            try:
+                with patch('engine.workflow.ROOT',root):
+                    denied=execute_registered_skill(json.loads((root/'agents/development.json').read_text()),
+                        'development.integrate_candidate',merge_input,workflow_id='improve_rig',
+                        permission_check=role_checked('development'),state_store=store,
+                        idempotency_key=final_effect+':native:merge',repo_root=root,max_attempts=1,time_limit_seconds=30)
+            finally:task_authority_context.reset(token)
+            assert denied['status']=='blocked',denied
+            assert denied['output']['integrate_candidate']['reason_code']=='gate_evidence_invalid',denied
+            final_cp['reason_code']='merge_not_successful:'+tid
+            final_last.update(status='blocked',reason_code='merge_not_successful',integration_performed=None,
+                              lifecycle_changed=False,detail=denied)
+            checkpoint_last()
+            for envelope in (final_env,final_plan['task_envelope']):
+                fingerprint=envelope_fingerprint(envelope)
+                (history/('released-'+fingerprint+'.json')).write_text(json.dumps({
+                    'envelope_fingerprint':fingerprint,'released_grant_ids':[f'envelope-{fingerprint}-{i}'
+                       for i,c in enumerate(envelope['capabilities']) if c.get('activation','session')==envelope.get('authority_role','session')]}))
+            review=mr.audit(root,final_sid)
+            with self.assertRaisesRegex(ValueError,'merge_recovery_review_digest_mismatch'):
+                mr.retire(root,final_sid,'Fixture','wrong')
+            assert mr.retire(root,final_sid,'Fixture',review['review_digest'])['status']=='retired'
+            with patch.object(retained.sys,'executable',str(interpreter)):
+                restarted=retained.preview(root,final_sid,duration=172800)
+            assert restarted['committed_candidate_preserved'] is True
+            assert restarted['provider_budget']['max_duration_seconds']==172800
+            new_preview=Path(restarted['preview_path'])
+            renewed=mr.renew(root,new_preview,'Fixture',restarted['parent_digest'])
+            assert renewed['status']=='recovery_authorised' and renewed['candidate_commit']==committed['output']['commit_sha']
+            assert renewed['provider_invocations']==0
+            assert git(candidate4,'rev-parse','HEAD')==committed['output']['commit_sha']
+            assert git(Path(dest['worktree_path']),'rev-parse','HEAD')==dest['baseline_sha']
+            assert mr.audit(root,final_sid)['proof']==review['proof']
+            # The new native authority adopts the existing commit receipt; it
+            # then integrates through the real registered Git tool. Original
+            # worktree and historical denial stay intact.
+            resumed_bundle=json.loads(new_preview.read_text()); resumed_env=resumed_bundle['parent']
+            resumed_plan=resumed_bundle['plans'][tid]; resumed_payload=resumed_plan['input']
+            resumed_key='continuation:'+resumed_env['session_id']; resumed_effect=resumed_key+':story:'+tid
+            resumed_claim=inspect_claim(root,'origin',tid)
+            resumed_cp={'active':{'remote_claim':resumed_claim,'task_id':tid,'resolved_input':resumed_payload,
+                                  'plan':resumed_plan}}
+            insert2(resumed_key,'continue_backlog',{},resumed_cp,'interrupted',envelope=resumed_env)
+            insert2(resumed_effect,'engineering_story',resumed_payload,{'phase':'engineering'},'interrupted')
+            resumed_context={**final_context,'parent':resumed_env,'task':resumed_plan['task_envelope'],
+                             'source_root':resumed_payload['source_root'],'effect':resumed_effect}
+            def resume_checked(role):
+                def check(req):
+                    try:
+                        authorised_scope(resumed_context,role,'improve_rig',req['permission'],req['tool_registration'],req['scope'])
+                        return PermissionDecision(True,'allowed')
+                    except ValueError as exc:return PermissionDecision(False,str(exc))
+                return check
+            token=task_authority_context.set(resumed_context)
+            try:
+                adopted=retained.recover(root,store,resumed_payload['retained_origin'],
+                    resumed_payload['worktree'],resumed_payload['coding'],resumed_effect+':native')
+                assert adopted['retained_commit']['commit_sha']==committed['output']['commit_sha']
+                assert adopted['implementation']['trace']['ai_invocations']==0
+                with patch('engine.workflow.ROOT',root):
+                    new_dest=execute_registered_skill(json.loads((root/'agents/delivery.json').read_text()),
+                        'delivery.prepare_worktree',resumed_payload['integration'],workflow_id='improve_rig',
+                        permission_check=resume_checked('delivery'),state_store=store,
+                        idempotency_key=resumed_effect+':native:integration-worktree',repo_root=root,max_attempts=1,time_limit_seconds=30)
+                    assert new_dest['status']=='success',new_dest
+                    new_dest=new_dest['output']; decisions=qc.decisions(candidate4,resumed_payload)
+                    mg2=json.loads((workspace/decisions['merge_gate_ref']).read_text())
+                    merge2={**merge_input,'repository_path':resumed_payload['source_root'],'target_path':new_dest['worktree_path'],
+                            'expected_target_branch':new_dest['branch'],
+                            'gate_evidence':{**{k:v for k,v in mg2.items() if k!='quality_request'},
+                                'evidence_ref':decisions['merge_gate_ref'],'source_root':str(candidate4),'test_evidence_ref':ref+'.json'}}
+                    success=execute_registered_skill(json.loads((root/'agents/development.json').read_text()),
+                        'development.integrate_candidate',merge2,workflow_id='improve_rig',
+                        permission_check=resume_checked('development'),state_store=store,
+                        idempotency_key=resumed_effect+':native:merge',repo_root=root,max_attempts=1,time_limit_seconds=30)
+            finally:task_authority_context.reset(token)
+            assert success['status']=='success' and success['output']['status']=='pending_postcheck',json.dumps(success,indent=2)
+            merged=Path(new_dest['worktree_path'])
+            assert git(merged,'rev-list','--parents','-n','1','HEAD').split()[1:]==[dest['baseline_sha'],committed['output']['commit_sha']]
+            assert source_fingerprint(merged)['digest']==fp4['digest']
+            assert store.get_execution_by_key(resumed_effect+':native:commit') is None
+            assert store.get_execution_by_key(resumed_effect+':native:implement') is None
+            assert mr.audit(root,final_sid)['proof']==review['proof']

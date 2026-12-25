@@ -74,11 +74,19 @@ def stage_proof(root,store,env,active,effect,last,candidate,tests,effects,new_ke
                 and not git(path,'diff','--name-only','--',*out['staged_paths'])
                 and source_fingerprint(path,paths=out['staged_paths'])==out['source_fingerprint'],
                 'stage_denial_successor_index_unproven')
+    releases=released_envelopes(root, (env,active['plan']['task_envelope']))
+    return {'stage_execution_id':stage.execution_id,'stage_input':actual,'denial':outcome,
+            'quality_execution_id':qrec.execution_id,'quality_output':qout,'quality_approval':dict(approval),
+            'released':releases}
+
+
+def released_envelopes(root, envelopes):
+    from engine.grants import envelope_fingerprint
     inventory=runtime_grant_path(root)
     require(inventory.is_file() and inventory.resolve(strict=True)==inventory,'stage_denial_grants_missing')
     grants=json.loads(inventory.read_text())['grants']
     releases=[]
-    for envelope in (env,active['plan']['task_envelope']):
+    for envelope in envelopes:
         fingerprint=envelope_fingerprint(envelope);prefix='envelope-'+fingerprint+'-'
         receipt=inventory.parent/'history'/('released-'+fingerprint+'.json')
         require(receipt.is_file() and receipt.resolve(strict=True)==receipt,'stage_denial_release_missing')
@@ -87,10 +95,7 @@ def stage_proof(root,store,env,active,effect,last,candidate,tests,effects,new_ke
                 and set(release['released_grant_ids'])=={prefix+str(i) for i,c in enumerate(envelope['capabilities']) if c.get('activation','session')==envelope.get('authority_role','session')}
                 and not any(g['grant_id'].startswith(prefix) for g in grants),'stage_denial_grants_still_installed')
         releases.append(release)
-    return {'stage_execution_id':stage.execution_id,'stage_input':actual,'denial':outcome,
-            'quality_execution_id':qrec.execution_id,'quality_output':qout,'quality_approval':dict(approval),
-            'released':releases}
-
+    return releases
 
 def audit(root,sid):
     store=ExecutionStateStore(shared_state_database(root))

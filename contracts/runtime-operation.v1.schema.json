@@ -8,7 +8,7 @@
     "execution_id": {"type": "string", "minLength": 1},
     "idempotency_key": {"type": "string", "minLength": 1},
     "input": {},
-    "max_duration_seconds": {"type": "integer", "minimum": 1, "maximum": 10800},
+    "max_duration_seconds": {"type": "integer", "minimum": 1, "maximum": 172800},
     "approval_fingerprint": {"type": "string", "pattern": "^[a-f0-9]{64}$"}
   },
   "required": ["operation", "approval_fingerprint"],

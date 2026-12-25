@@ -644,7 +644,7 @@ def run_bounded_self_candidate(
         return finish("blocked", "trusted_runtime_required")
     if (type(max_items) is not int or max_items != 1 or type(max_ai_invocations) is not int
             or max_ai_invocations not in {0, 1} or type(time_limit_seconds) is not int
-            or not 0 < time_limit_seconds <= 10800 or not isinstance(idempotency_key, str)
+            or not 0 < time_limit_seconds <= 172800 or not isinstance(idempotency_key, str)
             or not idempotency_key.strip()):
         return finish("rejected", "invalid_execution_bounds")
     if not all(isinstance(value, Mapping) for value in (request, worktree, coding, integration)):
@@ -659,7 +659,10 @@ def run_bounded_self_candidate(
             or (retained_origin is not None and max_ai_invocations != 0)):
         return finish("stopped", "invocation_budget_exhausted")
     try:
-        if (integration.get("workspace_type") != "integration" or integration.get("workspace_id") != "rig-build"
+        from engine.operation_authority import task_authority_context
+        authority=task_authority_context.get()
+        recovered_type=('integration-'+authority['parent']['session_id']) if retained_origin is not None and authority else None
+        if (not isinstance(integration.get("workspace_type"),str) or integration.get("workspace_type") not in {"integration",recovered_type} or integration.get("workspace_id") != "rig-build"
                 or any(integration.get(k) != worktree.get(k) for k in
                        ("backlog_id", "workspace_root", "repository_path", "worktree_root", "baseline_sha"))
                 or integration.get("target_path") == worktree.get("target_path") or "existing_mapping" in integration):
@@ -780,20 +783,25 @@ def run_bounded_self_candidate(
         if quality.get("status") != "success" or quality.get("output", {}).get("status") != "passed":
             return failed("quality", quality)
         retained(tested["testing"]["output"], path, task_id)
-        stage_input = {"workspace_id": "rig-build", "workspace_root": worktree["workspace_root"],
-            "repository_path": str(path), "expected_repository_id": candidate["repository_id"],
-            "expected_branch": candidate["branch"], "allowed_paths": sorted(coding["edit_scope"])}
-        stage = invoke("development", "development.prepare_changeset", stage_input, "stage")
-        if stage.get("status") != "success" or stage.get("output", {}).get("status") != "staged":
-            return failed("stage", stage)
-        retained(tested["testing"]["output"], path, task_id)
-        commit = invoke("development", "development.commit_changeset", {**stage_input,
-            "expected_staged_tree": stage["output"]["staged_tree"], "backlog_id": task_id,
-            "evidence_refs": sorted({ref, *quality["output"]["evidence_refs"]}),
-            "author_name": author_name, "author_email": author_email}, "commit")
-        if commit.get("status") != "success" or commit.get("output", {}).get("status") != "committed":
-            return failed("commit", commit)
-        source_sha = commit["output"]["commit_sha"]
+        if tested.get('retained_commit'):
+            # The historical proof authenticates the exact commit, tree and
+            # scoped stage receipt. Never stage or commit the same bytes again.
+            source_sha=tested['retained_commit']['commit_sha']
+        else:
+            stage_input = {"workspace_id": "rig-build", "workspace_root": worktree["workspace_root"],
+                "repository_path": str(path), "expected_repository_id": candidate["repository_id"],
+                "expected_branch": candidate["branch"], "allowed_paths": sorted(coding["edit_scope"])}
+            stage = invoke("development", "development.prepare_changeset", stage_input, "stage")
+            if stage.get("status") != "success" or stage.get("output", {}).get("status") != "staged":
+                return failed("stage", stage)
+            retained(tested["testing"]["output"], path, task_id)
+            commit = invoke("development", "development.commit_changeset", {**stage_input,
+                "expected_staged_tree": stage["output"]["staged_tree"], "backlog_id": task_id,
+                "evidence_refs": sorted({ref, *quality["output"]["evidence_refs"]}),
+                "author_name": author_name, "author_email": author_email}, "commit")
+            if commit.get("status") != "success" or commit.get("output", {}).get("status") != "committed":
+                return failed("commit", commit)
+            source_sha = commit["output"]["commit_sha"]
         result["source_sha"] = source_sha
         retained(tested["testing"]["output"], path, task_id)
         target = invoke("delivery", "delivery.prepare_worktree", integration, "integration-worktree")
@@ -1531,7 +1539,8 @@ def execute_engineering_story(payload, *, state_store, idempotency_key, checkpoi
             # candidate facts before the independent owner endorsement.
             from engine.operation_authority import task_authority_context
             authority=task_authority_context.get()
-            if authority and any(c['scope'].get('tool_id')=='quality.prepare_review'
+            already_reviewed=decisions(candidate).get('quality_request')
+            if not already_reviewed and authority and any(c['scope'].get('tool_id')=='quality.prepare_review'
                                  for c in authority['task']['capabilities']):
                 fp=probe['source_fingerprint'];ref=probe['test_evidence_ref']
                 seed={'task_id':payload['worktree']['backlog_id'],'source_root':candidate,

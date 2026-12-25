@@ -71,7 +71,7 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
         raise ValueError('source_must_share_controller_git_objects')
     cfg=interpreter.parent.parent/'pyvenv.cfg'
     if not interpreter.is_file() or not cfg.is_file():raise ValueError('approved_virtualenv_required')
-    if not 1<=duration<=10800 or not 1<=len(task_ids)<=100 or len(set(task_ids))!=len(task_ids):raise ValueError('invalid_finite_session_limits')
+    if not 1<=duration<=172800 or not 1<=len(task_ids)<=100 or len(set(task_ids))!=len(task_ids):raise ValueError('invalid_finite_session_limits')
     sid=session_id or uuid4().hex
     if not re.fullmatch(r'[A-Za-z0-9_-]{1,60}',sid):raise ValueError('invalid_session_id')
     baseline=load_planning_baseline(source)

@@ -100,6 +100,9 @@ def approval_records(path, owner, root):
             origin=payload['retained_origin']
             proved,old,prior,candidate,tests,claim,targets=historical(
                 root,ExecutionStateStore(shared_state_database(root)),origin['old_session'])
+            old_run=ExecutionStateStore(shared_state_database(root)).get_execution_by_key('continuation:'+old['session_id'])
+            denied_merge=old_run.steps[0]['checkpoint'].get('reason_code')=='merge_not_successful:'+tid
+            integration_type='integration-'+sid if denied_merge else prior['integration']['workspace_type']
             _require(bundle.get('status')=='retained_preview' and len(tasks)==1
                      and origin==proved and _zero_authority(parent) and _zero_authority(child)
                      and limits==child['limits'] and not bundle['provider_approval_previews']
@@ -115,7 +118,7 @@ def approval_records(path, owner, root):
                                   'decisions_ref':f'rig-build/builds/{tid.split(".")[0]}/evidence/{sid}-decisions.json',
                                   'worktree':{**prior['worktree'],'repository_path':str(source)},
                                   'integration':{**prior['integration'],'repository_path':str(source),
-                                                 'target_path':plan['next_source_root']}},
+                                                 'workspace_type':integration_type,'target_path':plan['next_source_root']}},
                      'retained_goal_scope_mismatch')
             records.append(operating(child,suffix+'-install'))
             continue

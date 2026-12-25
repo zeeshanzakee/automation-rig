@@ -119,13 +119,14 @@ def zero_handover_accounting(store, key, effect, expiry, *, allow_unexpired=Fals
         return digest({'session':dict(b),'reservation':dict(rows[0])})
 
 
-def _quiescent_native_effects(store,key,effect, *, denied_stage=False):
+def _quiescent_native_effects(store,key,effect, *, denied_stage=False, denied_merge=False):
     with closing(sqlite3.connect(Path(store.database).resolve().as_uri()+'?mode=ro',uri=True)) as c:
         prefix=key+':'
         rows=c.execute('SELECT idempotency_key,status,current_step FROM executions WHERE substr(idempotency_key,1,?)=?',
                        (len(prefix),prefix)).fetchall()
     require(all((row[1] in {'completed','interrupted','pending'} or
-                 (denied_stage and row[0]==effect+':native:stage' and row[1]=='reconciliation_required'))
+                 (denied_stage and row[0]==effect+':native:stage' and row[1]=='reconciliation_required') or
+                 (denied_merge and row[0]==effect+':native:merge' and row[1]=='reconciliation_required'))
                 and row[2] is None for row in rows),
             'retained_old_effect_not_quiescent')
     prefix=effect+':native:'
@@ -140,7 +141,7 @@ def _zero_authority(env):
                     for c in env['capabilities']))
 
 
-def historical(root, store, old_session, *, new_key=None, _seen=(), stage_review=False):
+def historical(root, store, old_session, *, new_key=None, _seen=(), stage_review=False, merge_review=False):
 
     """Derive adoption identity exclusively from trusted historical records and live bytes."""
     require(old_session not in _seen and len(_seen)<32,'retained_handover_cycle_or_depth')
@@ -156,13 +157,15 @@ def historical(root, store, old_session, *, new_key=None, _seen=(), stage_review
     cp=old.steps[0]['checkpoint'];active=cp.get('active') or {};tid=active.get('task_id')
     denied_stage=cp.get('reason_code')=='stage_not_successful:'+str(tid)
     from engine.session_retirement import retirement
-    retired=retirement(store.database,old_session) if denied_stage else None
+    denied_merge=cp.get('reason_code')=='merge_not_successful:'+str(tid)
+    retired=retirement(store.database,old_session) if denied_stage or denied_merge else None
     require(env['session_id']==old_session and (expiry<datetime.now(timezone.utc).timestamp()
-            or denied_stage and (stage_review or retired))
+            or denied_stage and (stage_review or retired) or denied_merge and (merge_review or retired))
             and env.get('coordination') and env.get('controller_commit'),'retained_parent_not_expired')
     require(not stage_review or denied_stage,'retained_stage_denial_required')
+    require(not merge_review or denied_merge,'retained_merge_denial_required')
     require(tid in env['task_allowlist'] and not cp['completed'] and active.get('phase')=='selected'
-            and (denied_stage or cp['reason_code']=='independent_quality_approval_required:'+tid),
+            and (denied_stage or denied_merge or cp['reason_code']=='independent_quality_approval_required:'+tid),
             'retained_quality_checkpoint_required')
     claim=active['remote_claim']
     require(claim['session_id']==old_session and claim['task_id']==tid
@@ -177,7 +180,9 @@ def historical(root, store, old_session, *, new_key=None, _seen=(), stage_review
     require(ncp.get('phase')=='engineering' and
             ((denied_stage and last.get('status')=='blocked' and last.get('reason_code')=='stage_not_successful'
               and last.get('integration_performed') is False and last.get('lifecycle_changed') is False)
-             or (not denied_stage and last.get('status')=='paused' and last.get('reason_code')=='independent_quality_approval_required'))
+             or (denied_merge and last.get('status')=='blocked' and last.get('reason_code')=='merge_not_successful'
+              and last.get('integration_performed') is None and last.get('lifecycle_changed') is False)
+             or (not denied_stage and not denied_merge and last.get('status')=='paused' and last.get('reason_code')=='independent_quality_approval_required'))
             and not last.get('integration_performed'),
             'retained_native_quality_boundary_invalid')
     payload=native.task['input']
@@ -191,11 +196,11 @@ def historical(root, store, old_session, *, new_key=None, _seen=(), stage_review
                 and last.get('ai_invocations')==0 and payload.get('max_ai_invocations')==0
                 and _zero_authority(env) and _zero_authority(active['plan']['task_envelope']),
                 'retained_handover_origin_invalid')
-        effects=_quiescent_native_effects(store,key,effect,denied_stage=denied_stage)
-        if not denied_stage:
+        effects=_quiescent_native_effects(store,key,effect,denied_stage=denied_stage,denied_merge=denied_merge)
+        if not denied_stage and not denied_merge:
             require(all(k in {'bounded','assessment-preparation'} for k in effects),'retained_handover_already_advanced')
         original_proof,prior_env,prior_payload,candidate,tests,prior_claim,targets=historical(
-            root,store,prior['old_session'],new_key=new_key,_seen=(*_seen,old_session))
+            root,store,prior['old_session'],new_key=(effect+':native' if denied_merge else new_key),_seen=(*_seen,old_session))
         require(prior==original_proof and env['initial_baseline_sha']==prior_env['initial_baseline_sha']
                 and env['target_fingerprint']==prior_env['target_fingerprint']
                 and env['coordination']==prior_env['coordination']
@@ -212,19 +217,28 @@ def historical(root, store, old_session, *, new_key=None, _seen=(), stage_review
         if denied_stage:
             from engine.stage_denial_recovery import stage_proof
             stage_material=stage_proof(root,store,env,active,effect,last,candidate,tests,effects,new_key)
-        zero=zero_handover_accounting(store,key,effect,expiry,allow_unexpired=denied_stage)
+        merge_material=None
+        if denied_merge:
+            from engine.merge_denial_recovery import material
+            merge_material=material(root,store,env,active,effect,last,candidate,tests,effects)
+        zero=zero_handover_accounting(store,key,effect,expiry,allow_unexpired=denied_stage or denied_merge)
         proof={**original_proof,'old_session':old_session,'old_execution_id':old.execution_id,
                'native_execution_id':native.execution_id,'old_claim_commit':claim['commit'],
                'accounting_digest':digest({'prior':original_proof['accounting_digest'],'zero_handover':zero}),
                'receipt_digest':digest({'prior':original_proof,'parent_envelope':env,
                                         'native_input':payload,'native_result':last,'claim':claim,
-                                        **({'stage_denial':stage_material} if denied_stage else {})})}
+                                        **({'stage_denial':stage_material} if denied_stage else {}),
+                                        **({'merge_denial':merge_material} if denied_merge else {})})}
         if denied_stage and not stage_review:
             require(isinstance(retired,dict) and retired.get('kind')=='pre_dispatch_stage_denial_zero_provider'
                     and retired.get('review_digest')==digest(proof) and retired.get('execution_id')==old.execution_id,
                     'retained_stage_denial_retirement_required')
+        if denied_merge and not merge_review:
+            require(isinstance(retired,dict) and retired.get('kind')=='premerge_denial_zero_provider'
+                    and retired.get('review_digest')==digest(proof) and retired.get('execution_id')==old.execution_id,
+                    'retained_merge_denial_retirement_required')
         return proof,env,payload,candidate,tests,claim,targets
-    require(not denied_stage,'retained_stage_denial_origin_required')
+    require(not denied_stage and not denied_merge,'retained_stage_denial_origin_required')
     from engine.external_change import is_external, compile_change, ZERO_BUDGET
     external=coding.get('deterministic_edit')
     adopted=is_external(external)
@@ -361,7 +375,13 @@ def recover(root, store, origin, worktree, coding, new_key):
             and successor['feature_branch']==claim['feature_branch']
             and git(root,'rev-parse',successor['commit']+'^')==claim['commit'],
             'retained_claim_transfer_not_proven')
-    return {'status':'candidate_tested','task_id':ctx['task_id'],
+    retained_commit={}
+    old_run=store.get_execution_by_key('continuation:'+old['session_id']) if 'session_id' in old else None
+    if old_run and old_run.steps[0]['checkpoint'].get('reason_code')=='merge_not_successful:'+ctx['task_id']:
+        from engine.merge_denial_recovery import prior_material
+        m=prior_material(root,store,old['session_id'])
+        retained_commit={'retained_commit':m['commit']}
+    return {'status':'candidate_tested','task_id':ctx['task_id'],**retained_commit,
             'preparation':{'candidate':candidate},
             'implementation':{'trace':{'ai_invocations':0}},
             'testing':{'output':tests,'test_targets':targets}}
@@ -394,7 +414,7 @@ def preview(root, old_session, *, duration=10800, postmerge_successor=None):
     from engine.planning import load_planning_baseline,evaluate_definition_of_ready
     root=Path(root).resolve(strict=True)
     controller=git(root,'rev-parse','HEAD')
-    require(verify_checkout(root,controller) and 1<=duration<=10800,'retained_controller_or_duration_invalid')
+    require(verify_checkout(root,controller) and 1<=duration<=172800,'retained_controller_or_duration_invalid')
     database=shared_state_database(root)
     require(database.is_file() and not database.is_symlink(),'retained_ledger_missing')
     store=ExecutionStateStore(database)
@@ -417,6 +437,13 @@ def preview(root, old_session, *, duration=10800, postmerge_successor=None):
             and source_fingerprint(source)['digest']==old['target_fingerprint'],
             'retained_seed_source_changed')
     tree=Path(old['worktree_root']);integration=tree/(sid+'-integration')
+    old_run=store.get_execution_by_key('continuation:'+old_session)
+    committed=bool(old_run and old_run.steps and old_run.steps[0]['checkpoint'].get('reason_code')=='merge_not_successful:'+tid)
+    if committed:
+        from engine.merge_denial_recovery import prior_material
+        merge_material=prior_material(root,store,old_session)
+        # Keep the historical denied target immutable. A fresh isolated branch
+        # starts at the identical reviewed target commit.
     require(not integration.exists(),'retained_integration_exists')
     milestone=payload['milestone_id']
     readiness=evaluate_definition_of_ready(load_planning_baseline(source),tid,source)
@@ -476,6 +503,8 @@ def preview(root, old_session, *, duration=10800, postmerge_successor=None):
         decisions_ref=f'rig-build/builds/{tid.split(".")[0]}/evidence/{sid}-decisions.json')
     new['worktree']['repository_path']=str(source)
     new['integration'].update(repository_path=str(source),target_path=str(integration))
+    if committed:
+        new['integration']['workspace_type']='integration-'+sid
     if postmerge_successor is not None:
         new.pop('retained_origin',None)
         new['postmerge_origin']=origin
@@ -493,7 +522,7 @@ def preview(root, old_session, *, duration=10800, postmerge_successor=None):
             'origin':origin,'controller_commit':controller,'source':str(source),'candidate':candidate['worktree_path'],
             'preview_path':str(folder/'preview.json'),'parent_digest':bundle['parent_approval']['envelope_fingerprint'],
             'child_digest':bundle['child_approvals'][tid]['envelope_fingerprint'],'expires_at':parent['expires_at'],
-            'postcheck_targets':targets,'provider_budget':parent['limits'],'approvals_issued':False,'claim_transferred':False,'provider_invocations':0}
+            'postcheck_targets':targets,'committed_candidate_preserved':committed,'provider_budget':parent['limits'],'approvals_issued':False,'claim_transferred':False,'provider_invocations':0}
 
 
 if __name__=='__main__':

@@ -81,7 +81,7 @@ def _gate_record(root: Path, gate: Mapping[str, Any], source_sha: str,
         # registered tool's trusted checkout, never the candidate workspace.
         # Preserve the legacy non-candidate contract's evidence root.
         policy_root = ROOT.resolve() if "source_root" in request else root
-        return _run({"request": request}, context, policy_root)["status"] == "passed"
+        return _run({"request": request}, context, policy_root, identity)["status"] == "passed"
     except (OSError, RuntimeError, ValueError, TypeError, KeyError):
         return False
 
@@ -248,8 +248,13 @@ def run(payload: object, context: object) -> dict[str, Any]:
             ),
         )
         return _output(result.status, result.reason_code, gate["task_id"], gate["evidence_ref"], result.to_dict())
-    except (KeyError, OSError, RuntimeError, TypeError, ValueError):
-        return _output("denied", "candidate_merge_scope_invalid", None, None, None)
+    except (KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
+        # Stable diagnostic codes only; never emit arbitrary filesystem errors.
+        known = {"permission_context_unavailable", "evidence_read_denied", "workspace_invalid",
+                 "candidate_path_invalid", "candidate_target_invalid", "git_unavailable",
+                 "gate_evidence_invalid", "source_path_invalid", "permission_scope_mismatch"}
+        reason = str(exc) if isinstance(exc, ValueError) and str(exc) in known else "candidate_merge_scope_invalid"
+        return _output("denied", reason, None, None, None)
 
 
 def _deny(reason: str):

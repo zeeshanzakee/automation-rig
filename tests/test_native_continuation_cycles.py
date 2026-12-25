@@ -312,7 +312,7 @@ class IndependentFixtureAssessor:
             identity={'task_id':tid,'source_sha':git(candidate,'rev-parse','HEAD'),'target_sha':git(destination,'rev-parse','HEAD')}
             merge_quality={**quality,'assessment_approval_ref':f'fixture-merge-{index}','checks':[*quality['checks'],
               {'check_id':'merge_identity','category':'other','mandatory':True,'status':'passed','source_fingerprint':quality['source_fingerprint'],
-               'evidence_ref':quality['checks'][1]['evidence_ref'],'summary':json.dumps(identity,sort_keys=True)}]}
+               'evidence_ref':quality['checks'][0]['evidence_ref'],'summary':json.dumps(identity,sort_keys=True)}]}
             self.endorse(merge_quality,candidate)
             gate_ref=f'rig-build/builds/{tid.split(".")[0]}/evidence/fixture-merge-{index}.json'
             write(Path(self.envelope['workspace_root'])/gate_ref,{**identity,'status':'passed','agent_id':'quality','skill_id':'quality.evaluate_gate','quality_request':merge_quality})
