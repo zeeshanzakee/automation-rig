@@ -101,3 +101,35 @@ release/promotion and full integrated regression remain separately governed.
 The three-hour session limit is unchanged. If a session expires after
 quality, commit, or merge, use only a separately supported recovery path;
 this contribution does not add general post-quality expiry recovery.
+
+## Pre-dispatch Git stage denial recovery
+
+A linked worktree's Git common directory is a repository identity, not the
+candidate's mutation destination. The native registered stage/commit/merge
+permission adapter verifies the exact frozen story worktree, actual branch and
+common Git directory before allowing that identity to refer to the protected
+controller's shared repository metadata. The existing path, command and
+independent approval gates still apply; no protected checkout writes are
+approved.
+
+For a retained zero-provider session stopped at an exact pre-dispatch
+`git.stage / trusted_runtime_write_denied` after a passed Solomon review,
+inspect the quiescent receipt, quality approval, source fingerprint, old
+envelopes' release receipts, and empty index:
+
+```sh
+.venv/bin/python -m engine.stage_denial_recovery audit "$OLD_SID"
+.venv/bin/python -m engine.stage_denial_recovery retire "$OLD_SID" --approved-by "$OWNER" --confirm-digest "$REVIEW_DIGEST"
+.venv/bin/python -m engine.retained_continuation --old-session "$OLD_SID" --duration 10800
+```
+
+The reviewed retirement marker blocks old-session resumption without changing
+its execution or accounting history. Only the exact zero-effect denial is
+supported; uncertain staging, other failures, changed candidate or outstanding
+grants are not eligible. A new finite plan and direct claim CAS transfer on the
+new controller are required. Reuse the same candidate and Noah receipt;
+Solomon's prior approval and passing receipt remain immutable historical
+evidence. Re-prepare the source-bound review and independently endorse the
+same judgments under the new session expiry, then use ordinary stage, commit,
+merge and independent acceptance. No paid or subscription provider call is
+needed. Do not manually stage/commit or edit the historical session.

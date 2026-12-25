@@ -25623,6 +25623,66 @@
           }
         },
         {
+          "id": "RIG-0007.33",
+          "parent_id": "RIG-0007",
+          "title": "Distinguish linked Git repository identity from protected checkout write target",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "Aharon / Idris",
+          "priority": "P0",
+          "epic_ref": "EP-0007",
+          "description": "A registered native git.stage operation was denied before dispatch because the common repository identifier is inside the controller. Authorise only exact registered linked-worktree operations with independently verified common directory, branch and target; preserve protected checkout and staged-path guards. Review and retire only the exact no-effect zero-provider stage-denial session; retain completed Noah and Solomon evidence and require new finite approvals.",
+          "source_reference": "retained-facadced4053, ca9b04c2-98c1-4b3f-952e-e1dbb6088b30: git.stage trusted_runtime_write_denied; empty index; quality all_mandatory_checks_passed",
+          "related_backlog_refs": [
+            "RIG-0007.9",
+            "RIG-0007.32"
+          ],
+          "dependencies": [],
+          "target_milestone": "MS-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Controller correction, independent of original story scope.",
+          "acceptance_criteria": [
+            "Real linked rig worktree stage/commit/merge scope accepted only with exact verified repository identity and branch; protected controller and unrelated targets rejected.",
+            "Exact denied pre-dispatch stage receipt, completed Solomon and Noah evidence, zero-provider accounting and released old grants required for reviewed retirement and CAS transfer.",
+            "New controller approval remains mandatory; no candidate construction, AI replay or historical edit."
+          ],
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S2",
+            "priority": "P0",
+            "signature": "git.stage trusted_runtime_write_denied on shared common-dir identity",
+            "scope": [
+              "engine/operation_authority.py",
+              "engine/retained_continuation.py",
+              "engine/stage_denial_recovery.py"
+            ],
+            "affected_refs": [
+              "RIG-0007"
+            ],
+            "evidence_refs": [
+              "tests/test_retained_proposal_integration.py",
+              "tests/test_git_shared_authority.py"
+            ],
+            "impact": "Blocks native Git operations on isolated worktrees.",
+            "reproduction": "Run native approved quality to git.stage on a linked worktree.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-25T19:50:50Z",
+                "action": "register",
+                "note": "User supplied actual denied operation and empty staged inventory."
+              }
+            ],
+            "remediation_requirements": [
+              "Preserve default-deny and exact Git target, branch and path scope.",
+              "Owner retirement digest and new zero-provider plan require separate approvals."
+            ]
+          }
+        },
+        {
           "id": "RIG-0007.32",
           "parent_id": "RIG-0007",
           "title": "Wire source-bound Solomon review preparation and independent decisions into native handoff",

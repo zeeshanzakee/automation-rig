@@ -36,6 +36,41 @@ def _under(value,roots):
     except (OSError,ValueError):return False
 
 
+def _shared_git_identity(scope, tool, permission, controller, worktrees, context):
+    """A shared common-dir identifier is not the worktree write destination."""
+    if (tool,permission) not in {('git.stage','git.stage'),('git.commit','git.commit'),('git.merge','git.merge')}:
+        return False
+    from engine.git_source_identity import _git
+    from engine.git_lifecycle import valid_git_ref, _slug
+    import subprocess
+    target=scope.get('target_path' if tool=='git.merge' else 'repository_path' if tool=='git.commit' else 'path')
+    branch=scope.get('branch')
+    identity=scope.get('repository_id')
+    if not (_under(target,[worktrees]) and not _under(target,[controller])
+            and _under(identity,[controller]) and isinstance(branch,str)
+            and valid_git_ref(branch) and branch.startswith('rig/')):
+        return False
+    try:
+        native=context['state_store'].get_execution_by_key(context['effect'])
+        if native is None or native.task.get('workflow',{}).get('id')!='engineering_story':
+            return False
+        inp=native.task['input']
+        specs=[inp['integration']] if tool=='git.merge' else [inp['worktree'],inp['integration']]
+        if not any(spec['target_path']==target and spec['backlog_id']==context['task_id']
+                   and branch=='rig/'+_slug(spec['workspace_id'])+'/'+_slug(spec['workspace_type'])+'/'+_slug(spec['backlog_id'])
+                   for spec in specs):
+            return False
+        def query(path,*args):
+            return _git(Path(path),*args).decode().strip()
+        return (query(controller,'rev-parse','--path-format=absolute','--git-common-dir')==identity
+                and query(target,'rev-parse','--path-format=absolute','--git-common-dir')==identity
+                and query(target,'rev-parse','--show-toplevel')==target
+                and query(target,'symbolic-ref','--short','HEAD')==branch
+                and query(controller,'branch','--show-current')!=branch)
+    except (OSError,ValueError,RuntimeError,KeyError,TypeError,subprocess.SubprocessError):
+        return False
+
+
 def authorised_scope(context,principal,workflow,permission,registration,scope):
     """Fail closed unless a live native frame and bounded resource guard match."""
     parent=context['parent'];task=context['task'];task_id=context['task_id']
@@ -77,7 +112,10 @@ def authorised_scope(context,principal,workflow,permission,registration,scope):
     if permission.startswith('filesystem.') or permission in {'evidence.read','evidence.write','backlog.read','backlog.transition','git.read','git.stage','git.commit','git.merge','git.worktree','git.branch'}:
         paths=[]
         for key in ['path','source_root','repository_path','worktree_path','target_path','cwd','worktree','repository_id']:
-            if key in scope:paths.append(scope[key])
+            if key in scope:
+                if key=='repository_id' and _shared_git_identity(scope,registration.get('id'),permission,controller,worktrees,context):
+                    continue
+                paths.append(scope[key])
         if 'paths' in scope:
             try:
                 base=scope.get('path',scope.get('cwd',scope.get('repository_path')))

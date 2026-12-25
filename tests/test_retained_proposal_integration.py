@@ -384,3 +384,91 @@ class RecoveryCommissioningFixture(unittest.TestCase):
                         idempotency_key=ad_effect+':native:quality:'+qkey,repo_root=root,max_attempts=1,time_limit_seconds=30)
             finally:task_authority_context.reset(token)
             assert evaluated['status']=='success' and evaluated['output']['status']=='passed',evaluated
+            # Real dispatch denial, before any Git effect, reproduces the old
+            # controller authorisation bug. No simulated success receipt.
+            from engine import stage_denial_recovery as sr
+            from engine.operation_authority import authorised_scope
+            stage_input=dict(workspace_id='rig-build',workspace_root=str(workspace),
+                             repository_path=str(candidate4),expected_repository_id=git(root,'rev-parse','--path-format=absolute','--git-common-dir'),
+                             expected_branch=branch,allowed_paths=sorted(ad_payload['coding']['edit_scope']))
+            def deny_old_stage(req):
+                return PermissionDecision(False,'trusted_runtime_write_denied') if req['permission']=='git.stage' else PermissionDecision(True,'allowed')
+            token=task_authority_context.set(context)
+            try:
+                with patch('engine.workflow.ROOT',root):
+                    stage=execute_registered_skill(json.loads((root/'agents/development.json').read_text()),
+                       'development.prepare_changeset',stage_input,workflow_id='improve_rig',
+                       permission_check=deny_old_stage,state_store=store,idempotency_key=ad_effect+':native:stage',
+                       repo_root=root,max_attempts=1,time_limit_seconds=30)
+            finally:task_authority_context.reset(token)
+            assert stage['status']=='blocked',stage
+            assert not git(candidate4,'diff','--cached','--name-only')
+            expiry_ad=datetime.fromisoformat(ad_env['expires_at']).timestamp()
+            budgets.begin_session(ad_key,{k:v for k,v in ad_env['limits'].items() if k in limits},expiry_ad)
+            budgets.reserve_session_effect(ad_key,ad_effect,stories=1)
+            ad_cp['reason_code']='stage_not_successful:'+tid
+            ad_last.update(status='blocked',reason_code='stage_not_successful',detail=stage,lifecycle_changed=False)
+            with sqlite3.connect(db) as c:
+                c.execute('UPDATE executions SET steps_json=? WHERE idempotency_key=?',
+                          (json.dumps([{'status':'interrupted','checkpoint':ad_cp}]),ad_key))
+                c.execute('UPDATE executions SET steps_json=? WHERE idempotency_key=?',
+                          (json.dumps([{'status':'interrupted','checkpoint':{'phase':'engineering','last_native_result':ad_last}}]),ad_effect))
+            for envelope in (ad_env,ad_plan['task_envelope']):
+                fingerprint=envelope_fingerprint(envelope)
+                (history/('released-'+fingerprint+'.json')).write_text(json.dumps({
+                    'envelope_fingerprint':fingerprint,'released_grant_ids':[f'envelope-{fingerprint}-{i}'
+                       for i,c in enumerate(envelope['capabilities']) if c.get('activation','session')==envelope.get('authority_role','session')]}))
+            audit_ad=sr.audit(root,ad_sid)
+            assert audit_ad['status']=='stage_denial_retirement_review_required'
+            with self.assertRaisesRegex(ValueError,'stage_denial_review_digest_mismatch'):
+                sr.retire(root,ad_sid,'Fixture','wrong')
+            assert retirement(db,ad_sid) is None
+            assert expiry_ad>time.time()
+            assert sr.retire(root,ad_sid,'Fixture',audit_ad['review_digest'])['status']=='retired'
+            with patch.object(retained.sys,'executable',str(interpreter)):
+                final_adoption=retained.preview(root,ad_sid)
+            final_path=Path(final_adoption['preview_path'])
+            approve_goal(final_path,'Fixture',final_adoption['parent_digest'],root)
+            assert qc.handover(root,final_path,'Fixture',final_adoption['parent_digest'])['status']=='claim_transferred'
+            assert final_adoption['candidate']==str(candidate4)
+            assert final_adoption['provider_invocations']==0
+            assert store.get_execution_by_key(ad_effect+':native:stage').status=='reconciliation_required'
+            final_bundle=json.loads(final_path.read_text());final_env=final_bundle['parent'];final_plan=final_bundle['plans'][tid]
+            final_effect='continuation:'+final_env['session_id']+':story:'+tid
+            final_context={**context,'parent':final_env,'task':final_plan['task_envelope'],
+                           'effect':final_effect,'source_root':final_plan['input']['source_root']}
+            insert2(final_effect,'engineering_story',final_plan['input'],{'phase':'engineering'},'interrupted')
+            def checked(req):
+                try:
+                    authorised_scope(final_context,'development','improve_rig',req['permission'],req['tool_registration'],req['scope'])
+                    return PermissionDecision(True,'allowed')
+                except ValueError as exc:return PermissionDecision(False,str(exc))
+            token=task_authority_context.set(final_context)
+            try:
+                with patch('engine.workflow.ROOT',root):
+                    staged=execute_registered_skill(json.loads((root/'agents/development.json').read_text()),
+                        'development.prepare_changeset',stage_input,workflow_id='improve_rig',
+                        permission_check=checked,state_store=store,idempotency_key=final_effect+':native:stage',
+                        repo_root=root,max_attempts=1,time_limit_seconds=30)
+            finally:task_authority_context.reset(token)
+            assert staged['status']=='success' and staged['output']['status']=='staged',staged
+            assert git(candidate4,'diff','--cached','--name-only').splitlines()==sorted(c['path'] for c in external4['changes'])
+            assert not git(root,'status','--short')
+            assert retained.historical(root,store,ad_sid,new_key=final_effect+':native')[0]==audit_ad['proof']
+
+            # Commit in the real linked candidate through the same corrected
+            # registered policy, not a bypass of the shared directory guard.
+            commit_input={**stage_input,'expected_staged_tree':staged['output']['staged_tree'],
+                          'backlog_id':tid,'evidence_refs':sorted(qout for qout in evaluated['output']['evidence_refs']),
+                          'author_name':'Fixture','author_email':'f@invalid'}
+            token=task_authority_context.set(final_context)
+            try:
+                with patch('engine.workflow.ROOT',root):
+                    committed=execute_registered_skill(json.loads((root/'agents/development.json').read_text()),
+                        'development.commit_changeset',commit_input,workflow_id='improve_rig',
+                        permission_check=checked,state_store=store,idempotency_key=final_effect+':native:commit',
+                        repo_root=root,max_attempts=1,time_limit_seconds=30)
+            finally:task_authority_context.reset(token)
+            assert committed['status']=='success' and committed['output']['status']=='committed',committed
+            assert not git(root,'status','--short')
+            assert retained.historical(root,store,ad_sid,new_key=final_effect+':native')[0]==audit_ad['proof']

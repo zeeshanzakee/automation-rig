@@ -119,12 +119,14 @@ def zero_handover_accounting(store, key, effect, expiry, *, allow_unexpired=Fals
         return digest({'session':dict(b),'reservation':dict(rows[0])})
 
 
-def _quiescent_native_effects(store,key,effect):
+def _quiescent_native_effects(store,key,effect, *, denied_stage=False):
     with closing(sqlite3.connect(Path(store.database).resolve().as_uri()+'?mode=ro',uri=True)) as c:
         prefix=key+':'
         rows=c.execute('SELECT idempotency_key,status,current_step FROM executions WHERE substr(idempotency_key,1,?)=?',
                        (len(prefix),prefix)).fetchall()
-    require(all(row[1] in {'completed','interrupted','pending'} and row[2] is None for row in rows),
+    require(all((row[1] in {'completed','interrupted','pending'} or
+                 (denied_stage and row[0]==effect+':native:stage' and row[1]=='reconciliation_required'))
+                and row[2] is None for row in rows),
             'retained_old_effect_not_quiescent')
     prefix=effect+':native:'
     return [row[0][len(prefix):] for row in rows if row[0].startswith(prefix)]
@@ -138,7 +140,7 @@ def _zero_authority(env):
                     for c in env['capabilities']))
 
 
-def historical(root, store, old_session, *, new_key=None, _seen=()):
+def historical(root, store, old_session, *, new_key=None, _seen=(), stage_review=False):
 
     """Derive adoption identity exclusively from trusted historical records and live bytes."""
     require(old_session not in _seen and len(_seen)<32,'retained_handover_cycle_or_depth')
@@ -151,11 +153,16 @@ def historical(root, store, old_session, *, new_key=None, _seen=()):
             and old.task.get('workflow',{}).get('id')=='continue_backlog',
             'retained_parent_not_interrupted')
     env=old.task['envelope']; expiry=datetime.fromisoformat(env['expires_at'].replace('Z','+00:00')).timestamp()
-    require(env['session_id']==old_session and expiry<datetime.now(timezone.utc).timestamp()
-            and env.get('coordination') and env.get('controller_commit'),'retained_parent_not_expired')
     cp=old.steps[0]['checkpoint'];active=cp.get('active') or {};tid=active.get('task_id')
+    denied_stage=cp.get('reason_code')=='stage_not_successful:'+str(tid)
+    from engine.session_retirement import retirement
+    retired=retirement(store.database,old_session) if denied_stage else None
+    require(env['session_id']==old_session and (expiry<datetime.now(timezone.utc).timestamp()
+            or denied_stage and (stage_review or retired))
+            and env.get('coordination') and env.get('controller_commit'),'retained_parent_not_expired')
+    require(not stage_review or denied_stage,'retained_stage_denial_required')
     require(tid in env['task_allowlist'] and not cp['completed'] and active.get('phase')=='selected'
-            and cp['reason_code']=='independent_quality_approval_required:'+tid,
+            and (denied_stage or cp['reason_code']=='independent_quality_approval_required:'+tid),
             'retained_quality_checkpoint_required')
     claim=active['remote_claim']
     require(claim['session_id']==old_session and claim['task_id']==tid
@@ -167,8 +174,10 @@ def historical(root, store, old_session, *, new_key=None, _seen=()):
             and native.task.get('workflow',{}).get('id')=='engineering_story',
             'retained_native_not_interrupted')
     ncp=native.steps[0]['checkpoint'];last=ncp.get('last_native_result',{})
-    require(ncp.get('phase')=='engineering' and last.get('status')=='paused'
-            and last.get('reason_code')=='independent_quality_approval_required'
+    require(ncp.get('phase')=='engineering' and
+            ((denied_stage and last.get('status')=='blocked' and last.get('reason_code')=='stage_not_successful'
+              and last.get('integration_performed') is False and last.get('lifecycle_changed') is False)
+             or (not denied_stage and last.get('status')=='paused' and last.get('reason_code')=='independent_quality_approval_required'))
             and not last.get('integration_performed'),
             'retained_native_quality_boundary_invalid')
     payload=native.task['input']
@@ -182,8 +191,9 @@ def historical(root, store, old_session, *, new_key=None, _seen=()):
                 and last.get('ai_invocations')==0 and payload.get('max_ai_invocations')==0
                 and _zero_authority(env) and _zero_authority(active['plan']['task_envelope']),
                 'retained_handover_origin_invalid')
-        require(all(k in {'bounded','assessment-preparation'} for k in _quiescent_native_effects(store,key,effect)),
-                'retained_handover_already_advanced')
+        effects=_quiescent_native_effects(store,key,effect,denied_stage=denied_stage)
+        if not denied_stage:
+            require(all(k in {'bounded','assessment-preparation'} for k in effects),'retained_handover_already_advanced')
         original_proof,prior_env,prior_payload,candidate,tests,prior_claim,targets=historical(
             root,store,prior['old_session'],new_key=new_key,_seen=(*_seen,old_session))
         require(prior==original_proof and env['initial_baseline_sha']==prior_env['initial_baseline_sha']
@@ -198,13 +208,23 @@ def historical(root, store, old_session, *, new_key=None, _seen=()):
                 and last.get('source_fingerprint')==prior['candidate_fingerprint']
                 and last.get('test_evidence_ref')==prior['test_evidence_ref'],
                 'retained_handover_lineage_mismatch')
-        zero=zero_handover_accounting(store,key,effect,expiry)
+        stage_material=None
+        if denied_stage:
+            from engine.stage_denial_recovery import stage_proof
+            stage_material=stage_proof(root,store,env,active,effect,last,candidate,tests,effects,new_key)
+        zero=zero_handover_accounting(store,key,effect,expiry,allow_unexpired=denied_stage)
         proof={**original_proof,'old_session':old_session,'old_execution_id':old.execution_id,
                'native_execution_id':native.execution_id,'old_claim_commit':claim['commit'],
                'accounting_digest':digest({'prior':original_proof['accounting_digest'],'zero_handover':zero}),
                'receipt_digest':digest({'prior':original_proof,'parent_envelope':env,
-                                        'native_input':payload,'native_result':last,'claim':claim})}
+                                        'native_input':payload,'native_result':last,'claim':claim,
+                                        **({'stage_denial':stage_material} if denied_stage else {})})}
+        if denied_stage and not stage_review:
+            require(isinstance(retired,dict) and retired.get('kind')=='pre_dispatch_stage_denial_zero_provider'
+                    and retired.get('review_digest')==digest(proof) and retired.get('execution_id')==old.execution_id,
+                    'retained_stage_denial_retirement_required')
         return proof,env,payload,candidate,tests,claim,targets
+    require(not denied_stage,'retained_stage_denial_origin_required')
     from engine.external_change import is_external, compile_change, ZERO_BUDGET
     external=coding.get('deterministic_edit')
     adopted=is_external(external)
