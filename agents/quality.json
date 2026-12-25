@@ -10,6 +10,7 @@
     "quality.validate_traceability",
     "quality.review_changes",
     "quality.evaluate_gate",
+    "quality.prepare_review",
     "common.read_artefact",
     "common.compare_artefacts",
     "common.validate_contract",
@@ -21,6 +22,7 @@
   "status": "active",
   "active_skills": [
     "quality.evaluate_gate",
+    "quality.prepare_review",
     "quality.assess_code",
     "quality.assess_security",
     "quality.assess_compliance",

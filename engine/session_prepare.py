@@ -27,7 +27,7 @@ CATALOG=(('intake','adam.intake',('request.parse','request.classify','request.ch
  ('delivery','david.plan_next',('delivery.select_next',)),
  ('delivery','improve_rig',('delivery.activate_story','delivery.refine_source','git.worktree','environment.provision_interpreter','delivery.reconcile_story')),
  ('development','improve_rig',('ai.execute_coding_task','git.stage','git.commit','git.merge')),
- ('testing','improve_rig',('testing.run',)),('quality','improve_rig',('quality.evaluate_rules',)),
+ ('testing','improve_rig',('testing.run',)),('quality','improve_rig',('quality.evaluate_rules','quality.prepare_review',)),
  ('operator_runtime','registered_workflow_runtime',('process.execute',)))
 
 

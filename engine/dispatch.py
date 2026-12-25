@@ -387,6 +387,21 @@ _TRUSTED_BINDINGS: dict[str, dict[str, Any]] = {
         "recovery": "manual_reconciliation",
         "scope_resolver": "git_commit",
     },
+    "quality.prepare_review": {
+        "version": "1.0.0",
+        "entrypoint": "tools.quality.prepare_review:run",
+        "module": "tools.quality.prepare_review",
+        "source_file": "tools/quality/prepare_review.py",
+        "function": "run",
+        "input_schema_id": "https://automation-rig.local/contracts/quality-prepare_review-input.v1.schema.json",
+        "output_schema_id": "https://automation-rig.local/contracts/quality-prepare_review-output.v1.schema.json",
+        "permissions": ["quality.assess", "backlog.read", "requirements.read", "architecture.read",
+                        "governance.read", "evidence.read", "filesystem.read", "git.read"],
+        "execution_type": "deterministic",
+        "side_effects": [],
+        "recovery": "none",
+        "scope_resolver": "quality_prepare_review",
+    },
     "quality.evaluate_rules": {
         "version": "1.0.0",
         "entrypoint": "tools.quality.evaluate_rules:run",
@@ -1469,7 +1484,7 @@ def dispatch_tool(
     dynamic_scopes = None
     scope_resolver = trusted.get("scope_resolver")
     supported_scope_resolvers = {
-        "git_worktree", "testing_run", "git_stage", "git_commit", "quality_assess",
+        "git_worktree", "testing_run", "git_stage", "git_commit", "quality_assess", "quality_prepare_review",
         "git_merge", "release_manifest", "ai_coding_task", "delivery_plan", "workspace_provision", "delivery_ready", "delivery_reconcile", "delivery_activate", "interpreter_provision", "common_filesystem", "common_context", "common_knowledge", "structured_ai", "workspace_discovery", "workspace_target", "mary_requirements", "aharon_architecture", "aharon_delivery", "david_project_planning", "commissioned_input",
     }
     if scope_resolver is not None and scope_resolver not in supported_scope_resolvers:
@@ -1500,6 +1515,11 @@ def dispatch_tool(
         dynamic_scopes = _git_stage_permission_scopes(invocation["payload"])
     elif scope_resolver == "git_commit":
         dynamic_scopes = _git_commit_permission_scopes(invocation["payload"])
+    elif scope_resolver == "quality_prepare_review":
+        dynamic_scopes = _quality_assess_permission_scopes(invocation["payload"], root)
+        if dynamic_scopes is not None:
+            request = invocation["payload"]["request"]
+            dynamic_scopes["git.read"] = {"resource":"git_repository","workspace_id":"rig-build","path":request.get("source_root",str(root))}
     elif scope_resolver == "quality_assess":
         dynamic_scopes = _quality_assess_permission_scopes(invocation["payload"], root)
     elif scope_resolver == "git_merge":
@@ -1550,7 +1570,7 @@ def dispatch_tool(
         if isinstance(task_id, str) and re.fullmatch(r"RIG-[0-9]{4}\.[0-9]+", task_id):
             scope = {"resource": "backlog_task", "workspace_id": "rig-build", "task_id": task_id}
             dynamic_scopes = {p: dict(scope) for p in trusted["permissions"]}
-    if scope_resolver in {"structured_ai", "common_context", "common_knowledge", "common_filesystem", "interpreter_provision", "delivery_activate", "delivery_reconcile", "delivery_ready", "git_worktree", "testing_run", "git_stage", "git_commit", "quality_assess", "git_merge", "release_manifest", "ai_coding_task", "delivery_plan", "workspace_provision", "workspace_discovery", "workspace_target", "mary_requirements", "aharon_architecture", "aharon_delivery", "david_project_planning", "commissioned_input"}:
+    if scope_resolver in {"structured_ai", "common_context", "common_knowledge", "common_filesystem", "interpreter_provision", "delivery_activate", "delivery_reconcile", "delivery_ready", "git_worktree", "testing_run", "git_stage", "git_commit", "quality_assess", "quality_prepare_review", "git_merge", "release_manifest", "ai_coding_task", "delivery_plan", "workspace_provision", "workspace_discovery", "workspace_target", "mary_requirements", "aharon_architecture", "aharon_delivery", "david_project_planning", "commissioned_input"}:
         if dynamic_scopes is None:
             result = _outcome(status="denied", tool_id=tool_id, error_code="binding_not_allowed", error_message="Trusted dynamic resource scope is invalid", evidence=evidence)
             return result if outcome_validator.is_valid(result) else _outcome(status="failed", tool_id=None, error_code="schema_registry_unavailable")

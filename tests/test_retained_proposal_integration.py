@@ -264,3 +264,123 @@ class RecoveryCommissioningFixture(unittest.TestCase):
             assert store.get_execution(effect3+':native:test').status=='completed'
             assert store.get_execution(effect3+':native:bounded').status=='pending'
             assert json.loads(evidence.read_text())==record
+            # Reconstruct yesterday's next boundary using the actual reviewed
+            # third successor plan, real Git bytes and source-bound JUnit.
+            from engine import retained_continuation as retained
+            from engine import quality_commission as qc
+            from tools.quality.prepare_review import prepare as prepare_review
+            b4=json.loads(Path(fourthplan['preview']).read_text())
+            env4=b4['parent'];plan4=b4['plans'][tid];p4=plan4['input']
+            sid4=fourthplan['session_id'];key4='continuation:'+sid4;eff4=key4+':story:'+tid
+            p4['source_root']=str(fourth)
+            for part in ('worktree','integration'):p4[part]['baseline_sha']=nextbase
+            candidate4=Path(p4['worktree']['target_path'])
+            git(root,'worktree','add','-b',branch,str(candidate4),nextbase)
+            external4=p4['coding']['deterministic_edit']
+            for change in external4['changes']:(candidate4/change['path']).write_text(change['content'])
+            xml4=candidate4/(ref+'.xml');xml4.parent.mkdir(parents=True,exist_ok=True);xml4.write_bytes(xml.read_bytes())
+            fp4={k:v for k,v in source_fingerprint(candidate4).items() if k in ('digest','files')}
+            record4={**record,'source_fingerprint':{**fp4,'before':fp4,'after':fp4,'tested':fp4},
+                     'environment':{**record['environment'],'working_directory':str(candidate4)}}
+            (candidate4/(ref+'.json')).write_text(json.dumps(record4))
+            facts=prepare_review(root,candidate4,tid,nextbase,p4['coding']['edit_scope'],ref+'.json')
+            assert facts['checks']['tests']=='passed'
+            assert facts['checks']['security']=='review_required'
+            assert {f['path'] for f in facts['changed_files']}=={c['path'] for c in external4['changes']}
+            (candidate4/'unexpected.py').write_text('x=1\n')
+            with self.assertRaisesRegex(ValueError,'review_passing_noah_evidence_required'):
+                prepare_review(root,candidate4,tid,nextbase,p4['coding']['edit_scope'],ref+'.json')
+            (candidate4/'unexpected.py').unlink()
+            expiry4=datetime.fromtimestamp(time.time()-10,timezone.utc);env4['expires_at']=expiry4.isoformat()
+            budgets.begin_session(key4,{k:v for k,v in env4['limits'].items() if k in limits},time.time()+100)
+            budgets.reserve_session_effect(key4,eff4,stories=1)
+            claim4=inspect_claim(root,'origin',tid)
+            cp4=dict(reason_code='independent_quality_approval_required:'+tid,completed=[],
+                     active=dict(task_id=tid,phase='selected',remote_claim=claim4,resolved_input=p4,plan=plan4))
+            insert2(key4,'continue_backlog',{},cp4,'interrupted',envelope=env4)
+            insert2(eff4,'engineering_story',p4,{'phase':'engineering','last_native_result':{
+                'status':'paused','reason_code':'independent_quality_approval_required','ai_invocations':0,
+                'candidate_path':str(candidate4),'source_fingerprint':fp4['digest'],'test_evidence_ref':ref+'.json',
+                'integration_performed':False}},'interrupted')
+            insert2(eff4+':native:worktree','skill-delivery-prepare_worktree',p4['worktree'],
+                    {'output':{'status':'created','worktree_path':str(candidate4),'baseline_sha':nextbase,
+                    'branch':branch,'repository_id':git(root,'rev-parse','--path-format=absolute','--git-common-dir')}},'completed')
+            coding4=p4['coding']
+            insert2(eff4+':native:implement','skill-development-implement',
+                    {**coding4,'task_id':tid,'worktree_path':str(candidate4)},
+                    {'output':{'status':'succeeded','task_id':tid,'execution_id':coding4['execution_id'],'ai_invocations':0,
+                    'changed_files':[{'path':x['path'],'sha256':r.sha(x['content'].encode())} for x in external4['changes']]}},'completed')
+            insert2(eff4+':native:test','skill-testing-execute_retained',
+                    {'workspace_root':str(candidate4),'task_id':tid,'test_targets':['tests/test_foundation.py']},
+                    {'output':{'status':'passed','evidence_record':record4,'record_ref':ref+'.json'}},'completed')
+            with sqlite3.connect(db) as c:c.execute('UPDATE continuation_budgets SET expires_at=? WHERE session_id=?',(expiry4.timestamp(),key4))
+            accounting4=budgets.inspect_session(db,key4)
+            proof,*_=retained.historical(root,store,sid4)
+            assert proof['candidate_fingerprint']==fp4['digest']
+            assert proof['test_execution_id']==eff4+':native:test'
+            with patch.object(retained.sys,'executable',str(interpreter)):
+                adoption=retained.preview(root,sid4)
+            assert adoption['provider_budget']['max_provider_invocations']==0
+            assert adoption['candidate']==str(candidate4)
+            preview4=Path(adoption['preview_path'])
+            approve_goal(preview4,'Fixture',adoption['parent_digest'],root)
+            transfer4=qc.handover(root,preview4,'Fixture',adoption['parent_digest'])
+            assert transfer4['status']=='claim_transferred'
+            assert inspect_claim(root,'origin',tid)['session_id']==adoption['session_id']
+            assert budgets.inspect_session(db,key4)==accounting4
+            assert store.get_execution(eff4+':native:test').status=='completed'
+            assert json.loads((candidate4/(ref+'.json')).read_text())==record4
+            # Exercise the actual registered Solomon skill with the disposable
+            # fixture's scoped permission checker, not a direct tool shortcut.
+            from engine.operation_authority import task_authority_context
+            from engine.workflow import execute_registered_skill
+            from engine.permissions import PermissionDecision
+            adopted=json.loads(preview4.read_text());ad_env=adopted['parent'];ad_plan=adopted['plans'][tid]
+            ad_sid=ad_env['session_id'];ad_key='continuation:'+ad_sid;ad_effect=ad_key+':story:'+tid
+            ad_payload=ad_plan['input']
+            ad_claim=inspect_claim(root,'origin',tid)
+            ad_cp=dict(reason_code='independent_quality_approval_required:'+tid,completed=[],
+                       active=dict(task_id=tid,phase='selected',remote_claim=ad_claim,resolved_input=ad_payload,plan=ad_plan))
+            ad_last=dict(status='paused',reason_code='independent_quality_approval_required',ai_invocations=0,
+                         candidate_path=str(candidate4),source_fingerprint=fp4['digest'],test_evidence_ref=ref+'.json',
+                         integration_performed=False,retained_origin=proof)
+            insert2(ad_key,'continue_backlog',{},ad_cp,'interrupted',envelope=ad_env)
+            insert2(ad_effect,'engineering_story',ad_payload,{'phase':'engineering','last_native_result':ad_last},'interrupted')
+            context=dict(parent=ad_env,task=ad_plan['task_envelope'],task_id=tid,source_root=ad_payload['source_root'],
+                         effect=ad_effect,state_store=store,admission=lambda:None,repo_root=str(root))
+            seed=dict(task_id=tid,source_root=str(candidate4),implementer='development',evaluator='quality',
+                      source_fingerprint=fp4['digest'],current_source_fingerprint=fp4['digest'],coverage_applicable=False,exceptions=[],
+                      checks=[dict(check_id='tests',category='tests',mandatory=True,status='passed',source_fingerprint=fp4['digest'],
+                                   evidence_ref=ref+'.json',summary='Current registered Noah evidence')])
+            token=task_authority_context.set(context)
+            try:
+                with patch('engine.workflow.ROOT',root):
+                    prepared=execute_registered_skill(json.loads((root/'agents/quality.json').read_text()),
+                    'quality.prepare_review',{'request':seed},workflow_id='improve_rig',
+                    permission_check=lambda request:PermissionDecision(True,'allowed'),state_store=store,
+                    idempotency_key=ad_effect+':native:assessment-preparation',repo_root=root,max_attempts=1,time_limit_seconds=30)
+            finally:task_authority_context.reset(token)
+            assert prepared['status']=='success',prepared
+            assert prepared['output']['report']==facts
+            report_view=qc.quality_report(root,ad_sid)
+            assert report_view['report']==facts
+            manual={cat:{'status':'passed','reviewed_evidence':'Offline fixture evidence only',
+                         'rationale':'Synthetic test assurance, not a production finding.'}
+                    for cat in ('contracts','traceability','permission','architecture','security','coverage')}
+            quality=qc.prepare_quality(root,ad_sid,'Fixture',manual)
+            decision=qc.endorse(root,ad_sid,'quality','Fixture',retained.digest(quality),manual)
+            assert decision['status']=='independent_decision_recorded'
+            assert qc.decisions(candidate4,ad_payload)['quality_request']==quality['request']
+            # The same actual quality gate that will consume the human review.
+            q=quality['request']
+            import hashlib
+            qkey=hashlib.sha256(json.dumps(q,sort_keys=True).encode()).hexdigest()
+            token=task_authority_context.set(context)
+            try:
+                with patch('engine.workflow.ROOT',root):
+                    evaluated=execute_registered_skill(json.loads((root/'agents/quality.json').read_text()),
+                        'quality.evaluate_gate',{'request':q},workflow_id='improve_rig',
+                        permission_check=lambda request:PermissionDecision(True,'allowed'),state_store=store,
+                        idempotency_key=ad_effect+':native:quality:'+qkey,repo_root=root,max_attempts=1,time_limit_seconds=30)
+            finally:task_authority_context.reset(token)
+            assert evaluated['status']=='success' and evaluated['output']['status']=='passed',evaluated

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/quality-prepare_review-input.v1.schema.json",
+  "title": "Read-only Solomon review preparation input",
+  "type": "object",
+  "properties": {
+    "request": {
+      "$ref": "quality-gate.v1.schema.json#/$defs/request"
+    }
+  },
+  "required": [
+    "request"
+  ],
+  "additionalProperties": false
+}

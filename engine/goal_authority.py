@@ -93,6 +93,32 @@ def approval_records(path, owner, root):
                  and plan['workflow_id']=='engineering_story' and plan['provisioning_approval_ref']==suffix+'-install'
                  and validate_pending_input(payload,root,source,parent['initial_baseline_sha']),
                  'child_scope_mismatch:'+tid)
+        if 'retained_origin' in payload:
+            from engine.retained_continuation import historical, _zero_authority
+            from engine.state import ExecutionStateStore
+            from engine.evidence import source_fingerprint
+            origin=payload['retained_origin']
+            proved,old,prior,candidate,tests,claim,targets=historical(
+                root,ExecutionStateStore(shared_state_database(root)),origin['old_session'])
+            _require(bundle.get('status')=='retained_preview' and len(tasks)==1
+                     and origin==proved and _zero_authority(parent) and _zero_authority(child)
+                     and limits==child['limits'] and not bundle['provider_approval_previews']
+                     and parent['coordination']==old['coordination']
+                     and parent['initial_baseline_sha']==old['initial_baseline_sha']
+                     and source_fingerprint(source)['digest']==parent['target_fingerprint']==old['target_fingerprint']
+                     and parent['workspace_root']==old['workspace_root'] and parent['worktree_root']==old['worktree_root']
+                     and payload['source_root']==str(source) and payload['max_ai_invocations']==0
+                     and payload['coding']==prior['coding']
+                     and {k:v for k,v in payload['worktree'].items() if k!='repository_path'}==
+                         {k:v for k,v in prior['worktree'].items() if k!='repository_path'}
+                     and payload=={**prior,'source_root':str(source),'max_ai_invocations':0,'retained_origin':origin,
+                                  'decisions_ref':f'rig-build/builds/{tid.split(".")[0]}/evidence/{sid}-decisions.json',
+                                  'worktree':{**prior['worktree'],'repository_path':str(source)},
+                                  'integration':{**prior['integration'],'repository_path':str(source),
+                                                 'target_path':plan['next_source_root']}},
+                     'retained_goal_scope_mismatch')
+            records.append(operating(child,suffix+'-install'))
+            continue
         _require(all(payload[part]['backlog_id']==tid for part in ('worktree','integration'))
                  and payload['source_root']=='$session.source_root'
                  and not any(k in payload for k in ('retained_origin','postmerge_origin'))

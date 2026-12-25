@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/quality-prepare_review-output.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "status": {
+      "const": "prepared"
+    },
+    "report": {
+      "type": "object",
+      "required": [
+        "task_id",
+        "candidate",
+        "source_fingerprint",
+        "test_evidence_ref",
+        "changed_files",
+        "findings",
+        "checks",
+        "limitations"
+      ]
+    }
+  },
+  "required": [
+    "status",
+    "report"
+  ],
+  "additionalProperties": false
+}

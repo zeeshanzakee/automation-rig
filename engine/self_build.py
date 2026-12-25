@@ -653,7 +653,7 @@ def run_bounded_self_candidate(
     from engine.external_change import is_external, ZERO_BUDGET
     external=is_external(coding.get("deterministic_edit"))
     if (not isinstance(budget, Mapping) or type(budget.get("max_invocations")) is not int
-            or (external and (budget!=ZERO_BUDGET or max_ai_invocations!=0 or retained_origin is not None))
+            or (external and (budget!=ZERO_BUDGET or max_ai_invocations!=0))
             or (not external and budget["max_invocations"] != 1) or budget.get("max_retries") != 0
             or (max_ai_invocations == 0 and retained_origin is None and not isinstance(coding.get("deterministic_edit"), Mapping))
             or (retained_origin is not None and max_ai_invocations != 0)):
@@ -1527,6 +1527,21 @@ def execute_engineering_story(payload, *, state_store, idempotency_key, checkpoi
                               **({'failure':probe['failure']} if isinstance(probe.get('failure'),dict) else {}))
             candidate=probe.get('candidate_path')
             if not candidate:return finish('blocked','native_candidate_identity_missing')
+            # New positively approved review capability prepares the real
+            # candidate facts before the independent owner endorsement.
+            from engine.operation_authority import task_authority_context
+            authority=task_authority_context.get()
+            if authority and any(c['scope'].get('tool_id')=='quality.prepare_review'
+                                 for c in authority['task']['capabilities']):
+                fp=probe['source_fingerprint'];ref=probe['test_evidence_ref']
+                seed={'task_id':payload['worktree']['backlog_id'],'source_root':candidate,
+                      'implementer':'development','evaluator':'quality','source_fingerprint':fp,
+                      'current_source_fingerprint':fp,'coverage_applicable':False,'exceptions':[],
+                      'checks':[{'check_id':'tests','category':'tests','mandatory':True,'status':'passed',
+                                 'source_fingerprint':fp,'evidence_ref':ref,'summary':'Current registered Noah evidence'}]}
+                prepared=invoke('quality','quality.prepare_review',{'request':seed},'assessment-preparation')
+                if prepared.get('status')!='success' or prepared.get('output',{}).get('status')!='prepared':
+                    return finish('blocked','quality_review_preparation_failed',detail=prepared)
             assessment=await_decisions(candidate,'quality_request')
             if not assessment.get('quality_request'):
                 return finish('paused','independent_quality_approval_required',candidate_path=candidate,

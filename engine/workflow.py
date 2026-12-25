@@ -123,6 +123,7 @@ _SUCCESS_STATUSES = {
     "git.stage": {"staged"},
     "git.commit": {"committed"},
     "quality.evaluate_rules": {"passed", "accepted_exception"},
+    "quality.prepare_review": {"prepared"},
     "git.merge": set(),  # pending_postcheck is not integration acceptance.
     "release.build_manifest": {"prepared"},
     "ai.execute_coding_task": {"succeeded"},

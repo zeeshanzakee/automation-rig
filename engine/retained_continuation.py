@@ -182,7 +182,7 @@ def historical(root, store, old_session, *, new_key=None, _seen=()):
                 and last.get('ai_invocations')==0 and payload.get('max_ai_invocations')==0
                 and _zero_authority(env) and _zero_authority(active['plan']['task_envelope']),
                 'retained_handover_origin_invalid')
-        require(all(k=='bounded' for k in _quiescent_native_effects(store,key,effect)),
+        require(all(k in {'bounded','assessment-preparation'} for k in _quiescent_native_effects(store,key,effect)),
                 'retained_handover_already_advanced')
         original_proof,prior_env,prior_payload,candidate,tests,prior_claim,targets=historical(
             root,store,prior['old_session'],new_key=new_key,_seen=(*_seen,old_session))
@@ -205,7 +205,26 @@ def historical(root, store, old_session, *, new_key=None, _seen=()):
                'receipt_digest':digest({'prior':original_proof,'parent_envelope':env,
                                         'native_input':payload,'native_result':last,'claim':claim})}
         return proof,env,payload,candidate,tests,claim,targets
-    require(last.get('ai_invocations')==1,'retained_original_provider_receipt_required')
+    from engine.external_change import is_external, compile_change, ZERO_BUDGET
+    external=coding.get('deterministic_edit')
+    adopted=is_external(external)
+    if adopted:
+        child=active['plan']['task_envelope']
+        def external_only(e):
+            return (all(e['limits'].get(k)==0 for k in ('max_provider_invocations','max_input_tokens',
+                                                        'max_output_tokens','max_cost_microusd'))
+                    and e['limits'].get('paid_api_fallback') is False
+                    and all(not c['permission'].startswith('ai.')
+                            and (c['scope'].get('tool_id')!='ai.execute_coding_task'
+                                 or c['permission'] in {'filesystem.read','filesystem.write','filesystem.create'})
+                            for c in e['capabilities']))
+        require(last.get('ai_invocations')==0 and payload['max_ai_invocations']==0
+                and coding['budget']==ZERO_BUDGET and external_only(env) and external_only(child)
+                and external['baseline_commit']==env['initial_baseline_sha']
+                and compile_change(root,external['baseline_commit'],external['origin_commit'],coding['edit_scope'])==external,
+                'retained_external_origin_invalid')
+    else:
+        require(last.get('ai_invocations')==1,'retained_original_provider_receipt_required')
     w, candidate=completed(store,effect+':native:worktree','skill-delivery-prepare_worktree')
     i, impl=completed(store,effect+':native:implement','skill-development-implement')
     t, tests=completed(store,effect+':native:test','skill-testing-execute_retained')
@@ -231,7 +250,7 @@ def historical(root, store, old_session, *, new_key=None, _seen=()):
             and i.task['input']['execution_id']==coding['execution_id']
             and i.task['input']['edit_scope']==coding['edit_scope']
             and impl['status']=='succeeded' and impl['task_id']==tid
-            and impl['execution_id']==coding['execution_id'] and impl['ai_invocations']==1,
+            and impl['execution_id']==coding['execution_id'] and impl['ai_invocations']==(0 if adopted else 1),
             'retained_implementation_identity_invalid')
     files=impl['changed_files']; scope=set(coding['edit_scope'])
     require(files and len({item['path'] for item in files})==len(files)
@@ -241,6 +260,19 @@ def historical(root, store, old_session, *, new_key=None, _seen=()):
         require(file.resolve(strict=True)==file and file.is_file()
                 and hashlib.sha256(file.read_bytes()).hexdigest()==item['sha256'],
                 'retained_implementation_bytes_changed')
+    if adopted:
+        expected={c['path']:hashlib.sha256(c['content'].encode()).hexdigest() for c in external['changes']}
+        require({f['path']:f['sha256'] for f in files}==expected,
+                'retained_external_postimages_mismatch')
+        # Match exact committed-Git source delta and reject additional untracked
+        # source (generated evidence and private interpreter files are excluded).
+        from engine.evidence import _excluded
+        from pathlib import PurePosixPath
+        tracked=set(git(path,'diff','--name-only',external['baseline_commit'],'--').splitlines())
+        untracked={p for p in git(path,'ls-files','--others','--exclude-standard').splitlines()
+                   if not _excluded(PurePosixPath(p))}
+        require(tracked|untracked==set(expected),
+                'retained_external_scope_changed')
     # The Noah evidence schema does not retain test_targets. Read them from
     # the original completed registered input, which is included in receipt_digest.
     targets=t.task['input'].get('test_targets')
@@ -267,7 +299,7 @@ def historical(root, store, old_session, *, new_key=None, _seen=()):
            'implementation_execution_id':i.execution_id,'test_execution_id':t.execution_id,
            'candidate_fingerprint':source['digest'],'test_evidence_ref':ref,
            'old_claim_commit':claim['commit'],
-           'accounting_digest':accounting(store,key,coding['execution_id'],expiry),
+           'accounting_digest':(zero_handover_accounting(store,key,effect,expiry) if adopted else accounting(store,key,coding['execution_id'],expiry)),
            'receipt_digest':digest({'worktree':w.task,'candidate':candidate,'implementation':impl,
                                     'implementation_input':i.task['input'],'test':tests,'test_input':t.task['input']})}
     return proof,env,payload,candidate,tests,claim,list(targets)
@@ -396,11 +428,11 @@ def preview(root, old_session, *, duration=10800, postmerge_successor=None):
         ('delivery','improve_rig',('delivery.activate_story','delivery.refine_source','git.worktree','environment.provision_interpreter','delivery.reconcile_story')),
         ('development','improve_rig',('git.stage','git.commit','git.merge')),
         ('testing','improve_rig',('testing.run',)),
-        ('quality','improve_rig',('quality.evaluate_rules',)),
+        ('quality','improve_rig',('quality.evaluate_rules','quality.prepare_review',)),
         ('operator_runtime','registered_workflow_runtime',('process.execute',))):
         for tool in tools:
             require(manifests[tool]['status']=='active','retained_tool_inactive:'+tool)
-            if postmerge_successor is not None and tool in {'git.merge','delivery.activate_story','delivery.refine_source'}:
+            if postmerge_successor is not None and tool in {'git.merge','delivery.activate_story','delivery.refine_source','quality.prepare_review'}:
                 continue
             for perm in manifests[tool]['permissions']:
                 if tool=='testing.run' and perm=='network.local':

@@ -25621,6 +25621,76 @@
               "Original proposal/accounting/claim history remains intact; new approval and CAS handover required; rerun deterministic tests and all normal quality gates."
             ]
           }
+        },
+        {
+          "id": "RIG-0007.32",
+          "parent_id": "RIG-0007",
+          "title": "Wire source-bound Solomon review preparation and independent decisions into native handoff",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "Solomon / Aharon",
+          "priority": "P0",
+          "epic_ref": "EP-0007",
+          "description": "Native E2E pauses before Solomon because no quality request is produced. Registered review preparation must precede independent endorsement; evidence insufficiency remains blocking. Preserve successful external Git adoption and Noah receipts when the authorised controller changes. Provide exact independent merge and acceptance review commands. Comprehensive scanners and broader project-native coverage remain separate obligations.",
+          "source_reference": "Owner native session proposal-07d8be0612d0488781b5; independent_quality_approval_required:RIG-0007.9 after 11 passing tests. Owner requested consolidated continuation on 2026-12-26.",
+          "related_backlog_refs": [
+            "RIG-0007.9",
+            "RIG-0007.31",
+            "RIG-0001.48"
+          ],
+          "dependencies": [],
+          "target_milestone": "MS-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Controller-level commissioning; no original task lifecycle change.",
+          "acceptance_criteria": [
+            "Registered Solomon succeeds in collecting actual mandatory Noah source evidence and bounded changed-file facts before endorsement. Missing or stale evidence, out-of-scope changes and unresolved findings block.",
+            "Independent review of remaining categories must be explicit, source and artifact-bound, separately approved; no fabricated scan, approval or waiver.",
+            "Expired external-Git candidate transfers through exact retained proof, zero provider authority and direct CAS without repeating implementation or Noah candidate tests.",
+            "Exact merge source/target and integrated postcheck whole-task decisions are individually reviewed; existing release gates remain separate."
+          ],
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S2",
+            "priority": "P0",
+            "signature": "independent_quality_approval_required before registered Solomon preparation",
+            "scope": [
+              "engine/retained_continuation.py",
+              "engine/goal_authority.py",
+              "engine/self_build.py",
+              "engine/session_prepare.py",
+              "engine/quality_commission.py",
+              "engine/dispatch.py",
+              "engine/workflow.py",
+              "tools/quality/prepare_review.py",
+              "skills/quality/prepare_review.json"
+            ],
+            "affected_refs": [
+              "RIG-0007"
+            ],
+            "evidence_refs": [
+              "tests/test_quality_commission.py",
+              "tests/test_retained_proposal_integration.py"
+            ],
+            "impact": "Native quality handover requires independent evidence compilation before gate invocation. Current supplied-input tools do not establish full scans.",
+            "reproduction": "Run a bounded native story through actual passing Noah evidence without external quality_request.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-26T00:00:00Z",
+                "action": "register",
+                "note": "Controller corrective contribution, not a claim of native acceptance."
+              }
+            ],
+            "remediation_requirements": [
+              "Registered Solomon succeeds in collecting actual mandatory Noah source evidence and bounded changed-file facts before endorsement. Missing or stale evidence, out-of-scope changes and unresolved findings block.",
+              "Independent review of remaining categories must be explicit, source and artifact-bound, separately approved; no fabricated scan, approval or waiver.",
+              "Expired external-Git candidate transfers through exact retained proof, zero provider authority and direct CAS without repeating implementation or Noah candidate tests.",
+              "Exact merge source/target and integrated postcheck whole-task decisions are individually reviewed; existing release gates remain separate."
+            ]
+          }
         }
       ],
       "legacy_parent_dependencies": [
