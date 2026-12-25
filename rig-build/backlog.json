@@ -37449,6 +37449,83 @@
               "Preserve all existing readiness checks and no-grant/no-provider preview behaviour; do not automatically choose replacement work or override active ownership."
             ]
           }
+        },
+        {
+          "id": "RIG-0020.12",
+          "parent_id": "RIG-0020",
+          "title": "Calibrate CLI input budget against settled provider usage",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "David / Idris",
+          "priority": "P2",
+          "epic_ref": "EP-0020",
+          "description": "Native subscription generation succeeded with 14,239 input tokens against 12,000 authorised, causing a correctly blocked session and retained unapproved proposal. Register as open planning work; no automatic increase or retrospective accounting adjustment.",
+          "source_reference": "Owner-supplied native commissioning transcript, 25 December 2026 (Melbourne); session:17cf05fbd7f14d1ea4b1697cc8fed1fe; stable commit:b144c905a6fef4c2fdbd3858fd2ef78928392057",
+          "related_backlog_refs": [
+            "RIG-0020"
+          ],
+          "dependencies": [],
+          "scope": [
+            "engine/self_build.py",
+            "engine/session_prepare.py",
+            "engine/operational_commission.py",
+            "engine/model_routing.py",
+            "tests/test_token_efficiency.py"
+          ],
+          "acceptance_criteria": [
+            "Distinguish local prompt estimates from actual provider totals; expose observed CLI overhead and uncertainty in preflight.",
+            "Use settled same-route historical evidence to recommend bounded input reservations within authorised model limits; require fresh explicit approval for any increase.",
+            "If estimated exposure cannot fit the permitted cap, defer before provider launch; preserve post-call actual accounting and fail-closed overrun handling."
+          ],
+          "negative_acceptance_criteria": [
+            "No weakening of candidate isolation, provider grants, budget enforcement, claim ownership or independent gates. No historical receipt rewrite or unsupported inference of zero provider usage."
+          ],
+          "expected_evidence": [
+            "Focused positive and negative regression tests; actual owner-side native validation where applicable; independent review of source-bound evidence."
+          ],
+          "exclusions": [
+            "No change to original interrupted session, candidate, remote claim, approvals or accounting in this registration."
+          ],
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S3",
+            "priority": "P2",
+            "signature": "Calibrate CLI input budget against settled provider usage",
+            "scope": [
+              "engine/self_build.py",
+              "engine/session_prepare.py",
+              "engine/operational_commission.py",
+              "engine/model_routing.py",
+              "tests/test_token_efficiency.py"
+            ],
+            "affected_refs": [
+              "RIG-0020"
+            ],
+            "evidence_refs": [
+              "commit:b144c905a6fef4c2fdbd3858fd2ef78928392057",
+              "session:17cf05fbd7f14d1ea4b1697cc8fed1fe",
+              "execution:ee7c970a-34d6-4d02-91a9-d384d6840523"
+            ],
+            "impact": "Native subscription generation succeeded with 14,239 input tokens against 12,000 authorised, causing a correctly blocked session and retained unapproved proposal.",
+            "reproduction": "One authorised CLI subscription invocation settled at 14,239 input and 1,110 output, exceeding input reservation by 2,239. No unknown or pending effects. Proposal retained unapproved.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-25T04:00:00+00:00",
+                "action": "register",
+                "note": "Owner-supplied observation registered as open; no automatic budget changes or historical accounting rewrite.",
+                "evidence_ref": "session:17cf05fbd7f14d1ea4b1697cc8fed1fe"
+              }
+            ],
+            "remediation_requirements": [
+              "Distinguish local prompt estimates from actual provider totals; expose observed CLI overhead and uncertainty in preflight.",
+              "Use settled same-route historical evidence to recommend bounded input reservations within authorised model limits; require fresh explicit approval for any increase.",
+              "If estimated exposure cannot fit the permitted cap, defer before provider launch; preserve post-call actual accounting and fail-closed overrun handling."
+            ]
+          }
         }
       ],
       "dispatchable": false,
