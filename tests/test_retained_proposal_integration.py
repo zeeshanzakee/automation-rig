@@ -172,3 +172,95 @@ class RecoveryCommissioningFixture(unittest.TestCase):
             assert budgets.inspect_session(db,key)==orig
             assert junit.read_bytes()==before_junit
             assert store.get_execution(effect+':native:test').status=='reconciliation_required'
+            # Simulate the latest zero-provider attempt: all mapped tests pass
+            # but the old gate cannot compare path/dotted identities.
+            from engine.evidence import source_fingerprint
+            from engine.grants import envelope_fingerprint
+            from engine.runtime_paths import runtime_grant_path
+            from engine.passing_test_recovery import retire_passing
+            from engine.session_retirement import retirement
+            thirdplan=json.loads(Path(retest['preview']).read_text())
+            env3=thirdplan['parent'];plan3=thirdplan['plans'][tid];payload3=plan3['input']
+            sid3=retest['session_id'];key3='continuation:'+sid3;effect3=key3+':story:'+tid
+            candidate3=Path(payload3['worktree']['target_path'])
+            git(root,'worktree','add','-b',branch,str(candidate3),nextbase)
+            ext3=payload3['coding']['deterministic_edit']
+            for entry in ext3['changes']:(candidate3/entry['path']).write_text(entry['content'])
+            ref=f'rig-build/builds/RIG-0007/evidence/noah-test-run-{tid}-'+'b'*24
+            xml=candidate3/(ref+'.xml');xml.parent.mkdir(parents=True,exist_ok=True)
+            names=['test_dashboard_transport_invalid_configuration_fails',
+                   'test_dashboard_transport_without_deprecation_warning','test_provision','test_scope_and_invalid_edit']
+            suite=ET.Element('testsuite',tests=str(len(names)),failures='0',errors='0',skipped='0')
+            for name in names:ET.SubElement(suite,'testcase',classname='tests.test_foundation',name=name)
+            xml.write_bytes(ET.tostring(suite))
+            src=source_fingerprint(candidate3);fp={k:src[k] for k in ('digest','files')}
+            now=datetime.now(timezone.utc).isoformat()
+            record=dict(schema_version='1.0.0',verification_status='captured',task_id=tid,actor='Noah',
+                        command=[str(interpreter),'-m','pytest','-q','tests/test_foundation.py','--junitxml='+ref+'.xml'],
+                        interpreter=str(interpreter),dependency_config_fingerprint='a'*64,
+                        source_fingerprint={**fp,'before':fp,'after':fp,'tested':fp},
+                        started_at=now,finished_at=now,
+                        result=dict(exit_code=0,total_count=len(names),passed_count=len(names),failed_count=0,
+                                    blocked_count=0,skipped_count=0,outcome='passed'),
+                        junit_xml=dict(path=ref+'.xml',sha256=r.sha(xml.read_bytes())),
+                        environment=dict(python='3.12',platform='fixture',working_directory=str(candidate3)))
+            evidence=candidate3/(ref+'.json');evidence.write_text(json.dumps(record))
+            from engine.regression import validate_candidate_test_run
+            assert validate_candidate_test_run(candidate3,root,tid,record,source=src)['status']=='eligible'
+            expiry3=datetime.fromisoformat(env3['expires_at']).timestamp()
+            budgets.begin_session(key3,{k:v for k,v in env3['limits'].items() if k in limits},expiry3)
+            budgets.reserve_session_effect(key3,effect3,stories=1)
+            claim3=inspect_claim(root,'origin',tid)
+            cp3=dict(reason_code='bounded_execution_reconciliation_required:'+tid,completed=[],
+                     active=dict(task_id=tid,phase='selected',remote_claim=claim3,resolved_input=payload3,plan=plan3))
+            insert2(key3,'continue_backlog',{},cp3,'interrupted',envelope=env3)
+            insert2(effect3,'engineering_story',payload3,{'last_native_result':{
+                'status':'blocked','reason_code':'bounded_execution_reconciliation_required',
+                'detail':'candidate_test_gate:mandatory_test_nodes_missing','execution_id':effect3+':native:bounded',
+                'task_id':tid,'ai_invocations':0,'integration_performed':False,'lifecycle_changed':False}},'interrupted')
+            insert2(effect3+':native:bounded','bounded',{}, {},'pending')
+            insert2(effect3+':native:implement','skill-development-implement',{},
+                    {'output':{'status':'succeeded','ai_invocations':0,
+                    'changed_files':[{'path':x['path'],'sha256':r.sha(x['content'].encode())} for x in ext3['changes']]}},'completed')
+            insert2(effect3+':native:test','skill-testing-execute_retained',
+                    {'workspace_root':str(candidate3),'task_id':tid},
+                    {'output':{'status':'passed','evidence_record':record,'record_ref':ref+'.json'}},'completed')
+            inventory=runtime_grant_path(root);history=inventory.parent/'history';history.mkdir(parents=True)
+            inventory.write_text(json.dumps({'grants':[]}))
+            for envelope in (env3,plan3['task_envelope']):
+                fingerprint=envelope_fingerprint(envelope)
+                (history/('released-'+fingerprint+'.json')).write_text(json.dumps({
+                     'envelope_fingerprint':fingerprint,
+                     'released_grant_ids':[f'envelope-{fingerprint}-{i}' for i in [i for i,c in enumerate(envelope['capabilities']) if c.get('activation','session')==envelope.get('authority_role','session')]]}))
+            args=dict(retry_session=retry,passing_session=sid3)
+            review3=r.audit(root,old,**args)
+            assert review3['proof']['passing_count']==len(names)
+            assert review3['retirement_status']=='retirement_review_required'
+            assert expiry3>time.time()
+            before3=budgets.inspect_session(db,key3)
+            with self.assertRaisesRegex(ValueError,'proposal_review_digest_mismatch'):
+                retire_passing(root,old,retry,sid3,'Fixture','wrong')
+            assert retirement(db,sid3) is None
+            # A restored grant or active writer must not permit early retirement.
+            fingerprint=envelope_fingerprint(env3)
+            inventory.write_text(json.dumps({'grants':[{'grant_id':f'envelope-{fingerprint}-0'}]}))
+            with self.assertRaisesRegex(ValueError,'passing_recovery_grants_still_installed'):
+                retire_passing(root,old,retry,sid3,'Fixture',review3['review_digest'])
+            inventory.write_text(json.dumps({'grants':[]}))
+            fourth=workspace/'fourth-source';fourthtrees=workspace/'fourth-candidates';fourthtrees.mkdir()
+            git(root,'worktree','add','-b','fixture-passing-recovery',str(fourth),nextbase)
+            opts=dict(**args,review_digest=review3['review_digest'],author_name='Fixture',author_email='f@invalid')
+            with self.assertRaisesRegex(ValueError,'passing_recovery_retirement_required'):
+                r.prepare(root,old,fourth,workspace,fourthtrees,interpreter,**opts)
+            receipt=retire_passing(root,old,retry,sid3,'Fixture',review3['review_digest'])
+            assert receipt['status']=='retired' and receipt['provider_invocations']==0
+            assert retire_passing(root,old,retry,sid3,'Fixture',review3['review_digest'])==receipt
+            fourthplan=r.prepare(root,old,fourth,workspace,fourthtrees,interpreter,**opts)
+            assert fourthplan['provider_invocations']==0
+            approve_goal(Path(fourthplan['preview']),'Fixture',fourthplan['approval_digest'],root)
+            result3=r.handover(root,old,Path(fourthplan['preview']),'Fixture',fourthplan['approval_digest'],**args)
+            assert result3['status']=='claim_transferred'
+            assert budgets.inspect_session(db,key3)==before3
+            assert store.get_execution(effect3+':native:test').status=='completed'
+            assert store.get_execution(effect3+':native:bounded').status=='pending'
+            assert json.loads(evidence.read_text())==record

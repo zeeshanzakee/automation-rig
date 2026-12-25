@@ -64,6 +64,21 @@ def trusted_approval_store(root: Path) -> ApprovalStore | None:
         return None
 
 
+def canonical_test_node(node: str) -> str:
+    """Match pytest file node IDs to their JUnit module/class identities.
+
+    Only canonical relative Python paths are translated. Parameters and
+    complete module/class names remain significant; never match by basename.
+    """
+    module, sep, tail = node.partition("::")
+    if sep and re.fullmatch(r"tests/(?:[A-Za-z0-9_]+/)*[A-Za-z0-9_]+\.py", module):
+        name, bracket, params = tail.partition("[")
+        parts = name.split("::")
+        if all(re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", part) for part in parts):
+            return ".".join([module[:-3].replace("/", "."), *parts[:-1]]) + "::" + parts[-1] + bracket + params
+    return node
+
+
 def _passing_nodes(xml: bytes) -> set[str]:
     doc = ET.fromstring(xml)
     suites = [doc] if doc.tag == "testsuite" else list(doc.findall("testsuite"))
@@ -146,7 +161,7 @@ def validate_candidate_test_run(root: Path, policy_root: Path, task_id: str, evi
         passed = _passing_nodes(junit)
         if len(passed) != evidence["result"]["passed_count"]:
             return blocked("mandatory_test_counts_mismatch")
-        missing = sorted(nodes - passed)
+        missing = sorted(node for node in nodes if canonical_test_node(node) not in passed)
         if missing:
             return blocked("mandatory_test_nodes_missing", missing=missing)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, ET.ParseError):
@@ -196,7 +211,7 @@ def assemble_full_regression(
     argv = recorded_run["command"]
     if (len(argv) != 5 or not Path(argv[0]).is_absolute()
             or argv[1:] != ["-m", "pytest", "-q", f"--junitxml={junit['path']}"]
-            or not nodes or len(nodes) != len(collected_tests) or nodes != set(collected_tests)
+            or not nodes or len(nodes) != len(collected_tests) or nodes != {canonical_test_node(n) for n in collected_tests}
             or not _HASH.fullmatch(environment_fingerprint)):
         raise ValueError("regression_scope_mismatch")
     return {
@@ -298,12 +313,12 @@ class RegressionBaseline:
                 if mapped:
                     mapped_node = mapped.get("executed_test_id")
                     if (mapped.get("test_spec_ref") != ref or not isinstance(mapped_node, str)
-                            or mapped_node not in self.executed or (node and node != mapped_node)):
+                            or canonical_test_node(mapped_node) not in self.executed or (node and canonical_test_node(node) != canonical_test_node(mapped_node))):
                         return RegressionStanding(True, False, "mandatory_coverage_missing")
                     node = mapped_node
                 if not node:
                     unmapped.append(case_id)
-                elif node not in self.executed:
+                elif canonical_test_node(node) not in self.executed:
                     return RegressionStanding(True, False, "mandatory_coverage_missing")
         return RegressionStanding(True, True, "applicable_full_regression", tuple(sorted(set(unmapped))))
 
@@ -358,7 +373,7 @@ def load_approved_regression(root: Path, source: Mapping, *, store=None) -> Regr
         collected = execution["collected_tests"]
         if (not nodes or len(nodes) != execution["passed"] or len(nodes) != execution["test_count"]
                 or len(nodes) != len(rows) or len(nodes) != len(collected)
-                or set(collected) != nodes or {row["id"] for row in rows if row["outcome"] == "passed"} != nodes):
+                or {canonical_test_node(n) for n in collected} != nodes or {canonical_test_node(row["id"]) for row in rows if row["outcome"] == "passed"} != nodes):
             return None
         catalogues = []
         for name in ("acceptance_criteria", "test_specifications"):
@@ -402,7 +417,7 @@ def assess_integrated_regression(
     if baseline is None:
         return {"status": "blocked", "reason_code": "trusted_current_full_regression_required",
                 "checkpoint": checkpoint, "pending_gates": sorted(set(pending_gates))}
-    missing = sorted(set(mandatory_test_nodes) - baseline.executed)
+    missing = sorted({n for n in mandatory_test_nodes if canonical_test_node(n) not in baseline.executed})
     gates = sorted(set(pending_gates))
     return {
         "status": "blocked" if missing or gates else "passed",

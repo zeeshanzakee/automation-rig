@@ -25558,6 +25558,69 @@
               "Require native tests and full regression before closure."
             ]
           }
+        },
+        {
+          "id": "RIG-0007.31",
+          "parent_id": "RIG-0007",
+          "title": "Canonical pytest identity and quiescent zero-provider recovery",
+          "status": "proposed",
+          "type": "planning",
+          "dispatchable": false,
+          "classification": "defect",
+          "owner": "Noah",
+          "priority": "P0",
+          "epic_ref": "EP-0007",
+          "description": "Canonical path-based pytest node IDs and dotted JUnit identities must compare consistently. A blocked, quiescent zero-provider adoption with immutable passing evidence may be retired early by exact human review and transferred to a fresh governed Git adoption; no historical result is rewritten.",
+          "source_reference": "Owner supplied session proposal-7d771820f86a418ba695: 11 passed, four missing before normalisation, zero missing after normalisation; bounded_execution_reconciliation_required.",
+          "related_backlog_refs": [
+            "RIG-0007.9",
+            "RIG-0007.30"
+          ],
+          "dependencies": [],
+          "target_milestone": "MS-0.2",
+          "target_allocation_status": "proposed",
+          "target_allocation_rationale": "Controller maintenance, not original story scope or acceptance.",
+          "acceptance_criteria": [
+            "Path and dotted identities agree without accepting another module, class, parameter, missing test or skipped test.",
+            "Only exact quiescent zero-provider node-identity failure with passing source-bound Noah evidence and released grants is eligible for early owner-approved retirement.",
+            "Original proposal/accounting/claim history remains intact; new approval and CAS handover required; rerun deterministic tests and all normal quality gates."
+          ],
+          "evidence_status": "not_run",
+          "defect_record": {
+            "severity": "S2",
+            "priority": "P0",
+            "signature": "mandatory_test_nodes_missing despite all required passing JUnit nodes",
+            "scope": [
+              "engine/regression.py",
+              "engine/passing_test_recovery.py",
+              "engine/failed_test_recovery.py",
+              "engine/retained_proposal_recovery.py",
+              "engine/retained_continuation.py"
+            ],
+            "affected_refs": [
+              "RIG-0007"
+            ],
+            "evidence_refs": [
+              "tests/test_test_node_identity.py",
+              "tests/test_retained_proposal_integration.py"
+            ],
+            "impact": "Blocks valid native quality handoff and requires governed recovery of interrupted controller session.",
+            "reproduction": "Compare path-based mandatory test IDs with dotted pytest JUnit case identities; inspect owner reported passing test and pending native execution.",
+            "disposition": "open",
+            "risk_acceptance": null,
+            "history": [
+              {
+                "at": "2026-12-25T12:30:00Z",
+                "action": "register",
+                "note": "Owner requested one corrective patch. No historical acceptance or closure."
+              }
+            ],
+            "remediation_requirements": [
+              "Path and dotted identities agree without accepting another module, class, parameter, missing test or skipped test.",
+              "Only exact quiescent zero-provider node-identity failure with passing source-bound Noah evidence and released grants is eligible for early owner-approved retirement.",
+              "Original proposal/accounting/claim history remains intact; new approval and CAS handover required; rerun deterministic tests and all normal quality gates."
+            ]
+          }
         }
       ],
       "legacy_parent_dependencies": [

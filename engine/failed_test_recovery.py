@@ -17,7 +17,7 @@ from engine.test_network import profile
 from engine.retained_continuation import zero_handover_accounting
 
 
-def derive_retry(root, original, changes, original_env, retry_session):
+def derive_retry(root, original, changes, original_env, retry_session, *, passing=False):
     from engine.retained_proposal_recovery import require, git, sha, ID, digest, _record
     from engine.external_change import compile_change, is_external, ZERO_BUDGET
     from engine.evidence import _excluded
@@ -26,12 +26,12 @@ def derive_retry(root, original, changes, original_env, retry_session):
             'retest_session_identity_invalid')
     db=shared_state_database(root);old=_record(db,retry_session);env=old.task['envelope']
     expiry=datetime.fromisoformat(env['expires_at'].replace('Z','+00:00')).timestamp()
-    require(expiry<datetime.now(timezone.utc).timestamp() and old.status=='interrupted'
+    require((passing or expiry<datetime.now(timezone.utc).timestamp()) and old.status=='interrupted'
             and old.current_step is None and not old.task.get('cancel_requested'),
             'retest_expired_quiescent_session_required')
     cp=old.steps[0]['checkpoint'];active=cp.get('active') or {};tid=original['task_id']
     require(env['session_id']==retry_session and env['task_allowlist']==[tid]
-            and cp['reason_code']=='tool_business_outcome_unsuccessful:'+tid
+            and cp['reason_code']==('bounded_execution_reconciliation_required:' if passing else 'tool_business_outcome_unsuccessful:')+tid
             and not cp['completed'] and active.get('phase')=='selected' and active['task_id']==tid
             and env['coordination']==original_env['coordination']
             and env['workspace_root']==original_env['workspace_root']
@@ -57,7 +57,7 @@ def derive_retry(root, original, changes, original_env, retry_session):
                         for suffix in ('quality','stage','commit','integration-worktree','merge','postcheck','reconcile','metadata')),
                 'retest_origin_already_advanced')
         test=records.get(effect+':native:test');impl=records.get(effect+':native:implement')
-        require(test is not None and test.status=='reconciliation_required' and test.steps
+        require(test is not None and test.status==('completed' if passing else 'reconciliation_required') and test.steps
                 and impl is not None and impl.status=='completed' and impl.steps,
                 'retest_receipts_missing')
     require(test.task['workflow']['id']=='skill-testing-execute_retained' and
@@ -66,7 +66,7 @@ def derive_retry(root, original, changes, original_env, retry_session):
     # The existing zero-effect accounting helper also verifies absent provider
     # events and the exact unsettled story reservation.
     from types import SimpleNamespace
-    ledger=zero_handover_accounting(SimpleNamespace(database=db),key,effect,expiry)
+    ledger=zero_handover_accounting(SimpleNamespace(database=db),key,effect,expiry,allow_unexpired=passing)
     payload=active['resolved_input'];coding=payload['coding'];external=coding['deterministic_edit']
     base=env['initial_baseline_sha'];candidate=Path(payload['worktree']['target_path'])
     require(is_external(external) and coding['budget']==ZERO_BUDGET and payload['max_ai_invocations']==0
@@ -90,6 +90,10 @@ def derive_retry(root, original, changes, original_env, retry_session):
     require(out['status']=='succeeded' and out['ai_invocations']==0
             and {f['path']:f['sha256'] for f in out['changed_files']}==
                 {c['path']:sha(c['content'].encode()) for c in changes},'retest_implementation_receipt_mismatch')
+    if passing:
+        from engine.passing_test_recovery import passing_proof
+        return passing_proof(root, original, env, payload, old, active, records, effect,
+                             test, out, claim, candidate, archive, ledger),env,payload
     step=test.steps[-1];tc=step['checkpoint'];inp=tc['input']
     require(step['status']=='reconciliation_required' and
             tc['last_outcome']['error']['business_status']=='failed'

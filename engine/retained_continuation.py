@@ -89,14 +89,14 @@ def accounting(store, key, provider_execution, expected_expiry):
         return digest({'session':dict(b),'provider_reservation':dict(p),'invocation':dict(entry),'usage':usage})
 
 
-def zero_handover_accounting(store, key, effect, expiry):
+def zero_handover_accounting(store, key, effect, expiry, *, allow_unexpired=False):
     """No provider effects in an expired adopted session; preserve its own ledger."""
     uri=Path(store.database).resolve(strict=True).as_uri()+'?mode=ro'
     with closing(sqlite3.connect(uri,uri=True,timeout=10)) as c:
         c.row_factory=sqlite3.Row
         b=c.execute('SELECT * FROM continuation_budgets WHERE session_id=?',(key,)).fetchone()
         require(b is not None and b['expires_at']==expiry
-                and b['expires_at']<datetime.now(timezone.utc).timestamp() and b['stories']==1
+                and (allow_unexpired or b['expires_at']<datetime.now(timezone.utc).timestamp()) and b['stories']==1
                 and all(b[k]==0 for k in ('invocations','input_tokens','output_tokens','cost_microusd','unknown')),
                 'retained_handover_accounting_not_zero')
         limits=json.loads(b['limits_json'])
