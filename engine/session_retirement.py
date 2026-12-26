@@ -30,7 +30,7 @@ def retirement(database, session_id):
         return json.loads(row[0]) if row else None
 
 
-def preview_retirement(database, session_id):
+def preview_retirement(database, session_id, *, allow_unexpired=False):
     _require(re.fullmatch(r'[A-Za-z0-9_-]{1,60}',session_id), 'invalid_session_id')
     _require(private_state_database(Path(database)), 'private_state_database_required')
     previous=retirement(database,session_id)
@@ -45,7 +45,7 @@ def preview_retirement(database, session_id):
         run=ExecutionStateStore._record(row)
         cp=run.steps[0]['checkpoint'];active=cp.get('active') or {}
         expiry=datetime.fromisoformat(run.task['envelope']['expires_at'].replace('Z','+00:00')).timestamp()
-        _require(expiry<datetime.now(timezone.utc).timestamp(), 'expired_session_required')
+        _require(allow_unexpired or expiry<datetime.now(timezone.utc).timestamp(), 'expired_session_required')
         budget_row=c.execute('SELECT * FROM continuation_budgets WHERE session_id=?',(key,)).fetchone()
         _require(budget_row is not None and budget_row['expires_at']==expiry,'session_budget_identity_mismatch')
         view=DurableBudgetStore._session_usage_view(c,budget_row)

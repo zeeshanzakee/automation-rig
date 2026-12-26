@@ -53,7 +53,7 @@ def _private_write(path, data):
 
 
 def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids, routing, duration=3600,
-            priority_ref=None, remote=None, standalone=False, canonical_ref='refs/heads/main', session_id=None, author_name, author_email, max_context_bytes, external_commit=None, rework=None):
+            priority_ref=None, remote=None, standalone=False, canonical_ref='refs/heads/main', session_id=None, author_name, author_email, max_context_bytes, external_commit=None, rework=None, rework_recovery=None):
     """Build an exact finite preview. Routing decisions are not provider approvals.
 
     `routing` is a task-id keyed selection from the owner-reviewed MRE output;
@@ -104,6 +104,8 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
         executables.append(str(cli))
     if rework is not None and (external_commit is not None or len(task_ids)!=1 or len(ranked)!=1 or deferred or not remote):
         raise ValueError('rework_single_coordinated_story_required')
+    if rework_recovery is not None and (external_commit is None or rework is not None or not remote):
+        raise ValueError('rework_recovery_external_coordinated_plan_required')
     plans_dir=shared_state_root(root)/'plans'/sid
     common={'workspace_id':'rig-build','source_fingerprint':source_fingerprint(root)['digest'],'target_fingerprint':source_fingerprint(source)['digest'],
       'controller_commit':controller,'initial_baseline_sha':baseline_sha,'expires_at':(datetime.now(timezone.utc)+timedelta(seconds=duration)).isoformat(),
@@ -184,6 +186,9 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
         if rework is not None:
             coding['rework']=rework
             wt['workspace_type']='implementation-'+sid
+        if rework_recovery is not None:
+            coding['rework_recovery']=rework_recovery
+            wt['workspace_type']='implementation-'+sid
         from engine.self_build import build_coding_context
         targets=sorted({p for field in ('files_to_read','files_to_modify') for p in task.get(field,[])
                         if p.startswith('tests/') and p.endswith('.py')})
@@ -198,7 +203,7 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
             _,context_previews[tid]=build_coding_context(task,load_planning_baseline(root),edit_scope,targets,
                 source,baseline_sha,coding)
         payload={'request':{'request_id':suffix,'intent':'rig_build','workspace_id':'rig-build'},'worktree':wt,
-                 'integration':{**wt,'workspace_type':'integration-'+sid if rework is not None else 'integration','target_path':str(integration)},'coding':coding,'source_root':'$session.source_root',
+                 'integration':{**wt,'workspace_type':'integration-'+sid if rework is not None or rework_recovery is not None else 'integration','target_path':str(integration)},'coding':coding,'source_root':'$session.source_root',
                  'milestone_id':milestone,'author_name':author_name,'author_email':author_email,
                  'interpreter_provision':{'approved_interpreter':str(interpreter),'expected_config_sha256':hashlib.sha256(cfg.read_bytes()).hexdigest()},
                  'max_ai_invocations':0 if external else 1,'decisions_ref':f'rig-build/builds/{tid.split(".")[0]}/evidence/{suffix}-decisions.json','approval_wait_seconds':0}

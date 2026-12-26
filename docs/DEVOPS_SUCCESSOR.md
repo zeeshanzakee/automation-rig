@@ -63,3 +63,16 @@ unattended quality retry or in-place authority amendment.
 Traceability: RIG-0007.35 / RIG-0020.5, observed RIG-0020.11 native reference
 trial. Native Mac acceptance remains pending until an actual corrective
 session completes; portable fixtures are not live-provider evidence.
+
+A settled corrective overrun is recoverable through
+`engine.rework_overrun_recovery prepare` and `authorise`. This exact lane
+reuses retained proposal reconstruction and external-Git zero-provider
+adoption. It proves the original independent rejection, provider settlement,
+released grants, quiescence, old claim and exact retained pre/postimages; it
+does not require the old clock to expire. Both historical candidate branches
+remain unchanged, and the successor receives its own implementation and
+integration branches. The owner reviews the recovered Git diff and confirms
+the ordinary frozen zero-provider goal; fresh Noah and Solomon evidence is
+required. General early retirement remains unavailable. The provider budget
+calibration gap is still open under RIG-0007.35: local UTF-8 estimates do not
+include measured CLI overhead and do not guarantee provider token limits.

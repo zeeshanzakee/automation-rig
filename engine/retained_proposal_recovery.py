@@ -87,13 +87,13 @@ def reconstruct(candidate, proposal, files, entries):
     return sorted(changes,key=lambda c:c['path'])
 
 
-def derive(root,sid,*,retired=False):
+def derive(root,sid,*,retired=False,rework_review=False):
     from engine.self_build import build_coding_context
     from tools.ai.execute_coding_task import proposal_prompt
     require(ID.fullmatch(sid),'proposal_session_id_invalid')
     root=Path(root).resolve(strict=True);db=shared_state_database(root)
     require(private_state_database(db),'proposal_database_not_private')
-    review=preview_retirement(db,sid)  # requires expiry, settled usage and quiescence
+    review=preview_retirement(db,sid,allow_unexpired=True) if rework_review else preview_retirement(db,sid)
     require(review['status'] in {'retirement_review_required','retired'} and
             (not retired or review['status']=='retired'),'proposal_retirement_required')
     old=_record(db,sid)
@@ -107,6 +107,11 @@ def derive(root,sid,*,retired=False):
             env['limits']['max_provider_invocations']==1 and not env['limits']['paid_api_fallback']
             and review['provider_execution_ids']==[eid],'proposal_overrun_checkpoint_required')
     claim=active['remote_claim'];payload=active['resolved_input'];coding=payload['coding']
+    if rework_review:
+        from engine.rework_overrun_recovery import prove_rework_origin
+        prove_rework_origin(root,db,old,active,env,payload,claim)
+    else:
+        require('rework' not in coding,'proposal_rework_specific_recovery_required')
     from engine.budgets import DurableBudgetStore
     usage=DurableBudgetStore.inspect_session(db,'continuation:'+sid)
     require(usage['accounting_state']=='known_overrun' and not usage['unknown_provider_effects']
@@ -141,10 +146,11 @@ def derive(root,sid,*,retired=False):
             git(candidate,'rev-parse','--path-format=absolute','--git-common-dir')==
             git(root,'rev-parse','--path-format=absolute','--git-common-dir'),'proposal_candidate_not_clean_or_bound')
     from engine.git_lifecycle import _slug
-    require(claim['feature_branch']==f'rig/rig-build/implementation/{_slug(tid)}',
+    branch_type='implementation-'+sid if rework_review else 'implementation'
+    require(claim['feature_branch']==f'rig/rig-build/{_slug(branch_type)}/{_slug(tid)}',
             'proposal_feature_branch_not_canonical')
     archive='rig/archive/proposal-'+sid+'/'+tid.lower()
-    require(git(candidate,'branch','--show-current') in {claim['feature_branch'],archive}
+    require(git(candidate,'branch','--show-current') in ({claim['feature_branch']} if rework_review else {claim['feature_branch'],archive})
             and claim['base_commit']==baseline,'proposal_candidate_branch_mismatch')
     original=load_planning_baseline(candidate);task=_task(original,tid)
     current=load_planning_baseline(root);scope=coding['edit_scope']

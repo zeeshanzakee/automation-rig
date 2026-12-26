@@ -129,6 +129,9 @@ def approval_records(path, owner, root):
         if 'rework' in coding:
             from engine.quality_rework import validate_preview
             validate_preview(root,parent,payload)
+        if 'rework_recovery' in coding:
+            from engine.rework_overrun_recovery import validate_preview
+            validate_preview(root,parent,payload)
         budget=coding['budget']
         from engine.external_change import is_external, compile_change, ZERO_BUDGET
         external=coding.get('deterministic_edit')

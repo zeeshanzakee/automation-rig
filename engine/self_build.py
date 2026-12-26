@@ -176,7 +176,7 @@ def prepare_self_candidate(
     from engine.operation_authority import task_authority_context
     authority=task_authority_context.get()
     native=state_store.get_execution_by_key(authority["effect"]) if authority and "effect" in authority else None
-    rework_type=("implementation-"+authority["parent"]["session_id"]) if native and "rework" in native.task.get("input",{}).get("coding",{}) else None
+    rework_type=("implementation-"+authority["parent"]["session_id"]) if native and {"rework","rework_recovery"}.intersection(native.task.get("input",{}).get("coding",{})) else None
     if worktree.get("workspace_id") != "rig-build" or worktree.get("workspace_type") not in {"implementation",rework_type} or worktree.get("workspace_type") is None:
         return stopped("invalid_worktree_scope")
     # A caller-supplied mapping cannot silently reuse another candidate.
@@ -460,7 +460,7 @@ def execute_prepared_self_candidate(
     # Only implementation parameters, never caller-provided task/root/branch identity.
     allowed = {"execution_id", "provider", "model", "reason", "approval_id", "cancellation_token",
                "edit_scope", "budget", "transport_mode", "deterministic_edit"}
-    if set(coding)-{"rework"} != allowed or coding.get("transport_mode") != "cli_only":
+    if set(coding)-{"rework","rework_recovery"} != allowed or {"rework","rework_recovery"}<=set(coding) or coding.get("transport_mode") != "cli_only":
         return stopped("invalid_coding_parameters")
     try:
         agents = {role: json.loads((root / f"agents/{role}.json").read_text()) for role in ("development", "testing")}
@@ -478,6 +478,12 @@ def execute_prepared_self_candidate(
             runtime_check(root,state_store,coding,worktree)
         except (ValueError,KeyError,TypeError,OSError,RuntimeError):
             return stopped("rework_authority_unverified")
+    if "rework_recovery" in coding:
+        from engine.rework_overrun_recovery import runtime_check
+        try:
+            runtime_check(root,state_store,coding,worktree)
+        except (ValueError,KeyError,TypeError,OSError,RuntimeError,subprocess.SubprocessError):
+            return stopped("rework_recovery_authority_unverified")
     prepared = prepare_self_candidate(request, worktree, state_store=state_store,
                                       idempotency_key=idempotency_key, repo_root=root,
                                       milestone_id=milestone_id, approval_fingerprint=approval_fingerprint, source_root=source_root)
@@ -546,7 +552,7 @@ def execute_prepared_self_candidate(
         return stopped(str(exc), preparation=prepared)
     except (OSError, RuntimeError, KeyError, ValueError, TypeError, AttributeError):
         return stopped("candidate_execution_preflight_failed", preparation=prepared)
-    payload = {**{k:v for k,v in coding.items() if k!="rework"}, "workspace_id": "rig-build", "task_id": task_id, "workflow_id": "improve_rig",
+    payload = {**{k:v for k,v in coding.items() if k not in {"rework","rework_recovery"}}, "workspace_id": "rig-build", "task_id": task_id, "workflow_id": "improve_rig",
                "workspace_root": worktree["workspace_root"], "repository_path": worktree["repository_path"],
                "worktree_path": str(path), "branch": candidate["branch"], "task_prompt": prompt}
     implementation = execute_registered_skill(
@@ -674,7 +680,7 @@ def run_bounded_self_candidate(
     try:
         from engine.operation_authority import task_authority_context
         authority=task_authority_context.get()
-        recovered_type=('integration-'+authority['parent']['session_id']) if (retained_origin is not None or 'rework' in coding) and authority else None
+        recovered_type=('integration-'+authority['parent']['session_id']) if (retained_origin is not None or 'rework' in coding or 'rework_recovery' in coding) and authority else None
         if (not isinstance(integration.get("workspace_type"),str) or integration.get("workspace_type") not in {"integration",recovered_type} or integration.get("workspace_id") != "rig-build"
                 or any(integration.get(k) != worktree.get(k) for k in
                        ("backlog_id", "workspace_root", "repository_path", "worktree_root", "baseline_sha"))
@@ -1263,11 +1269,16 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                             from engine.task_claims import acquire_for_session
                             from engine.git_lifecycle import _slug
                             try:
-                                branch=f'rig/rig-build/{_slug(origins["worktree"]["workspace_type"])}/{_slug(task_id)}' if 'rework' in origins.get('coding',{}) else f'rig/rig-build/implementation/{_slug(task_id)}'
+                                branch=f'rig/rig-build/{_slug(origins["worktree"]["workspace_type"])}/{_slug(task_id)}' if {'rework','rework_recovery'}.intersection(origins.get('coding',{})) else f'rig/rig-build/implementation/{_slug(task_id)}'
                                 if 'rework' in origins.get('coding',{}):
                                     if envelope.get('execution_plan_mode')=='owner_managed' or descriptor is None or observed_plan_digest!=descriptor['sha256']:
                                         return stop('rework_frozen_plan_required:'+task_id)
                                     from engine.quality_rework import transferred
+                                    claim=transferred(root,state_store,envelope,origins['coding'],origins['worktree'])
+                                elif 'rework_recovery' in origins.get('coding',{}):
+                                    if envelope.get('execution_plan_mode')=='owner_managed' or descriptor is None or observed_plan_digest!=descriptor['sha256']:
+                                        return stop('rework_recovery_frozen_plan_required:'+task_id)
+                                    from engine.rework_overrun_recovery import transferred
                                     claim=transferred(root,state_store,envelope,origins['coding'],origins['worktree'])
                                 elif origin is not None:
                                     from engine.retained_continuation import transferred_claim
