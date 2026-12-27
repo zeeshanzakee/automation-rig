@@ -51,7 +51,8 @@ def _approved(approval: object, *, action: str, principal: str, fingerprint: str
         valid_time = created <= datetime.now(timezone.utc) < expiry
     except (KeyError, AttributeError, ValueError, TypeError):
         return False
-    return (valid_time and approval.get("approval_kind") == "workflow_continuation"
+    return (valid_time and (approval.get("approval_kind") == "workflow_continuation"
+            or (approval.get("approval_kind") == "delegated_quality" and action == "quality.assess" and principal == "quality"))
             and approval.get("action") == action and approval.get("principal") == principal
             and approval.get("approved_by") not in {None, "", principal}
             and approval.get("fingerprint") == fingerprint)

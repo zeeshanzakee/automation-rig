@@ -221,7 +221,22 @@ class ApprovalStore:
             raise ValueError("approval_store_unavailable") from exc
 
     def record(self, value: object) -> ApprovalStoreResult:
-        """Insert one validated human decision; duplicate refs cannot replace it."""
+        """Human insertion cannot create an agent endorsement."""
+        if isinstance(value, Mapping) and value.get("approval_kind") == "delegated_quality":
+            return ApprovalStoreResult("rejected", "delegated_receipt_required")
+        return self._record(value)
+
+    def record_delegated(self, value: object) -> ApprovalStoreResult:
+        """Trusted owner-side coordinator only; validate parent and durable receipt."""
+        if not isinstance(value, Mapping) or value.get("approval_kind") != "delegated_quality":
+            return ApprovalStoreResult("rejected", "delegated_record_invalid")
+        from engine.autonomous_goal import validate_delegated_record
+        if not validate_delegated_record(self, value, self._path.parent / "rig.db"):
+            return ApprovalStoreResult("rejected", "delegated_receipt_required")
+        return self._record(value)
+
+    def _record(self, value: object) -> ApprovalStoreResult:
+        """Insert one immutable decision."""
         if self._read_only:
             return ApprovalStoreResult("rejected", "approval_store_read_only")
         if not isinstance(value, Mapping):
@@ -267,6 +282,10 @@ class ApprovalStore:
             if (not isinstance(value, dict) or value.get("approval_ref") != approval_ref
                     or list(_VALIDATOR.iter_errors(value))):
                 return None
+            if value.get("approval_kind") == "delegated_quality":
+                from engine.autonomous_goal import validate_delegated_record
+                if not validate_delegated_record(self, value, self._path.parent / "rig.db"):
+                    return None
             return value
         except (OSError, sqlite3.Error, UnicodeError, json.JSONDecodeError, TypeError, ValueError):
             return None

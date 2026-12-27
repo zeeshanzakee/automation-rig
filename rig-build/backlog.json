@@ -25831,7 +25831,9 @@
             ],
             "evidence_refs": [
               "tests/test_quality_commission.py",
-              "tests/test_retained_proposal_integration.py"
+              "tests/test_retained_proposal_integration.py",
+              "tests/test_autonomous_goal.py",
+              "docs/AUTONOMOUS_GOAL.md"
             ],
             "impact": "Native quality handover requires independent evidence compilation before gate invocation. Current supplied-input tools do not establish full scans.",
             "reproduction": "Run a bounded native story through actual passing Noah evidence without external quality_request.",

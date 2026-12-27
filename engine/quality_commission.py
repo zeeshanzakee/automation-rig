@@ -229,6 +229,11 @@ def endorse(root,sid,stage,owner,confirmed,judgments=None,rationale=None):
     with locked(root,sid):
         preview=build(root,sid,stage,owner,judgments,rationale)
         require(digest(preview)==confirmed,'reviewed_quality_digest_mismatch')
+        return persist_decision(root,sid,stage,preview)
+
+
+def persist_decision(root,sid,stage,preview):
+        # Caller must hold both native session locks and validate the exact decision.
         store,env,cp,tid,payload,key,ncp,candidate=checkpoint(root,sid)
         doc=decisions(candidate,payload)
         field={'quality':'quality_request','merge':'merge_gate_ref','acceptance':'independent_review_ref'}[stage]
@@ -239,7 +244,8 @@ def endorse(root,sid,stage,owner,confirmed,judgments=None,rationale=None):
         approvals=ApprovalStore(shared_state_database(root).parent/'approvals.db');record=preview['approval']
         previous=approvals.lookup(record['approval_ref'])
         if previous is None:
-            require(approvals.record({**record,'created_at':datetime.now(timezone.utc).isoformat()}).status=='stored','independent_approval_write_failed')
+            insert = approvals.record_delegated if record['approval_kind']=='delegated_quality' else approvals.record
+            require(insert({**record,'created_at':datetime.now(timezone.utc).isoformat()}).status=='stored','independent_approval_write_failed')
         else:require(all(previous.get(k)==v for k,v in record.items()),'independent_approval_conflict')
         doc[field]=value
         _atomic_write(safe_file(candidate,payload['decisions_ref']),encode(doc))
