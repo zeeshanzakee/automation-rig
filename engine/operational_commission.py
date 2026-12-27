@@ -98,6 +98,54 @@ def route_stories(tasks,policy,models,*,input_tokens,output_tokens,seconds):
     return routes
 
 
+_PUBLIC_READINESS_CODES = frozenset({"task_not_ready", "dependency_not_verified"})
+
+
+def _public_story_blocker(detail):
+    """Project only known admission codes, without copying readiness payloads."""
+    fallback = {"reason_code": "task_not_ready"}
+    if not isinstance(detail, dict):
+        return fallback
+    if detail.get("reason_code") == "external_delivery_requires_native_reconciliation":
+        return {"reason_code": "external_delivery_requires_native_reconciliation",
+                "native_acceptance": "pending"}
+    candidates = [detail.get("reason_code"), detail.get("code")]
+    for field in ("blockers", "reason_codes", "reasons"):
+        entries = detail.get(field, ())
+        if isinstance(entries, (list, tuple)):
+            for entry in entries:
+                if isinstance(entry, dict):
+                    candidates.extend((entry.get("reason_code"), entry.get("code")))
+                else:
+                    candidates.append(entry)
+    for code in candidates:
+        if isinstance(code, str) and code in _PUBLIC_READINESS_CODES:
+            return {"reason_code": code}
+    return fallback
+
+
+class _SelectionRejected(ValueError):
+    """Carry only the public projection of an existing admission decision."""
+
+    def __init__(self, requested, tasks, deferred, blocked):
+        super().__init__("selected_stories_not_admissible")
+        requested_ids = set(requested)
+        admitted = {task["id"] for task in tasks}
+        self.eligible = [story for story in requested if story in admitted]
+        self.blocked_stories = {}
+        self.deferred_dependencies = {}
+        for story in requested:
+            if story in blocked:
+                self.blocked_stories[story] = _public_story_blocker(blocked[story])
+            if isinstance(deferred, dict) and story in deferred:
+                dependencies = deferred[story]
+                if isinstance(dependencies, (list, tuple)):
+                    self.deferred_dependencies[story] = [
+                        dependency for dependency in dependencies
+                        if isinstance(dependency, str) and dependency in requested_ids
+                    ]
+
+
 def prepare(root,source,workspace,trees,interpreter,*,milestone,task_ids,author_name,author_email,
             input_tokens,output_tokens,seconds,duration,max_context_bytes,inventory_path=None,standalone=False,remote=None):
     root=Path(root).resolve(strict=True)
@@ -105,7 +153,8 @@ def prepare(root,source,workspace,trees,interpreter,*,milestone,task_ids,author_
     readiness,models=native_check(root,inventory_path=inventory_path)
     if readiness["status"]!="preflight_ready":raise ValueError("commissioning_blocked:"+",".join(readiness["blockers"]))
     tasks,deferred,blocked=eligible_tasks(source,milestone,task_ids)
-    if blocked or not tasks or len(tasks)!=len(task_ids):raise ValueError("selected_stories_not_admissible")
+    if blocked or not tasks or len(tasks)!=len(task_ids):
+        raise _SelectionRejected(task_ids, tasks, deferred, blocked)
     policy=json.loads((root/"config/model-routing.json").read_text())
     routing=route_stories(tasks,policy,models,input_tokens=input_tokens,output_tokens=output_tokens,seconds=seconds)
     from engine.session_prepare import preview,write_preview
@@ -151,6 +200,12 @@ def main(argv=None):
                      standalone=a.standalone,remote=a.remote)
         print(json.dumps(value,indent=2))
         return 2 if value["status"]=="blocked" else 0
+    except _SelectionRejected as exc:
+        print(json.dumps({"status": "blocked", "reason_code": "selected_stories_not_admissible",
+                          "blocked_stories": exc.blocked_stories, "eligible": exc.eligible,
+                          "deferred_dependencies": exc.deferred_dependencies,
+                          "provider_invocations": 0, "approvals_issued": False}))
+        return 2
     except (OSError,ValueError,KeyError,TypeError,RuntimeError) as exc:
         print(json.dumps({"status":"blocked","reason_code":str(exc) if isinstance(exc,ValueError) else type(exc).__name__,
                           "provider_invocations":0,"approvals_issued":False}))
