@@ -27916,7 +27916,7 @@
           "epic_ref": "EP-0008",
           "owner": "Idris",
           "priority": "P1",
-          "description": "Initial provider-independent structured AI tools",
+          "description": "Refine the unverified structured AI leaf for the first reusable trusted subscription CLI host and registered Mary interpretation skill. Preserve original criteria; Adam-to-Mary automatic handoff is follow-up, not claimed here.",
           "dependencies": [
             "RIG-0008.2",
             "RIG-0008.3",
@@ -27931,32 +27931,44 @@
             "SD-025"
           ],
           "scope": [
-            "engine/ai_gateway.py",
-            "tools/ai/",
-            "tests/test_ai_gateway.py"
+            "engine/structured_host.py",
+            "engine/mary_requirements.py",
+            "tests/test_structured_host.py"
           ],
           "files_to_read": [
             "AGENTS.md",
             "governance/decisions/README.md",
             "rig-build/requirements/functional.json",
-            "engine/ai_gateway.py",
-            "tools/ai/",
-            "tests/test_ai_gateway.py"
+            "engine/mary_requirements.py",
+            "tools/ai/structured.py",
+            "providers/codex_cli.py",
+            "engine/runtime_paths.py",
+            "contracts/mary-semantic-input.v1.schema.json",
+            "contracts/mary-semantic-output.v1.schema.json"
           ],
           "files_to_modify": [
-            "engine/ai_gateway.py",
-            "tools/ai/",
-            "tests/test_ai_gateway.py"
+            "engine/structured_host.py",
+            "engine/mary_requirements.py",
+            "tests/test_structured_host.py"
           ],
           "implementation_steps": [
-            "Bind ai.interpret and ai.generate_structured to gateway with output schema validation, reason and context limits; ai.execute_coding_task remains separately scoped; activate only verified bindings."
+            "Reuse AIGateway, CodexCLIAdapter, structured permission_scopes, prepared_structured_call, ApprovalStore, LazyGrantStore, UsageLedger, DurableBudgetStore, ProcessPolicy and MacOSCandidateIsolation; no alternate provider, dispatcher, subprocess, policy bypass, paid fallback or auto approval.",
+            "New engine/structured_host.py: trusted owner-only preview and execution APIs and module CLI for registered Mary interpretation of synthetic text in an explicitly identified existing project. Do not activate other roles. Code-selected Mary contracts only. Verify private regular owner-only inventory, explicit Luna subscription-default CLI interpret authorisation, private separate auth home, stable/protected root boundaries. No automatic inventory edits or real provider during tests.",
+            "Prepare exact request through existing Mary semantic_call with owner-reviewed free text and bounded approved requirement context. Obtain existing requirements.read/filesystem.read grants before reading current document; validate workspace identity using existing canonical project resolution (never infer arbitrary paths), bind document revision/digest, request ID, provider, model, budget, operation, schema and payload. Preview reports exact separate structured grant scopes plus exact independent provider approval identity and expiry, makes no grants/approval/provider effects. Private canonical immutable plan. Execute revalidates all plan and current document identities, independent ApprovalStore row, expiry and exact grants. Never infer authority from input.",
+            "Reuse MacOSCandidateIsolation with a dedicated empty private scratch outside stable/project/protected state/auth directories, stable and state roots protected, provider_egress true with existing CODEX_PROVIDER_DESTINATIONS restriction, existing private auth home, only adapter output artifacts writable. Bind exact Codex argv from build_exec_argv, canonical executable and cwd to the approved request, recheck structured grants and exact process/network scope immediately before launch. No fixture stubs on production path. Expose no credential, private path or raw payload in telemetry. On unavailable sandbox, refuse.",
+            "Add an optional trusted finite semantic budget argument to Mary semantic_call, not from untrusted request JSON. Legacy default unchanged. Exact reviewed host budget within inventory/config limits, allowing observed CLI overhead (e.g. 16384 input, 2048 output, 120s if inventory permits), one invocation, zero retries, bounded local context. Route and approval use same budget; durable accounting, overrun/unknown/cancellation blocks reuse. No automatic retries.",
+            "Invoke the existing registered requirements.interpret skill through execute_registered_skill using prepared_structured_call and the shared host factory; use normal exact permission checks and real central accounting. Return validated proposals/questions only, no project writes, approval or downstream execution. Standalone operator proof, not an automatic Adam handoff. Leave Adam, other agent and quality/release paths unchanged. CLI help explains preview and exact-authority execution; actual Mac live invocation separately approved.",
+            "Add top-level mapped tests in tests/test_structured_host.py using real gateway and registered dispatcher, mocked adapter or process only at effect boundary. Assert preview/denied/changed/replayed zero provider effect, exact process/destination and isolated scratch constraints, durable overrun/no replay, Mary proposal and unchanged requirements/backlog. Preserve all existing tests; existing common AI/Mary tests must pass separately. No real provider call in candidate tests."
           ],
-          "input_contract": "Read the task-specific input/setup in linked test cases and applicable existing schema; use typed structured data, reject unsupported input.",
-          "output_contract": "Return or persist the exact expected observable result in each linked test case; include structured failures and no fabricated success.",
+          "input_contract": "Owner-reviewed existing project free-text request, trusted operation-specific contracts, private inventory, exact independent approval and grants, bounded subscription-only budget. No caller-supplied authority.",
+          "output_contract": "Preview exact safe grant and approval identities without effects; execute only current independently authorised request via registered route with typed proposal or finite denial, actual usage and no project writes.",
           "acceptance_criteria": [
             "invalid JSON => rejected/retry within limit",
             "missing reason => denied",
-            "valid structured => validated output"
+            "valid structured => validated output",
+            "A trusted owner-side shared subscription CLI host prepares the exact registered Mary interpretation route from private inventory, trusted contracts and an explicitly bounded budget; preview makes zero provider calls and installs no grants.",
+            "Execution rechecks exact independent approval, grants, request, document revision, process/destination scope, cancellation and durable accounting; missing, expired, changed or replayed authority fails closed.",
+            "One registered Mary interpretation skill succeeds through a mocked provider without requirements or backlog writes; actual Mac live acceptance and automatic Adam handoff are separate."
           ],
           "acceptance_criteria_refs": [
             "AC-RIG-0008.8"
@@ -27978,7 +27990,9 @@
             "Unrelated changes",
             "Unapproved tool activation",
             "Stable promotion or remote push",
-            "Sandbox bypass"
+            "Sandbox bypass",
+            "No provider call or inventory activation in implementation tests; no new provider or policy bypass; no automatic quality or release approvals, no general project-native execution.",
+            "Automatic Adam-to-Mary host injection and downstream semantic routing are follow-up; no claim of universal live agent commissioning."
           ],
           "stop_conditions": [
             "Missing mandatory permission, approval or dependency",
@@ -28058,6 +28072,35 @@
             "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
             "status": "pending",
             "remaining": "Actual Claude/Copilot/Codex supported operation verification; no paid fallback inferred"
+          },
+          "coding_context_selection": {
+            "engine/mary_requirements.py": {
+              "mode": "symbols",
+              "symbols": [
+                "semantic_call"
+              ]
+            },
+            "providers/codex_cli.py": {
+              "mode": "interfaces",
+              "symbols": [
+                "build_exec_argv"
+              ]
+            },
+            "engine/runtime_paths.py": {
+              "mode": "interfaces",
+              "symbols": [
+                "shared_state_root",
+                "shared_state_database"
+              ]
+            },
+            "tools/ai/structured.py": {
+              "mode": "interfaces",
+              "symbols": [
+                "permission_scopes",
+                "prepared_structured_call",
+                "interpret"
+              ]
+            }
           }
         },
         {

@@ -4309,17 +4309,38 @@
         {
           "id": "TST-RIG-0008.8-01",
           "input_or_setup": "invalid JSON",
-          "expected": "rejected/retry within limit"
+          "expected": "rejected/retry within limit",
+          "pytest_node_id": "tests/test_structured_host.py::test_host_rejects_invalid_output"
         },
         {
           "id": "TST-RIG-0008.8-02",
           "input_or_setup": "missing reason",
-          "expected": "denied"
+          "expected": "denied",
+          "pytest_node_id": "tests/test_structured_host.py::test_host_denies_missing_reason"
         },
         {
           "id": "TST-RIG-0008.8-03",
           "input_or_setup": "valid structured",
-          "expected": "validated output"
+          "expected": "validated output",
+          "pytest_node_id": "tests/test_structured_host.py::test_host_validated_mary_proposal_no_mutation"
+        },
+        {
+          "id": "TST-RIG-0008.8-04",
+          "input_or_setup": "exact authorised preview",
+          "expected": "no provider call, grants or approval changes",
+          "pytest_node_id": "tests/test_structured_host.py::test_host_preview_has_no_provider_or_grant_effect"
+        },
+        {
+          "id": "TST-RIG-0008.8-05",
+          "input_or_setup": "missing expired changed or replayed plan or authority",
+          "expected": "no provider launch; fail closed",
+          "pytest_node_id": "tests/test_structured_host.py::test_host_rejects_changed_or_missing_authority"
+        },
+        {
+          "id": "TST-RIG-0008.8-06",
+          "input_or_setup": "one scoped CLI request and overrun/cancellation negative cases",
+          "expected": "exact process and destination controls, durable accounting, no automatic retry",
+          "pytest_node_id": "tests/test_structured_host.py::test_host_enforces_exact_process_network_and_budget"
         }
       ],
       "execution_status": "not_run_current_source",
