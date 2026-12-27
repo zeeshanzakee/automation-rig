@@ -62,7 +62,7 @@ def preview(root,request):
             if wanted not in rows:rows.append(wanted)
     return rows
 
-def semantic_call(root,request,document,gateway,models,approval_id,cancel_token,*,factors=None,approved_profile=None):
+def semantic_call(root,request,document,gateway,models,approval_id,cancel_token,*,factors=None,approved_profile=None,semantic_budget=None):
     """Exact host-only prepared proposal; no paid fallback or upgrade without review.
 
     Relevance uses exact token matches against the authorised requirements document.
@@ -98,8 +98,19 @@ def semantic_call(root,request,document,gateway,models,approval_id,cancel_token,
         # Actual deployed host inventory chooses the already separately approved profile only.
         inventory=tuple(m for m in models if m.profile==profile and m.transport=="cli" and m.billing=="subscription")
         task="mary-"+digest({"workspace_id":request["workspace_id"],"request_id":request["request_id"]})
-        route=select_model(Request(task,"mary","interpret",factors,("interpret",),3072,768,60,override_profile=profile),
-                          policy,inventory,Budget(1,3072,768,60))
+        budget={"max_invocations":1,"max_retries":0,"max_input_tokens":3072,"max_output_tokens":768,
+                "timeout_seconds":60,"max_local_context_bytes":16384}
+        if semantic_budget is not None:
+            if (not isinstance(semantic_budget,Mapping) or set(semantic_budget)!=set(budget)
+                    or any(type(v) is not int or v<0 for v in semantic_budget.values())
+                    or semantic_budget["max_invocations"]!=1 or semantic_budget["max_retries"]!=0
+                    or not all(semantic_budget[k]>0 for k in ("max_input_tokens","max_output_tokens","timeout_seconds","max_local_context_bytes"))
+                    or semantic_budget["max_local_context_bytes"]>16384):
+                return None
+            budget=dict(semantic_budget)
+        i,o,t=(budget[k] for k in ("max_input_tokens","max_output_tokens","timeout_seconds"))
+        route=select_model(Request(task,"mary","interpret",factors,("interpret",),i,o,t,override_profile=profile),
+                          policy,inventory,Budget(1,i,o,t))
         if route["decision"]!="execute" or route["approval_required"]:return None
         model=route["selected"]
         inp=json.loads((root/"contracts/mary-semantic-input.v1.schema.json").read_text())
@@ -109,8 +120,7 @@ def semantic_call(root,request,document,gateway,models,approval_id,cancel_token,
                  "transport":"cli","fallback_reason":None,"workflow_id":FLOW,"workspace_id":request["workspace_id"],"task_id":task,
                  "reason":"Free-text requirement; propose clarification questions and candidate requirements only.",
                  "approval_id":approval_id,"cancellation_token":cancel_token,"edit_scope":[],"context_refs":[],
-                 "input":input_data,"budget":{"max_invocations":1,"max_retries":0,"max_input_tokens":3072,"max_output_tokens":768,
-                 "timeout_seconds":60,"max_local_context_bytes":16384}}
+                 "input":input_data,"budget":budget}
         return payload,route
     except (OSError,ValueError,TypeError,KeyError,AttributeError):return None
 

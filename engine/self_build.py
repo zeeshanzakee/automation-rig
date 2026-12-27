@@ -273,6 +273,11 @@ def build_coding_context(task, trusted, scope, test_targets, repository, commit,
     if not isinstance(commit, str) or not COMMIT.fullmatch(commit):
         raise CodingContextError("coding_context_commit_invalid")
     paths = set(task.get("files_to_read", [])) | set(scope)
+    # Repository instructions explicitly require constitutional context. Include
+    # the tracked constitution whenever AGENTS.md is requested; never invent it.
+    if "AGENTS.md" in paths and _git(repository, "ls-tree", "-z", "--full-tree", commit,
+                                    "--", ":(literal)governance/constitution.md"):
+        paths.add("governance/constitution.md")
     if task.get("requirement_refs"):
         paths.add("rig-build/requirements/functional.json")
     if task.get("non_functional_requirement_refs"):

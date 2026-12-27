@@ -72,7 +72,7 @@ def proposal_prompt(prompt, files):
             "use edits=[{before,after}] with exact, nonempty, unique, nonoverlapping anchors from supplied source; "
             "empty after deletes the anchor. For append-only files return append (include necessary leading newline); "
             "do not replace existing files or invent omitted source. Preserve unrelated code and existing tests. "
-            "Do not write or run tests. Return empty changes with reason if unable.")
+            "Include required test source as proposed changes only when its path is in edit_scope. Do not execute commands, write files directly or run tests; Noah runs tests. Return empty changes with reason if unable.")
     else:
         instruction=("Return a nonempty changes array with full UTF-8 file contents. "
             "For a new file use previous_sha256 null; for an existing file copy the supplied hash. "
