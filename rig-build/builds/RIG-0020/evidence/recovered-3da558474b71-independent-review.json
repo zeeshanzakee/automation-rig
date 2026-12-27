@@ -1,0 +1,12 @@
+{
+  "implementer": "development",
+  "reviewer": "quality",
+  "source_fingerprint": "6cebdb9c598d5ad29a9b165473a9ba1806567645fc55fca8e6f706864790cfa2",
+  "tasks": [
+    {
+      "scope_digest": "851cab038f54ff10e3fa8263c876c1f7fa56a38739e6dcb7bd674e7cc3344292",
+      "task_id": "RIG-0020.11",
+      "verdict": "accepted"
+    }
+  ]
+}

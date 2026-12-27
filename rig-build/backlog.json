@@ -7311,7 +7311,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-053–057; SD-011/019–021/031/047/073."
+            "**Principles/decisions:** PRN-053\u2013057; SD-011/019\u2013021/031/047/073."
           ],
           "operational_followup": {
             "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
@@ -7563,7 +7563,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-053–057; SD-011/019–021/031/047/073."
+            "**Principles/decisions:** PRN-053\u2013057; SD-011/019\u2013021/031/047/073."
           ]
         },
         {
@@ -7922,7 +7922,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-053–057; SD-011/019–021/031/047/073."
+            "**Principles/decisions:** PRN-053\u2013057; SD-011/019\u2013021/031/047/073."
           ],
           "commissioning_review_proposal": {
             "status": "proposed_owner_review",
@@ -8559,7 +8559,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-005/006/007/042/049/050/051/060; SD-028/036–050/071."
+            "**Principles/decisions:** PRN-005/006/007/042/049/050/051/060; SD-028/036\u2013050/071."
           ]
         },
         {
@@ -11376,7 +11376,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-005/006/007/042/049/050/051/060; SD-028/036–050/071."
+            "**Principles/decisions:** PRN-005/006/007/042/049/050/051/060; SD-028/036\u2013050/071."
           ]
         },
         {
@@ -11525,7 +11525,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-001/025–028/040/045/052/067; SD-053/054/058/066/072."
+            "**Principles/decisions:** PRN-001/025\u2013028/040/045/052/067; SD-053/054/058/066/072."
           ],
           "superseded_scope_reconciliation": {
             "disposition": "superseded_by_SD-072",
@@ -11789,7 +11789,7 @@
             "Operator assessment request on 2026-12-10, PRN-025/026/027/028/067 and SD-054/058/066/072: batch independent review of RIG-0004.14, RIG-0007.13 and RIG-0005.23 against one exact source manifest while retaining a separate disposition and linked criteria/test evidence for each task. Use their existing implementation evidence locations. Historical and focused test results do not establish independent assurance by themselves.",
             "External review integration remains planned within this item. The trusted stable operator must authenticate the reviewer independently of the implementer, bind assessment content hash, identities, task, acceptance and test references and verdict to the reviewed source digest, and endorse a scoped, expiring decision using the existing ApprovalStore contract where a continuation is applicable. Reuse human test reconciliation and guarded continuation from RIG-0021.2; connect trusted assessment acceptance to backlog CAS before using it for verification. Test correct binding, changed source or assessment, expired or wrong-scope endorsements, and self-attestation denial. No new approval kind or register is authorized.",
             "2026-12-10 human instruction refines external batch assessment intake. Record authenticated operator endorsement in ApprovalStore, preserve separate task verdict and declared reviewed content scope, and recheck scope and conditions to reuse approval on branches. Periodic or risk-triggered traceability assurance remains separate from ordinary planning.",
-            "Bounded review reconciliation authorized in current conversation: use canonical backlog, existing AUD-001–014 source audit, conformance index and restoration_records. Classify retained obligations in existing tasks; preserve accepted implementation scopes and all actual exemptions. Inventory references/generated artifacts without deletion or quarantine. Validate existing planning schemas, dependency and milestone closure projections. Independent acceptance remains required; no per-task historical evidence freshness evaluation."
+            "Bounded review reconciliation authorized in current conversation: use canonical backlog, existing AUD-001\u2013014 source audit, conformance index and restoration_records. Classify retained obligations in existing tasks; preserve accepted implementation scopes and all actual exemptions. Inventory references/generated artifacts without deletion or quarantine. Validate existing planning schemas, dependency and milestone closure projections. Independent acceptance remains required; no per-task historical evidence freshness evaluation."
           ],
           "design_approval": "approved_intent",
           "readiness": "local_validation_required",
@@ -11828,8 +11828,8 @@
           "target_milestone": "MS-0.1.1-ASSURE",
           "target_allocation_rationale": "Human operator approval on 2026-12-10 for bounded bootstrap remediation and deterministic planning in ASSURE.",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-023/027/031/041/045/066; SD-018/027/029/059–062.",
-            "**Principles/decisions:** PRN-001/025–028/040/045/052/067; SD-053/054/058/066/072."
+            "**Principles/decisions:** PRN-023/027/031/041/045/066; SD-018/027/029/059\u2013062.",
+            "**Principles/decisions:** PRN-001/025\u2013028/040/045/052/067; SD-053/054/058/066/072."
           ],
           "evidence_status": "independently_accepted",
           "implementation_evidence_ref": "rig-build/builds/RIG-0004/evidence/implementation-RIG-0004.15-consolidated.json",
@@ -11925,7 +11925,7 @@
           "implementation_steps": [
             "Inspect referenced audit and original work RIG-0004.10. Preserve existing implementation and historical evidence.",
             "Implement only missing conformance behaviour; verify applicable gates and record actual outcomes.",
-            "Bounded review reconciliation authorized in current conversation: use canonical backlog, existing AUD-001–014 source audit, conformance index and restoration_records. Classify retained obligations in existing tasks; preserve accepted implementation scopes and all actual exemptions. Inventory references/generated artifacts without deletion or quarantine. Validate existing planning schemas, dependency and milestone closure projections. Independent acceptance remains required; no per-task historical evidence freshness evaluation.",
+            "Bounded review reconciliation authorized in current conversation: use canonical backlog, existing AUD-001\u2013014 source audit, conformance index and restoration_records. Classify retained obligations in existing tasks; preserve accepted implementation scopes and all actual exemptions. Inventory references/generated artifacts without deletion or quarantine. Validate existing planning schemas, dependency and milestone closure projections. Independent acceptance remains required; no per-task historical evidence freshness evaluation.",
             "Actual full regression: 680 passed, 2 failed. Discovery: active-only milestone work was misclassified no_work by plan_milestone. Correct active work to blocked (awaiting ongoing work/acceptance), preserve true exhausted outcomes, and verify existing CLI and exact-scope dispatcher regressions. This is mandatory lifecycle hygiene, not a scope expansion. Retain original JUnit and rerun comprehensive only after this genuine defect correction."
           ],
           "design_approval": "approved_intent",
@@ -16673,8 +16673,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0005.15",
           "parent_id": "RIG-0005",
-          "title": "Bind request.parse — Parse structured request",
-          "description": "Bind request.parse — Parse structured request",
+          "title": "Bind request.parse \u2014 Parse structured request",
+          "description": "Bind request.parse \u2014 Parse structured request",
           "owner": "Idris",
           "status": "verified",
           "type": "implementation",
@@ -16823,8 +16823,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0005.16",
           "parent_id": "RIG-0005",
-          "title": "Bind request.classify — Classify structured request",
-          "description": "Bind request.classify — Classify structured request",
+          "title": "Bind request.classify \u2014 Classify structured request",
+          "description": "Bind request.classify \u2014 Classify structured request",
           "owner": "Idris",
           "status": "verified",
           "type": "implementation",
@@ -16871,7 +16871,7 @@
           "implementation_steps": [
             "Map exact intent enum to registered workflow route; reject unknown intent; do not invoke AI for a valid structured request.",
             "Use explicit callable(payload, context), versioned input/output schemas, reviewed side-effect declaration and scoped grants. Test through registered dispatcher; activate only this binding after independent checks.",
-            "Add only this task’s static trusted dispatch binding with a validated task-specific scope; preserve the permission evaluator and default deny, and test through the dispatcher without issuing grants."
+            "Add only this task\u2019s static trusted dispatch binding with a validated task-specific scope; preserve the permission evaluator and default deny, and test through the dispatcher without issuing grants."
           ],
           "input_contract": "validated request",
           "output_contract": "route ID or unsupported intent result",
@@ -16972,8 +16972,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0005.17",
           "parent_id": "RIG-0005",
-          "title": "Bind request.check_completeness — Validate request completeness",
-          "description": "Bind request.check_completeness — Validate request completeness",
+          "title": "Bind request.check_completeness \u2014 Validate request completeness",
+          "description": "Bind request.check_completeness \u2014 Validate request completeness",
           "owner": "Idris",
           "status": "verified",
           "type": "implementation",
@@ -17020,7 +17020,7 @@
           "implementation_steps": [
             "Check required request fields and intent-specific fields; distinguish missing from ambiguous; return ordered issues.",
             "Use explicit callable(payload, context), versioned input/output schemas, reviewed side-effect declaration and scoped grants. Test through registered dispatcher; activate only this binding after independent checks.",
-            "Add only this task’s static trusted dispatch binding with a validated task-specific scope; preserve the permission evaluator and default deny, and test through the dispatcher without issuing grants."
+            "Add only this task\u2019s static trusted dispatch binding with a validated task-specific scope; preserve the permission evaluator and default deny, and test through the dispatcher without issuing grants."
           ],
           "input_contract": "validated request",
           "output_contract": "valid flag and issues array",
@@ -17121,8 +17121,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0005.18",
           "parent_id": "RIG-0005",
-          "title": "Bind workspace.discover — Discover authorised workspace targets",
-          "description": "Bind workspace.discover — Discover authorised workspace targets",
+          "title": "Bind workspace.discover \u2014 Discover authorised workspace targets",
+          "description": "Bind workspace.discover \u2014 Discover authorised workspace targets",
           "owner": "Idris",
           "status": "verified",
           "type": "implementation",
@@ -17171,7 +17171,7 @@
           "implementation_steps": [
             "Reuse foundation.discover under canonical allowed workspace root; return authorised IDs only, no filesystem writes; explicit error for invalid manifests.",
             "Use explicit callable(payload, context), versioned input/output schemas, reviewed side-effect declaration and scoped grants. Test through registered dispatcher; activate only this binding after independent checks.",
-            "Add only this task’s static trusted dispatch binding with a validated task-specific scope; preserve the permission evaluator and default deny, and test through the dispatcher without issuing grants."
+            "Add only this task\u2019s static trusted dispatch binding with a validated task-specific scope; preserve the permission evaluator and default deny, and test through the dispatcher without issuing grants."
           ],
           "input_contract": "authorised workspace root and grants",
           "output_contract": "list of authorised workspace IDs and metadata",
@@ -17272,8 +17272,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0005.19",
           "parent_id": "RIG-0005",
-          "title": "Bind workspace.resolve — Resolve authorised workspace target",
-          "description": "Bind workspace.resolve — Resolve authorised workspace target",
+          "title": "Bind workspace.resolve \u2014 Resolve authorised workspace target",
+          "description": "Bind workspace.resolve \u2014 Resolve authorised workspace target",
           "owner": "Idris",
           "status": "verified",
           "type": "implementation",
@@ -17322,7 +17322,7 @@
           "implementation_steps": [
             "Use exact stable workspace ID; handle duplicate display name ambiguity and unknown workspace; reject traversal and unrelated path.",
             "Use explicit callable(payload, context), versioned input/output schemas, reviewed side-effect declaration and scoped grants. Test through registered dispatcher; activate only this binding after independent checks.",
-            "Add only this task’s static trusted dispatch binding with a validated task-specific scope; preserve the permission evaluator and default deny, and test through the dispatcher without issuing grants."
+            "Add only this task\u2019s static trusted dispatch binding with a validated task-specific scope; preserve the permission evaluator and default deny, and test through the dispatcher without issuing grants."
           ],
           "input_contract": "target ID and authorised discovery result",
           "output_contract": "resolved stable workspace reference or structured error",
@@ -18545,7 +18545,7 @@
           "target_milestone": "MS-0.2",
           "target_release": "REL-0.2",
           "target_allocation_status": "proposed",
-          "target_allocation_rationale": "After Wave 6; append actual Wave 3–6 story IDs in each subsequent planning patch. Refine into bounded implementation and acceptance leaves before dispatch. No change to existing verified dependencies or milestone closure gates.",
+          "target_allocation_rationale": "After Wave 6; append actual Wave 3\u20136 story IDs in each subsequent planning patch. Refine into bounded implementation and acceptance leaves before dispatch. No change to existing verified dependencies or milestone closure gates.",
           "principle_trace": [
             "PRN-002",
             "PRN-003",
@@ -19816,7 +19816,7 @@
           "priority": "P0",
           "epic_ref": "EP-0005",
           "description": "Refine existing Adam entrypoint, tools and skill definitions; reuse existing route selection, workflow coordinator and project provisioning. No parallel intake or workflow path. Existing generic route classification is not proof of active downstream dispatch.",
-          "source_reference": "Owner-directed post-Wave-6 reconciliation and agent-by-agent assessment, 2026-12-22. Proposed detailed scope; refine into reviewed bounded leaves before dispatch. Owner explicitly approved complete scoped Adam commissioning while preserving the other agents’ responsibilities on 2026-12-22.",
+          "source_reference": "Owner-directed post-Wave-6 reconciliation and agent-by-agent assessment, 2026-12-22. Proposed detailed scope; refine into reviewed bounded leaves before dispatch. Owner explicitly approved complete scoped Adam commissioning while preserving the other agents\u2019 responsibilities on 2026-12-22.",
           "related_backlog_refs": [
             "RIG-0005.26",
             "RIG-0001.44",
@@ -20253,7 +20253,7 @@
             "source": "Owner 2026-12-24 Patch 3; docs/OPERATIONAL_PATCH_3.md",
             "implementation_status": "external_contribution_prepared",
             "native_acceptance": "pending",
-            "scope": "Adaptive 1–5 isolated local processes per platform, safe live progress and performance observations; unchanged strict evidence",
+            "scope": "Adaptive 1\u20135 isolated local processes per platform, safe live progress and performance observations; unchanged strict evidence",
             "remaining": "Measured speedup and target-machine benchmark; multi-host sharding, runner provisioning and failure recovery across GitHub jobs not verified.",
             "test_ref": "tests/test_ci_parallel.py",
             "mandatory_pytest_node_ids": [
@@ -20323,7 +20323,7 @@
             "SD-029"
           ],
           "acceptance_criteria": [
-            "Six scenarios A–F in docs/SHOWCASE_UAT.md; record actual role trace, constraints, permissions, evidence and cost.",
+            "Six scenarios A\u2013F in docs/SHOWCASE_UAT.md; record actual role trace, constraints, permissions, evidence and cost.",
             "Full showcase after all relevant role commissioning; test real machines separately, preserve native Windows restrictions.",
             "Retain negative scenarios, rollback/recovery and operator independent verdict; no real data or fake successes."
           ],
@@ -20335,7 +20335,7 @@
             "source": "Owner 2026-12-24 Patch 3; docs/OPERATIONAL_PATCH_3.md",
             "implementation_status": "external_contribution_prepared",
             "native_acceptance": "pending",
-            "scope": "Runnable bounded A–F fixture rehearsals and guided live UAT; exact source and evidence receipts",
+            "scope": "Runnable bounded A\u2013F fixture rehearsals and guided live UAT; exact source and evidence receipts",
             "remaining": "Real user-facing scenarios, provider authentication, use/cost evidence, independent real test, promotion, release, knowledge persistence, source-bound screenshots and device UAT still needed.",
             "test_ref": "tests/test_showcase.py",
             "mandatory_pytest_node_ids": [
@@ -20864,7 +20864,7 @@
             "native_acceptance": "pending",
             "remaining": "Approved UI contract, source-bound real browser capture/goldens, authorisation and optional Adam design routing.",
             "details": "docs/REMAINING_AGENT_COMMISSIONING.md",
-            "delivery_group": "RIG-0005.39–.42",
+            "delivery_group": "RIG-0005.39\u2013.42",
             "junit_correction": {
               "observed": "Owner reported 550 tests and 35 subtests passing on macOS; strict JUnit returned counts=None. Original raw report retained, not accepted as passing evidence.",
               "cause": "35 unittest subTest events introduce pytest JUnit count/identity ambiguity; exact raw count discrepancy not yet externally inspected.",
@@ -21391,7 +21391,7 @@
               ]
             },
             "details": "docs/REMAINING_AGENT_COMMISSIONING.md",
-            "delivery_group": "RIG-0005.39–.42"
+            "delivery_group": "RIG-0005.39\u2013.42"
           },
           "mandatory_pytest_node_ids": [
             "tests.test_remaining_commission.TestRemainingPortable::test_idris",
@@ -21475,7 +21475,7 @@
             "native_acceptance": "pending",
             "remaining": "Real scanners, exact source independent gate, persisted packages, approved deploy/health/rollback adapters.",
             "details": "docs/REMAINING_AGENT_COMMISSIONING.md",
-            "delivery_group": "RIG-0005.39–.42"
+            "delivery_group": "RIG-0005.39\u2013.42"
           },
           "mandatory_pytest_node_ids": [
             "tests.test_remaining_commission.TestRemainingPortable::test_solomon",
@@ -21559,7 +21559,7 @@
             "native_acceptance": "pending",
             "remaining": "Reviewed persistent lessons and actual scoped vector synchronisation/backend provenance.",
             "details": "docs/REMAINING_AGENT_COMMISSIONING.md",
-            "delivery_group": "RIG-0005.39–.42"
+            "delivery_group": "RIG-0005.39\u2013.42"
           },
           "mandatory_pytest_node_ids": [
             "tests.test_remaining_commission.TestRemainingPortable::test_khwarizmi",
@@ -22698,7 +22698,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-001/025–028/040/045/052/067; SD-053/054/058/066/072."
+            "**Principles/decisions:** PRN-001/025\u2013028/040/045/052/067; SD-053/054/058/066/072."
           ],
           "outstanding_scope_reconciliation": {
             "capability": "Automated trusted test/regression attestation",
@@ -22903,8 +22903,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0007.11",
           "parent_id": "RIG-0007",
-          "title": "Register minimum Noah path — testing.run",
-          "description": "Register minimum Noah path — testing.run",
+          "title": "Register minimum Noah path \u2014 testing.run",
+          "description": "Register minimum Noah path \u2014 testing.run",
           "owner": "Noah",
           "status": "verified",
           "type": "implementation",
@@ -23113,8 +23113,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0007.12",
           "parent_id": "RIG-0007",
-          "title": "Register minimum Solomon path — quality.evaluate_rules",
-          "description": "Register minimum Solomon path — quality.evaluate_rules",
+          "title": "Register minimum Solomon path \u2014 quality.evaluate_rules",
+          "description": "Register minimum Solomon path \u2014 quality.evaluate_rules",
           "owner": "Solomon",
           "status": "verified",
           "type": "implementation",
@@ -23374,7 +23374,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-023/025–028/045/052; SD-054/058/072."
+            "**Principles/decisions:** PRN-023/025\u2013028/045/052; SD-054/058/072."
           ]
         },
         {
@@ -23506,7 +23506,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-023/025–028/045/052; SD-054/058/072."
+            "**Principles/decisions:** PRN-023/025\u2013028/045/052; SD-054/058/072."
           ],
           "superseded_scope_reconciliation": {
             "disposition": "superseded_by_SD-072",
@@ -23649,7 +23649,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-023/025–028/045/052; SD-054/058/072."
+            "**Principles/decisions:** PRN-023/025\u2013028/045/052; SD-054/058/072."
           ],
           "outstanding_scope_reconciliation": {
             "capability": "Advanced contract-aware selective regression",
@@ -24209,7 +24209,7 @@
             "Implement only missing conformance behaviour; verify applicable gates and record actual outcomes.",
             "2026-12-10 assurance review: shared revalidation awaits a complete approved passing regression on the final candidate and current verified RIG-0007.13 evidence. Reuse mapped passing cases and exact provenance; retain all manual or external gates.",
             "2026-12-10 SD-072 refinement. Reuse one accepted full baseline at the checkpoint and validate applicable profiles and concrete recorded nodes. Keep absent historical mapping separate from known coverage gaps. Independent prerequisite RIG-0007.13 remains active. Reuse baseline results without per-task evidence rewrites.",
-            "2026-12-10 reconciliation under approved SD-072: the lifecycle-only dependency predicate supersedes this proposal’s per-task evidence-freshness, historical mapping, and invalidation obligations. Retain only shared exact-current-source build/release assurance; this reconciliation authorizes no additional evidence-management enhancement.",
+            "2026-12-10 reconciliation under approved SD-072: the lifecycle-only dependency predicate supersedes this proposal\u2019s per-task evidence-freshness, historical mapping, and invalidation obligations. Retain only shared exact-current-source build/release assurance; this reconciliation authorizes no additional evidence-management enhancement.",
             "2026-12-10 bounded checkpoint plan: reuse load_approved_regression for one exact-current-source comprehensive run at build/release checkpoints. Add no historical task evidence evaluation. Require concrete mandatory node coverage and preserve separately supplied pending manual/external/independent gates. Correct baseline ID comparison to its source-bound identity. Reconcile linked AC/TST records to the already approved lifecycle-only scope. Focused regression tests use a disposable approval store; no operational baseline or acceptance is fabricated. Actual comprehensive run remains gated on correction of both known regression defects.",
             "2026-12-10 focused caller regression discovered test_milestone_plan_preserves_mixed_lifecycle_counts_and_reasons inherited the live RIG-0007.15 status. The 108-case run had 107 passes and this single fixture failure after the authorized task transition to active. Make its nine expected lifecycle states explicit; this is a test-isolation correction, not a delivery implementation change or a task revalidation. Run that corrected test and retain actual result.",
             "2026-12-10 checkpoint implementation: 29 focused regression tests passed. Caller suite: 107 passed, 1 fixture failed; explicit nine-state fixture correction passed its targeted rerun. Preserve both artifacts. Existing loader is reused, baseline identity is source-bound, and build/release checks preserve concrete mandatory coverage and non-automated gates without historical task revalidation. Actual comprehensive regression is pending the remaining bare merge-pass defect and prerequisite acceptance; independent review of changed checkpoint scope remains open. Evidence: rig-build/builds/RIG-0007/evidence/implementation-RIG-0007.15-2026-12-10.json",
@@ -24253,7 +24253,7 @@
           "target_milestone": "MS-0.1.1-ASSURE",
           "target_allocation_rationale": "Human operator approval on 2026-12-10 for bounded bootstrap remediation and deterministic planning in ASSURE.",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-023/025–028/045/052; SD-054/058/072."
+            "**Principles/decisions:** PRN-023/025\u2013028/045/052; SD-054/058/072."
           ],
           "implementation_evidence_ref": "rig-build/builds/RIG-0007/evidence/implementation-RIG-0007.15-integration.json",
           "evidence_status": "independently_accepted",
@@ -25509,7 +25509,7 @@
           "owner": "Noah",
           "priority": "P0",
           "epic_ref": "EP-0007",
-          "description": "The unmerged native-loopback-recovery-01 candidate incorrectly promised loopback-only bind filtering: the owner’s native test demonstrated that the approved port also binds 0.0.0.0. macOS Seatbelt cannot enforce the original address distinction. The replacement contribution uses separately reviewable finite IPv4 TCP port-reservation authority, denies inbound and outbound networking and leaves the original story and receipts unchanged. If the owner declines wildcard local reservation, use a separately reviewed trusted host probe instead; do not activate this profile.",
+          "description": "The unmerged native-loopback-recovery-01 candidate incorrectly promised loopback-only bind filtering: the owner\u2019s native test demonstrated that the approved port also binds 0.0.0.0. macOS Seatbelt cannot enforce the original address distinction. The replacement contribution uses separately reviewable finite IPv4 TCP port-reservation authority, denies inbound and outbound networking and leaves the original story and receipts unchanged. If the owner declines wildcard local reservation, use a separately reviewed trusted host probe instead; do not activate this profile.",
           "source_reference": "Owner native test_test_network.py result, 2026-12-25: test_actual_sandbox_allows_only_scoped_loopback_bind failed at child line 15 with unauthorised networking succeeded. Candidate patch had not been merged.",
           "related_backlog_refs": [
             "RIG-0007.9"
@@ -26114,7 +26114,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-017/020/022/032–035/065; SD-026/029/035/070."
+            "**Principles/decisions:** PRN-017/020/022/032\u2013035/065; SD-026/029/035/070."
           ],
           "retained_scope_allocations": [
             {
@@ -26661,8 +26661,8 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-009/016–022/044/048; SD-010/025/026/055/070.",
-            "**Principles/decisions:** PRN-017/020/022/032–035/065; SD-026/029/035/070."
+            "**Principles/decisions:** PRN-009/016\u2013022/044/048; SD-010/025/026/055/070.",
+            "**Principles/decisions:** PRN-017/020/022/032\u2013035/065; SD-026/029/035/070."
           ],
           "implementation_evidence_ref": "rig-build/builds/RIG-0008/evidence/implementation-RIG-0008.3-cli-integration-2026-12-11.json",
           "unallocated_optional_scope_ref": "RIG-0008.11",
@@ -26966,7 +26966,7 @@
               ],
               "subscription_first_transport_reallocation": {
                 "approved_by": "human-operator",
-                "origin": "SELF continuation — subscription-first provider execution, sections 2–4, 2026-12-11",
+                "origin": "SELF continuation \u2014 subscription-first provider execution, sections 2\u20134, 2026-12-11",
                 "classification": "bounded product transport and allocation correction; no control exemption",
                 "initial_transport": "authenticated Codex CLI, explicit cli_only mode",
                 "api_transport": "optional unallocated future capability RIG-0008.11; provider API execution stays disabled unless separately prioritised, configured and authorised",
@@ -27020,7 +27020,7 @@
               {
                 "classification": "operator-approved transport and allocation correction",
                 "approved_by": "human-operator",
-                "approval_provenance": "SELF continuation — subscription-first provider execution, sections 2–4, 2026-12-11",
+                "approval_provenance": "SELF continuation \u2014 subscription-first provider execution, sections 2\u20134, 2026-12-11",
                 "scope_removed_to_unallocated_item": "RIG-0008.11",
                 "removed_scope": [
                   "providers/openai_responses.py",
@@ -27078,7 +27078,7 @@
               {
                 "classification": "operator-authorised bounded scope correction",
                 "approved_by": "human-operator",
-                "approval_provenance": "SELF continuation — finish the provider boundary and reduce manual assurance, 2026-12-11, sections 2, 6 and 8",
+                "approval_provenance": "SELF continuation \u2014 finish the provider boundary and reduce manual assurance, 2026-12-11, sections 2, 6 and 8",
                 "authorized_files": [
                   "tools/ai/manifests/execute_coding_task.json",
                   "tests/test_registry.py"
@@ -28232,7 +28232,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-017/020/022/032–035/065; SD-026/029/035/070."
+            "**Principles/decisions:** PRN-017/020/022/032\u2013035/065; SD-026/029/035/070."
           ],
           "implementation_evidence_ref": "rig-build/builds/RIG-0008/evidence/provider-transport-candidate-2026-12-09.json",
           "story_refinement": {
@@ -28240,7 +28240,7 @@
             "successor_refs": [
               "RIG-0008.13"
             ],
-            "origin_title": "Register minimum Idris path — ai.execute_coding_task",
+            "origin_title": "Register minimum Idris path \u2014 ai.execute_coding_task",
             "original_criteria": [
               "known deterministic path => no AI",
               "novel authorised task => one bounded gateway call",
@@ -29998,7 +29998,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-005/006/007/042/049/050/051/060; SD-028/036–050/071."
+            "**Principles/decisions:** PRN-005/006/007/042/049/050/051/060; SD-028/036\u2013050/071."
           ],
           "assessment_refs": [
             "SDLC-10",
@@ -32494,8 +32494,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0011.3",
           "parent_id": "RIG-0011",
-          "title": "Register minimum Moshe path — release.build_manifest",
-          "description": "Register minimum Moshe path — release.build_manifest",
+          "title": "Register minimum Moshe path \u2014 release.build_manifest",
+          "description": "Register minimum Moshe path \u2014 release.build_manifest",
           "owner": "Moshe",
           "status": "verified",
           "type": "implementation",
@@ -35567,8 +35567,8 @@
           "evidence_status": "verified_current_source",
           "id": "RIG-0017.3",
           "parent_id": "RIG-0017",
-          "title": "Register minimum Idris path — git.merge",
-          "description": "Register minimum Idris path — git.merge",
+          "title": "Register minimum Idris path \u2014 git.merge",
+          "description": "Register minimum Idris path \u2014 git.merge",
           "owner": "Idris",
           "status": "verified",
           "type": "implementation",
@@ -35815,7 +35815,7 @@
           "target_milestone": "MS-0.1.1-ASSURE",
           "target_allocation_rationale": "Human operator approval on 2026-12-10 for bounded bootstrap remediation and deterministic planning in ASSURE.",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-026/028/030/033/065/067; SD-063–067."
+            "**Principles/decisions:** PRN-026/028/030/033/065/067; SD-063\u2013067."
           ],
           "implementation_evidence_ref": "rig-build/builds/RIG-0017/evidence/implementation-RIG-0017.4-integration.json",
           "evidence_status": "independently_accepted",
@@ -36199,7 +36199,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-001/004/010/012–015/029/030/063/067/068; SD-004/063–071."
+            "**Principles/decisions:** PRN-001/004/010/012\u2013015/029/030/063/067/068; SD-004/063\u2013071."
           ],
           "acceptance_allocation": {
             "provenance": "Operator agreement 2026-12-12: independent story acceptance and separate integration/release work; Mary owns criteria, David triggers continuous refinement.",
@@ -37444,7 +37444,7 @@
           "priority": "P0",
           "epic_ref": "EP-0020",
           "description": "Documented credential location overlaps the protected operational state root; candidate isolation rejects the resulting launch. Register for governed refinement; do not dispatch, activate, or close this planning record from the bootstrap patch.",
-          "source_reference": "Owner-supplied native commissioning transcript, 24–25 December 2026 (Melbourne); session:0b378edf99de40aaa47570d396430c4d; stable commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
+          "source_reference": "Owner-supplied native commissioning transcript, 24\u201325 December 2026 (Melbourne); session:0b378edf99de40aaa47570d396430c4d; stable commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
           "related_backlog_refs": [
             "RIG-0020"
           ],
@@ -37517,7 +37517,7 @@
           "priority": "P1",
           "epic_ref": "EP-0020",
           "description": "A positive metadata preflight did not predict the actual isolation rejection, consuming an invocation reservation and leaving accounting unresolved. Register for governed refinement; do not dispatch, activate, or close this planning record from the bootstrap patch.",
-          "source_reference": "Owner-supplied native commissioning transcript, 24–25 December 2026 (Melbourne); session:0b378edf99de40aaa47570d396430c4d; stable commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
+          "source_reference": "Owner-supplied native commissioning transcript, 24\u201325 December 2026 (Melbourne); session:0b378edf99de40aaa47570d396430c4d; stable commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
           "related_backlog_refs": [
             "RIG-0020"
           ],
@@ -37590,7 +37590,7 @@
           "priority": "P1",
           "epic_ref": "EP-0020",
           "description": "An interrupted, expired session with an unknown outcome retains its story claim and cannot use the existing known-overrun retirement path. Register for governed refinement; do not dispatch, activate, or close this planning record from the bootstrap patch.",
-          "source_reference": "Owner-supplied native commissioning transcript, 24–25 December 2026 (Melbourne); session:0b378edf99de40aaa47570d396430c4d; stable commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
+          "source_reference": "Owner-supplied native commissioning transcript, 24\u201325 December 2026 (Melbourne); session:0b378edf99de40aaa47570d396430c4d; stable commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
           "related_backlog_refs": [
             "RIG-0020.6",
             "RIG-0008.15",
@@ -37671,7 +37671,7 @@
           "priority": "P1",
           "epic_ref": "EP-0020",
           "description": "A new terminal lost configured environment variables; commissioning failed despite valid existing plan and authentication files. Register for governed refinement; do not dispatch, activate, or close this planning record from the bootstrap patch.",
-          "source_reference": "Owner-supplied native commissioning transcript, 24–25 December 2026 (Melbourne); session:0b378edf99de40aaa47570d396430c4d; stable commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
+          "source_reference": "Owner-supplied native commissioning transcript, 24\u201325 December 2026 (Melbourne); session:0b378edf99de40aaa47570d396430c4d; stable commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
           "related_backlog_refs": [
             "RIG-0020"
           ],
@@ -37736,7 +37736,7 @@
           "id": "RIG-0020.11",
           "parent_id": "RIG-0020",
           "title": "Expose actionable story admission blockers",
-          "status": "proposed",
+          "status": "verified",
           "type": "implementation",
           "dispatchable": true,
           "classification": "defect",
@@ -37744,7 +37744,7 @@
           "priority": "P2",
           "epic_ref": "EP-0020",
           "description": "A generic selection rejection concealed the actual active lifecycle blocker and required a separate Python diagnostic. Refined solely for an isolated candidate: expose existing deterministic eligibility rejection details through the normal prepare CLI without changing admission policy. The original registration and scope remain in the defect record; this planning refinement makes no implementation or acceptance claim.",
-          "source_reference": "Owner-supplied native commissioning transcript, 24–25 December 2026 (Melbourne); session:0b378edf99de40aaa47570d396430c4d; stable commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
+          "source_reference": "Owner-supplied native commissioning transcript, 24\u201325 December 2026 (Melbourne); session:0b378edf99de40aaa47570d396430c4d; stable commit:e20664947c4a5b278582e04e2ecc60afe56a783c",
           "related_backlog_refs": [
             "RIG-0020"
           ],
@@ -37767,7 +37767,7 @@
             "No change to original interrupted session, candidate, remote claim, approvals or accounting in this registration.",
             "engine/dependency_queue.py is read-only context; no changes to admission, routing, permission or provider execution logic."
           ],
-          "evidence_status": "not_run",
+          "evidence_status": "verified_current_source",
           "defect_record": {
             "severity": "S3",
             "priority": "P2",
@@ -37887,7 +37887,7 @@
             "A confirmed defect or required capability is unavailable",
             "Existing user changes would be overwritten"
           ],
-          "evidence_ref": null,
+          "evidence_ref": "rig-build/builds/RIG-0020/evidence/accepted-RIG-0020.11-27368cc0c5b3420e9bdafb89204f6277ffb178472a0706a5bb82998cf55002c7.json",
           "coding_context_selection": {
             "tests/test_operational_commission.py": {
               "mode": "append_only",
@@ -38300,7 +38300,7 @@
       "id": "RIG-0024",
       "title": "Engineering excellence and enterprise evolution",
       "status": "proposed",
-      "release": "0.6–1.0",
+      "release": "0.6\u20131.0",
       "description": "Proposed planning epic to turn the engineering excellence roadmap into governed, measurable capabilities. Existing equivalent work is reused through references in each leaf task and milestone; this epic adds only the reusable excellence standard, verified optimization, enterprise hardening, interoperability, and scorecard gaps.",
       "dependencies": [
         "RIG-0004.6",
@@ -39016,7 +39016,7 @@
           ],
           "audit_source": "rig-build/builds/ASSURE/evidence/Automation-Rig-Architecture-Conformance-Audit-2026-12-10.md",
           "audit_principle_decision_trace": [
-            "**Principles/decisions:** PRN-038–041/046/047/051/058/061/062/064; SD-007/017/032/040/046/048/069/071."
+            "**Principles/decisions:** PRN-038\u2013041/046/047/051/058/061/062/064; SD-007/017/032/040/046/048/069/071."
           ],
           "outstanding_scope_reconciliation": {
             "capability": "Periodic independent test coverage/effectiveness",
