@@ -15,6 +15,7 @@ from pathlib import Path
 import platform
 import shutil
 import stat
+import subprocess
 import tempfile
 import uuid
 
@@ -121,7 +122,51 @@ def _host_identity(root):
     auth, executable = _environment(root)
     return digest({"executable": executable, "authentication_home": str(auth),
                    "destinations": CODEX_PROVIDER_DESTINATIONS,
+                   "scratch_policy": "private_empty_git_v1",
                    "provider_config_sha256": hashlib.sha256((root/"config/providers.json").read_bytes()).hexdigest()})
+
+
+def _prepare_semantic_repository(scratch):
+    """Prepare an empty, private semantic execution repository."""
+    try:
+        st = scratch.lstat()
+        if (
+            scratch != scratch.resolve(strict=True)
+            or not stat.S_ISDIR(st.st_mode)
+            or st.st_uid != os.getuid()
+            or st.st_mode & 0o077
+            or any(scratch.iterdir())
+        ):
+            raise ValueError("semantic_scratch_repository_invalid")
+
+        subprocess.run(
+            ["/usr/bin/git", "init", "--quiet", "--template=", str(scratch)],
+            cwd=scratch,
+            env={
+                "PATH": "/usr/bin:/bin",
+                "HOME": str(scratch),
+                "GIT_CONFIG_NOSYSTEM": "1",
+                "GIT_CONFIG_GLOBAL": "/dev/null",
+            },
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            check=True,
+            timeout=10,
+        )
+
+        metadata = scratch / ".git"
+
+        if (
+            metadata.is_symlink()
+            or not metadata.is_dir()
+            or set(scratch.iterdir()) != {metadata}
+        ):
+            raise ValueError("semantic_scratch_repository_invalid")
+
+    except (OSError, subprocess.SubprocessError):
+        raise ValueError(
+            "semantic_scratch_repository_unavailable"
+        ) from None
 
 
 def _process_policy(root, scratch, auth, executable, model, execution_id, argv, cwd, outputs, authority):
@@ -328,6 +373,7 @@ def execute(plan, *, root=ROOT, delegated=False):
         protected = (root, shared_state_root(root), auth)
         if any(scratch.is_relative_to(p) or p.is_relative_to(scratch) for p in protected):
             raise ValueError("semantic_scratch_scope_invalid")
+        _prepare_semantic_repository(scratch)
         def cancel(token):
             if token != payload["cancellation_token"]:
                 return True
