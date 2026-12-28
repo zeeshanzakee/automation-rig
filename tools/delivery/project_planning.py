@@ -69,17 +69,55 @@ def progress(doc):
         if not row.get("subtasks"):counts[row["status"]]+=1
     return {"counts":counts,"total":sum(counts.values()),"basis":"recorded_lifecycle_status_not_independent_acceptance"}
 
-def decomposition(doc,decision,requirements):
-    """One bounded package from an approved ADR; no generated acceptance or evidence."""
-    proposal=decision["proposal"];refs=set(proposal["requirement_refs"])
+# Only Adam's unrefined scaffold shape can be reconciled without inventing
+# a disposition for existing work. Ownership, evidence, dependencies, or
+# authored lifecycle metadata require explicit review instead.
+def _placeholder(doc, refs):
     existing=flatten_items(doc)
-    covered={ref for r in existing if not r.get("subtasks") for ref in r.get("requirement_refs",[])}
-    # Existing mapped requirements need review rather than duplicating stories.
-    if refs&covered:raise ValueError("existing_requirement_traceability_requires_review")
+    overlaps=[r for r in existing if not r.get("subtasks")
+              and refs.intersection(r.get("requirement_refs",[]))]
+    if not overlaps:
+        return None
+    if len(overlaps)!=1:
+        raise ValueError("existing_requirement_traceability_requires_review")
+    row=overlaps[0]
+    if (row not in doc["items"] or set(row)!={"id","title","status","requirement_refs"}
+            or row["status"]!="proposed"
+            or not row["requirement_refs"] or not set(row["requirement_refs"])<=refs
+            or len(set(row["requirement_refs"]))!=len(row["requirement_refs"])
+            or any(row["id"] in other.get("dependencies",[]) for other in existing)):
+        raise ValueError("existing_requirement_traceability_requires_review")
+    return row
+
+def apply_package(doc, package):
+    """Apply exact proposed package in memory; never mutate input or lifecycle."""
+    candidate=deepcopy(doc)
+    origin=package.get("planning_preimage")
+    if origin is None:
+        candidate["items"].append(deepcopy(package))
+    else:
+        row=origin["item"]
+        if (origin["sha256"]!=a.digest(row) or package["id"]!=row["id"]
+                or _placeholder(candidate,set(package["requirement_refs"]))!=row):
+            raise ValueError("planning_placeholder_changed")
+        index=next(i for i,r in enumerate(candidate["items"]) if r==row)
+        candidate["items"][index]=deepcopy(package)
+    if validate_backlog(candidate):
+        raise ValueError("candidate_backlog_invalid")
+    return candidate
+
+def decomposition(doc,decision,requirements):
+    """One bounded approved-ADR package; reconcile only untouched scaffolds."""
+    if validate_backlog(doc):
+        raise ValueError("invalid_backlog")
+    proposal=decision["proposal"];refs=set(proposal["requirement_refs"])
+    origin=_placeholder(doc,refs)
     selected=a.select_requirements(requirements,proposal["requirement_refs"])
     req={r["id"]:r for r in selected};components=proposal["design"]["components"]
-    parent="WORK-"+a.digest({"decision":decision["id"],"proposal":proposal})[:16].upper()
+    parent=origin["id"] if origin else "WORK-"+a.digest({"decision":decision["id"],"proposal":proposal})[:16].upper()
     ids={c["id"]:parent+"."+str(i+1) for i,c in enumerate(sorted(components,key=lambda c:c["id"]))}
+    if len(ids)!=len(components):
+        raise ValueError("duplicate_component")
     children=[]
     for c in sorted(components,key=lambda x:x["id"]):
         rrefs=c["requirement_refs"]
@@ -91,11 +129,14 @@ def decomposition(doc,decision,requirements):
              "requirement_refs":rrefs,"architecture_refs":[decision["id"],c["id"]],
              "acceptance_criteria":criteria,"dependencies":[ids[dep] for dep in c["depends_on"]],
              "refinement_required":["exact implementation scope","test specification and evidence mapping","delivery readiness and authority"]})
-    if not children:raise ValueError("no_component_work")
+    if not children or {ref for child in children for ref in child["requirement_refs"]}!=refs:
+        raise ValueError("incomplete_component_requirement_mapping")
     package={"id":parent,"title":proposal["design"]["title"],"status":"proposed","dispatchable":False,
              "classification":"feature","architecture_refs":[decision["id"]],"subtasks":children}
-    candidate=deepcopy(doc);candidate["items"].append(package)
-    if validate_backlog(candidate):raise ValueError("candidate_backlog_invalid")
+    if origin:
+        package.update(requirement_refs=sorted(refs),
+                       planning_preimage={"item":deepcopy(origin),"sha256":a.digest(origin)})
+    apply_package(doc,package)
     return package
 
 def read_current(payload,op):
@@ -110,12 +151,17 @@ def read_current(payload,op):
 def approval_choice(payload,package):
     return {k:payload[k] for k in ("workspace_id","expected_revision","decision_id","decision_revision")}|{"package_sha256":a.digest(package)}
 
+def approval_resource(payload,package):
+    # Do not let an approval for append-only work authorise replacing a row.
+    resource="project_backlog_reconciliation" if "planning_preimage" in package else "project_backlog_addition"
+    return {"resource":resource,**approval_choice(payload,package)}
+
 def approval_valid(payload,package):
     from engine.regression import trusted_approval_store,_approved
     choice=approval_choice(payload,package);fp=a.digest(choice)
     store=trusted_approval_store(ROOT);record=store.lookup(payload["approval_ref"]) if store else None
     return bool(_approved(record,action="delivery.create_items",principal="delivery",fingerprint=fp)
-       and record.get("resource")=={"resource":"project_backlog_addition",**choice}
+       and record.get("resource")==approval_resource(payload,package)
        and record.get("source_fingerprint")==payload["expected_revision"] and record.get("target_fingerprint")==fp)
 
 def run(payload,context,op):
@@ -133,14 +179,19 @@ def run(payload,context,op):
             with _backlog_lock(lock):
                 authorize(payload,context,op);current,rev,p=read_current(payload,op)
                 if p!=package or not approval_valid(payload,p):raise ValueError("approval_or_preimage_changed")
-                current["items"].append({**p,"delivery_proposal_approval":{"approval_ref":payload["approval_ref"],"proposal_sha256":a.digest(p),"source_revision":rev,"decision_revision":payload["decision_revision"]}})
+                current=apply_package(current,{**p,"delivery_proposal_approval":{"approval_ref":payload["approval_ref"],"proposal_sha256":a.digest(p),"source_revision":rev,"decision_revision":payload["decision_revision"]}})
                 if validate_backlog(current):raise ValueError("invalid_candidate")
                 raw=a.canonical(current)+b"\n"
                 if len(raw)>1048576:raise ValueError("backlog_limit")
                 effect_attempted=True
                 _atomic_write(w/"backlog.json",raw)
-                return {"status":"ok","reason_code":"proposals_recorded","revision":a.sha(raw),"data":{"package":p,"package_sha256":a.digest(p),"dispatch_authorised":False}}
-        if op=="match_work_patterns":data={"package":package,"package_sha256":a.digest(package),"dispatch_authorised":False}
+                return {"status":"ok","reason_code":"placeholder_reconciled" if "planning_preimage" in p else "proposals_recorded","revision":a.sha(raw),"data":{"package":p,"package_sha256":a.digest(p),"dispatch_authorised":False}}
+        if op=="match_work_patterns":
+            data={"package":package,"package_sha256":a.digest(package),"dispatch_authorised":False}
+            if payload["workspace_id"]=="showcase-csv" and payload["decision_id"]=="ADR-CSV-001" and package["id"]=="PRJ-001":
+                from engine.project_pilot import preview
+                _,reqrev=a.read_requirements(ROOT,payload["workspace_id"])
+                data["native_pilot_proposal"]=preview(package,reqrev,payload["decision_revision"],rev)
         elif op=="calculate_schedule":data={**graph(doc),"dispatch_authorised":False,"basis":"dependency_order_only_not_dates_or_capacity"}
         elif op=="build_dependency_graph":data=graph(doc)
         else:data=progress(doc)

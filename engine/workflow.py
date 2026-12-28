@@ -126,6 +126,11 @@ _SUCCESS_STATUSES = {
     "quality.prepare_review": {"prepared"},
     "git.merge": set(),  # pending_postcheck is not integration acceptance.
     "release.build_manifest": {"prepared"},
+    'git.project_prepare': {"ok"},
+    'testing.project_run': {"ok"},
+    'git.project_commit': {"ok"},
+    'release.project_gate': {"ok"},
+    'git.project_integrate': {"ok"},
     "ai.execute_coding_task": {"succeeded"},
     "ai.interpret": {"succeeded"},
     "ai.generate_structured": {"succeeded"},
@@ -403,6 +408,10 @@ def resolve_agent_skill_subset(agent: object, repo_root: str | Path = ROOT) -> A
             ("development", "development.prepare_changeset", "git.stage"),
             ("development", "development.commit_changeset", "git.commit"),
             ("development", "development.integrate_candidate", "git.merge"),
+            ("development", "development.prepare_csv", "git.project_prepare"),
+            ("development", "development.commit_csv", "git.project_commit"),
+            ("development", "development.integrate_csv", "git.project_integrate"),
+            ("testing", "testing.test_csv", "testing.project_run"),
         }
         for binding in ordered:
             tool = _tool_manifest(root, binding["tool"]["id"])

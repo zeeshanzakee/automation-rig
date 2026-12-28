@@ -109,3 +109,89 @@ class TestDavidNative(unittest.TestCase):
             self.assertEqual(rows[0]["delivery_proposal_approval"]["approval_ref"],"fixture-review")
             self.assertEqual(self.submit(q)["trace"]["repository_mutations"],0)
             self.assertEqual(len(json.loads(self.backlog.read_text())["items"]),1)
+
+    def test_registered_reconciliation_exact_approval_and_replay(self):
+        scaffold={"id":"PRJ-001","title":"Define acceptance criteria","status":"proposed","requirement_refs":["REQ-001"]}
+        self.backlog.write_text(json.dumps({"items":[scaffold]}))
+        decision={**DEC,"proposal":{**DEC["proposal"],"requirements_revision":a.sha((self.project_path/"requirements/functional.json").read_bytes())}}
+        with patch("tools.architecture.commission.read_approved",return_value=(decision,"b"*64)):
+            rev=a.sha(self.backlog.read_bytes());args={"decision_id":"ADR-001","decision_revision":"b"*64}
+            result=self.execute(req("decompose",rev,**args))
+            self.assertEqual(result["status"],"delivery_planned",result)
+            package=result["delivery"]["data"]["package"]
+            self.assertEqual(package["id"],scaffold["id"])
+            self.assertEqual(a.sha(self.backlog.read_bytes()),rev)
+            payload={"workspace_id":"demo","expected_revision":rev,**args}
+            choice=p.approval_choice(payload,package);fp=a.digest(choice)
+            from engine.approvals import ApprovalStore
+            from engine.runtime_paths import shared_state_root
+            path=shared_state_root(self.root)/"state/approvals.db";path.parent.mkdir(parents=True,exist_ok=True)
+            now=datetime.now(timezone.utc)
+            approval={"approval_ref":"fixture-reconcile","principal":"delivery","action":"delivery.create_items",
+                "approval_kind":"workflow_continuation","resource":p.approval_resource(payload,package),
+                "fingerprint":fp,"source_fingerprint":rev,"target_fingerprint":fp,"approved_by":"human-fixture",
+                "rationale":"disposable test","created_at":(now-timedelta(seconds=5)).isoformat(),
+                "expires_at":(now+timedelta(minutes=10)).isoformat()}
+            self.assertEqual(ApprovalStore(path).record(approval).status,"stored")
+            q=req("record",rev,**args,package_sha256=a.digest(package),approval_ref=approval["approval_ref"])
+            result=self.execute(q)
+            self.assertEqual(result["status"],"delivery_updated",result)
+            updated=json.loads(self.backlog.read_text())["items"]
+            self.assertEqual(len(updated),1)
+            self.assertEqual(updated[0]["planning_preimage"]["item"],scaffold)
+            self.assertEqual(updated[0]["delivery_proposal_approval"]["proposal_sha256"],a.digest(package))
+            self.assertEqual(self.submit(q)["trace"]["repository_mutations"],0)
+            self.assertEqual(len(json.loads(self.backlog.read_text())["items"]),1)
+
+class TestScaffoldReconciliation(unittest.TestCase):
+    def setUp(self):
+        self.doc={"items":[{"id":"PRJ-001","title":"Define CSV report and acceptance criteria",
+                           "status":"proposed","requirement_refs":["REQ-001"]}]}
+        self.req={"items":[REQ]}
+    def test_exact_proposed_scaffold_reconciled_in_place(self):
+        before=deepcopy(self.doc)
+        package=p.decomposition(self.doc,DEC,self.req)
+        self.assertEqual(self.doc,before)
+        self.assertEqual(package["id"],"PRJ-001")
+        self.assertEqual(package["planning_preimage"]["item"],before["items"][0])
+        updated=p.apply_package(self.doc,package)
+        self.assertEqual(updated["items"],[package])
+        self.assertEqual(p.progress(updated)["total"],len(package["subtasks"]))
+        self.assertTrue(all(x["status"]=="proposed" and not x["dispatchable"] for x in package["subtasks"]))
+        self.assertEqual(p.approval_resource({"workspace_id":"demo","expected_revision":"a"*64,
+            "decision_id":"ADR-001","decision_revision":"b"*64},package)["resource"],"project_backlog_reconciliation")
+    def test_never_replace_owned_or_advanced_work(self):
+        for additions in ({"status":"ready"},{"status":"active"},{"status":"blocked"},
+                          {"status":"verified"},{"owner":"Idris"},{"dispatchable":False},
+                          {"acceptance_criteria":["existing"]},{"evidence_ref":"evidence"},
+                          {"dependencies":[]},{"requirement_refs":["REQ-001","REQ-999"]}):
+            with self.subTest(additions=additions):
+                doc=deepcopy(self.doc);doc["items"][0].update(additions)
+                with self.assertRaises(ValueError):p.decomposition(doc,DEC,self.req)
+    def test_incoming_dependency_and_multiple_overlaps_denied(self):
+        for other in ({"id":"OTHER","title":"Another story","status":"proposed","dependencies":["PRJ-001"]},
+                      {"id":"OTHER","title":"Another story","status":"proposed","requirement_refs":["REQ-001"]}):
+            doc=deepcopy(self.doc);doc["items"].append(other)
+            with self.assertRaises(ValueError):p.decomposition(doc,DEC,self.req)
+    def test_stale_preimage_denied(self):
+        package=p.decomposition(self.doc,DEC,self.req)
+        doc=deepcopy(self.doc);doc["items"][0]["title"]="Owner changed title"
+        with self.assertRaises(ValueError):p.apply_package(doc,package)
+    def test_append_approval_does_not_authorise_reconciliation(self):
+        package=p.decomposition(self.doc,DEC,self.req)
+        payload={"workspace_id":"demo","expected_revision":"a"*64,"decision_id":"ADR-001",
+                 "decision_revision":"b"*64,"approval_ref":"fixture"}
+        record={"resource":{"resource":"project_backlog_addition",**p.approval_choice(payload,package)},
+                "source_fingerprint":payload["expected_revision"],"target_fingerprint":a.digest(p.approval_choice(payload,package))}
+        with patch("engine.regression.trusted_approval_store") as store,patch("engine.regression._approved",return_value=True):
+            store.return_value.lookup.return_value=record
+            self.assertFalse(p.approval_valid(payload,package))
+            record["resource"]=p.approval_resource(payload,package)
+            self.assertTrue(p.approval_valid(payload,package))
+
+    def test_component_coverage_cannot_silently_disappear(self):
+        decision=deepcopy(DEC)
+        decision["proposal"]["requirement_refs"].append("REQ-002")
+        req=deepcopy(REQ);req["id"]="REQ-002"
+        with self.assertRaises(ValueError):
+            p.decomposition(self.doc,decision,{"items":[REQ,req]})

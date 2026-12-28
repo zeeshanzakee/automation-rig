@@ -10,14 +10,20 @@
       "maxLength": 128
     },
     "workspace_id": {
-      "const": "rig-build"
+      "enum": [
+        "rig-build",
+        "showcase-csv"
+      ]
     },
     "task_id": {
       "type": "string",
-      "pattern": "^RIG-[0-9]+(?:\\.[0-9]+)*$"
+      "pattern": "^(?:RIG-[0-9]+(?:\\.[0-9]+)*|PRJ-001)$"
     },
     "workflow_id": {
-      "const": "improve_rig"
+      "enum": [
+        "improve_rig",
+        "project_native_csv"
+      ]
     },
     "workspace_root": {
       "type": "string",
@@ -294,6 +300,57 @@
                 "max_local_context_bytes": 0
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "workspace_id": {
+            "const": "showcase-csv"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "transport_mode",
+          "deterministic_edit"
+        ],
+        "properties": {
+          "task_id": {
+            "const": "PRJ-001"
+          },
+          "workflow_id": {
+            "const": "project_native_csv"
+          },
+          "edit_scope": {
+            "const": [
+              "src/csv_core.py",
+              "src/csv_report.py"
+            ]
+          },
+          "transport_mode": {
+            "const": "cli_only"
+          },
+          "deterministic_edit": {
+            "const": null
+          },
+          "provider": {
+            "const": "openai"
+          },
+          "model": {
+            "const": "subscription-default"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "task_id": {
+            "pattern": "^RIG-[0-9]+(?:\\.[0-9]+)*$"
+          },
+          "workflow_id": {
+            "const": "improve_rig"
           }
         }
       }

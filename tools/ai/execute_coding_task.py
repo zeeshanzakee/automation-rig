@@ -251,6 +251,17 @@ def _approval_check(approval_store: ApprovalStore | None, expected_principal: st
     return check
 
 
+def project_protected_roots(payload):
+    if payload.get("workspace_id") != "showcase-csv":
+        return ()
+    projects = ROOT / "projects"
+    project = projects / "showcase-csv"
+    candidate = Path(payload["worktree_path"]).resolve(strict=True)
+    siblings = tuple(p.resolve() for p in candidate.parent.iterdir() if p.resolve() != candidate)
+    return (tuple(p.resolve() for p in projects.iterdir() if p != project) + tuple(
+        p.resolve() for p in project.iterdir() if p.name != ".git") + siblings)
+
+
 def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
                    config_override: Mapping[str, Any] | None = None) -> AIGateway | GatewayResult | None:
     try:
@@ -324,7 +335,7 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
                 def process_permission(operation: Mapping[str, Any]) -> PermissionDecision:
                     try:
                         exact_process_scope = {
-                            "resource": "process", "workspace_id": "rig-build",
+                            "resource": "process", "workspace_id": payload["workspace_id"],
                             "executable": operation["executable"],
                             "invocation": operation["executable"],
                             "cwd": operation["cwd"],
@@ -359,7 +370,7 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
                 isolation = MacOSCandidateIsolation(
                     candidate_root=cwd,
                     stable_root=ROOT.resolve(),
-                    protected_roots=(shared_state_root(ROOT),),
+                    protected_roots=(shared_state_root(ROOT), *project_protected_roots(payload)),
                     writable_outputs=writable_outputs,
                     authentication_home=provider_auth_home,
                     provider_egress=True,
@@ -444,6 +455,10 @@ def run(payload: Mapping[str, Any], context: Mapping[str, Any]) -> dict[str, Any
     if not isinstance(payload, Mapping):
         return {**base, "error_code": "invalid_request"}
     try:
+        if payload.get("workspace_id") != "rig-build":
+            from engine.project_pilot_authority import coding_authorised
+            if not coding_authorised(payload):
+                return {**base, "error_code": "project_goal_authority_required"}
         worktree_input = Path(payload["worktree_path"])
         repository_input = Path(payload["repository_path"])
         if worktree_input.is_symlink() or repository_input.is_symlink():

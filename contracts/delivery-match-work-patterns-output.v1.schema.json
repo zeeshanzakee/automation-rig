@@ -30,6 +30,160 @@
         },
         "dispatch_authorised": {
           "const": false
+        },
+        "native_pilot_proposal": {
+          "type": "object",
+          "properties": {
+            "workspace_id": {
+              "const": "showcase-csv"
+            },
+            "task_id": {
+              "const": "PRJ-001"
+            },
+            "revisions": {
+              "type": "object",
+              "properties": {
+                "requirements": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "architecture": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "backlog": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                }
+              },
+              "required": [
+                "requirements",
+                "architecture",
+                "backlog"
+              ],
+              "additionalProperties": false
+            },
+            "package_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "interface": {
+              "type": "object",
+              "properties": {
+                "core": {
+                  "type": "string"
+                },
+                "cli": {
+                  "type": "string"
+                },
+                "stdout": {
+                  "type": "string"
+                },
+                "invalid_input": {
+                  "type": "string"
+                },
+                "dependencies": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "core",
+                "cli",
+                "stdout",
+                "invalid_input",
+                "dependencies"
+              ],
+              "additionalProperties": false
+            },
+            "edit_scope": {
+              "const": [
+                "src/csv_core.py",
+                "src/csv_report.py"
+              ]
+            },
+            "test_plan_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "test_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 14,
+              "maxItems": 14,
+              "uniqueItems": true
+            },
+            "stages": {
+              "const": [
+                {
+                  "stage": "plan",
+                  "principal": "delivery"
+                },
+                {
+                  "stage": "implement",
+                  "principal": "development"
+                },
+                {
+                  "stage": "candidate_test",
+                  "principal": "testing"
+                },
+                {
+                  "stage": "candidate_review",
+                  "principal": "quality"
+                },
+                {
+                  "stage": "integrate",
+                  "principal": "release"
+                },
+                {
+                  "stage": "integration_test",
+                  "principal": "testing"
+                },
+                {
+                  "stage": "acceptance",
+                  "principal": "quality"
+                },
+                {
+                  "stage": "release_candidate",
+                  "principal": "release"
+                }
+              ]
+            },
+            "max_duration_seconds": {
+              "const": 172800
+            },
+            "production_promotion": {
+              "const": false
+            },
+            "native_acceptance": {
+              "const": "pending"
+            },
+            "dispatch_authorised": {
+              "const": false
+            },
+            "proposal_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "workspace_id",
+            "task_id",
+            "revisions",
+            "package_sha256",
+            "interface",
+            "edit_scope",
+            "test_plan_sha256",
+            "test_ids",
+            "stages",
+            "max_duration_seconds",
+            "production_promotion",
+            "native_acceptance",
+            "dispatch_authorised",
+            "proposal_sha256"
+          ]
         }
       },
       "required": [

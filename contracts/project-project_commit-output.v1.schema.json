@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/project-project_commit-output.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "blocked"
+      ]
+    },
+    "reason_code": {
+      "type": "string"
+    },
+    "data": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "status",
+    "reason_code"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ok"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "data"
+        ]
+      }
+    }
+  ]
+}

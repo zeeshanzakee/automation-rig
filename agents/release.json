@@ -17,7 +17,8 @@
     "common.persist_artefact",
     "common.retrieve_context",
     "common.retrieve_knowledge",
-    "release.plan_rollback"
+    "release.plan_rollback",
+    "release.gate_csv"
   ],
   "scope": "assigned_workspace",
   "status": "active",
@@ -31,6 +32,7 @@
     "common.compare_artefacts",
     "common.validate_contract",
     "common.retrieve_context",
-    "common.retrieve_knowledge"
+    "common.retrieve_knowledge",
+    "release.gate_csv"
   ]
 }

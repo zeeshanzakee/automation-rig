@@ -1,0 +1,151 @@
+"""Fixed CSV pilot contract and independent outcome oracle (no effects).
+
+David can freeze this plan before any project-native authorisation. Results
+from this module are proposals only, never an approval or execution receipt.
+Actual native isolation, registered execution provenance and Git identity
+must be verified by the trusted runtime before accepting any evidence.
+"""
+from __future__ import annotations
+
+from copy import deepcopy
+from dataclasses import dataclass
+import json
+import re
+
+from engine.commissioned_inputs import digest
+
+SCOPE = ('src/csv_core.py', 'src/csv_report.py')
+STAGES = (
+    ('plan', 'delivery'), ('implement', 'development'),
+    ('candidate_test', 'testing'), ('candidate_review', 'quality'),
+    ('integrate', 'release'), ('integration_test', 'testing'),
+    ('acceptance', 'quality'), ('release_candidate', 'release'),
+)
+
+# Independently maintained synthetic fixtures; not editable by Idris.
+@dataclass(frozen=True)
+class Case:
+    id: str
+    csv: str
+    expected: tuple[tuple[str, str], ...] | None = None
+    diagnostic: tuple[str, ...] = ()
+
+CASES = (
+    Case('sample', 'category,amount\nbooks,12.50\nfood,8.00\nbooks,7.50\n', (('books','20.00'),('food','8.00'))),
+    Case('decimal', 'category,amount\na,0.10\na,0.20\n', (('a','0.30'),)),
+    Case('negative', 'category,amount\na,3.00\na,-4.25\n', (('a','-1.25'),)),
+    Case('duplicate', 'category,amount\na,1.00\na,1.00\n', (('a','2.00'),)),
+    Case('order_trim_case', 'category,amount\nz,1\n a ,2\nA,3\na,4\n', (('A','3.00'),('a','6.00'),('z','1.00'))),
+    Case('short_row', 'category,amount\na,1\nb\n', diagnostic=('3',)),
+    Case('extra_column','category,amount\na,1,extra\n', diagnostic=('2',)),
+    Case('missing_category','category,amount\n,1\n', diagnostic=('2','category')),
+    Case('blank_category','category,amount\n   ,1\n', diagnostic=('2','category')),
+    Case('precision','category,amount\na,1.001\n', diagnostic=('2','amount')),
+    Case('missing_column','category,total\na,1\n', diagnostic=('amount',)),
+    Case('invalid_amount','category,amount\na,1\nb,invalid\n', diagnostic=('3','amount','invalid')),
+    Case('nonfinite_amount','category,amount\na,NaN\n', diagnostic=('2','amount')),
+    Case('invalid_quoting','category,amount\n"a,1\n', diagnostic=('2',)),
+)
+
+# The owner must approve this concrete representation with the goal. It is
+# not silently asserted to be specified by the existing ADR.
+INTERFACE = {
+    'core': 'aggregate(csv_text: str) -> list[dict]; raises ValueError on invalid input',
+    'cli': 'python -B src/csv_report.py INPUT.csv',
+    'stdout': 'JSON array of objects with exactly category, amount (decimal string), currency (AUD)',
+    'invalid_input': 'nonzero exit; empty stdout; actionable stderr',
+    'dependencies': 'Python standard library only',
+}
+
+
+def test_plan():
+    """Canonical synthetic test plan; independent of candidate code."""
+    return [{'id': c.id, 'csv': c.csv, 'expected': (
+        [{'category': name, 'amount': amount, 'currency': 'AUD'} for name, amount in c.expected]
+        if c.expected is not None else None), 'diagnostic': list(c.diagnostic)} for c in CASES]
+
+
+def preview(package, requirements_revision, architecture_revision, backlog_revision):
+    """Freeze only the exact two-component showcase package as a proposal."""
+    revisions = {'requirements': requirements_revision, 'architecture': architecture_revision,
+                 'backlog': backlog_revision}
+    if any(not isinstance(v, str) or not re.fullmatch(r'[a-f0-9]{64}', v) for v in revisions.values()):
+        raise ValueError('invalid_revision')
+    children = {r['id']: r for r in package['subtasks']}
+    if (package['id'] != 'PRJ-001' or package['status'] != 'proposed'
+            or package.get('dispatchable') is not False
+            or len(package['subtasks']) != 2 or set(children) != {'PRJ-001.1','PRJ-001.2'}):
+        raise ValueError('unexpected_package')
+    cli, core = children['PRJ-001.1'], children['PRJ-001.2']
+    for row, component, deps in ((core,'CMP-CORE',[]),(cli,'CMP-CLI',['PRJ-001.2'])):
+        if (row['status'] != 'proposed' or row.get('dispatchable') is not False
+                or row.get('parent_id') != 'PRJ-001' or row.get('dependencies') != deps
+                or set(row.get('requirement_refs',[])) != {'REQ-001','REQ-002'}
+                or set(row.get('architecture_refs',[])) != {'ADR-CSV-001',component}):
+            raise ValueError('unexpected_component')
+    body = {'workspace_id':'showcase-csv', 'task_id':'PRJ-001', 'revisions': revisions,
+            'package_sha256':digest(package), 'interface':deepcopy(INTERFACE),
+            'edit_scope':list(SCOPE), 'test_plan_sha256':digest(test_plan()),
+            'test_ids':[case.id for case in CASES], 'stages': [dict(stage=s, principal=p) for s,p in STAGES],
+            'max_duration_seconds':172800, 'production_promotion':False,
+            'native_acceptance':'pending', 'dispatch_authorised':False}
+    return {**body,'proposal_sha256':digest(body)}
+
+
+def assess_case(case_id, *, exit_code, stdout, stderr, input_before, input_after):
+    """Host-side oracle over a process observation, not proof of its origin.
+
+    The calling Noah runtime must supply observations from an actual sandboxed
+    process, not from a model or candidate-generated report. The oracle never
+    executes code and cannot certify isolation or an immutable source tree.
+    """
+    cases = {c.id:c for c in CASES}
+    if case_id not in cases:
+        raise ValueError('unknown_case')
+    case = cases[case_id]
+    if (not isinstance(stdout,str) or not isinstance(stderr,str) or type(exit_code) is not int
+            or not isinstance(input_before,bytes) or not isinstance(input_after,bytes)):
+        raise ValueError('invalid_observation')
+    if input_before != case.csv.encode('utf-8') or input_before != input_after:
+        return 'input_changed_or_mismatched'
+    if case.expected is None:
+        if exit_code <= 0 or stdout != '':
+            return 'invalid_input_not_rejected_atomically'
+        if any((not re.search(r"\b(?:row|line)\s*[:#]?\s*" + re.escape(token) + r"\b", stderr, re.I)
+                if token.isdecimal() else token.casefold() not in stderr.casefold())
+               for token in case.diagnostic):
+            return 'missing_diagnostic'
+        return 'passed'
+    if exit_code != 0 or stderr.strip():
+        return 'valid_input_failed'
+    def unique(pairs):
+        result = {}
+        for key,value in pairs:
+            if key in result:
+                raise ValueError('duplicate_json_key')
+            result[key] = value
+        return result
+    try:
+        actual = json.loads(stdout, object_pairs_hook=unique)
+    except (ValueError, RecursionError):
+        return 'invalid_report'
+    expected = [{'category':name,'amount':amount,'currency':'AUD'} for name,amount in case.expected]
+    return 'passed' if actual == expected else 'incorrect_report'
+
+
+def assess_suite(observations):
+    """Require every synthetic case exactly once, no skips or substitutes."""
+    if not isinstance(observations,list) or len(observations) != len(CASES):
+        raise ValueError('incomplete_case_set')
+    rows = {}
+    for row in observations:
+        if not isinstance(row,dict) or set(row) != {'case_id','exit_code','stdout','stderr','input_before','input_after'}:
+            raise ValueError('invalid_observation')
+        key = row['case_id']
+        if key in rows:
+            raise ValueError('duplicate_case')
+        rows[key] = assess_case(**row)
+    if set(rows) != {c.id for c in CASES}:
+        raise ValueError('incomplete_case_set')
+    return {'checks':rows, 'behavioral_checks_passed': all(v=='passed' for v in rows.values()),
+            'native_acceptance':'pending', 'isolation_verified':False, 'integration_authorised':False}

@@ -1,0 +1,22 @@
+{
+  "id": "git.project_commit",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "external",
+  "entrypoint": "tools.project.native:commit_candidate",
+  "permissions": [
+    "git.read",
+    "git.stage",
+    "git.commit",
+    "process.execute",
+    "filesystem.read",
+    "evidence.read"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "git_repository",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
+}

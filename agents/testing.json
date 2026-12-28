@@ -17,7 +17,8 @@
     "common.persist_artefact",
     "common.retrieve_context",
     "common.retrieve_knowledge",
-    "testing.validate_visual"
+    "testing.validate_visual",
+    "testing.test_csv"
   ],
   "scope": "assigned_workspace",
   "status": "active",
@@ -34,6 +35,7 @@
     "common.compare_artefacts",
     "common.validate_contract",
     "common.retrieve_context",
-    "common.retrieve_knowledge"
+    "common.retrieve_knowledge",
+    "testing.test_csv"
   ]
 }

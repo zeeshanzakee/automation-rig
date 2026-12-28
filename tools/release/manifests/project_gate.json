@@ -1,0 +1,15 @@
+{
+  "id": "release.project_gate",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.project.native:gate",
+  "permissions": [
+    "release.prepare",
+    "git.read",
+    "filesystem.read",
+    "evidence.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

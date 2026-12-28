@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/project-project_prepare-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "const": "showcase-csv"
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "pattern": "^csv-[a-f0-9]{16}$"
+        },
+        "phase": {
+          "enum": [
+            "prepare"
+          ]
+        },
+        "data": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "session_id",
+        "phase",
+        "data"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "workspace_id",
+    "input"
+  ],
+  "additionalProperties": false
+}

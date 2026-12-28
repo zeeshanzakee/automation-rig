@@ -29,6 +29,11 @@ _TOOL_OUTPUT_SCHEMA_ID = "https://automation-rig.local/contracts/tool-schema-val
 # Manifest entrypoints are data, not import instructions. A tool can run only
 # when this source-controlled table pins its version and complete binding.
 _TRUSTED_BINDINGS: dict[str, dict[str, Any]] = {
+    'git.project_prepare': {'execution_type': 'external', 'version': '1.0.0', 'entrypoint': 'tools.project.native:prepare', 'module': 'tools.project.native', 'source_file': 'tools/project/native.py', 'function': 'prepare', 'input_schema_id': 'https://automation-rig.local/contracts/project-project_prepare-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/project-project_prepare-output.v1.schema.json', 'permissions': ['git.read', 'git.worktree', 'git.stage', 'git.commit', 'process.execute', 'filesystem.read', 'filesystem.create'], 'side_effects': [{'resource_kind': 'git_worktree', 'reversibility': 'manual_reconciliation'}, {'resource_kind': 'git_repository', 'reversibility': 'manual_reconciliation'}], 'recovery': 'manual_reconciliation', 'scope_resolver': 'commissioned_input'},
+    'testing.project_run': {'execution_type': 'external', 'version': '1.0.0', 'entrypoint': 'tools.project.native:test', 'module': 'tools.project.native', 'source_file': 'tools/project/native.py', 'function': 'test', 'input_schema_id': 'https://automation-rig.local/contracts/project-project_run-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/project-project_run-output.v1.schema.json', 'permissions': ['testing.execute', 'process.execute', 'filesystem.read', 'filesystem.create', 'evidence.write'], 'side_effects': [{'resource_kind': 'test_execution', 'reversibility': 'manual_reconciliation'}], 'recovery': 'manual_reconciliation', 'scope_resolver': 'commissioned_input'},
+    'git.project_commit': {'execution_type': 'external', 'version': '1.0.0', 'entrypoint': 'tools.project.native:commit_candidate', 'module': 'tools.project.native', 'source_file': 'tools/project/native.py', 'function': 'commit_candidate', 'input_schema_id': 'https://automation-rig.local/contracts/project-project_commit-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/project-project_commit-output.v1.schema.json', 'permissions': ['git.read', 'git.stage', 'git.commit', 'process.execute', 'filesystem.read', 'evidence.read'], 'side_effects': [{'resource_kind': 'git_repository', 'reversibility': 'manual_reconciliation'}], 'recovery': 'manual_reconciliation', 'scope_resolver': 'commissioned_input'},
+    'release.project_gate': {'execution_type': 'deterministic', 'version': '1.0.0', 'entrypoint': 'tools.project.native:gate', 'module': 'tools.project.native', 'source_file': 'tools/project/native.py', 'function': 'gate', 'input_schema_id': 'https://automation-rig.local/contracts/project-project_gate-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/project-project_gate-output.v1.schema.json', 'permissions': ['release.prepare', 'git.read', 'filesystem.read', 'evidence.read'], 'side_effects': [], 'recovery': 'none', 'scope_resolver': 'commissioned_input'},
+    'git.project_integrate': {'execution_type': 'external', 'version': '1.0.0', 'entrypoint': 'tools.project.native:integrate', 'module': 'tools.project.native', 'source_file': 'tools/project/native.py', 'function': 'integrate', 'input_schema_id': 'https://automation-rig.local/contracts/project-project_integrate-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/project-project_integrate-output.v1.schema.json', 'permissions': ['git.read', 'git.merge', 'git.worktree', 'process.execute', 'filesystem.read', 'filesystem.create', 'evidence.read'], 'side_effects': [{'resource_kind': 'git_repository', 'reversibility': 'manual_reconciliation'}, {'resource_kind': 'git_worktree', 'reversibility': 'manual_reconciliation'}], 'recovery': 'manual_reconciliation', 'scope_resolver': 'commissioned_input'},
     'design.assess': {'version': '1.0.0', 'entrypoint': 'tools.design.commission:registered_assess', 'module': 'tools.design.commission', 'source_file': 'tools/design/commission.py', 'function': 'registered_assess', 'input_schema_id': 'https://automation-rig.local/contracts/commission-design-assess-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/commission-design-assess-output.v1.schema.json', 'permissions': ['design.read'], 'side_effects': [], 'recovery': 'none', 'scope_resolver': 'commissioned_input'},
     'design.retrieve_patterns': {'version': '1.0.0', 'entrypoint': 'tools.design.commission:registered_retrieve_patterns', 'module': 'tools.design.commission', 'source_file': 'tools/design/commission.py', 'function': 'registered_retrieve_patterns', 'input_schema_id': 'https://automation-rig.local/contracts/commission-design-retrieve_patterns-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/commission-design-retrieve_patterns-output.v1.schema.json', 'permissions': ['design.read'], 'side_effects': [], 'recovery': 'none', 'scope_resolver': 'commissioned_input'},
     'design.define_experience': {'version': '1.0.0', 'entrypoint': 'tools.design.commission:registered_define_experience', 'module': 'tools.design.commission', 'source_file': 'tools/design/commission.py', 'function': 'registered_define_experience', 'input_schema_id': 'https://automation-rig.local/contracts/commission-design-define_experience-input.v1.schema.json', 'output_schema_id': 'https://automation-rig.local/contracts/commission-design-define_experience-output.v1.schema.json', 'permissions': ['design.propose'], 'side_effects': [], 'recovery': 'none', 'scope_resolver': 'commissioned_input'},
@@ -1095,7 +1100,12 @@ def _ai_coding_permission_scopes(payload: Mapping[str, Any]) -> dict[str, dict[s
         workspace = workspace.resolve(strict=True)
         repository = repository_input.resolve(strict=True)
         worktree = worktree_input.resolve(strict=True)
-        if (payload.get("workspace_id") != "rig-build" or not workspace.is_dir()
+        wid = payload.get("workspace_id")
+        if wid != "rig-build":
+            from engine.project_pilot_authority import coding_authorised
+            if not coding_authorised(payload) or repository != ROOT / "projects" / "showcase-csv":
+                return None
+        if (not workspace.is_dir()
                 or not repository.is_dir() or not worktree.is_dir() or repository == worktree
                 or not repository.is_relative_to(workspace) or not worktree.is_relative_to(workspace)):
             return None
@@ -1163,9 +1173,9 @@ def _ai_coding_permission_scopes(payload: Mapping[str, Any]) -> dict[str, dict[s
             if not external and (len(paths) != 1 or not write_paths):
                 return None
             return {
-                "filesystem.read": {"resource": "filesystem", "workspace_id": "rig-build", "paths": json.dumps(sorted(paths), separators=(",", ":"))},
-                "filesystem.write": {"resource": "filesystem", "workspace_id": "rig-build", "paths": json.dumps(sorted(write_paths), separators=(",", ":"))},
-                "filesystem.create": {"resource": "filesystem", "workspace_id": "rig-build", "paths": json.dumps(sorted(create_paths), separators=(",", ":")) if external else "[]"},
+                "filesystem.read": {"resource": "filesystem", "workspace_id": wid, "paths": json.dumps(sorted(paths), separators=(",", ":"))},
+                "filesystem.write": {"resource": "filesystem", "workspace_id": wid, "paths": json.dumps(sorted(write_paths), separators=(",", ":"))},
+                "filesystem.create": {"resource": "filesystem", "workspace_id": wid, "paths": json.dumps(sorted(create_paths), separators=(",", ":")) if external else "[]"},
             }
         provider = payload["provider"]
         model = payload["model"]
@@ -1194,31 +1204,31 @@ def _ai_coding_permission_scopes(payload: Mapping[str, Any]) -> dict[str, dict[s
                 "paths": json.dumps(["/v1/responses/input_tokens", "/v1/responses"], separators=(",", ":"))}
         edit_scope = json.dumps(sorted(payload["edit_scope"]), separators=(",", ":"))
         return {
-            "ai.execute_coding": {"resource": "coding_task", "workspace_id": "rig-build",
+            "ai.execute_coding": {"resource": "coding_task", "workspace_id": wid,
                 "task_id": payload["task_id"], "workflow_id": payload["workflow_id"], "transport": "cli" if transport_mode == "cli_only" else "api",
                 "worktree": str(worktree), "branch": branch, "edit_scope": edit_scope},
-            "ai.invoke": {"resource": "ai_invocation", "workspace_id": "rig-build",
+            "ai.invoke": {"resource": "ai_invocation", "workspace_id": wid,
                 "task_id": payload["task_id"], "workflow_id": payload["workflow_id"],
                 "provider": provider, "model": model, "edit_scope": edit_scope, "transport": "cli" if transport_mode == "cli_only" else "api",
                 "max_input_tokens": str(payload["budget"]["max_input_tokens"]),
                 "max_output_tokens": str(payload["budget"]["max_output_tokens"]),
                 "max_invocations": str(payload["budget"]["max_invocations"]),
                 "timeout_seconds": str(payload["budget"]["timeout_seconds"])},
-            "filesystem.read": {"resource": "filesystem", "workspace_id": "rig-build",
+            "filesystem.read": {"resource": "filesystem", "workspace_id": wid,
                 "paths": json.dumps(sorted(paths), separators=(",", ":"))},
-            "filesystem.write": {"resource": "filesystem", "workspace_id": "rig-build",
+            "filesystem.write": {"resource": "filesystem", "workspace_id": wid,
                 "paths": json.dumps(sorted(write_paths), separators=(",", ":"))},
-            "filesystem.create": {"resource": "filesystem", "workspace_id": "rig-build",
+            "filesystem.create": {"resource": "filesystem", "workspace_id": wid,
                 "paths": json.dumps(sorted(create_paths), separators=(",", ":"))},
             "network.external": network_scope,
             **({"process.execute": {
-                "resource": "process", "workspace_id": "rig-build",
+                "resource": "process", "workspace_id": wid,
                 "task_id": payload["task_id"], "transport": "cli",
             }} if transport_mode == "cli_only" else {}),
             "telemetry.publish": {"resource": "operational_state", "path": str(database),
-                "visibility": "central", "workspace_id": "rig-build"},
+                "visibility": "central", "workspace_id": wid},
             "approval.read": {"resource": "approval_store", "path": str(state_root / "state/approvals.db"),
-                "workspace_id": "rig-build", "action": "ai.execute_coding"},
+                "workspace_id": wid, "action": "ai.execute_coding"},
         }
     except (KeyError, OSError, RuntimeError, TypeError, ValueError, json.JSONDecodeError):
         return None

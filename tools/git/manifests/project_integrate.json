@@ -1,0 +1,27 @@
+{
+  "id": "git.project_integrate",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "external",
+  "entrypoint": "tools.project.native:integrate",
+  "permissions": [
+    "git.read",
+    "git.merge",
+    "git.worktree",
+    "process.execute",
+    "filesystem.read",
+    "filesystem.create",
+    "evidence.read"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "git_repository",
+      "reversibility": "manual_reconciliation"
+    },
+    {
+      "resource_kind": "git_worktree",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
+}

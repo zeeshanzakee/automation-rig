@@ -1,0 +1,21 @@
+{
+  "id": "testing.project_run",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "external",
+  "entrypoint": "tools.project.native:test",
+  "permissions": [
+    "testing.execute",
+    "process.execute",
+    "filesystem.read",
+    "filesystem.create",
+    "evidence.write"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "test_execution",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
+}

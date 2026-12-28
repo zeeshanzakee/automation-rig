@@ -1,0 +1,46 @@
+{
+  "id": "development.commit_csv",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/project-project_commit-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/project-project_commit-output.v1.schema.json",
+  "proposed_tool_sequence": [
+    "git.project_commit"
+  ],
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "git.project_commit",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/project-project_commit-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/project-project_commit-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "input": {
+          "from_input": true,
+          "path": [
+            "input"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "data": [
+          "data"
+        ]
+      }
+    }
+  ]
+}

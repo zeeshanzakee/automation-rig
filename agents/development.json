@@ -13,7 +13,10 @@
     "common.compare_artefacts",
     "common.validate_contract",
     "common.retrieve_context",
-    "common.retrieve_knowledge"
+    "common.retrieve_knowledge",
+    "development.prepare_csv",
+    "development.commit_csv",
+    "development.integrate_csv"
   ],
   "id": "development",
   "name": "Idris",
@@ -34,7 +37,10 @@
     "common.validate_contract",
     "common.persist_artefact",
     "common.retrieve_context",
-    "common.retrieve_knowledge"
+    "common.retrieve_knowledge",
+    "development.prepare_csv",
+    "development.commit_csv",
+    "development.integrate_csv"
   ],
   "status": "active",
   "version": "1.0.0"

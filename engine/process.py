@@ -375,6 +375,7 @@ def run_process(
                                      bytes(stderr_output).decode("utf-8", errors="replace"))
             if isolation and process.returncode == 71 and result_output.startswith("sandbox-exec:"):
                 return ProcessResult("blocked_environment", "candidate_isolation_unavailable", process.returncode, result_output, output_truncated)
-            return ProcessResult("failed", "process_failed", process.returncode, result_output, output_truncated)
+            return ProcessResult("failed", "process_failed", process.returncode, result_output, output_truncated,
+                                 bytes(stderr_output).decode("utf-8", errors="replace"))
     except (OSError, RuntimeError, TypeError, ValueError):
         return ProcessResult("blocked_environment", "candidate_isolation_unavailable", None, "", False)
