@@ -58,14 +58,19 @@ INTERFACE = {
 }
 
 
-def test_plan():
+def test_plan(*, legacy=False):
     """Canonical synthetic test plan; independent of candidate code."""
-    return [{'id': c.id, 'csv': c.csv, 'expected': (
+    rows = [{'id': c.id, 'csv': c.csv, 'expected': (
         [{'category': name, 'amount': amount, 'currency': 'AUD'} for name, amount in c.expected]
         if c.expected is not None else None), 'diagnostic': list(c.diagnostic)} for c in CASES]
+    if not legacy:
+        for row in rows:
+            if row["id"]=="invalid_amount":
+                row["diagnostic_alternatives"]={"invalid":["invalid","expected a decimal number"]}
+    return rows
 
 
-def preview(package, requirements_revision, architecture_revision, backlog_revision):
+def preview(package, requirements_revision, architecture_revision, backlog_revision, *, legacy=False):
     """Freeze only the exact two-component showcase package as a proposal."""
     revisions = {'requirements': requirements_revision, 'architecture': architecture_revision,
                  'backlog': backlog_revision}
@@ -85,7 +90,7 @@ def preview(package, requirements_revision, architecture_revision, backlog_revis
             raise ValueError('unexpected_component')
     body = {'workspace_id':'showcase-csv', 'task_id':'PRJ-001', 'revisions': revisions,
             'package_sha256':digest(package), 'interface':deepcopy(INTERFACE),
-            'edit_scope':list(SCOPE), 'test_plan_sha256':digest(test_plan()),
+            'edit_scope':list(SCOPE), 'test_plan_sha256':digest(test_plan(legacy=legacy)),
             'test_ids':[case.id for case in CASES], 'stages': [dict(stage=s, principal=p) for s,p in STAGES],
             'max_duration_seconds':172800, 'production_promotion':False,
             'native_acceptance':'pending', 'dispatch_authorised':False}
@@ -112,7 +117,9 @@ def assess_case(case_id, *, exit_code, stdout, stderr, input_before, input_after
         if exit_code <= 0 or stdout != '':
             return 'invalid_input_not_rejected_atomically'
         if any((not re.search(r"\b(?:row|line)\s*[:#]?\s*" + re.escape(token) + r"\b", stderr, re.I)
-                if token.isdecimal() else token.casefold() not in stderr.casefold())
+                if token.isdecimal() else (
+                   not any(term in stderr.casefold() for term in ("invalid","expected a decimal number"))
+                   if case_id=="invalid_amount" and token=="invalid" else token.casefold() not in stderr.casefold()))
                for token in case.diagnostic):
             return 'missing_diagnostic'
         return 'passed'

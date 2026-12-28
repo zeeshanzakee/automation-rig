@@ -64,6 +64,16 @@ class ProjectPilotTests(unittest.TestCase):
         self.assertEqual(p.assess_case(**{**row,'stderr':'invalid'}),'missing_diagnostic')
         self.assertEqual(p.assess_case(**{**row,'exit_code':-9}),'invalid_input_not_rejected_atomically')
 
+    def test_specific_decimal_reason_is_not_a_false_negative(self):
+        row=observation(next(c for c in p.CASES if c.id=="invalid_amount"))
+        self.assertEqual(p.assess_case(**{**row,"stderr":"Error: Row 3, column amount: expected a decimal number"}),"passed")
+        for diagnostic in ("Row 3 column amount: error", "Row 2 column amount: expected a decimal number",
+                           "Row 3 column category: expected a decimal number"):
+            self.assertEqual(p.assess_case(**{**row,"stderr":diagnostic}),"missing_diagnostic")
+        self.assertNotEqual(p.digest(p.test_plan()),p.digest(p.test_plan(legacy=True)))
+        legacy=p.preview(package(),*["a"*64]*3,legacy=True)
+        self.assertEqual(legacy["test_plan_sha256"],p.digest(p.test_plan(legacy=True)))
+
     def test_input_integrity(self):
         row=observation(p.CASES[0]);self.assertEqual(p.assess_case(**{**row,'input_after':b'changed'}),'input_changed_or_mismatched')
         self.assertEqual(p.assess_case(**{**row,'input_before':b'x','input_after':b'x'}),'input_changed_or_mismatched')

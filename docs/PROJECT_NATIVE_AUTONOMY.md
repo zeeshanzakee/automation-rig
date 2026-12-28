@@ -136,3 +136,40 @@ Commissioning references remain pending until native evidence is reviewed.
 General-purpose project execution, automatic corrective loops, cross-platform
 native parity, promotion and authoritative backlog lifecycle reconciliation
 remain outside the pilot. No security or quality waiver is authorised.
+
+## Test failures and retained candidate recovery
+
+David records the failed test receipt as an incident routed to independent
+Solomon triage. A failed assertion alone does not establish an Idris defect.
+Noah owns correction of incorrect test expectations; Idris owns confirmed
+implementation defects. The trusted test oracle lives outside the candidate
+scope, so neither project code nor a review model may silently relax it.
+Unknown provider effects, expired authority and ambiguous mutation remain stops.
+General automated Solomon failure classification and bounded corrective
+dispatch are not implemented by this narrow recovery lane.
+
+The original invalid-amount test incorrectly required the literal word
+"invalid" despite REQ-002 requiring an actionable row, column and reason.
+The oracle now also accepts "expected a decimal number"; rejection, empty
+stdout, row/column checks, and unchanged input remain mandatory. The old
+test plan can be reconstructed for proof only, never executed as a new goal.
+
+After committing the correction as the direct successor of the failed goal's
+controller, use:
+
+```sh
+.venv/bin/python -m engine.project_test_recovery prepare csv-OLD --owner "OWNER"
+.venv/bin/python -m engine.project_test_recovery start csv-NEW
+.venv/bin/python -m engine.project_test_recovery status csv-NEW
+.venv/bin/python -m engine.project_test_recovery resume csv-NEW
+```
+
+Preparation verifies the exact previous failed receipt, original completed
+planning/preparation/implementation, unchanged retained files and original
+workspace, and settled provider accounting. A fresh 48-hour recovery digest
+authorises two Solomon reviews, zero coding calls, all 14 Noah cases before
+and after integration, and Moshe's exact release gate. The old plan and
+accounting are preserved; the old execution is not replayed. The old owner
+authorization is stopped if still live, and a distinct immutable recovery
+claim binds the retained candidate. No automatic retry of ambiguous effects,
+backlog transition, promotion or push is authorised.

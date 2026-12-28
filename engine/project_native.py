@@ -204,7 +204,7 @@ def prepare(root,owner):
     return plan
 
 
-def load(root,sid):
+def load(root,sid, *, legacy=False):
     plan=host.private_json(_folder(root,sid)/"goal.json")
     require(plan["session_id"]==sid and plan["approval_digest"]==digest({k:v for k,v in plan.items() if k!="approval_digest"})
             and plan["limits"]==LIMITS and plan["coding_budget"]==CODING and plan["review_budget"]==REVIEW
@@ -215,7 +215,7 @@ def load(root,sid):
             and plan["branch"]=="rig/showcase-csv/"+sid+"-implementation"
             and plan["integration_branch"]=="rig/showcase-csv/"+sid+"-integration"
             and plan["proposal"]==pilot.preview(plan["package"],**{
-                k+"_revision":v for k,v in plan["proposal"]["revisions"].items()}),
+                k+"_revision":v for k,v in plan["proposal"]["revisions"].items()},legacy=legacy),
             "project_goal_changed")
     return plan
 
@@ -326,7 +326,22 @@ def run_stage(root,plan,state,phase,data,authority):
     scopes=exact_scope(payload,tool,_TRUSTED_BINDINGS[tool]["permissions"])
     check=checker(root,plan,role,{k:[v] for k,v in scopes.items()},authority)
     token=stage.set((payload,plan,authority))
-    try:return call(root,plan,state,phase,role,role+"."+name,payload,check)
+    try:
+        return call(root,plan,state,phase,role,role+"."+name,payload,check)
+    except ValueError as exc:
+        if phase in ("candidate_test","integration_test"):
+            rec=state.get_execution_by_key(plan["session_id"]+":"+phase)
+            if rec is not None and rec.status=="reconciliation_required":
+                # David owns the handoff; a test failure is not evidence of
+                # implementation fault. No test or application writes permitted.
+                incident={"status":"independent_failure_triage_required",
+                    "session_id":plan["session_id"],"stage":phase,"execution_id":rec.execution_id,
+                    "receipt_sha256":digest(rec.to_dict()),"delivery_owner":"david",
+                    "independent_triage_owner":"solomon",
+                    "correction_owners":{"test_defect":"noah","application_defect":"idris"},
+                    "classification":"unresolved","automatic_rework":False}
+                _save(_folder(root,plan["session_id"])/(phase+"-incident.json"),incident)
+        raise
     finally:stage.reset(token)
 
 
@@ -403,6 +418,14 @@ def review(root,plan,state,phase,path,source,evidence,authority):
                 ("checks","total","no_egress_probe","sandbox","test_plan_sha256","passed")},
             "limitations":["Scoped native synthetic tests, not a comprehensive dependency or vulnerability scan.",
                            "Review only the exact supplied code and recorded observed results."]}
+    if "recovery" in plan:
+        report["test_oracle_correction"]={
+            "historical_failure_sha256":plan["recovery"]["failure_receipt_sha256"],
+            "historical_case":"invalid_amount",
+            "original_diagnostic_requirement":"row, amount, literal invalid",
+            "corrected_diagnostic_requirement":"row, amount, invalid OR expected a decimal number",
+            "independent_review_required":"Decide whether the correction preserves approved REQ-002 row, column and reason and every atomic rejection condition. Reject if the adjusted test weakens the approved requirement. The candidate source is unchanged.",
+        }
     inp={"task_id":TASK,"source_fingerprint":source["fingerprint"],"report":report,"diff":text}
     require(len(host._canonical_bytes(inp))<=12000,"project_review_context_limit")
     route=_route(root,"solomon",key)
@@ -547,7 +570,9 @@ def main():
                         if rec is not None:
                             stages[phase]={"execution_id":rec.execution_id,"status":rec.status}
                     result={"status":"pending_or_blocked","session_id":args.session,"authorised":live(root,plan),
-                            "expires_at":plan["expires_at"],"stages":stages}
+                            "expires_at":plan["expires_at"],"stages":stages,
+                            "incidents":[host.private_json(p) for phase in ("candidate_test","integration_test")
+                                         if (p:=_folder(root,args.session)/(phase+"-incident.json")).exists()]}
             elif args.action=="revoke":
                 ensure_record(_approval_store(root),record_for(plan,ref=args.session+"-stop",principal="operator_runtime",action="delivery.plan"))
                 result={"status":"revoked","session_id":args.session}
