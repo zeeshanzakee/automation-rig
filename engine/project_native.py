@@ -94,7 +94,8 @@ def safe_file(root,relative):
 
 
 def allowed_scaffold(path):
-    return (path in {".gitignore","AGENTS.md","README.md","project.json","backlog.json"}
+    return (path in {".gitignore","AGENTS.md","README.md","project.json","backlog.json",
+                     "requirements/change_log.jsonl","monitoring/start.py","monitoring/frontend/index.html"}
             or bool(re.fullmatch(r"(?:architecture|requirements|delivery|monitoring|contracts)/[A-Za-z0-9_./-]+\.(?:json|md|yaml|yml)",path))) and not any(
                 v.startswith(".") for v in Path(path).parts if v!=".gitignore")
 
@@ -104,13 +105,20 @@ def inventory(root, *, candidate=False):
     require(Path(git_text(root,"rev-parse","--show-toplevel")).resolve()==root,"project_git_identity")
     names=set(filter(None,git(root,"ls-files","--cached","--others","--exclude-standard","-z").decode().split("\0")))
     require(len(names)<=100 and DOCS<=names,"project_scaffold_incomplete")
-    require(all(allowed_scaffold(p) or (candidate and p in pilot.SCOPE) for p in names),"project_scaffold_has_unreviewed_files")
+    unexpected=sorted(p for p in names if not allowed_scaffold(p) and not (candidate and p in pilot.SCOPE))
+    require(not unexpected,"project_scaffold_has_unreviewed_files:"+json.dumps(unexpected))
     require(not any(r[:1]==b"S" or r[:1].islower() for r in git(root,"ls-files","-v","-z").split(b"\0") if r),
             "project_index_hidden_changes")
     from engine.publish_preflight import SECRET
     rows={}
     for name in sorted(names):
         raw=safe_file(root,name)
+        if name in {"monitoring/start.py","monitoring/frontend/index.html"}:
+            template=ROOT/"templates"/"monitoring"/"base"/name.removeprefix("monitoring/")
+            require(raw==template.read_bytes(),"project_monitoring_template_changed:"+name)
+        if name=="requirements/change_log.jsonl":
+            require(all(isinstance(json.loads(line),dict) for line in raw.splitlines() if line.strip()),
+                    "project_change_log_invalid")
         require(not SECRET.search(raw),"project_scaffold_secret_pattern")
         rows[name]=sha(raw)
     return rows

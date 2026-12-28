@@ -114,12 +114,32 @@ class TestProjectNative(unittest.TestCase):
             result=run_process({"argv":[exe,*args],"cwd":str(path),"env":{},"timeout_seconds":5,"max_output_bytes":1024},policy=policy)
             self.assertEqual(result.exit_code,2);self.assertEqual(result.output,"");self.assertIn("row 3 invalid amount",result.stderr)
 
+    def test_actual_provisioned_scaffold_and_unreviewed_files(self):
+        from engine.foundation import populate
+        with tempfile.TemporaryDirectory() as tmp:
+            project=Path(tmp).resolve()
+            populate(project,{"id":"showcase-csv","name":"Showcase CSV Reporter","type":"project","port":9002})
+            subprocess.run(["git","init","-q","-b","main",str(project)],check=True)
+            (project/"architecture/decisions/ADR-CSV-001.json").write_text("{}\n")
+            rows=n.baseline(project)["inventory"]
+            for rel in ("requirements/change_log.jsonl","monitoring/start.py","monitoring/frontend/index.html"):
+                self.assertIn(rel,rows)
+            unexpected=project/"src/unreviewed.py"
+            unexpected.write_text("pass\n")
+            with self.assertRaisesRegex(ValueError,"project_scaffold_has_unreviewed_files:.*src/unreviewed.py"):
+                n.inventory(project)
+            unexpected.unlink()
+            (project/"monitoring/start.py").write_text("pass\n")
+            with self.assertRaisesRegex(ValueError,"project_monitoring_template_changed:monitoring/start.py"):
+                n.inventory(project)
+
     def test_real_registered_git_lifecycle_and_fixture_oracle(self):
         with tempfile.TemporaryDirectory() as tmp:
             work=Path(tmp).resolve();project=work/"project";project.mkdir()
             subprocess.run(["git","init","-q","-b","main",str(project)],check=True)
-            for rel in n.DOCS:
-                p=project/rel;p.parent.mkdir(parents=True,exist_ok=True);p.write_text("{}\n")
+            from engine.foundation import populate
+            populate(project,{"id":"showcase-csv","name":"Showcase CSV Reporter","type":"project","port":9002})
+            (project/"architecture/decisions/ADR-CSV-001.json").write_text("{}\n")
             initial=n.baseline(project)
             sid="csv-"+"a"*16
             plan={"session_id":sid,"project":str(project),"workspace":str(work),
