@@ -164,6 +164,16 @@ class TestProjectNative(unittest.TestCase):
             prepared=registered("prepare",{})["output"]["data"];base=prepared["baseline"];candidate=Path(plan["candidate"])
             (candidate/"src").mkdir();(candidate/pilot.SCOPE[0]).write_text(CORE);(candidate/pilot.SCOPE[1]).write_text(CLI)
             source=n.scope_source(plan,candidate,base)
+            # Rework forks a second registered worktree from the unchanged project.
+            retained=plan
+            sid="csv-"+"b"*16
+            plan={**plan,"session_id":sid,"initial":{**initial,"head":base},
+                  "candidate":str(work/"corrective"),"branch":"rig/showcase-csv/corrective",
+                  "seed":{"path":str(candidate),"source":source},"corrective":True}
+            registered("prepare",{"seed":plan["seed"]})
+            self.assertEqual(n.scope_source(plan,Path(plan["candidate"]),base),source)
+            self.assertEqual(n.scope_source(retained,candidate,base),source)
+            candidate=Path(plan["candidate"])
             # Safe test fixture, no claim of actual Seatbelt enforcement.
             # The portable oracle is exercised against real subprocesses.
             rows=[]

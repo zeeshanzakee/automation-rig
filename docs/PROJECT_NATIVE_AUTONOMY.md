@@ -173,3 +173,29 @@ accounting are preserved; the old execution is not replayed. The old owner
 authorization is stopped if still live, and a distinct immutable recovery
 claim binds the retained candidate. No automatic retry of ambiguous effects,
 backlog transition, promotion or push is authorised.
+
+## 19D — correcting a retained CSV review
+
+From the clean controller immediately following 19C, run
+`python -m engine.project_correction start csv-7b2aeed58f5a4545`.
+The printed session ID identifies this continuation. One APPROVE binds the
+retained source, review, controller, scope, two isolated coding attempts,
+up to three independent reviews and a 48-hour window. No paid fallback,
+automatic promotion, push, or backlog lifecycle update. Use status, resume
+or revoke with the **new** ID. Resume reuses completed effects. A failed
+review is still a failed review when read from the ledger.
+
+David accepts a verified contract finding with optional coverage/traceability
+evidence gaps. Noah runs 19 frozen cases, including bare quotes, malformed
+multiline records starting at line 3, valid multiline records, escaped quotes
+and quoted commas. The convention for this trial is that a bare quote is
+malformed and the record starting physical line identifies the row. The
+synthetic fixture observations and source binding are verified before Solomon
+reviews them. Only scoped synthetic observations are included in model input.
+A second round is permitted for a repeat qualifying contract finding or
+a proven rejection confined to the five new controls. Other test failures,
+security or permission findings, ambiguous effects, exhausted budgets and
+failed integrated acceptance require escalation. No agent edits its oracle.
+The existing registered development skill performs technical Git operations
+under Moshe's gate. A successful result is an isolated release candidate.
+This commissioning lane retains its immutable correction claim after use.

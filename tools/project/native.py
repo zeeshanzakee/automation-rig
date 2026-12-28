@@ -70,7 +70,8 @@ def commit(plan,cwd,active,message):
 
 
 def prepare_impl(plan,phase,data,active):
-    require(data=={},"project_prepare_input_invalid")
+    seed=plan.get("seed")
+    require(data==({"seed":seed} if seed else {}),"project_prepare_input_invalid")
     project=Path(plan["project"]);candidate=Path(plan["candidate"])
     # Initial seed is explicitly part of owner preview. No other dirty commit
     # or source files are staged. Existing committed workspace stays unchanged.
@@ -89,6 +90,15 @@ def prepare_impl(plan,phase,data,active):
     require(n.inventory(candidate)==plan["initial"]["inventory"]
             and n.git_text(candidate,"rev-parse","HEAD")==base
             and n.git_text(candidate,"branch","--show-current")==plan["branch"],"project_candidate_identity_changed")
+    if seed:
+        origin=Path(seed["path"])
+        source_check(plan,origin,seed["source"])
+        require(active() and base==seed["source"]["baseline"],"seed_authority_changed")
+        (candidate/"src").mkdir()
+        for rel in pilot.SCOPE:
+            with (candidate/rel).open("xb") as target:
+                target.write(n.safe_file(origin,rel))
+        source_check(plan,candidate,seed["source"])
     return {"baseline":base,"candidate":str(candidate)}
 
 
@@ -128,7 +138,8 @@ def test_impl(plan,phase,data,active):
     rows=[]
     with tempfile.TemporaryDirectory(prefix="rig-csv-fixtures-",dir=path.parent) as tmp:
         fixtures=Path(tmp).resolve(strict=True)
-        for case in pilot.CASES:
+        extended=bool(plan.get("corrective"))
+        for case in (pilot.EXTENDED if extended else pilot.CASES):
             require(active(),"project_test_authority_expired")
             fixture=fixtures/(case.id+".csv");fixture.write_bytes(case.csv.encode());before=fixture.read_bytes()
             # -I prevents user-site/PYTHONPATH injection; insert only the fixed source directory.
@@ -137,13 +148,15 @@ def test_impl(plan,phase,data,active):
             result=process(plan,path,argv,active,isolation=isolation)
             rows.append({"case_id":case.id,"exit_code":result.exit_code,"stdout":result.output,"stderr":result.stderr,
                          "input_before":before,"input_after":fixture.read_bytes()})
-    verdict=pilot.assess_suite(rows)
+    verdict=pilot.assess_suite(rows,extended=extended)
     source_check(plan,path,source)
     require(verdict["behavioral_checks_passed"],"project_behavioral_tests_failed:"+",".join(k for k,v in verdict["checks"].items() if v!="passed"))
     return {"source":source,"passed":True,"checks":verdict["checks"],"total":len(rows),"no_egress_probe":"passed",
-            "sandbox":"macos_candidate_isolation","test_plan_sha256":digest(pilot.test_plan()),"path":str(path),
+            "sandbox":"macos_candidate_isolation","test_plan_sha256":digest(pilot.test_plan(extended=extended)),"path":str(path),
             "observations":[{"case_id":r["case_id"],"exit_code":r["exit_code"],"stdout_sha256":n.sha(r["stdout"].encode()),
-                "stderr_sha256":n.sha(r["stderr"].encode()),"input_sha256":n.sha(r["input_before"])} for r in rows]}
+                "stderr_sha256":n.sha(r["stderr"].encode()),"input_sha256":n.sha(r["input_before"]),
+                **({"input_after_sha256":n.sha(r["input_after"]),"stdout":r["stdout"],"stderr":r["stderr"]}
+                   if extended else {})} for r in rows]}
 
 
 def review_gate(source,test,review):

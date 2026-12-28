@@ -58,11 +58,11 @@ INTERFACE = {
 }
 
 
-def test_plan(*, legacy=False):
+def test_plan(*, legacy=False, extended=False):
     """Canonical synthetic test plan; independent of candidate code."""
     rows = [{'id': c.id, 'csv': c.csv, 'expected': (
         [{'category': name, 'amount': amount, 'currency': 'AUD'} for name, amount in c.expected]
-        if c.expected is not None else None), 'diagnostic': list(c.diagnostic)} for c in CASES]
+        if c.expected is not None else None), 'diagnostic': list(c.diagnostic)} for c in (EXTENDED if extended else CASES)]
     if not legacy:
         for row in rows:
             if row["id"]=="invalid_amount":
@@ -97,14 +97,14 @@ def preview(package, requirements_revision, architecture_revision, backlog_revis
     return {**body,'proposal_sha256':digest(body)}
 
 
-def assess_case(case_id, *, exit_code, stdout, stderr, input_before, input_after):
+def assess_case(case_id, *, exit_code, stdout, stderr, input_before, input_after, extended=False):
     """Host-side oracle over a process observation, not proof of its origin.
 
     The calling Noah runtime must supply observations from an actual sandboxed
     process, not from a model or candidate-generated report. The oracle never
     executes code and cannot certify isolation or an immutable source tree.
     """
-    cases = {c.id:c for c in CASES}
+    cases = {c.id:c for c in (EXTENDED if extended else CASES)}
     if case_id not in cases:
         raise ValueError('unknown_case')
     case = cases[case_id]
@@ -140,9 +140,9 @@ def assess_case(case_id, *, exit_code, stdout, stderr, input_before, input_after
     return 'passed' if actual == expected else 'incorrect_report'
 
 
-def assess_suite(observations):
+def assess_suite(observations, *, extended=False):
     """Require every synthetic case exactly once, no skips or substitutes."""
-    if not isinstance(observations,list) or len(observations) != len(CASES):
+    if not isinstance(observations,list) or len(observations) != len(EXTENDED if extended else CASES):
         raise ValueError('incomplete_case_set')
     rows = {}
     for row in observations:
@@ -151,8 +151,17 @@ def assess_suite(observations):
         key = row['case_id']
         if key in rows:
             raise ValueError('duplicate_case')
-        rows[key] = assess_case(**row)
-    if set(rows) != {c.id for c in CASES}:
+        rows[key] = assess_case(**row,extended=extended)
+    if set(rows) != {c.id for c in (EXTENDED if extended else CASES)}:
         raise ValueError('incomplete_case_set')
     return {'checks':rows, 'behavioral_checks_passed': all(v=='passed' for v in rows.values()),
             'native_acceptance':'pending', 'isolation_verified':False, 'integration_authorised':False}
+
+# A separate version preserves the exact 14-case historical goal digest.
+EXTENDED = CASES + (
+    Case('bare_quote','category,amount\na,1\nbo"oks,10.00\n',diagnostic=('3',)),
+    Case('broken_multiline','category,amount\na,1\n"foo\nbar,2\n',diagnostic=('3',)),
+    Case('escaped_quote','category,amount\n"bo""oks",10.00\n',(('bo"oks','10.00'),)),
+    Case('quoted_lines','category,amount\n"foo\nbar",2\n',(('foo\nbar','2.00'),)),
+    Case('quoted_comma','category,amount\r\n"books, art",1\r\n',(('books, art','1.00'),)),
+)

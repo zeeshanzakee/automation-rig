@@ -21463,6 +21463,7 @@
           ],
           "evidence_status": "not_run",
           "id": "RIG-0005.41",
+          "csv_corrective_trial": "Owner-requested 19D under SD-063/064. Solomon receipt b45df680-1542-493e-8b41-3a844b68e999 identified quoting, multiline attribution, coverage and provenance gaps. David routes bounded Idris corrections, Noah tests positive and negative controls before and after integration, Solomon reassesses all categories, Moshe gates. Require retained receipts, source identity, negative drift and budget tests. Native acceptance pending.",
           "csv_pilot_candidate": "Separate source-bound Solomon reviews, durable provider receipts, and Moshe integration/release-candidate gate; native acceptance and production promotion pending.",
           "title": "Solomon and Moshe quality and release commissioning",
           "description": "Owner-directed agent commissioning; see bounded acceptance criteria.",
