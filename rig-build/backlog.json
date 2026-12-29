@@ -19995,6 +19995,7 @@
         },
         {
           "id": "RIG-0005.35",
+          "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Run 52484924088. Ensure all fourteen unittest cases have distinct JUnit identities. Require native Seatbelt enforcement on macOS and explicit denial on other systems. Retain all strict CI gates. Verify shard collection against JUnit.",
           "parent_id": "RIG-0005",
           "title": "Mary requirements commissioning, David dependency readiness and strict CI optimisation",
           "status": "proposed",
@@ -20652,6 +20653,7 @@
           ],
           "evidence_status": "not_run",
           "id": "RIG-0005.38",
+          "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Compile scoped local records briefs into independent field changes. Check exact dependencies, stale input and overlapping edits. Require integration ancestry and deterministic output.",
           "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. David plans exact parallel branch tips and rejects overlapping edits or stale inputs. Validate clean and conflicting histories.",
           "patch22_candidate": "Owner follow-up to 21, SD-074. Pending native acceptance. David queue approved packages across workspaces with verified dependencies, durable restart and head checks. Test blocked peers, revoke and replay.",
           "patch21_candidate": "Owner P0/P1 follow-up, SD-074, local candidate pending native acceptance. David orders up to four dependent component stories into one approved local JSON CLI package. Check stale approvals, cycles, claim conflict and resume.",
@@ -20854,6 +20856,7 @@
           ],
           "evidence_status": "not_run",
           "id": "RIG-0005.39",
+          "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Generate local application definitions from typed briefs. Validate exact paths, disallow arbitrary code activation. Verify generation, checkout integrity and parallel composition.",
           "title": "Sarratum optional visual and experience design commissioning",
           "description": "Owner-directed agent commissioning; see bounded acceptance criteria.",
           "owner": "Sarratum / Mary / Aharon / David",
@@ -21352,6 +21355,7 @@
           ],
           "evidence_status": "not_run",
           "id": "RIG-0005.40",
+          "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Derive field-specific rejection probes plus API and print checks. Require failed probe and replay tests.",
           "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Noah tests the local form runtime, SQLite persistence and print HTML against composed definitions before and after integration. Exercise invalid and malicious inputs.",
           "patch22_candidate": "Owner follow-up to 21, SD-074. Pending native acceptance. Idris update tracked JSON program in place on clean multi-commit baseline. Noah derive tests and check seeded errors. Test original integrity and rejection. Mary preserve approved criterion mapping.",
           "patch21_candidate": "Owner P0/P1 follow-up, SD-074, local candidate pending native acceptance. Idris and Noah deliver a local standard library JSON CLI with frozen requirement examples. Verify isolated pre and post integration, rejection, source drift and repair.",
@@ -21471,6 +21475,7 @@
           ],
           "evidence_status": "not_run",
           "id": "RIG-0005.41",
+          "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Bind promotion to fresh deterministic evidence, schema, version and source. Exercise stale evidence rejection.",
           "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Solomon checks independent observed gates. Test missing receipts and stale approval denial.",
           "patch22_candidate": "Owner follow-up to 21, SD-074. Pending native acceptance. Solomon reassess findings. Moshe verify isolated fallback. Scope lessons to exact workspace and evidence. Test changed sources, expired authority and drift.",
           "patch21_candidate": "Owner P0/P1 follow-up, SD-074, local candidate pending native acceptance. Independent Solomon decisions and Moshe gates for JSON package with evidence-bound resolution and workspace-only retrieval. Check replay and revoked access.",
@@ -30136,6 +30141,7 @@
         },
         {
           "id": "RIG-0009.6",
+          "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Local record templates, print layout and central-only status. Check data leakage, rendering and browser print.",
           "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Sarratum responsive forms and printable records. Test escapes, focus and print output.",
           "patch22_candidate": "Owner follow-up to 21, SD-074. Pending native acceptance. Owner controls and accessible status feedback. Test browser and deny unapproved dispatch.",
           "patch21_candidate": "Owner P0/P1 follow-up, SD-074, local candidate pending native acceptance. Add owner-only package status and revocation controls. Check scope and action boundaries.",
@@ -33115,6 +33121,7 @@
         },
         {
           "id": "RIG-0011.9",
+          "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Local Mac process supervision and rollback-safe data evolution. Check launch configuration, stale forms and record preservation. Cloud deferred.",
           "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Owner prioritised local Mac promotion and rollback. Preserve user records and main. Test scoped promotion, concurrent changes, failed health and rollback. Docker and cloud deferred.",
           "parent_id": "RIG-0011",
           "title": "Environment promotion",
@@ -33778,6 +33785,7 @@
         },
         {
           "id": "RIG-0011.17",
+          "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Health and release management. Prove read-only inventory and restart behaviour. Require native evidence before acceptance.",
           "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Health and SQLite checks on activation. Browser test login, save, print and restart.",
           "parent_id": "RIG-0011",
           "title": "Post-deployment verification",

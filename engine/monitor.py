@@ -172,6 +172,11 @@ def create_app(root: str | Path = ROOT, scope: str | None = None, *, control_tok
         return snapshot()
 
     if scope is None:
+        @app.get("/api/local-releases")
+        def local_releases():
+            from engine.local_mac import inventory
+            return JSONResponse(inventory(root), headers={"Cache-Control":"no-store"})
+
         @app.get("/api/platform")
         def api_platform():
             from engine.platform_support import platform_status

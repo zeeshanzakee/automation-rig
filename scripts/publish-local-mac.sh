@@ -32,7 +32,23 @@ if [[ "$mode" == --publish ]]; then
   remote=$(git -C "$main" rev-parse FETCH_HEAD)
   git merge-base --is-ancestor "$remote" HEAD || stop "Remote has newer work. Reconcile first."
 fi
-"$python" -m pytest -q
+evidence=$(mktemp -d)
+echo "Regression evidence in $evidence"
+RIG_CI_COLLECTION="$evidence/nodes.json" "$python" -m pytest -q -p engine.ci_collection --collect-only >"$evidence/collection.log"
+"$python" -m pytest -q --junitxml="$evidence/junit.xml"
+"$python" - "$evidence" <<'PYCODE'
+import json
+import sys
+from pathlib import Path
+from engine.ci_parallel import make_plan, report_nodes
+from engine.ci_regression import MIN_FULL
+
+root=Path(sys.argv[1])
+nodes=json.loads((root/"nodes.json").read_text())
+if len(nodes)<MIN_FULL:
+    raise SystemExit("Full collection below CI threshold")
+print(report_nodes(root/"junit.xml",make_plan(nodes,1)[0]["expected"]))
+PYCODE
 node --test tests/study/*.mjs
 verify
 [[ "$(git rev-parse HEAD)" == "$base" ]] || stop "Branch moved during tests"
@@ -41,7 +57,7 @@ if [[ "$mode" == --check ]]; then
   exit 0
 fi
 if ! git diff --cached --quiet; then
-  git commit -m "Integrate parallel project branches and govern local SQLite web releases"
+  git commit -m "Repair strict regression evidence and commission local app builds and Mac login services"
 fi
 tip=$(git rev-parse HEAD)
 [[ "$(git rev-parse "$tip^{tree}")" == "$expected" ]] || stop "Commit changed"

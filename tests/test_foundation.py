@@ -26,7 +26,7 @@ def test_catalogue():
     adam_commissioning_skills={'intake.match_rules','intake.provision','requirements.inspect','requirements.interpret','architecture.assess_dependencies','architecture.propose_semantic','delivery.record_proposals'}
     adam_commissioning_skills |= set(['design.assess', 'design.compose', 'design.define_experience', 'design.define_language', 'design.manage_assets', 'design.prototype', 'design.retrieve_patterns', 'design.validate', 'knowledge.plan_synchronisation', 'release.plan_rollback', 'testing.validate_visual'])
     project_skills = {
-        'development.merge_local', 'testing.check_local', 'quality.assess_local', 'release.promote_local', 'release.rollback_local',
+        'development.merge_local', 'testing.check_local', 'quality.assess_local', 'release.promote_local', 'release.login_local', 'release.rollback_local',
         "testing.test_csv", "development.prepare_csv", "development.integrate_csv",
         "development.commit_csv", "release.gate_csv", "quality.prepare_review",
         "quality.interpret_review",

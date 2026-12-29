@@ -30,12 +30,17 @@ def label(value):
 
 
 def validate(app):
-    require(type(app) is dict and set(app)=={"title","fields"} and type(app["fields"]) is dict
+    require(type(app) is dict and set(app) in ({"title","fields"},{"title","fields","order","theme","print_title"}) and type(app["fields"]) is dict
             and 1<=len(app["fields"])<=18 and not SECRET.search(canonical(app)),"invalid_application")
     label(app["title"])
+    if "order" in app:
+        label(app["print_title"])
+        require(isinstance(app["order"],list) and all(type(k) is str for k in app["order"])
+                and sorted(app["order"])==sorted(app["fields"])
+                and app["theme"] in ("bronze","midnight","forest"),"invalid_presentation")
     for name,field in app["fields"].items():
         require(re.fullmatch("[a-z][a-z0-9_]{0,29}",name) and type(field) is dict
-                and set(field)=={"label","kind","required"} and field["kind"] in KINDS
+                and set(field)=={"label","kind","required"} and type(field["kind"]) is str and field["kind"] in KINDS
                 and type(field["required"]) is bool,"invalid_field")
         label(field["label"])
     return app
@@ -106,7 +111,16 @@ def health(db,rev):
             'class="sheet"' in page(app,rev,"",[],record=(1,"{}", "test")),"render_failed")
 
 
-def activate(path,expected,package,goal,active,*,rollback=False):
+def source_commit(db,rev):
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='release_sources'").fetchone():
+        row=db.execute("SELECT git_commit FROM release_sources WHERE id=?",(rev,)).fetchone()
+        if row:
+            require(re.fullmatch("[0-9a-f]{40}",row[0]),"invalid_release_source")
+            return row[0]
+    return None
+
+
+def activate(path,expected,package,goal,active,*,rollback=False,commit=None):
     """One transaction. A failed probe leaves both the old pointer and records intact."""
     require(active(),"authority_changed")
     with database(path,create=expected==[0,None] and not rollback,write=True) as db:
@@ -122,6 +136,12 @@ def activate(path,expected,package,goal,active,*,rollback=False):
                 require(all(k in app["fields"] and app["fields"][k]["kind"]==f["kind"]
                             for k,f in fields.items()),"destructive_schema_change")
             db.execute("INSERT OR IGNORE INTO releases VALUES(?,?)",(rev,canonical(package)))
+        # Additive migration for Patch 23 stores. DDL rolls back with the release.
+        if not rollback and commit:
+            require(re.fullmatch("[a-f0-9]{40}",commit),"invalid_release_source")
+            db.execute("CREATE TABLE IF NOT EXISTS release_sources(id TEXT PRIMARY KEY, git_commit TEXT NOT NULL)")
+            db.execute("INSERT OR IGNORE INTO release_sources VALUES(?,?)",(rev,commit))
+            require(source_commit(db,rev)==commit,"release_source_changed")
         require(expected[1]!=rev,"already_active")
         db.execute("INSERT INTO changes(id,goal) VALUES(?,?)",(rev,goal))
         health(db,rev)
@@ -144,18 +164,22 @@ a{color:#12534b}article{padding:.85rem 0;border-bottom:1px solid #dedad2}dd{whit
 
 
 def page(app,rev,csrf,rows,record=None):
-    title=escape(app["title"])
-    out=[f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{CSS}</style><main><header><small>LOCAL RECORDS</small><h1>{title}</h1></header>']
+    title=escape(app.get("print_title",app["title"]) if record else app["title"])
+    accent,base={"bronze":("#b9945f","#30251b"),"midnight":("#86adce","#152744"),
+                 "forest":("#a6b68b","#12322b")}[app.get("theme","forest")]
+    style=CSS.replace("#12282d",base).replace("#b9945f",accent).replace("#183e3b",base)
+    fields=[(k,app["fields"][k]) for k in app.get("order",sorted(app["fields"]))]
+    out=[f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{style}</style><main><header><small>LOCAL RECORDS</small><h1>{title}</h1></header>']
     if record:
         key,body,created=record
         data=json.loads(body)
         out.append(f'<nav><a href="/">All records</a> · Print with ⌘P</nav><div class="sheet"><h2>Record {key}</h2>{escape(created)} UTC<dl>')
-        for k,f in sorted(app["fields"].items()):
+        for k,f in fields:
             out.append(f'<dt>{escape(f["label"])}</dt><dd>{escape(data[k]) if k in data else ""}</dd>')
         out.append("</dl></div>")
     else:
         out.append(f'<form method="post" action="/save"><input type="hidden" name="_csrf" value="{csrf}"><input type="hidden" name="_rev" value="{rev}">')
-        for k,f in sorted(app["fields"].items()):
+        for k,f in fields:
             kind=f["kind"]
             required=" required" if f["required"] else ""
             control=(f'<textarea name="{k}" maxlength="2000"{required}></textarea>' if kind=="notes" else
@@ -192,6 +216,21 @@ def server(path,port,password,workspace):
         data=bundle(db,rev)
         require(data["workspace"]==workspace,"workspace_changed")
         return data["app"]
+
+    @api.get("/api/schema")
+    def schema():
+        with database(path) as db:
+            rev=current(db)[1]
+            return {"revision":rev,"app":application(db,rev)}
+
+    @api.get("/api/records/{key}")
+    def read_record(key:int):
+        with database(path) as db:
+            row=db.execute("SELECT body,created,rev FROM entries WHERE id=?",(key,)).fetchone() if 0<key<2**63 else None
+            if not row:
+                return Response(status_code=404)
+            return {"id":key,"values":json.loads(row[0]),"created":row[1],"revision":row[2],
+                    "app":application(db,row[2])}
 
     @api.get("/")
     def home(before:int=2**63-1):

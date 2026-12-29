@@ -13,6 +13,14 @@ class TestCIRegression(unittest.TestCase):
             p.write_text('<testsuite tests="2"><testcase classname="A" name="x"/><testcase classname="A" name="x"/></testsuite>')
             with self.assertRaises(ValueError):report(p,1)
 
+    def test_subtest_count_drift_and_skips_still_block(self):
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"report.xml"
+            for counts in ('tests="15" skipped="0"', 'tests="1" skipped="1"'):
+                path.write_text(f'<testsuite {counts}><testcase classname="A" name="x"/></testsuite>')
+                with self.assertRaisesRegex(ValueError,"nonpassing or incomplete suite"):
+                    report(path,1)
+
     def test_exact_tree_environment_and_merge_parent_reuse(self):
         current={"event":"push","source_sha":"merge","tree_sha":"same","parents":["base","head"],"environment":"env","lane":"macos-latest","repository":"owner/repo"}
         old={**current,"source_sha":"synthetic","event":"pull_request","mode":"full","run_id":1,"run_attempt":2}

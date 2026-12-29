@@ -155,3 +155,105 @@ def test_combine_code_only(rig):
     assert out["status"]=="integration_ready_for_testing" and not path.exists()
     assert git(p,"rev-parse","main")==a["package"]["base"]
     assert git(p,"show",out["integration"]["commit"]+":src/api.py")=="raise SystemExit(1)"
+
+
+def brief(p):
+    data=dict(title="Field work",theme="midnight",print_title="Work order",
+              fields=[dict(key="name",label="Name",required=True,kind="text"),
+                      dict(key="price",label="Total",required=True,kind="money"),
+                      dict(key="when",label="Date",required=False,kind="date")])
+    file=p/"requirements/local-app.json"
+    file.parent.mkdir(exist_ok=True)
+    file.write_text(json.dumps(data))
+    git(p,"add",m.blueprint.BRIEF)
+    git(p,"commit","-m","brief")
+    return file
+
+
+def test_build_profile(rig):
+    root,p,path=rig
+    brief(p)
+    base=git(p,"rev-parse","HEAD")
+    a=m.preview(root,"ledger",[],"Test Reviewer",build=True)
+    result=run(root,a)
+    assert result["receipts"]["check_local"]["result"]["checks"]["count"]==6
+    merged=result["integration"]
+    assert set(merged["parents"])=={"layout","model"}
+    assert git(p,"rev-parse","HEAD")==base and not git(p,"status","--porcelain")
+    for parent in merged["parents"].values():
+        assert git(p,"rev-parse",parent+"^")==base
+        git(p,"merge-base","--is-ancestor",parent,merged["commit"])
+    assert m.status(path,"ledger")["source"]==merged["commit"]
+    with pytest.raises(ValueError,match="integrate_previous"):
+        m.preview(root,"ledger",[],"Test Reviewer",build=True)
+    git(p,"merge","--ff-only",merged["commit"])
+    assert m.snapshot(p,"ledger",[])["app"]==a["package"]["app"]
+    with r.database(path) as db:
+        assert r.bundle(db,r.current(db)[1])["app"]==a["package"]["app"]
+
+
+def test_invalid_brief_and_stale_input(rig):
+    root,p,path=rig
+    file=brief(p)
+    a=m.preview(root,"ledger",[],"Test Reviewer",build=True)
+    doc=json.loads(file.read_text())
+    doc["fields"].append(doc["fields"][0])
+    file.write_text(json.dumps(doc))
+    with pytest.raises(ValueError,match="clean_project"):
+        run(root,a)
+    git(p,"commit","-am","bad")
+    with pytest.raises(ValueError,match="duplicate_field"):
+        m.preview(root,"ledger",[],"Test Reviewer",build=True)
+    assert not path.exists()
+
+
+def test_login_configuration_and_target(rig):
+    import plistlib
+    from engine import local_login
+    root,p,path=rig
+    cfg=local_login.configuration(root,"b"*40,path,"ledger",9410)
+    assert plistlib.loads(plistlib.dumps(cfg))==cfg
+    assert cfg["Label"]=="local.automation-rig.ledger"
+    argv=cfg["ProgramArguments"]
+    assert argv[1:4]==["-I","-B","-c"] and argv[-2:]==["ledger","9410"]
+    compile(argv[4],"<login>","exec")
+    assert "password" not in str(cfg)
+    with pytest.raises(ValueError):
+        local_login.configuration(root,"b"*40,path,"../bad",9410)
+    with pytest.raises(ValueError):
+        local_login.configuration(root,"b"*40,path,"ledger",0)
+
+
+def test_inventory_scope(rig,monkeypatch):
+    from engine.monitor import create_app
+    root,p,path=rig
+    monkeypatch.setattr(m,"project_path",lambda root,wid:p)
+    package=plan(root)["package"]
+    r.activate(path,[0,None],package,"demo",lambda:True)
+    with r.database(path,write=True) as db:
+        db.execute("INSERT INTO entries(rev,body) VALUES(?,?)",(r.current(db)[1],'{"name":"secret name"}'))
+    rows=m.inventory(p.parent.parent)
+    assert rows==[dict(id="ledger",generation=1,revision=m.digest(package)[:12],state="Installed")]
+    assert "/api/local-releases" not in {getattr(route,"path",None) for route in create_app(root,"ledger").routes}
+    assert "/api/local-releases" in {getattr(route,"path",None) for route in create_app(root).routes}
+
+
+def test_login_only_bound_to_current_generation(rig,monkeypatch):
+    from engine import local_login
+    root,p,path=rig
+    package=plan(root)["package"]
+    first=r.activate(path,[0,None],package,"demo",lambda:True)
+    a=m.login_preview(root,"ledger","Test Reviewer")
+    a["login"]=dict(port=9410)
+    def simulate(root,commit,path,wid,review,active):
+        assert active() and review=={"port":9410}
+        return dict(port=9410,challenge="simulated")
+    monkeypatch.setattr(local_login,"install",simulate)
+    assert run(root,a)["service"]["challenge"]=="simulated"
+    assert m.status(path,"ledger")["generation"]==1
+    stale=m.login_preview(root,"ledger","Test Reviewer")
+    stale["login"]=a["login"]
+    other=dict(package,app=dict(package["app"],title="New title"))
+    r.activate(path,[1,first["revision"]],other,"new",lambda:True)
+    with pytest.raises(ValueError,match="release_changed"):
+        run(root,stale)

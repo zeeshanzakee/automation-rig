@@ -169,6 +169,10 @@ function render(){
   if(!usage){p.append(make("p","Usage source unavailable.","empty"));return}p.append(make("p","Source status: "+usage.usage_status+" · "+usage.from_utc+" – "+usage.through_utc,"sub"));
   const overall=usage.overall||{};const m=overall.metrics||{};metrics([["AI attempts",usage.usage_status==="available"?overall.attempts:"—","Deduplicated invocation records"],["Input tokens",m.input_tokens?.known_total??"—","Unknown attempts: "+(usage.usage_status==="available"?(m.input_tokens?.unknown_attempts??"—"):"—")],["Output tokens",m.output_tokens?.known_total??"—","Unknown attempts: "+(usage.usage_status==="available"?(m.output_tokens?.unknown_attempts??"—"):"—")],["Recorded metered cost",Object.entries(overall.cost_by_currency||{}).map(([k,v])=>k+" "+v.known_amount).join(" · ")||"—","Unknown cost attempts: "+(usage.usage_status==="available"?(overall.unknown_cost_attempts??"—"):"—")+" · not invoice verified"]]);const daily=(usage.daily||[]).flatMap(d=>Object.entries(d.agents).map(([agent,v])=>({id:d.day_utc+" / "+agent,day:d.day_utc,agent,attempts:v.attempts,input:v.metrics.input_tokens.known_total,output:v.metrics.output_tokens.known_total,unknown:v.metrics.input_tokens.unknown_attempts,cost:Object.entries(v.cost_by_currency||{}).map(([k,c])=>k+" "+c.known_amount).join(" · ")})));bar(p,Object.fromEntries((usage.daily||[]).map(d=>[d.day_utc,d.overall.attempts])));gridtable("Daily usage by agent","Known tokens, unknown attempts and costs in original currencies.",daily,[["day","UTC day"],["agent","Agent"],["attempts","Attempts"],["input","Input"],["output","Output"],["unknown","Unknown input"],["cost","Recorded metered cost"]]);const e=add("Execution efficiency","Actual execution state counts, no fabricated savings.");if(usage.execution_status==="available")bar(e,usage.execution_counts||{});else e.append(make("p","Execution counts unavailable.","empty"));
  }else if(view==="governance"){
+  if(data.mode==="central"&&!workspace){
+   if(data.localReleases===null)p.append(make("p","Local release inventory unavailable.","empty"));
+   else gridtable("Local Mac releases","Installed definitions. Process health is checked separately.",data.localReleases||[],[["id","Project"],["generation","Generation"],["revision","Revision"],["state","State"]]);
+  }
   gridtable("Release readiness",gatesDesc,filtered(list("releases")),gates);if(data.mode==="central")gridtable("Human approval records","Immutable records, not proof of active grants or a quality verdict.",data.approvals||[],[["id","Reference"],["approval_kind","Kind"],["principal","Principal"],["action","Action"],["status","Status"],["expires_at","Expiry"]]);gridtable("Defects & observations","Recorded product/environment observations.",filtered(list("observations")),[...common,["classification","Classification"],["backlog_ref","Backlog ref"]]);gridtable("Restoration obligations","Authoritative backlog restoration records.",filtered(list("restoration")),[...common,["backlog_refs","Restoration tasks"],["target_milestones","Target"]]);gridtable("Technical debt & pending controls","Canonical task records, not an alternate debt register.",filtered(all.filter(r=>["technical_debt","control_restoration","defect","security_remediation"].includes(r.classification)||/debt|restor|exemption|defect|control/i.test(r.title||""))),backlogCols);
  }else if(view==="analytics"){
   if(data.mode==="central"){
@@ -209,6 +213,10 @@ async function load(){
   if(requested!==workspace){queued=true;return}
   if(requestedWorkspace&&fresh.mode==="central"&&fresh.workspaces.some(w=>w.id===requestedWorkspace)&&requestedWorkspace!==workspace){workspace=requestedWorkspace;requestedWorkspace="";queued=true;return}
   requestedWorkspace="";
+  if(fresh.mode==="central"&&!requested){
+   fresh.localReleases=await fetch("/api/local-releases",{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+   if(requested!==workspace){queued=true;return}
+  }
   data=fresh;lastRead=Date.now();
   const select=$("workspace"),opts=data.workspaces,old=Array.from(select.options).map(o=>[o.value,o.textContent]);
   const next=[...(data.mode==="central"?[["","All workspaces"]]:[]),...opts.map(w=>[w.id,w.name])];
@@ -222,7 +230,7 @@ async function load(){
   if(data.mode==="central"){if(view==="usage")usage=await fetch("/api/observability").then(r=>r.ok?r.json():null).catch(()=>null);if(config===null)config=await fetch("/api/control/config").then(r=>r.ok?r.json():null).catch(()=>null)}
   if(requested!==workspace){queued=true;return}
   $("notice").replaceChildren();const warnings=data.projects.flatMap(p=>p.warnings);if(warnings.length)$("notice").append(make("div",warnings.join(" · "),"alert"));
-  const signature=JSON.stringify([view,workspace,data.projects,data.agents,data.skills,data.tools,data.sessions,data.events,data.approvals,data.platform,data.knowledge,data.ci_observations,data.commissioning,usage,config]);
+  const signature=JSON.stringify([view,workspace,data.projects,data.agents,data.skills,data.tools,data.sessions,data.events,data.approvals,data.platform,data.knowledge,data.ci_observations,data.commissioning,data.localReleases,usage,config]);
   if(signature!==currentSignature||!$("panels").children.length){
    if($("detail").open||$("panels").contains(document.activeElement)||view==="control"&&$("owner-token"))pendingRender=true;
    else{currentSignature=signature;render()}

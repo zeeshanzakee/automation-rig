@@ -36,11 +36,11 @@ def start(path):
 
 with TemporaryDirectory() as folder,sync_playwright() as pw:
     path=Path(folder).resolve()/"private"/"db"
-    package=dict(workspace="ledger",app=dict(title="Ledger",fields={
+    package=dict(workspace="ledger",app=dict(title="Ledger",print_title="Receipt",theme="bronze",order=["name","cost"],fields={
         "name":dict(kind="text",label="Name",required=True),
         "cost":dict(kind="money",label="Cost",required=True)}))
     r.activate(path,[0,None],package,"test",lambda:True)
-    browser=pw.chromium.launch(executable_path=os.getenv("RIG_CHROMIUM"),headless=True)
+    browser=pw.chromium.launch(executable_path=os.getenv("RIG_CHROMIUM"),channel=os.getenv("RIG_BROWSER_CHANNEL"),headless=True)
     for run in range(2):
         with start(path) as host:
             page=browser.new_page(http_credentials=dict(username="owner",password="sample"),
@@ -56,6 +56,10 @@ with TemporaryDirectory() as folder,sync_playwright() as pw:
             else:
                 page.click('a[href="/record/1"]')
             page.wait_for_url("**/record/1",timeout=3000)
+            info=page.request.get(host+"/api/records/1").json()
+            assert info["values"]=={"name":"Alex <A>","cost":"14.50"}
+            assert page.request.get(host+"/api/schema").json()["revision"]==info["revision"]
+            assert page.locator("h1").inner_text()=="Receipt"
             page.emulate_media(media="print")
             assert page.locator("nav").is_hidden()
             text=page.locator(".sheet").inner_text()

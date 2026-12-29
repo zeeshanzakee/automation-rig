@@ -44,12 +44,18 @@ def invoke(payload,context,tool,phases,fn):
         return {"status":"blocked","reason_code":str(exc)}
 
 
-def process(plan,cwd,argv,active,*,isolation=None):
+def process(plan,cwd,argv,active,*,isolation=None,index=None):
     allowed=list(argv[1:]);exe=str(Path(argv[0]).resolve(strict=True))
     def permission(op):
         ok=op["executable"]==exe and op["cwd"]==str(cwd) and op["argv"]==allowed and active()
         return PermissionDecision(ok,"allowed" if ok else "permission_denied")
     env=n.GIT_ENV if argv[0]=="/usr/bin/git" else {"PATH":"/usr/bin:/bin","PYTHONDONTWRITEBYTECODE":"1"}
+    if index is not None:
+        require(argv[0]=="/usr/bin/git" and index.resolve()==index and index.name=="index" and
+                index.parent.name.startswith("rig-index-") and index.parent.parent==Path(tempfile.gettempdir()).resolve()
+                and index.parent.stat().st_uid==os.getuid() and not index.parent.stat().st_mode&0o077,
+                "private_generation_index_required")
+        env={**env,"GIT_INDEX_FILE":str(index)}
     result=run_process({"argv":argv,"cwd":str(cwd),"env":env,"timeout_seconds":30,"max_output_bytes":65536},
         policy=ProcessPolicy(Path(plan["workspace"]), (cwd,), {exe:[allowed]},frozenset(env),permission,
                              candidate_isolation=isolation,separate_stderr=True),

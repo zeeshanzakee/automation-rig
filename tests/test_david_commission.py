@@ -160,14 +160,42 @@ class TestScaffoldReconciliation(unittest.TestCase):
         self.assertTrue(all(x["status"]=="proposed" and not x["dispatchable"] for x in package["subtasks"]))
         self.assertEqual(p.approval_resource({"workspace_id":"demo","expected_revision":"a"*64,
             "decision_id":"ADR-001","decision_revision":"b"*64},package)["resource"],"project_backlog_reconciliation")
+    def _reject_replacement(self, additions):
+        doc=deepcopy(self.doc)
+        doc["items"][0].update(additions)
+        with self.assertRaises(ValueError):
+            p.decomposition(doc,DEC,self.req)
+
     def test_never_replace_owned_or_advanced_work(self):
-        for additions in ({"status":"ready"},{"status":"active"},{"status":"blocked"},
-                          {"status":"verified"},{"owner":"Idris"},{"dispatchable":False},
-                          {"acceptance_criteria":["existing"]},{"evidence_ref":"evidence"},
-                          {"dependencies":[]},{"requirement_refs":["REQ-001","REQ-999"]}):
-            with self.subTest(additions=additions):
-                doc=deepcopy(self.doc);doc["items"][0].update(additions)
-                with self.assertRaises(ValueError):p.decomposition(doc,DEC,self.req)
+        self._reject_replacement({'status': 'ready'})
+
+    def test_reject_replacement_active(self):
+        self._reject_replacement({'status': 'active'})
+
+    def test_reject_replacement_blocked(self):
+        self._reject_replacement({'status': 'blocked'})
+
+    def test_reject_replacement_verified(self):
+        self._reject_replacement({'status': 'verified'})
+
+    def test_reject_replacement_owner(self):
+        self._reject_replacement({'owner': 'Idris'})
+
+    def test_reject_replacement_dispatchable(self):
+        self._reject_replacement({'dispatchable': False})
+
+    def test_reject_replacement_acceptance_criteria(self):
+        self._reject_replacement({'acceptance_criteria': ['existing']})
+
+    def test_reject_replacement_evidence_ref(self):
+        self._reject_replacement({'evidence_ref': 'evidence'})
+
+    def test_reject_replacement_dependencies(self):
+        self._reject_replacement({'dependencies': []})
+
+    def test_reject_replacement_requirement_refs(self):
+        self._reject_replacement({'requirement_refs': ['REQ-001', 'REQ-999']})
+
     def test_incoming_dependency_and_multiple_overlaps_denied(self):
         for other in ({"id":"OTHER","title":"Another story","status":"proposed","dependencies":["PRJ-001"]},
                       {"id":"OTHER","title":"Another story","status":"proposed","requirement_refs":["REQ-001"]}):

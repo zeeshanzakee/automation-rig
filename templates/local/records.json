@@ -1,0 +1,12 @@
+{
+  "title": "Workshop register",
+  "print_title": "Work order",
+  "theme": "midnight",
+  "fields": [
+    {"key":"reference","label":"Reference","kind":"text","required":true},
+    {"key":"scheduled","label":"Scheduled date","kind":"date","required":true},
+    {"key":"quantity","label":"Quantity","kind":"integer","required":false},
+    {"key":"total","label":"Total (AUD)","kind":"money","required":true},
+    {"key":"notes","label":"Notes","kind":"notes","required":false}
+  ]
+}

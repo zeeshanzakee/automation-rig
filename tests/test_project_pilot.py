@@ -35,10 +35,23 @@ class ProjectPilotTests(unittest.TestCase):
                          ['delivery','development','testing','quality','release','testing','quality','release'])
         self.assertNotEqual(result['proposal_sha256'],p.preview(source,'b'*64,'a'*64,'a'*64)['proposal_sha256'])
 
+    def _reject_preview(self, field, value):
+        source=package()
+        source['subtasks'][0][field]=value
+        with self.assertRaises(ValueError):
+            p.preview(source,*['a'*64]*3)
+
     def test_preview_rejects_wrong_dependency_and_state(self):
-        for field,value in [('dependencies',[]),('dispatchable',True),('status','active'),('requirement_refs',['REQ-001'])]:
-            source=package();source['subtasks'][0][field]=value
-            with self.subTest(field=field),self.assertRaises(ValueError):p.preview(source,*['a'*64]*3)
+        self._reject_preview('dependencies', [])
+
+    def test_preview_rejects_dispatchable(self):
+        self._reject_preview('dispatchable', True)
+
+    def test_preview_rejects_status(self):
+        self._reject_preview('status', 'active')
+
+    def test_preview_rejects_requirement_refs(self):
+        self._reject_preview('requirement_refs', ['REQ-001'])
 
     def test_oracle_complete_but_not_authoritative(self):
         result=p.assess_suite([observation(c) for c in p.CASES])

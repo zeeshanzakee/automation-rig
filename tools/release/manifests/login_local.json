@@ -1,0 +1,25 @@
+{
+  "status": "active",
+  "id": "release.login_local",
+  "version": "1.0.0",
+  "execution_type": "external",
+  "entrypoint": "tools.project.local_mac:login_local",
+  "permissions": [
+    "release.prepare",
+    "release.promote",
+    "evidence.read",
+    "filesystem.create",
+    "filesystem.read",
+    "filesystem.write",
+    "approval.read",
+    "process.execute",
+    "network.local"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "mac_login_service",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
+}

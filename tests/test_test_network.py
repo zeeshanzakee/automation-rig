@@ -32,18 +32,25 @@ class TestNetworkProfile(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bind_rules(invalid)
 
-    @unittest.skipUnless(sys.platform == 'darwin', 'Requires native macOS Seatbelt')
-    def test_actual_sandbox_allows_only_scoped_tcp4_port_reservation(self):
-        with tempfile.TemporaryDirectory() as td, socket.socket() as server:
-            top = Path(td).resolve()
-            stable, candidate = top/'stable', top/'candidate'
-            stable.mkdir(); candidate.mkdir()
-            server.bind(('127.0.0.1', 0)); server.listen()
-            listener_port = server.getsockname()[1]
-            with socket.socket() as a, socket.socket() as b:
-                a.bind(('127.0.0.1', 0)); b.bind(('127.0.0.1', 0))
-                allowed, forbidden = a.getsockname()[1], b.getsockname()[1]
-            code = f"""
+    if sys.platform != "darwin":
+        def test_non_mac_host_rejects_seatbelt_before_launch(self):
+            here = Path.cwd()
+            isolated = MacOSCandidateIsolation(here, here, (), local_tcp4_bind_ports=(9300,))
+            with self.assertRaisesRegex(ValueError, "^candidate_isolation_unavailable$"):
+                with isolated.prepare([sys.executable, "-V"], here, deadline_monotonic=time.monotonic()+10):
+                    self.fail("Seatbelt must not run on an unsupported host")
+    else:
+        def test_actual_sandbox_allows_only_scoped_tcp4_port_reservation(self):
+            with tempfile.TemporaryDirectory() as td, socket.socket() as server:
+                top = Path(td).resolve()
+                stable, candidate = top/'stable', top/'candidate'
+                stable.mkdir(); candidate.mkdir()
+                server.bind(('127.0.0.1', 0)); server.listen()
+                listener_port = server.getsockname()[1]
+                with socket.socket() as a, socket.socket() as b:
+                    a.bind(('127.0.0.1', 0)); b.bind(('127.0.0.1', 0))
+                    allowed, forbidden = a.getsockname()[1], b.getsockname()[1]
+                code = f"""
 import socket, errno
 def denied(label, fn):
     try:
@@ -71,9 +78,9 @@ with socket.socket() as s:
     denied('connect to permitted local TCP port', lambda: s.connect(('127.0.0.1', {listener_port})))
 print('scoped_bind_verified')
 """
-            isolated = MacOSCandidateIsolation(candidate, stable, (), local_tcp4_bind_ports=(allowed, listener_port))
-            with isolated.prepare([sys.executable, '-I', '-c', code], candidate,
-                                  deadline_monotonic=time.monotonic()+20) as (argv, env):
-                result = subprocess.run(argv, cwd=candidate, env=env, capture_output=True, text=True, timeout=15)
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn('scoped_bind_verified', result.stdout)
+                isolated = MacOSCandidateIsolation(candidate, stable, (), local_tcp4_bind_ports=(allowed, listener_port))
+                with isolated.prepare([sys.executable, '-I', '-c', code], candidate,
+                                      deadline_monotonic=time.monotonic()+20) as (argv, env):
+                    result = subprocess.run(argv, cwd=candidate, env=env, capture_output=True, text=True, timeout=15)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn('scoped_bind_verified', result.stdout)

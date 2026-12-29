@@ -26,7 +26,8 @@
             "check_local",
             "assess_local",
             "promote_local",
-            "rollback_local"
+            "rollback_local",
+            "login_local"
           ]
         },
         "data": {

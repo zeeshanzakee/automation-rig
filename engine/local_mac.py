@@ -8,6 +8,7 @@ import secrets
 import sys
 import tempfile
 
+from engine import local_blueprint as blueprint
 from engine import project_native as n, local_records as records
 from engine.commissioned_inputs import digest, exact_scope
 from engine.project_pilot_authority import valid_project, identity
@@ -70,7 +71,7 @@ def changed(p,base,tip,code=False):
     return paths
 
 
-def snapshot(p,wid,branches,code=False):
+def snapshot(p,wid,branches,code=False,build=False):
     require(p.resolve(strict=True)==p and (p/".git").is_dir() and not (p/".git").is_symlink(),
             "independent_project_required")
     keys=n.git_text(p,"config","--local","--no-includes","--name-only","--list").splitlines()
@@ -87,6 +88,9 @@ def snapshot(p,wid,branches,code=False):
     require(len(branches)==len(set(branches))<=8,"invalid_threads")
     read=code_files if code else blobs
     files=read(p,base)
+    if build:
+        require(not branches and not code,"brief_has_own_threads")
+        return dict(workspace=wid,base=base,tips={},**blueprint.compile_brief(p,base,files))
     touched=set()
     tips={}
     for b in sorted(branches):
@@ -94,10 +98,11 @@ def snapshot(p,wid,branches,code=False):
         tip=n.git_text(p,"rev-parse","--verify","refs/heads/"+b+"^{commit}")
         require(n.git_text(p,"merge-base",base,tip)==base,"rebase_thread_required")
         paths=changed(p,base,tip,code)
-        require(not paths & touched,"overlap_requires_resolution:"+",".join(sorted(paths & touched)))
+        tree=read(p,tip)
+        conflicts={k for k in paths & touched if files.get(k)!=tree.get(k)}
+        require(not conflicts,"overlap_requires_resolution:"+",".join(sorted(conflicts)))
         touched.update(paths)
         tips[b]=tip
-        tree=read(p,tip)
         for key in paths:
             if key in tree:
                 files[key]=tree[key]
@@ -108,19 +113,21 @@ def snapshot(p,wid,branches,code=False):
         return dict(base=base,tips=tips,workspace=wid,files=files,changed=sorted(touched))
     require(FORM in files and len(files)<=19,"form_required")
     form=decode(p,files[FORM])
-    require(type(form) is dict and set(form)=={"title"},"invalid_form")
+    require(type(form) is dict and set(form) in ({"title"},{"title","print_title","order","theme"}),"invalid_form")
     fields={Path(k).stem:decode(p,v) for k,v in files.items() if k!=FORM}
     return dict(base=base,tips=tips,files=files,workspace=wid,
-                app=records.validate(dict(title=form["title"],fields=fields)))
+                app=records.validate(dict(form,fields=fields)))
 
 
-def preview(root,wid,branches,owner,rollback=False,code=False):
+def preview(root,wid,branches,owner,rollback=False,code=False,build=False):
     n.owner_required(owner)
     path=location(root,wid)
     controller=n.git_text(root,"rev-parse","HEAD")
     require(n.verify_checkout(root,controller),"clean_controller_required")
     prev=[0,None]
     parent=None
+    parent_commit=None
+    require(not (build and (rollback or code)),"incompatible_build")
     require(not (code and rollback),"incompatible_actions")
     if code:
         package=snapshot(project_path(root,wid),wid,branches,True)
@@ -129,6 +136,7 @@ def preview(root,wid,branches,owner,rollback=False,code=False):
             if db.execute("SELECT count(*) FROM sqlite_master").fetchone()[0]:
                 prev=list(records.current(db))
                 parent=records.bundle(db,prev[1])
+                parent_commit=records.source_commit(db,prev[1])
                 require(parent["workspace"]==wid,"workspace_mismatch")
             if rollback:
                 require(parent and not branches,"rollback_requires_history")
@@ -140,13 +148,13 @@ def preview(root,wid,branches,owner,rollback=False,code=False):
         require(not rollback,"no_previous_release")
     if not rollback and not code:
         p=project_path(root,wid)
-        package=snapshot(p,wid,branches)
+        package=snapshot(p,wid,branches,build=build)
         if parent:
             require(all(n.git_text(p,"merge-base",tip,package["base"])==tip
-                        for tip in [parent["base"],*parent["tips"].values()]),"integrate_previous_release_first")
+                        for tip in ([parent_commit] if parent_commit else [parent["base"],*parent["tips"].values()])),"integrate_previous_release_first")
         require(prev[1]!=digest(package),"already_active")
     return dict(session_id="local-"+secrets.token_hex(8),project_id=wid,profile="mac-records-v1",
-                owner=owner,code_only=code,controller=controller,rollback=rollback,previous=prev,package=package,
+                owner=owner,build=build,code_only=code,controller=controller,rollback=rollback,previous=prev,package=package,
                 expires_at=(n.now()+timedelta(hours=48)).isoformat(),provider_invocations=0)
 
 
@@ -157,7 +165,8 @@ def integrate(root,p,plan,active):
         result=process({"workspace":str(p.parent.parent)},p,["/usr/bin/git",*n.GIT_FLAGS,*args],active)
         require(result.exit_code==0,"local_git_failed:"+args[0])
         return result.output.strip()
-    for tip in package["tips"].values():
+    tips=blueprint.generate(p,package,plan["session_id"],active) if plan["build"] else package["tips"]
+    for tip in tips.values():
         tree=run("merge-tree","--write-tree",head,tip)
         require(re.fullmatch("[a-f0-9]{40}",tree),"invalid_merge_tree")
         head=run("-c","user.name=Automation Rig","-c","user.email=automation-rig@localhost",
@@ -170,7 +179,7 @@ def integrate(root,p,plan,active):
         changed(p,base,head,plan["code_only"])
         ref="refs/heads/rig/integration/"+plan["session_id"]
         run("update-ref",ref,head,"0"*40)
-    return dict(commit=head,ref=ref,revision=digest(package))
+    return dict(commit=head,ref=ref,revision=digest(package),parents=tips)
 
 
 def probe(package):
@@ -178,6 +187,7 @@ def probe(package):
     raw={k:{"date":"2026-01-01","integer":"12","money":"1.2"}.get(f["kind"],"<probe>")
          for k,f in app["fields"].items()}
     data=records.values(app,raw)
+    checks=blueprint.exercise(app,raw)
     try:
         records.values(app,dict.fromkeys(raw,""))
     except ValueError:
@@ -193,7 +203,23 @@ def probe(package):
             row=db.execute("SELECT id,body,created FROM entries WHERE rev=?",(rev,)).fetchone()
             require(json.loads(row[1])==data and "<probe>" not in records.page(app,rev,"",[],row),
                     "roundtrip_failed")
-    return dict(revision=rev,empty_rejected=True,roundtrip=True,print_render=True)
+    return dict(revision=rev,empty_rejected=True,roundtrip=True,print_render=True,checks=checks)
+
+
+def login_preview(root,wid,owner):
+    n.owner_required(owner)
+    path=location(root,wid)
+    controller=n.git_text(root,"rev-parse","HEAD")
+    require(n.verify_checkout(root,controller),"clean_controller_required")
+    with records.database(path) as db:
+        current=list(records.current(db))
+        package=records.bundle(db,current[1])
+        require(package["workspace"]==wid,"wrong_release_workspace")
+        records.health(db,current[1])
+    return dict(session_id="local-"+secrets.token_hex(8),project_id=wid,profile="mac-records-v1",
+                owner=owner,build=False,code_only=False,controller=controller,rollback=False,
+                previous=current,package=package,login_only=True,provider_invocations=0,
+                expires_at=(n.now()+timedelta(hours=48)).isoformat())
 
 
 def execute(root,plan,confirmed):
@@ -206,8 +232,12 @@ def execute(root,plan,confirmed):
     def stable():
         require(n.verify_checkout(root,plan["controller"]) and n.now()<n.datetime.fromisoformat(plan["expires_at"]),
                 "controller_changed_or_expired")
-        if not plan["rollback"]:
-            require(snapshot(p,wid,list(package["tips"]),plan["code_only"])==package,"branch_changed")
+        if plan.get("login_only"):
+            with records.database(path) as db:
+                require(list(records.current(db))==plan["previous"] and
+                        records.bundle(db,plan["previous"][1])==package,"release_changed")
+        elif not plan["rollback"]:
+            require(snapshot(p,wid,list(package["tips"]),plan["code_only"],plan["build"])==package,"branch_changed")
     stable()
     store=n._approval_store(root)
     row=dict(approval_ref=sid+"-owner",principal="release",action="release.prepare",
@@ -217,6 +247,9 @@ def execute(root,plan,confirmed):
              target_fingerprint=digest(plan["previous"]),expires_at=plan["expires_at"],
              rationale="One exact local records release including scoped checks and local integration.")
     require(store.lookup(row["approval_ref"]) is None,"goal_already_started_check_status")
+    if plan.get("login_only"):
+        row["resource"]["operation"]="install_login"
+        row["rationale"]="Start this active local release at login with the exact reviewed controller and port."
     if plan["code_only"]:
         row.update(principal="development",action="git.merge",approval_kind="permission_grant",
                    resource=dict(resource="local_integration",workspace_id=wid,goal_sha256=confirmed),
@@ -259,6 +292,12 @@ def execute(root,plan,confirmed):
                 "receipt_mismatch")
         receipts[phase]=dict(execution=rec.execution_id,result=out["data"])
         return out["data"]
+    if plan.get("login_only"):
+        from engine.local_login import install
+        stable()
+        service=step("login_local",lambda active:install(root,plan["controller"],path,wid,plan["login"],active))
+        n._save(directory/"receipts.json",receipts)
+        return dict(status="login_installed",session_id=sid,service=service,provider_invocations=0)
     if plan["code_only"]:
         result=step("merge_local",lambda active:integrate(root,p,plan,active))
         stable()
@@ -271,7 +310,8 @@ def execute(root,plan,confirmed):
     def assess(active):
         stable()
         rev=digest(package)
-        require(candidate==tested and tested==dict(revision=rev,roundtrip=True,empty_rejected=True,print_render=True),
+        require(candidate==tested and tested["checks"]["count"]==2*len(package["app"]["fields"])
+                and tested["revision"]==rev and all(tested[k] is True for k in ("empty_rejected","roundtrip","print_render")),
                 "test_evidence_mismatch")
         if merged:
             require(merged["revision"]==rev and blobs(p,merged["commit"])==package["files"],
@@ -285,8 +325,14 @@ def execute(root,plan,confirmed):
                 "review_evidence_mismatch")
         if merged and merged["ref"]:
             require(n.git_text(p,"rev-parse",merged["ref"])==merged["commit"],"integration_ref_changed")
-        return records.activate(path,plan["previous"],package,sid,active,rollback=plan["rollback"])
+        return records.activate(path,plan["previous"],package,sid,active,rollback=plan["rollback"],
+                                commit=merged["commit"] if merged else None)
     release=step("rollback_local" if plan["rollback"] else "promote_local",promote)
+    if "login" in plan:
+        n._save(directory/"release.json",receipts)
+        from engine.local_login import install
+        stable()
+        step("login_local",lambda active:install(root,plan["controller"],path,wid,plan["login"],active))
     n._save(directory/"receipts.json",receipts)
     return dict(status="activated",session_id=sid,release=release,integration=merged,
                 receipts=receipts,provider_invocations=0)
@@ -299,27 +345,59 @@ def status(path,wid):
         records.health(db,rev)
         session=db.execute("SELECT goal FROM changes WHERE seq=?",(seq,)).fetchone()[0]
         return dict(status="active",generation=seq,revision=rev,session_id=session,
-                    source=records.bundle(db,rev)["base"],records=db.execute("SELECT COUNT(*) FROM entries").fetchone()[0])
+                    source=records.source_commit(db,rev) or records.bundle(db,rev)["base"],records=db.execute("SELECT COUNT(*) FROM entries").fetchone()[0])
+
+
+def inventory(root):
+    """Only activation metadata for known workspaces. Never expose record values or paths."""
+    result=[]
+    projects=root/"projects"
+    if projects.resolve()!=projects or not projects.is_dir():
+        return result
+    for directory in sorted(projects.iterdir()):
+        wid=directory.name
+        if not valid_project(wid) or directory.is_symlink() or not directory.is_dir():
+            continue
+        try:
+            path=location(root,wid)
+            if not path.is_file():
+                continue
+            with records.database(path) as db:
+                generation,rev=records.current(db)
+                package=records.bundle(db,rev)
+                require(package["workspace"]==wid,"workspace_changed")
+                result.append(dict(id=wid,generation=generation,revision=rev[:12],state="Installed"))
+        except (OSError,ValueError,TypeError,KeyError,records.sqlite3.Error):
+            result.append(dict(id=wid,state="Check required"))
+    return result
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     commands=parser.add_subparsers(dest="action",required=True)
-    for cmd in ("combine","ship","rollback","serve","status"):
+    for cmd in ("login","build","combine","ship","rollback","serve","status"):
         sub=commands.add_parser(cmd)
         sub.add_argument("workspace")
-        if cmd in ("combine","ship","rollback"):
+        if cmd in ("login","build","combine","ship","rollback"):
             sub.add_argument("--owner",required=True)
         if cmd in ("ship","combine"):
             sub.add_argument("--branch",action="append",default=[])
+        if cmd in ("login","build","ship"):
+            sub.add_argument("--login-port",type=int,required=cmd=="login")
         if cmd=="serve":
             sub.add_argument("--port",type=int,required=True)
     a=parser.parse_args()
     root=Path(__file__).resolve().parents[1]
     wid=a.workspace
     path=location(root,wid)
-    if a.action in ("combine","ship","rollback"):
-        plan=preview(root,wid,getattr(a,"branch",[]),a.owner,a.action=="rollback",a.action=="combine")
+    if a.action in ("login","build","combine","ship","rollback"):
+        if a.action=="login":
+            plan=login_preview(root,wid,a.owner)
+        else:
+            plan=preview(root,wid,getattr(a,"branch",[]),a.owner,a.action=="rollback",a.action=="combine",a.action=="build")
+        if getattr(a,"login_port",None) is not None:
+            from engine.local_login import prepare
+            plan["login"]=prepare(root,plan["controller"],path,wid,a.login_port)
         fp=digest(plan)
         print(json.dumps(dict(plan,goal=fp),indent=2))
         require(input("Type APPROVE for this local "+a.action+" only > ")=="APPROVE","cancelled")

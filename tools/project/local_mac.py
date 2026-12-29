@@ -4,6 +4,7 @@ from engine.commissioned_inputs import exact_scope
 from engine.permissions import PermissionDecision
 
 OPS={
+  "login_local": ["release","release.login_local",['release.prepare', 'release.promote', 'evidence.read', 'filesystem.create', 'filesystem.read', 'filesystem.write', 'approval.read', 'process.execute', 'network.local']],
   "merge_local": [
     "development",
     "git.merge_local",
@@ -103,3 +104,7 @@ def promote_local(payload,context):
 
 def rollback_local(payload,context):
     return dispatch(payload,context,"rollback_local")
+
+
+def login_local(payload,context):
+    return dispatch(payload,context,"login_local")
