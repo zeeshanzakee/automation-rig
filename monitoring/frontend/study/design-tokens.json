@@ -1,0 +1,164 @@
+{
+  "version": "1.0.0",
+  "status": "owner_accepted_design_direction",
+  "creativeReference": {
+    "densityPct": 50,
+    "spatialDepthPct": 82,
+    "exceptionEmphasisPct": 81,
+    "diffuseLightingPct": 75,
+    "surfaceDetailPct": 33,
+    "surfaceDetailRangePct": [
+      30,
+      35
+    ],
+    "geometryComplexityPct": 67,
+    "motionIntensityPct": 60,
+    "parallaxDepthPct": 82,
+    "motionSpeed": 1.15,
+    "referenceOnly": true
+  },
+  "geometry": {
+    "signature": "orbital",
+    "roadmap": "stratified-landscape",
+    "architecture": "parametric-mesh",
+    "decorativeOpacity": 0.18,
+    "decorativeStrokePx": 0.65,
+    "note": "provisional reference defaults; functional marks meet contrast requirements"
+  },
+  "composition": {
+    "primary": "observatory",
+    "support": [
+      "gallery",
+      "atlas",
+      "spatial-canvas"
+    ],
+    "editorial": "supporting typography"
+  },
+  "typography": {
+    "display": "Forma",
+    "section": "Inter",
+    "body": "Inter",
+    "kpi": "Nexus",
+    "identifier": "system monospace",
+    "bodyPx": 15,
+    "metadataPx": 12,
+    "sectionPx": 16,
+    "displayMinPx": 36,
+    "displayMaxPx": 64,
+    "kpiMinPx": 36,
+    "kpiMaxPx": 64,
+    "weights": [
+      400,
+      700
+    ],
+    "syntheticWeights": false
+  },
+  "materials": {
+    "signature": "champagne bronze",
+    "secondary": "celestial glass",
+    "supporting": "graphite ceramic",
+    "lighting": "diffuse",
+    "texture": "moderate"
+  },
+  "themes": {
+    "nocturnal": {
+      "bg": "#101918",
+      "base": "#111e1b",
+      "surface": "#192c25",
+      "surface2": "#233b30",
+      "ink": "#efebdd",
+      "muted": "#b0beb5",
+      "quiet": "#91a79b",
+      "line": "#344a40",
+      "lineStrong": "#63766a",
+      "gold": "#d9bd8a",
+      "gold2": "#f1dcaf",
+      "green": "#a1c9af",
+      "warn": "#e5c08c",
+      "red": "#e3a79c",
+      "shadow": "#06100c"
+    },
+    "luminous": {
+      "bg": "#efeee6",
+      "base": "#f6f3e9",
+      "surface": "#e5ebe0",
+      "surface2": "#dce8d9",
+      "ink": "#28372d",
+      "muted": "#52695d",
+      "quiet": "#637a6b",
+      "line": "#a7b8a8",
+      "lineStrong": "#8c9f8b",
+      "gold": "#785a28",
+      "gold2": "#5e471f",
+      "green": "#3c7553",
+      "warn": "#83541d",
+      "red": "#a2453e",
+      "shadow": "#a2ad95"
+    }
+  },
+  "modes": {
+    "living": {
+      "motion": "expressive",
+      "density": "normal",
+      "layout": "artistic"
+    },
+    "contemplative": {
+      "motion": "calm",
+      "density": "lower",
+      "layout": "single lead"
+    },
+    "inspector": {
+      "motion": "still",
+      "density": "higher",
+      "layout": "precise records"
+    }
+  },
+  "motion": {
+    "expressive": {
+      "speed": 1.15,
+      "intensity": 0.6,
+      "parallax": 0.82
+    },
+    "calm": {
+      "speed": 0.75,
+      "intensity": 0.25,
+      "parallax": 0.82
+    },
+    "still": {
+      "speed": 0,
+      "intensity": 0,
+      "parallax": 0
+    },
+    "techniques": [
+      "ambient",
+      "parallax",
+      "focus-reveal",
+      "event-flow",
+      "decomposition",
+      "responsive-illumination"
+    ],
+    "maxContinuousFps": 30,
+    "reducedMotionOverride": true,
+    "pauseWhenHidden": true
+  },
+  "spacingPx": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32,
+    48,
+    64
+  ],
+  "breakpointsPx": {
+    "compact": 480,
+    "stack": 930,
+    "wide": 1300
+  },
+  "notes": [
+    "percentages design preferences, not calibrated physical values",
+    "contrast checked on composited surfaces",
+    "no decoration encodes semantic relationships"
+  ]
+}

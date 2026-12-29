@@ -172,6 +172,10 @@ class EfficiencyTests(unittest.TestCase):
         prompt,smaller=build_coding_context(task,fixture,scope,[target],ROOT,commit,coding)
         self.assertLess(smaller['cli_bytes'],baseline['cli_bytes']*.65)
         data=json.loads(prompt);self.assertEqual(len(data['test_specifications'][0]['cases']),4)
+        projected=next(row['content'] for row in data['source_context']['files'] if row['path']==target)
+        self.assertNotIn('definitions',projected)
+        self.assertTrue(projected['omitted_symbols'])
+        self.assertEqual(projected['included_symbols'],[])
         self.assertIn('rig-build/requirements/non-functional.json',[f['path'] for f in smaller['files']])
         with self.assertRaisesRegex(CodingContextError,'coding_context_budget_exceeded'):
             build_coding_context(task,fixture,scope,[target],ROOT,commit,{'budget':{'max_local_context_bytes':1024},'reason':'Fixture only'})

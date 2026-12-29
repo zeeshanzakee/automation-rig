@@ -146,6 +146,9 @@ def create_app(root: str | Path = ROOT, scope: str | None = None, *, control_tok
         from engine.platform_support import is_link_or_reparse
         fonts = {"Forma","Manus-Calligraphique","Manus","Nexus","Ratio","Regalia-Calligraphique","Regalia-Imperialis","Regalia-Monumental","Regalia-Parametrica"}
         allowed = {"observatory.css","observatory.js","sarratum/sarratum-fonts.css"} | {f"sarratum/fonts/{name}.woff2" for name in fonts}
+        allowed |= {"study/sarratum.css","study/core.mjs","study/charts.mjs","study/surfaces.mjs",
+                    "study/fonts/Inter_400Regular.ttf","study/fonts/Inter_700Bold.ttf",
+                    "study/fonts/Forma.woff2","study/fonts/Nexus.woff2"}
         if asset not in allowed:
             raise HTTPException(404, "asset_not_found")
         file = ROOT / "monitoring/frontend" / asset

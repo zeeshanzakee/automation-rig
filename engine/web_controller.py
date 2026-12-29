@@ -46,6 +46,22 @@ def run_action(root, action, body):
         return select(result,("status","reason_code","request_id","workspace_id","execution_id","handoff","route"))
     sid=body.get("session_id")
     if not isinstance(sid,str) or not _ID.fullmatch(sid): raise ValueError("invalid_session_id")
+    if action in ("batch-status","batch-resume","batch-revoke"):
+        if set(body)!={"session_id"}: raise ValueError("unexpected_fields")
+        from engine.commission_projects import operate
+        return operate(root,sid,action.removeprefix("batch-"))
+    if action=="package-lesson":
+        if set(body)!={"session_id"}: raise ValueError("unexpected_fields")
+        from engine.project_package import lesson,load
+        from engine.vector import VectorAccessContext
+        wid=load(root,sid)["project_id"]
+        return lesson(root,wid,sid,access_context=VectorAccessContext(wid))
+    if action in ("package-status","package-resume","package-revoke"):
+        if set(body)!={"session_id"}: raise ValueError("unexpected_fields")
+        from engine.project_package import control
+        result=control(root,sid,action.removeprefix("package-"))
+        return {k:result[k] for k in ("session_id","status","expires_at","authorised","stages",
+                "integration_commit","round","production_promoted","findings_by_stage") if k in result}
     if action in ("status","pause","cancel"):
         if set(body)!={"session_id"}: raise ValueError("unexpected_fields")
         if action=="status": return operator_session.session_status(sid,root)
@@ -81,7 +97,7 @@ def run_action(root, action, body):
 def install(app,root,token,port):
     @app.get("/api/control/config")
     def config():
-        return {"enabled":bool(token),"operations":["preview-request","submit-request","status","pause","cancel","review-goal","approve-goal","run-goal"] if token else []}
+        return {"enabled":bool(token),"operations":["preview-request","submit-request","status","pause","cancel","review-goal","approve-goal","run-goal","package-status","package-resume","package-revoke","batch-status","batch-resume","batch-revoke","package-lesson"] if token else []}
 
     @app.post("/api/control/{action}")
     async def control(action: str, request: Request):

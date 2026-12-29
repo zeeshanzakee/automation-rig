@@ -38,7 +38,15 @@ class CorrectiveOverrunTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td, patch.dict(os.environ):
             top=Path(td).resolve(strict=True);workspace=top/'workspace';workspace.mkdir();root=workspace/'rig'
             git(workspace,'clone','-q','--shared',str(ROOT),str(root))
-            tree=git(root,'rev-parse','HEAD^{tree}')
+            # Recreate the historical input only in this disposable clone.
+            # A verified story must remain ineligible in the real backlog.
+            backlog_path = root / 'rig-build/backlog.json'
+            backlog = json.loads(backlog_path.read_text(encoding="utf-8"))
+            story, = [item for item in flatten_items(backlog) if item["id"] == TID]
+            story.update(status="proposed", evidence_status="not_run", evidence_ref=None)
+            backlog_path.write_text(json.dumps(backlog, indent=2, ensure_ascii=False)+"\n", encoding="utf-8")
+            git(root, "add", "--", "rig-build/backlog.json")
+            tree=git(root, "write-tree")
             base=git(root,'commit-tree',tree,'-m','Fixture base',author=('Fixture','f@invalid'))
             git(root,'checkout','--detach',base)
             remote=top/'remote.git';remote.mkdir();git(remote,'init','--bare','-q')

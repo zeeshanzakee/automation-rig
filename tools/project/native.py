@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 from engine import project_native as n, project_pilot as pilot
-from engine.project_pilot_authority import stage, WORKSPACE
+from engine.project_pilot_authority import stage, WORKSPACE, identity as lane
 from engine.commissioned_inputs import exact_scope, digest
 from engine.permissions import PermissionDecision
 from engine.process import ProcessPolicy, run_process
@@ -28,7 +28,7 @@ PERMS={
 def invoke(payload,context,tool,phases,fn):
     try:
         entry=stage.get()
-        require(entry and entry[0]==payload and payload["workspace_id"]==WORKSPACE
+        require(entry and entry[0]==payload and payload["workspace_id"]==lane(entry[1])[0]
                 and payload["input"]["phase"] in phases,"project_stage_authority_missing")
         _,plan,authority=entry
         scopes=exact_scope(payload,tool,PERMS[tool]);check=context.get("_trusted_permission_check")
@@ -87,7 +87,7 @@ def prepare_impl(plan,phase,data,active):
     if not candidate.parent.exists():candidate.parent.mkdir(mode=0o700)
     require(candidate.parent.resolve()==candidate.parent,"project_worktree_parent_changed")
     git_write(plan,project,active,"worktree","add","-b",plan["branch"],str(candidate),base)
-    require(n.inventory(candidate)==plan["initial"]["inventory"]
+    require(n.inventory(candidate,plan=plan)==plan["initial"]["inventory"]
             and n.git_text(candidate,"rev-parse","HEAD")==base
             and n.git_text(candidate,"branch","--show-current")==plan["branch"],"project_candidate_identity_changed")
     if seed:
@@ -95,7 +95,7 @@ def prepare_impl(plan,phase,data,active):
         source_check(plan,origin,seed["source"])
         require(active() and base==seed["source"]["baseline"],"seed_authority_changed")
         (candidate/"src").mkdir()
-        for rel in pilot.SCOPE:
+        for rel in lane(plan)[2]:
             with (candidate/rel).open("xb") as target:
                 target.write(n.safe_file(origin,rel))
         source_check(plan,candidate,seed["source"])
@@ -107,7 +107,10 @@ def source_check(plan,path,source):
     # Restrict this local dependency-free pilot to a small, conventional import
     # surface. The real sandbox remains the security boundary.
     allowed={"csv","decimal","json","sys","pathlib","argparse","typing","collections","csv_core","re","io","__future__"}
-    for rel in pilot.SCOPE:
+    if plan.get("profile"):
+        allowed={"decimal","json","sys","pathlib","typing","collections","re","io","__future__",
+                 "datetime","statistics","math","itertools","operator","functools","argparse","string"}
+    for rel in lane(plan)[2]:
         tree=ast.parse(n.safe_file(path,rel))
         for node in ast.walk(tree):
             if isinstance(node,ast.Import):
@@ -135,21 +138,34 @@ def test_impl(plan,phase,data,active):
         "import socket,errno; s=socket.socket();\ntry: s.bind(('127.0.0.1',0))\nexcept OSError as e: assert e.errno in (errno.EPERM,errno.EACCES)\nelse: raise RuntimeError('network permitted')"],
         active,isolation=isolation)
     require(probe.exit_code==0,"native_no_network_probe_failed")
+    if plan.get("profile"):
+        from engine.project_package import observe
+        result=observe(plan,source,path,active,interpreter,
+                       lambda argv:process(plan,path,argv,active,isolation=isolation))
+        source_check(plan,path,source)
+        return result
     rows=[]
     with tempfile.TemporaryDirectory(prefix="rig-csv-fixtures-",dir=path.parent) as tmp:
         fixtures=Path(tmp).resolve(strict=True)
-        extended=bool(plan.get("corrective"))
-        for case in (pilot.EXTENDED if extended else pilot.CASES):
+        extended=plan.get("suite_version",bool(plan.get("corrective")))
+        for case in pilot.suite_cases(extended):
             require(active(),"project_test_authority_expired")
             fixture=fixtures/(case.id+".csv");fixture.write_bytes(case.csv.encode());before=fixture.read_bytes()
             # -I prevents user-site/PYTHONPATH injection; insert only the fixed source directory.
             launch="import runpy,sys; sys.path.insert(0,sys.argv[1]); sys.argv=sys.argv[2:]; runpy.run_path(sys.argv[0],run_name='__main__')"
+            if case.id=="core_parallel": launch=pilot.CORE_PROBE
             argv=[interpreter,"-I","-B","-c",launch,str(path/"src"),str(path/"src/csv_report.py"),str(fixture)]
             result=process(plan,path,argv,active,isolation=isolation)
             rows.append({"case_id":case.id,"exit_code":result.exit_code,"stdout":result.output,"stderr":result.stderr,
                          "input_before":before,"input_after":fixture.read_bytes()})
     verdict=pilot.assess_suite(rows,extended=extended)
     source_check(plan,path,source)
+    if extended=="boundary" and not verdict["behavioral_checks_passed"]:
+        require(active(),"project_test_authority_expired")
+        payload={"workspace_id":WORKSPACE,"input":{"session_id":plan["session_id"],"phase":phase,"data":data}}
+        failure={"input_sha256":digest(payload),"suite_ids":[case.id for case in pilot.BOUNDARY],
+                 "failed":[k for k,v in verdict["checks"].items() if v!="passed"]}
+        n._save(n._folder(n.ROOT,plan["session_id"])/(plan["round_prefix"]+phase+"-failures.json"),failure)
     require(verdict["behavioral_checks_passed"],"project_behavioral_tests_failed:"+",".join(k for k,v in verdict["checks"].items() if v!="passed"))
     return {"source":source,"passed":True,"checks":verdict["checks"],"total":len(rows),"no_egress_probe":"passed",
             "sandbox":"macos_candidate_isolation","test_plan_sha256":digest(pilot.test_plan(extended=extended)),"path":str(path),
@@ -170,9 +186,9 @@ def commit_impl(plan,phase,data,active):
     path=Path(plan["candidate"]);source=data["source"]
     review_gate(source,data["test"],data["review"]);source_check(plan,path,source)
     require(n.git_text(path,"rev-parse","HEAD")==source["baseline"],"candidate_baseline_changed")
-    git_write(plan,path,active,"add","--",*pilot.SCOPE)
-    require(set(n.git_text(path,"diff","--cached","--name-only").splitlines())==set(pilot.SCOPE),"candidate_staged_scope_invalid")
-    commit(plan,path,active,"Implement approved CSV reporter")
+    git_write(plan,path,active,"add","--",*lane(plan)[2])
+    require(set(n.git_text(path,"diff","--cached","--name-only").splitlines())==set(lane(plan)[2]),"candidate_staged_scope_invalid")
+    commit(plan,path,active,"Implement approved JSON CLI" if plan.get("profile") else "Implement approved CSV reporter")
     head=n.git_text(path,"rev-parse","HEAD")
     require(n.git_text(path,"rev-parse","HEAD^")==source["baseline"] and not n.git(path,"status","--porcelain","--untracked-files=all"),"candidate_commit_identity_changed")
     source_check(plan,path,source)

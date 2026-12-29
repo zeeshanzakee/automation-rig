@@ -1103,7 +1103,7 @@ def _ai_coding_permission_scopes(payload: Mapping[str, Any]) -> dict[str, dict[s
         wid = payload.get("workspace_id")
         if wid != "rig-build":
             from engine.project_pilot_authority import coding_authorised
-            if not coding_authorised(payload) or repository != ROOT / "projects" / "showcase-csv":
+            if not coding_authorised(payload) or repository != ROOT / "projects" / wid:
                 return None
         if (not workspace.is_dir()
                 or not repository.is_dir() or not worktree.is_dir() or repository == worktree

@@ -17,7 +17,9 @@ def design(v):
         rows=unique(v["criteria"])
     return {"cases":[{"id":"TST-"+digest({"criterion":k})[:16],"criterion_id":k,"expected":r["text"],"implementation_required":True} for k,r in sorted(rows.items())],"executed":False}
 def generate(v):
-    # Structured cases (not executable tests or evidence).
+    if "comparison" in v:
+        from engine.acceptance_examples import compare
+        return {"case_matrix":compare(unique(v["cases"]), v["comparison"]), "executed":False}
     rows=unique(v["cases"])
     return {"case_matrix":[{"id":k,"given":r["given"],"when":r["when"],"then":r["then"]} for k,r in sorted(rows.items())],"executed":False}
 def junit(v):

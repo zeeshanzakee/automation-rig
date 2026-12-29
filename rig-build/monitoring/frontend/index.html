@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="sarratum">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light">
+<link rel="stylesheet" href="/assets/study/sarratum.css">
 <title>Automation Rig · Delivery Intelligence</title>
 <link rel="stylesheet" href="/assets/sarratum/sarratum-fonts.css">
 <link rel="stylesheet" href="/assets/observatory.css">
@@ -30,7 +31,7 @@
 <header class="topbar">
   <div><span id="mode">Delivery Intelligence</span><div id="timestamp">Waiting for source</div></div>
   <div class="selector"><label for="workspace">Workspace</label><select id="workspace"><option value="">Loading</option></select><button id="refresh" class="secondary">Refresh</button></div>
-  <div class="presentation"><label for="presentation">View mode</label><select id="presentation"><option value="contemplative">Contemplative</option><option value="inspector">Engineering Inspector</option></select><label for="theme">Theme</label><select id="theme"><option value="nocturnal">Nocturnal</option><option value="luminous">Luminous</option></select></div>
+  <div class="presentation"><label for="presentation">View mode</label><select id="presentation"><option value="contemplative">Contemplative</option><option value="operational">Operational</option><option value="inspector">Engineering Inspector</option></select><label><input type="checkbox" id="still"> Still</label><label for="theme">Theme</label><select id="theme"><option value="nocturnal">Nocturnal</option><option value="luminous">Luminous</option></select></div>
 </header>
 <section id="notice" role="status" aria-live="polite"></section>
 <section class="hero" aria-labelledby="view-title"><h1 id="view-title">Delivery intelligence</h1><p id="view-description">Evidence, execution and delivery in one view.</p><p id="source-summary" class="source-summary">Waiting for canonical records.</p></section>

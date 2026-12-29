@@ -97,10 +97,34 @@ def history(root):
         except (OSError,ValueError,TypeError,KeyError):continue
     return {"status":"available" if rows else "not_imported","runs":rows,"basis":"retained local observations, not a live remote CI feed"}
 
+def ingest(root,inbox):
+    """Process unpacked local artifacts. One rejected lane never hides another."""
+    if is_link_or_reparse(inbox) or inbox.absolute()!=inbox.resolve(strict=True) or not inbox.is_dir():
+        raise ValueError("invalid_ci_inbox")
+    folders=list(inbox.iterdir())
+    if not 1<=len(folders)<=100:
+        raise ValueError("ci_inbox_size")
+    accepted=[]
+    errors=[]
+    for i,folder in enumerate(sorted(folders)):
+        try:
+            if (not folder.is_dir() or is_link_or_reparse(folder) or
+                    is_link_or_reparse(folder/"parallel-evidence")):
+                raise ValueError("invalid_artifact_directory")
+            accepted.append(record(root,folder)["id"])
+        except (OSError,ValueError,KeyError,TypeError,AttributeError,ET.ParseError) as exc:
+            errors.append({"index":i,"error":type(exc).__name__})
+    return {"status":"partial" if errors else "imported","accepted":accepted,"rejected":errors}
+
+
 def main(argv=None):
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("action",choices=["inspect","record"]);p.add_argument("artifact",type=Path)
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("action",choices=["inspect","record","ingest"]);p.add_argument("artifact",type=Path)
     a=p.parse_args(argv)
     try:
+        if a.action=="ingest":
+            result=ingest(ROOT,a.artifact)
+            print(json.dumps(result,indent=2))
+            return 2 if result["rejected"] else 0
         r=inspect(a.artifact) if a.action=="inspect" else record(ROOT,a.artifact)
         print(json.dumps(r,indent=2));return 0
     except (OSError,ValueError,KeyError,TypeError,ET.ParseError) as exc:

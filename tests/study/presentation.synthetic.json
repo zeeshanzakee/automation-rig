@@ -1,0 +1,98 @@
+{
+  "schema_version": "sarratum.presentation/v1",
+  "scope": {
+    "kind": "workspace",
+    "id": "fixture-only"
+  },
+  "revision": 1,
+  "observed_at": "2026-12-28T00:00:00Z",
+  "freshness": "simulated",
+  "metrics": [
+    {
+      "id": "demo.verified",
+      "label": "Simulated declared verification",
+      "kind": "engineering",
+      "value": 40,
+      "unit": "percent",
+      "availability": "simulated",
+      "evidence": {
+        "ref": "fixture:synthetic-leaves",
+        "source": "synthetic test fixture",
+        "kind": "simulated",
+        "observed_at": "2026-12-28T00:00:00Z"
+      },
+      "numerator": 2,
+      "denominator": 5
+    },
+    {
+      "id": "demo.blocked",
+      "label": "Simulated blocked leaves",
+      "kind": "engineering",
+      "value": 1,
+      "unit": "tasks",
+      "availability": "simulated",
+      "evidence": {
+        "ref": "fixture:synthetic-leaves",
+        "source": "synthetic test fixture",
+        "kind": "simulated",
+        "observed_at": "2026-12-28T00:00:00Z"
+      },
+      "severity": "exception"
+    },
+    {
+      "id": "demo.testduration",
+      "label": "Test duration",
+      "kind": "engineering",
+      "value": null,
+      "unit": "seconds",
+      "availability": "unavailable",
+      "evidence": {
+        "ref": "fixture:synthetic-leaves",
+        "source": "synthetic test fixture",
+        "kind": "unknown",
+        "observed_at": "2026-12-28T00:00:00Z"
+      }
+    }
+  ],
+  "records": [
+    {
+      "id": "DEMO-REL",
+      "title": "Synthetic release",
+      "kind": "engineering",
+      "status": "planned",
+      "availability": "simulated",
+      "evidence": {
+        "ref": "fixture:synthetic-leaves",
+        "source": "synthetic test fixture",
+        "kind": "simulated",
+        "observed_at": "2026-12-28T00:00:00Z"
+      }
+    },
+    {
+      "id": "DEMO-M1",
+      "title": "Synthetic milestone",
+      "kind": "engineering",
+      "status": "planned",
+      "availability": "simulated",
+      "evidence": {
+        "ref": "fixture:synthetic-leaves",
+        "source": "synthetic test fixture",
+        "kind": "simulated",
+        "observed_at": "2026-12-28T00:00:00Z"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "from": "DEMO-REL",
+      "to": "DEMO-M1",
+      "kind": "membership",
+      "evidence": {
+        "ref": "fixture:synthetic-leaves",
+        "source": "synthetic test fixture",
+        "kind": "simulated",
+        "observed_at": "2026-12-28T00:00:00Z"
+      }
+    }
+  ]
+}

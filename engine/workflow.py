@@ -11,6 +11,7 @@ import re
 import time
 from typing import Any, Mapping
 
+from functools import lru_cache
 from jsonschema import Draft202012Validator, FormatChecker
 from referencing import Registry, Resource
 
@@ -216,15 +217,25 @@ def _skill_manifest(root: Path, skill_id: str) -> dict[str, Any] | None:
     return matches[0] if len(matches) == 1 else None
 
 
+@lru_cache(maxsize=384)
+def _check_contract_text(text: str) -> None:
+    """Memoise successful meta-schema checks only. Never share parsed objects."""
+    Draft202012Validator.check_schema(json.loads(text))
+
+
 def _contract_schemas(root: Path) -> dict[str, dict[str, Any]]:
     schemas: dict[str, dict[str, Any]] = {}
     for path in sorted((root / "contracts").glob("*.json")):
         if not path.resolve().is_relative_to(root.resolve()):
             continue
         try:
-            value = json.loads(path.read_text())
+            text = path.read_text()
+            value = json.loads(text)
             if isinstance(value, dict) and isinstance(value.get("$id"), str):
-                Draft202012Validator.check_schema(value)
+                if len(text) <= 65536:
+                    _check_contract_text(text)
+                else:
+                    Draft202012Validator.check_schema(value)
                 schemas[value["$id"]] = value
         except Exception:
             continue

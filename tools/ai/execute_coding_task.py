@@ -252,10 +252,10 @@ def _approval_check(approval_store: ApprovalStore | None, expected_principal: st
 
 
 def project_protected_roots(payload):
-    if payload.get("workspace_id") != "showcase-csv":
+    if payload.get("workspace_id") != "showcase-csv" and payload.get("workflow_id") != "project_native_json":
         return ()
     projects = ROOT / "projects"
-    project = projects / "showcase-csv"
+    project = projects / payload["workspace_id"]
     candidate = Path(payload["worktree_path"]).resolve(strict=True)
     siblings = tuple(p.resolve() for p in candidate.parent.iterdir() if p.resolve() != candidate)
     return (tuple(p.resolve() for p in projects.iterdir() if p != project) + tuple(

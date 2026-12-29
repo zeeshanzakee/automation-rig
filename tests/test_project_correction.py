@@ -58,7 +58,10 @@ class CorrectionTests(unittest.TestCase):
     def test_failure_exhausts_rounds_without_merge(self):
         self.exercise(True)
 
-    def exercise(self,exhaust):
+    def test_postintegration_review_reopens_fresh_candidate(self):
+        self.exercise(False,post=True)
+
+    def exercise(self,exhaust,post=False):
         events=[]
         def source(num):
             return {"baseline":"base","fingerprint":str(num),"files":[{"path":"src/csv_core.py","sha256":str(num)}]}
@@ -66,7 +69,10 @@ class CorrectionTests(unittest.TestCase):
         plan={"session_id":"csv-"+"a"*16,"coding_budget":n.CODING,
               "origin":{"path":"/old","source":source(0),"issues":{"contracts":{"rationale":"fix"}}}}
         state=Mock();state.get_execution_by_key.return_value=None
+        if post:
+            plan.update(suite_version="boundary",limits={"max_provider_invocations":7})
         budget=Mock();budget.session_snapshot.return_value={"accounting_state":"settled","invocations":5}
+        if post:budget.session_snapshot.return_value["invocations"]=3
         branches={}
         def stage(root,a,state,phase,data,active):
             events.append(phase)
@@ -82,7 +88,7 @@ class CorrectionTests(unittest.TestCase):
             return {"output":{"status":"succeeded","ai_invocations":1,"changed_files":src["files"],"usage":{}}}
         def review(root,a,state,phase,*args):
             events.append(phase)
-            if exhaust or a["round_prefix"]=="r1-":
+            if exhaust or (a["round_prefix"]=="r1-" and (not post or phase=="acceptance")):
                 raise c.Finding({"contracts":{"status":"finding","rationale":"fix"}})
             return {}
         with ExitStack() as stack:
@@ -97,5 +103,8 @@ class CorrectionTests(unittest.TestCase):
             else:
                 self.assertFalse(c.execute(*args)["production_promoted"])
                 self.assertEqual(events[-6:],["commit","merge_gate","integrate","integration_test","acceptance","release_candidate"])
+            if post:
+                self.assertEqual(events.count("integration_test"),2)
+                self.assertEqual(events.count("release_candidate"),1)
             self.assertEqual(events.count("implement"),2)
             self.assertEqual(sources["/old"],source(0))

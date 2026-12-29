@@ -62,9 +62,11 @@ def test_plan(*, legacy=False, extended=False):
     """Canonical synthetic test plan; independent of candidate code."""
     rows = [{'id': c.id, 'csv': c.csv, 'expected': (
         [{'category': name, 'amount': amount, 'currency': 'AUD'} for name, amount in c.expected]
-        if c.expected is not None else None), 'diagnostic': list(c.diagnostic)} for c in (EXTENDED if extended else CASES)]
+        if c.expected is not None else None), 'diagnostic': list(c.diagnostic)} for c in suite_cases(extended)]
     if not legacy:
         for row in rows:
+            if row["id"]=="combined":
+                row["diagnostic_rule"]="Row or line 2, amount and a numeric validation reason on the same line"
             if row["id"]=="invalid_amount":
                 row["diagnostic_alternatives"]={"invalid":["invalid","expected a decimal number"]}
     return rows
@@ -104,7 +106,7 @@ def assess_case(case_id, *, exit_code, stdout, stderr, input_before, input_after
     process, not from a model or candidate-generated report. The oracle never
     executes code and cannot certify isolation or an immutable source tree.
     """
-    cases = {c.id:c for c in (EXTENDED if extended else CASES)}
+    cases = {c.id:c for c in suite_cases(extended)}
     if case_id not in cases:
         raise ValueError('unknown_case')
     case = cases[case_id]
@@ -114,12 +116,19 @@ def assess_case(case_id, *, exit_code, stdout, stderr, input_before, input_after
     if input_before != case.csv.encode('utf-8') or input_before != input_after:
         return 'input_changed_or_mismatched'
     if case.expected is None:
+        if case_id=="combined" and not any(
+            re.search(r"\b(?:row|line)\s*[:#]?\s*2\b",line,re.I)
+            and re.search(r"\bamount\b",line,re.I)
+            and re.search(r"\b(?:invalid|nonnumeric|non-numeric|not a number|decimal|numeric|number expected|not a valid number)\b",line,re.I)
+            for line in stderr.splitlines()
+        ):
+            return 'missing_diagnostic'
         if exit_code <= 0 or stdout != '':
             return 'invalid_input_not_rejected_atomically'
         if any((not re.search(r"\b(?:row|line)\s*[:#]?\s*" + re.escape(token) + r"\b", stderr, re.I)
                 if token.isdecimal() else (
                    not any(term in stderr.casefold() for term in ("invalid","expected a decimal number"))
-                   if case_id=="invalid_amount" and token=="invalid" else token.casefold() not in stderr.casefold()))
+                   if case_id=="invalid_amount" and token=="invalid" else False if case_id=="combined" and token=="invalid" else token.casefold() not in stderr.casefold()))
                for token in case.diagnostic):
             return 'missing_diagnostic'
         return 'passed'
@@ -142,7 +151,7 @@ def assess_case(case_id, *, exit_code, stdout, stderr, input_before, input_after
 
 def assess_suite(observations, *, extended=False):
     """Require every synthetic case exactly once, no skips or substitutes."""
-    if not isinstance(observations,list) or len(observations) != len(EXTENDED if extended else CASES):
+    if not isinstance(observations,list) or len(observations) != len(suite_cases(extended)):
         raise ValueError('incomplete_case_set')
     rows = {}
     for row in observations:
@@ -152,7 +161,7 @@ def assess_suite(observations, *, extended=False):
         if key in rows:
             raise ValueError('duplicate_case')
         rows[key] = assess_case(**row,extended=extended)
-    if set(rows) != {c.id for c in (EXTENDED if extended else CASES)}:
+    if set(rows) != {c.id for c in suite_cases(extended)}:
         raise ValueError('incomplete_case_set')
     return {'checks':rows, 'behavioral_checks_passed': all(v=='passed' for v in rows.values()),
             'native_acceptance':'pending', 'isolation_verified':False, 'integration_authorised':False}
@@ -165,3 +174,44 @@ EXTENDED = CASES + (
     Case('quoted_lines','category,amount\n"foo\nbar",2\n',(('foo\nbar','2.00'),)),
     Case('quoted_comma','category,amount\r\n"books, art",1\r\n',(('books, art','1.00'),)),
 )
+
+# Versioned separately to preserve historical evidence.
+BOUNDARY = EXTENDED + (
+    Case('combined','category,amount\na,invalid,extra\n',diagnostic=('2','amount','invalid')),
+    Case('empty_amount','category,amount\na,\n',diagnostic=('2','amount')),
+    Case('duplicate_header','category,amount,amount\na,1,2\n',diagnostic=('1','amount')),
+    Case('large_total','category,amount\na,'+'9'*36+'.99\na,0.01\n',(('a','1'+'0'*36+'.00'),)),
+    Case('core_parallel','category,amount\na,1\na,2\n',(('a','3.00'),)),
+)
+
+def suite_cases(version):
+    return BOUNDARY if version=="boundary" else EXTENDED if version else CASES
+
+# Trusted test driver runs only inside the existing candidate isolation.
+CORE_PROBE = """
+import csv, sys, json
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+sys.path.insert(0,sys.argv[1])
+original_limit=csv.field_size_limit
+limit=original_limit()
+mutations=[]
+def read_limit(*args,**kwargs):
+    if args or kwargs:
+        mutations.append(True)
+        raise RuntimeError("process-wide field limit mutation")
+    return original_limit()
+csv.field_size_limit=read_limit
+from csv_core import aggregate
+def check(i):
+    key='x'*(131073+i)
+    if aggregate('category,amount\\n'+key+',1\\n') != [dict(category=key,amount='1.00',currency='AUD')]:
+        raise ValueError('large field')
+    try: aggregate('category,amount\\na,invalid,extra\\n')
+    except ValueError as exc:
+        if 'amount' not in str(exc).lower(): raise
+    else: raise ValueError('invalid accepted')
+with ThreadPoolExecutor(4) as pool: list(pool.map(check,range(8)))
+if mutations or csv.field_size_limit is not read_limit or original_limit()!=limit: raise ValueError('global mutation')
+print(json.dumps(aggregate(Path(sys.argv[3]).read_text(encoding='utf8'))))
+"""

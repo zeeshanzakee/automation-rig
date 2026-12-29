@@ -339,6 +339,10 @@ def build_coding_context(task, trusted, scope, test_targets, repository, commit,
                 try:
                     from engine.coding_context import project_python
                     projection=project_python(text,selections[name])
+                    if projection['mode']=='append_only':
+                        # Included and omitted names already partition the inventory.
+                        # Keep both lists and every selected span in the provider payload.
+                        projection.pop('definitions')
                     if projection['mode']=='append_only' and name not in scope:
                         raise ValueError('coding_context_append_requires_edit_scope')
                     if projection['mode']=='interfaces' and name in scope:

@@ -141,6 +141,8 @@ def workspace_projection(root, path, manifest):
             warnings.append(file.name+" invalid or unavailable")
     for r in req:
         r["linked_tasks"]=[i["id"] for i in leaves if r.get("id") in refs(i.get("requirement_refs")) or i["id"] in refs(r.get("backlog_refs"))] if available else None
+    from engine.delivery_triage import readiness
+    handoffs=readiness(all_items,req,workspace=manifest["id"],complete=requirement_available and not requirement_failed)
     def delivery(name):
         return rows(safe_json(path/"delivery"/(name+".json"),path))
     milestones=groups(delivery("milestones"),leaves,"backlog_refs",available)
@@ -159,7 +161,7 @@ def workspace_projection(root, path, manifest):
             "kpi":{"available":available,"leaf_tasks":len(leaves) if available else None,"declared_verified":stats["verified"] if available else None,
                    "status_counts":dict(stats) if available else None,"evidence_referenced":sum(bool(i.get("evidence_ref") or i.get("implementation_evidence_ref")) for i in leaves) if available else None,
                    "blocked_dependencies":sum(bool(i["unverified_dependencies"]) for i in leaves) if available else None},
-            "backlog":leaves,"requirements":req,"milestones":milestones,"releases":releases,
+            "handoffs":handoffs,"backlog":leaves,"requirements":req,"milestones":milestones,"releases":releases,
             "epics":groups(delivery("epics"),leaves,"backlog_refs",available),"restoration":restoration,
             "observations":[select(o,("id","title","status","classification","backlog_ref")) for o in delivery("observations")],
             "test_runs":test_runs(path,root),"git":git_status(root,path),
@@ -215,10 +217,14 @@ def project(root,scope,workspace=None):
     selected=[workspace_projection(root,p,m) for p,m in allowed if workspace is None or m["id"]==workspace]
     result={"mode":"central" if scope is None else "workspace","generated_at":datetime.now(timezone.utc).isoformat(),
             "workspaces":[select(m,("id","name","type","port")) for _,m in allowed],"projects":selected}
+    from engine.delivery_triage import portfolio
+    result["review_queue"]=portfolio(selected)
     if scope is None or scope=="rig-build":
         result.update(catalogue(root))
     if scope is None:
         from engine.events import read_recent_events
+        from engine.project_package import history as package_history
+        result["package_history"]=package_history(root,{p["manifest"]["id"] for p in selected})
         from engine.ci_insights import history
         from engine.commissioning_status import project as commissioning
         result["ci_observations"]=history(root);result["commissioning"]=commissioning(root)

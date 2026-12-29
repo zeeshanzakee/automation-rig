@@ -25,6 +25,12 @@ def test_catalogue():
     assert continuation_skills <= {s['id'] for s in skills}
     adam_commissioning_skills={'intake.match_rules','intake.provision','requirements.inspect','requirements.interpret','architecture.assess_dependencies','architecture.propose_semantic','delivery.record_proposals'}
     adam_commissioning_skills |= set(['design.assess', 'design.compose', 'design.define_experience', 'design.define_language', 'design.manage_assets', 'design.prototype', 'design.retrieve_patterns', 'design.validate', 'knowledge.plan_synchronisation', 'release.plan_rollback', 'testing.validate_visual'])
+    project_skills = {
+        "testing.test_csv", "development.prepare_csv", "development.integrate_csv",
+        "development.commit_csv", "release.gate_csv", "quality.prepare_review",
+        "quality.interpret_review",
+    }
+    adam_commissioning_skills |= project_skills
     assert adam_commissioning_skills <= {s['id'] for s in skills}
     assert len([s for s in skills if s['id'] not in continuation_skills | adam_commissioning_skills])==69
     assert len(skills)==69+len(continuation_skills)+len(adam_commissioning_skills)
@@ -50,6 +56,7 @@ def test_catalogue():
         'common.retrieve_context', 'common.retrieve_knowledge',
     }
     approved_active |= set(['design.assess', 'design.compose', 'design.define_experience', 'design.define_language', 'design.manage_assets', 'design.prototype', 'design.retrieve_patterns', 'design.validate', 'development.analyse', 'development.fix', 'development.manage_dependencies', 'development.refactor', 'development.scaffold', 'knowledge.aggregate', 'knowledge.assess_effectiveness', 'knowledge.capture', 'knowledge.deduplicate', 'knowledge.detect_patterns', 'knowledge.plan_synchronisation', 'knowledge.recommend', 'quality.assess_code', 'quality.assess_compliance', 'quality.assess_security', 'quality.review_changes', 'quality.validate_traceability', 'release.package', 'release.plan_rollback', 'release.prepare', 'release.verify', 'testing.analyse_failure', 'testing.assess_coverage', 'testing.design', 'testing.execute', 'testing.generate', 'testing.report', 'testing.validate_visual'])
+    approved_active |= project_skills
     assert {s['id'] for s in skills if s['status']=='active'} == approved_active
     assert all(s['status']=='planned' for s in skills if s['id'] not in approved_active)
 

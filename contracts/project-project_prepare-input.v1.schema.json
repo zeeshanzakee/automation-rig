@@ -4,14 +4,28 @@
   "type": "object",
   "properties": {
     "workspace_id": {
-      "const": "showcase-csv"
+      "anyOf": [
+        {
+          "const": "showcase-csv"
+        },
+        {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,47}$",
+          "not": {
+            "enum": [
+              "showcase-csv",
+              "rig-build"
+            ]
+          }
+        }
+      ]
     },
     "input": {
       "type": "object",
       "properties": {
         "session_id": {
           "type": "string",
-          "pattern": "^csv-[a-f0-9]{16}$"
+          "pattern": "^(csv|json)-[a-f0-9]{16}$"
         },
         "phase": {
           "enum": [
@@ -34,5 +48,38 @@
     "workspace_id",
     "input"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "workspace_id": {
+            "const": "showcase-csv"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "input": {
+            "properties": {
+              "session_id": {
+                "pattern": "^csv-"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "input": {
+            "properties": {
+              "session_id": {
+                "pattern": "^json-"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

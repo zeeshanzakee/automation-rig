@@ -113,3 +113,22 @@ summary{cursor:pointer;min-height:32px}summary:focus-visible{outline:3px solid v
 /* Essential text planes are deliberately solid for composited contrast. */
 .hero,footer{background:var(--bg)}
 .protagonist .exception .number{color:var(--warn)}
+
+.sarratum body{font-family:var(--sr-body)}
+.sarratum h1,.sarratum .outcome-content h2{font-family:var(--sr-display);font-weight:400}
+.sarratum .metric{font-family:var(--sr-kpi)}
+.sr-owners>div{display:grid;grid-template-columns:minmax(9rem,1fr) 2fr 1.3fr;align-items:center;padding:.65rem 0;border-bottom:1px solid var(--sr-line);gap:1rem;overflow-wrap:anywhere}
+.sr-owners progress{width:100%;height:.65rem;accent-color:var(--sr-gold)}
+.sr-owners span:last-child{font-variant-numeric:tabular-nums;text-align:end}
+[data-mode=operational] .panel{padding:14px}
+[data-motion=still] *{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+@media(max-width:720px){.sr-owners>div{grid-template-columns:1fr;gap:.35rem}.sr-owners span:last-child{text-align:start}}
+.study-region:empty{display:none}
+.study-region,.study-chart{min-width:0;max-width:100%}
+.study-chart svg{display:block;width:min(100%,800px);margin:1rem auto;font:15px var(--sr-body)}
+.study-chart details{overflow:auto;max-height:23rem}
+.study-chart summary{cursor:pointer;color:var(--sr-gold)}
+.study-chart td{overflow-wrap:anywhere}
+.study-chart table{table-layout:fixed}
+.study-chart button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:600px){.study-chart svg{display:none}.study-chart details:not([open]){padding:8px}}
