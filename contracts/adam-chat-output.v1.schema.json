@@ -1,0 +1,13 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://automation-rig.local/contracts/adam-chat-output.v1.schema.json",
+  "type":"object","additionalProperties":false,
+  "required":["reply","summary","consult","citations","brief"],
+  "properties":{
+    "reply":{"type":"string","minLength":1,"maxLength":3600},
+    "summary":{"type":"string","maxLength":800},
+    "consult":{"type":"string","enum":["Adam","Mary","Aharon","David","Idris","Noah","Solomon","Moshe","Khwarizmi","Sarratum"]},
+    "citations":{"type":"array","maxItems":4,"items":{"type":"string"}},
+    "brief":{"type":"string","maxLength":2000}
+  }
+}

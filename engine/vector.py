@@ -98,7 +98,15 @@ def _embedding_identity(config: dict[str, Any]) -> dict[str, Any]:
 
 def _load_local_embedder(config: dict[str, Any]):
     try:
-        package = importlib.import_module("sentence_transformers")
+        try:
+            package = importlib.import_module("sentence_transformers")
+        except ModuleNotFoundError as exc:
+            if exc.name != "sentence_transformers":
+                raise
+            from engine import adam_rag
+            if config != _read_embedding_config() or Path(config["resolved_model_path"]) != adam_rag.paths()[1]:
+                raise
+            return adam_rag.encoder()[1]
         model = package.SentenceTransformer(config["resolved_model_path"],
                                             model_kwargs={"local_files_only": True},
                                             trust_remote_code=False)

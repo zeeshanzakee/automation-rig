@@ -254,12 +254,108 @@ function localDelivery(container){
  }
  status.onclick=()=>submit("status");preview.onclick=()=>submit("preview");apply.onclick=()=>submit("apply");
 }
+function adamConversation(container){
+ const box=make("section",undefined,"adam-chat");
+ const workspace=make("input"),message=make("textarea"),log=make("div",undefined,"adam-history");
+ workspace.id="chat-workspace";workspace.autocomplete="off";workspace.placeholder="orders-demo or rig-build";
+ message.id="chat-message";message.maxLength=3000;message.autocomplete="off";
+ message.placeholder="Describe your application, ask about a requirement or type /remember followed by a decision.";
+ const label=make("label","Workspace ID"),compose=make("label","Message to Adam");
+ label.htmlFor=workspace.id;compose.htmlFor=message.id;
+ const info=make("p","Load a workspace to resume its conversation."),bar=make("div",undefined,"actions"),sendBar=make("div",undefined,"actions");
+ info.setAttribute("role","status");log.setAttribute("role","log");log.setAttribute("aria-label","Conversation with Adam");
+ const load=make("button","Load conversation"),review=make("button","Review chat access"),open=make("button","Authorise chat"),
+ stop=make("button","Revoke chat"),send=make("button","Send to Adam"),weekly=make("button","Review knowledge");
+ append(bar,load,review,open,stop);append(sendBar,send,weekly);
+ append(box,make("h3","Talk to Adam"),make("p","Codex CLI · Workspace memory · Proposals only"),label,workspace,bar,info,log,compose,message,sendBar);
+ container.append(box);
+ let active=null,ticket=null,busy=false;
+ const update=()=>{
+  workspace.disabled=load.disabled=review.disabled=busy;
+  stop.disabled=!active;open.disabled=busy||!ticket;
+  weekly.disabled=busy||!active;message.disabled=send.disabled=busy||!active||active.paused||active.next_turn>12;
+ };
+ workspace.oninput=()=>{ticket=active=null;log.replaceChildren();message.value="";info.textContent="Load or review this workspace.";update()};
+ async function post(action,extra={}){
+  if(!token)throw Error("Enter your owner token first.");
+  const result=await fetch("/api/control/chat-"+action,{method:"POST",cache:"no-store",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},
+    body:JSON.stringify({workspace:workspace.value.trim(),...extra})});
+  const row=await result.json();
+  if(!result.ok)throw Error(row.detail||"Chat unavailable");
+  return row;
+ }
+ function display(row){
+  const user=make("article",undefined,"adam-user"),answer=make("article");
+  append(user,make("b",row.remember?"You · Saved note":"You"),make("p",row.message));
+  append(answer,make("b","Adam"),make("p",row.reply),make("small","Suggested specialist · "+row.consult+"   /   Retrieval · "+row.retrieval));
+  if(row.citations.length)answer.append(make("p","Sources · "+row.citations.join(", ")));
+  if(row.brief){
+   const draft=make("button","Use in local build preview");
+   answer.append(make("pre",row.brief),draft);
+   draft.onclick=()=>{
+    const target=$("local-workspace"),op=$("local-operation"),idea=$("local-idea");
+    if(!target||!op||!idea)return;
+    op.value="build";op.dispatchEvent(new Event("change"));target.value=workspace.value.trim();idea.value=row.brief;
+    idea.dispatchEvent(new Event("input",{bubbles:true}));idea.focus();
+   };
+  }
+  append(log,user,answer);log.scrollTop=log.scrollHeight;
+ }
+ function status(){
+  info.textContent=!active?"No current authorisation. Review chat access.":active.paused?
+   "An attempt is pending or stopped. Reload to check. No automatic retry.":
+   (13-active.next_turn)+" turns left · expires "+new Date(active.expires_at).toLocaleString();
+ }
+ async function resume(){
+  const data=await post("history");log.replaceChildren();data.messages.forEach(display);
+  active=data.sessions[0]||null;ticket=null;status();
+ }
+ function task(fn){
+  return async()=>{
+   if(busy)return;
+   busy=true;update();info.textContent="Working…";
+   try{await fn()}catch(err){info.textContent=err.message+". Load conversation to check before resending."}
+   finally{busy=false;update()}
+  };
+ }
+ load.onclick=task(resume);
+ review.onclick=task(async()=>{
+  ticket=null;await resume();
+  if(active&&!active.paused&&active.next_turn<=12){info.textContent="A session is already available. Revoke it first to renew.";return}
+  const data=await post("preview");ticket=data.ticket;
+  info.textContent="Authorise "+data.workspace+" for 48 hours and at most "+data.max_invocations+" Codex CLI calls. Each call can send your message, same-workspace memory and up to four excerpts from "+data.sources+" records ("+data.paths.join(", ")+"). Local search creates, updates and removes entries in this workspace’s Adam index on loopback Chroma. No project writes or paid fallback. Do not enter secrets.";
+ });
+ open.onclick=task(async()=>{await post("open",{ticket});ticket=null;await resume()});
+ stop.onclick=async()=>{
+  if(!active)return;
+  try{await post("stop",{session_id:active.session_id});active=null;ticket=null;info.textContent="Chat revoked. History is retained.";update()}
+  catch(err){info.textContent=err.message}
+ };
+ send.onclick=task(async()=>{
+  const current=active;
+  if(!message.value.trim()){status();return}
+  info.textContent="Adam is reviewing your message and workspace context…";
+  current.paused=true;
+  const result=await post("send",{session_id:current.session_id,turn:current.next_turn,message:message.value});
+  if(result.status==="answered"){display(result.entry);current.next_turn++;message.value=""}
+  else info.textContent=JSON.stringify(result.report);
+  current.paused=false;if(result.status==="answered")status();
+ });
+ weekly.onclick=task(async()=>{
+  const result=await post("send",{session_id:active.session_id,turn:active.next_turn,message:"/review"});
+  info.textContent="Weekly review · "+result.report.reviewed+" records · Duplicate titles "+JSON.stringify(result.report.duplicate_titles);
+ });
+ message.onkeydown=e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();send.click()}};
+ update();
+}
 function controller(){
  const p=add("Owner access","Start central monitor with --enable-controls. Copy the process-local token; it stays in this tab's memory.");
  if(!config||!config.enabled){p.append(make("p","Controls disabled. Read-only monitoring remains available.","alert"));return}
  const container=make("div",undefined,"controls");p.append(container);
  const field=(label,id,type="text")=>{const l=make("label",label);l.htmlFor=id;const i=make("input");i.id=id;i.type=type;i.autocomplete="off";append(container,l,i);return i};
  const password=field("Local owner token","owner-token","password");password.value=token;password.oninput=()=>{token=password.value};
+ if(config.operations?.includes("chat-preview"))adamConversation(container);
  if(config.operations?.includes("local-preview"))localDelivery(container);
  const label=make("label","Adam request · structured JSON");label.htmlFor="adam-request";const area=make("textarea");area.id="adam-request";area.placeholder='{"request_id":"demo-01","workspace_id":"demo","intent":"new_project"}';append(container,label,area);
  const digest=field("Reviewed request digest","request-digest");digest.value=requestDigest;const session=field("Session or batch ID","session-id"),goal=field("Exact reviewed native envelope digest","goal-digest"),out=make("pre","No control operation submitted.");

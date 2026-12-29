@@ -1,0 +1,217 @@
+"""Patch 26 private state, gateway and retrieval regression. No external calls."""
+import json
+import pytest
+from engine import adam_chat as chat
+from engine import adam_rag as rag
+from engine.structured_host import ROOT
+from engine.model_routing import Model
+from engine.permissions import PermissionDecision
+from engine.knowledge.indexer import Source
+
+pytestmark=pytest.mark.integration
+
+
+class Adapter:
+    def __init__(self,**kw):
+        pass
+
+    def invoke(self,payload,**kwargs):
+        return {"output":dict(reply="Which dates?",summary="Dates outstanding.",citations=[],
+                              consult="Mary",brief="Build a Diary app. Track Day as date."),
+                "usage":{"input_tokens":9000,"output_tokens":120,"billing_type":"subscription"}}
+
+
+@pytest.fixture
+def fixture(tmp_path,monkeypatch):
+    host=chat.host
+    state=tmp_path.resolve()/"private"
+    monkeypatch.setenv("AUTOMATION_RIG_STATE_DIR",str(state))
+    (state/"state").mkdir(mode=0o700,parents=True)
+    db=state/"state/rig.db"
+    host.ExecutionStateStore(db)
+    host.ApprovalStore(db.parent/"approvals.db")
+    monkeypatch.setattr(chat.n,"verify_checkout",lambda *a:True)
+    monkeypatch.setattr(chat.n,"git_text",lambda *a:"a"*40)
+    monkeypatch.setattr(host,"_environment",lambda root:(state.parent/"auth","/usr/bin/false"))
+    monkeypatch.setattr(host,"_inventory",lambda root:Model("luna","openai","subscription-default","cli",
+                        "subscription",("interpret",),16384,8192,300,True,True))
+    monkeypatch.setattr(host,"CodexCLIAdapter",Adapter)
+    from engine.runtime_paths import runtime_grant_path
+    grants=runtime_grant_path(ROOT)
+    grants.parent.mkdir(parents=True,exist_ok=True)
+    grants.write_text(json.dumps(dict(version="1.0.0",grants=[],authorization=dict(
+        authorizing_party="human_operator",authorized_on="2026-12-29",authorization_record="fixture",
+        purpose="Temporary conversation test",exclusions=["writes"]))))
+    grants.chmod(0o600)
+    monkeypatch.setattr(chat,"documents",lambda root,wid:[])
+    return lambda action,**args:chat.control(ROOT,action,dict(workspace="alpha",**args))
+
+
+def open_chat(call):
+    preview=call("preview")
+    assert preview["provider_invocations"]==0
+    return call("open",ticket=preview["ticket"])["session_id"]
+
+
+def test_registered_conversation_and_resume(fixture):
+    call=fixture
+    sid=open_chat(call)
+    first=call("send",session_id=sid,turn=1,message="/remember I need a diary")
+    assert first["provider_invocations"]==1 and first["entry"]["consult"]=="Mary"
+    assert first["entry"]["brief"]
+    assert call("history")["messages"]==[first["entry"]]
+    assert not chat.history(ROOT,"beta")
+    with pytest.raises(ValueError,match="reserved"):
+        call("send",session_id=sid,turn=1,message="retry")
+    second=call("send",session_id=sid,turn=2,message="diary")
+    assert second["entry"]["retrieval"]=="keyword"
+    assert "I need a diary" in str(chat.memory(call("history")["messages"]))
+    assert call("send",session_id=sid,turn=3,message="/review")["provider_invocations"]==0
+    call("stop",session_id=sid)
+    with pytest.raises(ValueError,match="revoked"):
+        call("send",session_id=sid,turn=3,message="continue")
+    assert len(call("history")["messages"])==2
+
+
+def test_limits_and_preview_binding(fixture):
+    pre=fixture("preview")
+    with pytest.raises(ValueError,match="preview_changed"):
+        fixture("open",ticket=dict(pre["ticket"],digest="0"*64))
+    sid=open_chat(fixture)
+    for number,message in [(1,"password=private"),(2,"premature"),(13,"above cap"),(0,"invalid")]:
+        with pytest.raises(ValueError):
+            fixture("send",session_id=sid,turn=number,message=message)
+    assert fixture("history")["messages"]==[]
+
+
+def test_decline_missing_grants_and_drift(fixture,monkeypatch):
+    sid=open_chat(fixture)
+    monkeypatch.setattr(chat,"documents",lambda root,wid:[Source("new",wid,"ref","changed")])
+    with pytest.raises(ValueError,match="sources_changed"):
+        fixture("send",session_id=sid,turn=1,message="tell me")
+
+
+def test_scoped_retrieval(monkeypatch):
+    rows=[Source("REF","alpha","p","fix a tire"),Source("SECRET","other","o","a puncture")]
+    calls=[]
+    def search(scope,sources,text,active):
+        calls.append(text)
+        return dict(ids=[["REF","stale"]],metadatas=[[dict(source_id="REF",scope="alpha",
+                     source_ref="p",source_hash=rag.sha("fix a tire")),{}]])
+    monkeypatch.setattr(rag,"semantic",search)
+    def get(text,allow=True):
+        return rag.lookup("alpha",rows,text,lambda *a:PermissionDecision(allow,"allowed" if allow else "denied"),lambda:True)
+    assert get("REF")["mode"]=="exact" and get("tire")["mode"]=="keyword" and not calls
+    assert get("puncture",False)["degraded"] and not calls
+    assert [m["source_id"] for m in get("puncture")["matches"]]==["REF"]
+    assert calls==["puncture"]
+
+
+def test_index_sync_scope_and_deletion(monkeypatch):
+    snapshots=[]
+    class Collection:
+        def __init__(self):
+            self.data={}
+        def count(self):
+            return len(self.data)
+        def get(self,include):
+            return dict(ids=list(self.data),metadatas=list(self.data.values()))
+        def upsert(self,ids,embeddings,metadatas):
+            assert len(ids)==len(embeddings)
+            self.data.update(zip(ids,metadatas))
+        def delete(self,ids):
+            for k in ids:
+                del self.data[k]
+        def query(self,**kw):
+            return dict(ids=[list(self.data)],metadatas=[list(self.data.values())])
+        def get_or_create_collection(self,name,metadata,embedding_function):
+            self.metadata=metadata
+            return self
+    coll=Collection()
+    def encode(texts):
+        snapshots.append(texts)
+        return [[1.0]]*len(texts)
+    monkeypatch.setattr(rag,"client",lambda:coll)
+    monkeypatch.setattr(rag,"encoder",lambda:("example",encode))
+    rows=[Source("a","alpha","x","car"),Source("b","alpha","y","truck"),Source("c","beta","z","private")]
+    def lookup():
+        return rag.lookup("alpha",rows,"vehicle",lambda *a:PermissionDecision(True,"allowed"),lambda:True)
+    assert lookup()["mode"]=="semantic" and snapshots[-1]==["car","truck","vehicle"]
+    rows.pop(0)
+    assert len(lookup()["matches"])==1 and snapshots[-1]==["vehicle"] and set(coll.data)=={"b"}
+    monkeypatch.setattr(rag,"client",lambda:1/0)
+    assert lookup()["degraded"]
+
+
+def test_probe_cleanup(monkeypatch):
+    deleted=[]
+    class Probe:
+        def create_collection(self,**kw):
+            return self
+        def delete_collection(self,name):
+            deleted.append(name)
+        def upsert(self,**kw):
+            pass
+        def query(self,**kw):
+            return {"ids":[["food"]]}
+    monkeypatch.setattr(rag,"encoder",lambda:("fp",lambda texts:[[1.]]*3))
+    monkeypatch.setattr(rag,"client",Probe)
+    with pytest.raises(ValueError,match="semantic_probe_failed"):
+        rag.check()
+    assert len(deleted)==1 and deleted[0].startswith("adam_probe_")
+
+
+def test_interrupted_turn_no_retry(fixture,monkeypatch):
+    sid=open_chat(fixture)
+    monkeypatch.setattr(chat.host,"execute",lambda *a,**kw:{"status":"failed"})
+    with pytest.raises(ValueError,match="provider_or_budget_blocked"):
+        fixture("send",session_id=sid,turn=1,message="Hello")
+    assert fixture("history")["sessions"][0]["paused"]
+    with pytest.raises(ValueError,match="previous_turn_incomplete"):
+        fixture("send",session_id=sid,turn=2,message="Again")
+
+
+def test_install_is_staged_and_repeatable(tmp_path,monkeypatch):
+    from types import SimpleNamespace
+    private=tmp_path/"state"
+    model=tmp_path/"runtime"/"model"
+    calls=[]
+    monkeypatch.setattr(rag,"paths",lambda:(private,model))
+    monkeypatch.setattr(rag,"sys",SimpleNamespace(platform="darwin",version_info=(3,12)))
+    monkeypatch.setattr(rag,"os",SimpleNamespace(uname=lambda:SimpleNamespace(machine="arm64"),getuid=lambda:501))
+    class Builder:
+        def create(self,target):
+            (target/"bin").mkdir(parents=True)
+            (target/"bin/python").touch()
+    monkeypatch.setattr(rag.venv,"EnvBuilder",lambda **kw:Builder())
+    def run(argv,**kw):
+        calls.append(argv)
+        return SimpleNamespace(returncode=0)
+    monkeypatch.setattr(rag.subprocess,"run",run)
+    def simulate(action,folder,inputs):
+        if action=="download":
+            folder.mkdir()
+            (folder/"example").write_text("verified")
+        else:
+            assert (folder/"example").read_text()=="verified"
+    monkeypatch.setattr(rag,"worker",simulate)
+    monkeypatch.setattr(rag,"fingerprint",lambda p:(p/"example").read_text())
+    monkeypatch.setattr(rag,"check",lambda:True)
+    assert rag.provision() and rag.provision()
+    assert len([a for a in calls if "install" in a])==1
+    (model/"example").write_text("changed")
+    with pytest.raises(ValueError,match="embedding_install_changed"):
+        rag.provision()
+
+
+def test_unrecognised_citation_rejected(fixture,monkeypatch):
+    sid=open_chat(fixture)
+    original=Adapter.invoke
+    def invoke(*a,**kw):
+        result=original(*a,**kw)
+        result["output"]["citations"]=["other-workspace"]
+        return result
+    monkeypatch.setattr(Adapter,"invoke",invoke)
+    with pytest.raises(ValueError,match="unknown_citation"):
+        fixture("send",session_id=sid,turn=1,message="Source?")
+    assert not fixture("history")["messages"]

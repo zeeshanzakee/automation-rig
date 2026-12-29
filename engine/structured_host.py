@@ -79,7 +79,7 @@ def _allowed(check, row):
 
 
 def _contracts(root, role="requirements"):
-    stem = "mary-semantic" if role == "requirements" else "solomon-review"
+    stem = {"intake":"adam-chat","requirements":"mary-semantic","quality":"solomon-review"}[role]
     return tuple(json.loads((root / "contracts" / f"{stem}-{part}.v1.schema.json").read_text())
                  for part in ("input", "output"))
 
@@ -330,6 +330,9 @@ def execute(plan, *, root=ROOT, delegated=False):
     role = plan.get("role")
     if role == "requirements":
         refresh = lambda: preview(plan["request"], plan["approval_id"], plan["cancel_token"], root=root)
+    elif role == "intake":
+        from engine.adam_chat import checked_turn, ChatGrants
+        refresh = lambda: checked_turn(root,plan)
     elif role == "quality":
         refresh = lambda: preview_review(plan["session_id"], plan["approval_id"], plan["cancel_token"], root=root)
     else:
@@ -346,12 +349,14 @@ def execute(plan, *, root=ROOT, delegated=False):
     payload = plan["payload"]
     wid = payload["workspace_id"]
     flow = payload["workflow_id"]
-    skill = SKILL if role == "requirements" else "quality.interpret_review"
+    skill = {"requirements":SKILL,"quality":"quality.interpret_review","intake":"intake.interpret"}[role]
     if delegated:
         if role != "quality":
             raise ValueError("delegated_quality_only")
         from engine.autonomous_goal import review_grant_store, review_authorised
         grant_store = review_grant_store(root, plan)
+    elif role == "intake":
+        grant_store = ChatGrants(root,plan)
     else:
         grant_store = LazyGrantStore(root)
     check = _permission_check(grant_store, role, flow, wid, repo_root=root)

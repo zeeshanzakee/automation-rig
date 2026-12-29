@@ -7804,6 +7804,7 @@
         },
         {
           "id": "RIG-0002.6",
+          "patch26_candidate": "Owner request 2026-12-29. SD-073 and SD-074. Local MiniLM provisioning and isolated indexing. Test exact-first, stale, denied, semantic, offline and scoped retrieval. Candidate only. See docs/PATCH26.md and tests/test_adam_chat.py.",
           "parent_id": "RIG-0002",
           "title": "Exact and structured knowledge retrieval before vectors",
           "status": "proposed",
@@ -19806,6 +19807,7 @@
         },
         {
           "id": "RIG-0005.34",
+          "patch26_candidate": "Owner request 2026-12-29. SD-073 and SD-074. Owner-only Adam multi-turn contract and persistent workspace history. Exercise restart, cancellation, stale ticket and source validation. Candidate only. See docs/PATCH26.md and tests/test_adam_chat.py.",
           "parent_id": "RIG-0005",
           "title": "Adam scoped intake commissioning and route completion",
           "status": "proposed",
@@ -27944,6 +27946,7 @@
         },
         {
           "id": "RIG-0008.8",
+          "patch26_candidate": "Owner request 2026-12-29. SD-073 and SD-074. Reuse structured gateway for bounded Codex conversation. Test schema, grants, usage and no replay. Candidate only. See docs/PATCH26.md and tests/test_adam_chat.py.",
           "parent_id": "RIG-0008",
           "title": "Initial provider-independent structured AI tools",
           "status": "proposed",
@@ -30147,6 +30150,7 @@
         },
         {
           "id": "RIG-0009.6",
+          "patch26_candidate": "Owner request 2026-12-29. SD-073 and SD-074. Central conversational controls, private evidence and handoff to local preview. Check browser interaction and secret isolation. Candidate only. See docs/PATCH26.md and tests/test_adam_chat.py.",
           "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Exercise authenticated central controls, expired previews, changed inputs and workspace isolation. See docs/PATCH25.md and tests/test_local_mac.py.",
           "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Local record templates, print layout and central-only status. Check data leakage, rendering and browser print.",
           "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Sarratum responsive forms and printable records. Test escapes, focus and print output.",
@@ -31922,6 +31926,7 @@
       "subtasks": [
         {
           "id": "RIG-0010.1",
+          "patch26_candidate": "Owner request 2026-12-29. SD-073 and SD-074. Catch up overdue workspace knowledge review on access. Verify no provider call and source deduplication. Candidate only. See docs/PATCH26.md and tests/test_adam_chat.py.",
           "parent_id": "RIG-0010",
           "title": "Weekly scheduling and catch-up",
           "status": "proposed",
@@ -40819,6 +40824,7 @@
         },
         {
           "id": "RIG-0024.24",
+          "patch26_candidate": "Owner request 2026-12-29. SD-073 and SD-074. Commission local dependencies independently of main Python. Verify health and repeat provisioning on Mac. Candidate only. See docs/PATCH26.md and tests/test_adam_chat.py.",
           "parent_id": "RIG-0024",
           "title": "Machine-local configuration store and unified execution policy",
           "status": "proposed",

@@ -32,6 +32,9 @@ def plan(root, sid):
     return path,value
 
 def run_action(root, action, body):
+    if action.startswith("chat-"):
+        from engine.adam_chat import control
+        return control(root,action[5:],body)
     if action in ("local-preview","local-apply","local-status"):
         return local_control(root,action,body)
     from engine import adam_intake, operator_session, goal_authority
@@ -99,7 +102,7 @@ def run_action(root, action, body):
 def install(app,root,token,port):
     @app.get("/api/control/config")
     def config():
-        return {"enabled":bool(token),"operations":["local-preview","local-apply","local-status","preview-request","submit-request","status","pause","cancel","review-goal","approve-goal","run-goal","package-status","package-resume","package-revoke","batch-status","batch-resume","batch-revoke","package-lesson"] if token else []}
+        return {"enabled":bool(token),"operations":["chat-preview","chat-open","chat-send","chat-stop","chat-history","local-preview","local-apply","local-status","preview-request","submit-request","status","pause","cancel","review-goal","approve-goal","run-goal","package-status","package-resume","package-revoke","batch-status","batch-resume","batch-revoke","package-lesson"] if token else []}
 
     @app.post("/api/control/{action}")
     async def control(action: str, request: Request):
@@ -119,8 +122,22 @@ def install(app,root,token,port):
         try:
             body=json.loads(data)
             if not isinstance(body,dict): raise ValueError()
-            return await run_in_threadpool(run_action,root,action,body)
+            result=await run_in_threadpool(run_action,root,action,body)
+            if action.startswith("chat-"):
+                from fastapi.responses import JSONResponse
+                return JSONResponse(result,headers={"Cache-Control":"no-store"})
+            return result
         except (ValueError,TypeError,KeyError,AttributeError,OSError,RuntimeError) as exc:
+            if action.startswith("chat-"):
+                code=str(exc)
+                if code in {"conversation_busy","linked_workspace","source_limit_or_duplicate","invalid_workspace","workspace_mismatch",
+                            "clean_controller_required","explicit_luna_interpret_inventory_required","expired_chat",
+                            "dedicated_private_auth_home_required","codex_executable_unavailable","preview_changed",
+                            "chat_not_authorised","expired_or_revoked","unsafe_or_empty_message","invalid_note",
+                            "sources_changed_review_again","chat_source_changed","turn_budget_exhausted","invalid_session",
+                            "previous_turn_incomplete","turn_already_reserved","unknown_citation","invalid_answer",
+                            "provider_or_budget_blocked","message_too_large","private_state_required","chat_route_unavailable"}:
+                    raise HTTPException(409,code) from None
             if action.startswith("local-") and isinstance(exc,ValueError) and re.fullmatch(
                 r"clarify_[a-z_0-9]{1,90}|preview_changed|expired_local_ticket|invalid_local_options|"
                 r"clean_project_main_required|no_previous_release|invalid_thread|integrate_previous_release_first|"

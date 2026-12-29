@@ -132,3 +132,14 @@ summary{cursor:pointer;min-height:32px}summary:focus-visible{outline:3px solid v
 .study-chart table{table-layout:fixed}
 .study-chart button{white-space:normal;max-width:100%;overflow-wrap:anywhere}
 @media(max-width:600px){.study-chart svg{display:none}.study-chart details:not([open]){padding:8px}}
+
+.adam-chat{margin:1.5rem 0;padding:clamp(.8rem,2vw,1.5rem);border:1px solid var(--line);border-radius:18px;background:linear-gradient(130deg,var(--panel2),var(--panel) 44%);overflow-wrap:anywhere}
+.adam-chat h3{color:var(--accent);font:2rem var(--title);margin:.3em 0}
+.adam-chat .actions{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}
+.adam-chat button:disabled{opacity:.65;cursor:default}
+.adam-chat #chat-message{font:1rem/1.55 var(--ui);min-height:6rem}
+.adam-history{max-height:55vh;overflow:auto;overscroll-behavior:contain}
+.adam-history article{width:fit-content;max-width:94%;border-left:2px solid var(--accent);background:var(--bg);padding:.9rem 1.2rem;border-radius:4px 16px 16px 4px;margin:.7rem 0}
+.adam-history p,.adam-history pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.adam-history .adam-user{margin-left:auto;border:1px solid var(--line);border-radius:16px 16px 4px 16px;background:var(--panel2)}
+.adam-history small{color:var(--muted)}
