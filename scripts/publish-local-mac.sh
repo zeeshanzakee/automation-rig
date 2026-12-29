@@ -57,7 +57,7 @@ if [[ "$mode" == --check ]]; then
   exit 0
 fi
 if ! git diff --cached --quiet; then
-  git commit -m "Repair strict regression evidence and commission local app builds and Mac login services"
+  git commit -m "Extend local records delivery with typed rules, safe integration and owner controls"
 fi
 tip=$(git rev-parse HEAD)
 [[ "$(git rev-parse "$tip^{tree}")" == "$expected" ]] || stop "Commit changed"

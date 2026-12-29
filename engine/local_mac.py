@@ -44,10 +44,10 @@ def blobs(p,tip):
         if not item:
             continue
         meta,path=item.decode().split("\t",1)
-        require(meta.startswith("100644 blob ") and (path==FORM or re.fullmatch(FIELD,path)),
+        require(meta.startswith("100644 blob ") and (path==FORM or path in blueprint.RUNTIME or re.fullmatch(FIELD,path)),
                 "app_definition_files_only")
         result[path]=meta.split()[2]
-    require(len(result)<=19,"too_many_fields")
+    require(len(result)<=19+len(blueprint.RUNTIME),"too_many_fields")
     return result
 
 
@@ -67,11 +67,11 @@ def code_files(p,tip):
 
 def changed(p,base,tip,code=False):
     paths=set(n.git(p,"diff","--name-only","--no-renames","-z",base,tip).decode().split("\0"))-{""}
-    require(paths and all((k.split("/")[0] in {"src","tests","static","templates"} if code else k==FORM or re.fullmatch(FIELD,k)) for k in paths),"thread_outside_scope_or_empty")
+    require(paths and all((k.split("/")[0] in {"src","tests","static","templates"} if code else k==FORM or k in blueprint.RUNTIME or re.fullmatch(FIELD,k)) for k in paths),"thread_outside_scope_or_empty")
     return paths
 
 
-def snapshot(p,wid,branches,code=False,build=False):
+def snapshot(p,wid,branches,code=False,build=False,idea=None):
     require(p.resolve(strict=True)==p and (p/".git").is_dir() and not (p/".git").is_symlink(),
             "independent_project_required")
     keys=n.git_text(p,"config","--local","--no-includes","--name-only","--list").splitlines()
@@ -90,7 +90,9 @@ def snapshot(p,wid,branches,code=False,build=False):
     files=read(p,base)
     if build:
         require(not branches and not code,"brief_has_own_threads")
-        return dict(workspace=wid,base=base,tips={},**blueprint.compile_brief(p,base,files))
+        return dict(workspace=wid,base=base,tips={},**blueprint.compile_brief(p,base,files,idea))
+    original=files.copy()
+    resolved={}
     touched=set()
     tips={}
     for b in sorted(branches):
@@ -99,27 +101,93 @@ def snapshot(p,wid,branches,code=False,build=False):
         require(n.git_text(p,"merge-base",base,tip)==base,"rebase_thread_required")
         paths=changed(p,base,tip,code)
         tree=read(p,tip)
+        if not code and paths.intersection(blueprint.RUNTIME):
+            # A generated branch must prove its own source before we can discard
+            # and deterministically rebuild its derived changes for the union.
+            require(FORM in tree and paths-blueprint.RUNTIME,"derived_only_change")
+            declaration=decode(p,tree[FORM])
+            require(type(declaration) is dict and "fields" not in declaration and "rules" in declaration,
+                    "invalid_branch_definition")
+            definitions={Path(k).stem:decode(p,v) for k,v in tree.items() if re.fullmatch(FIELD,k)}
+            blueprint.verify_output(records.validate(dict(declaration,fields=definitions)),tree)
+            paths=paths-blueprint.RUNTIME
         conflicts={k for k in paths & touched if files.get(k)!=tree.get(k)}
-        require(not conflicts,"overlap_requires_resolution:"+",".join(sorted(conflicts)))
+        for k in sorted(conflicts):
+            reason="overlap_requires_resolution:"+k
+            if code:
+                require(k.endswith(".py") and k in original and k in files and k in tree and len(resolved)<16,reason)
+                def source(oid):
+                    require(int(n.git_text(p,"cat-file","-s",oid))<=32768,reason)
+                    return n.git(p,"cat-file","blob",oid).decode()
+                merged=blueprint.combine_functions(source(original[k]),resolved[k] if k in resolved else source(files[k]),
+                                                   source(tree[k]),reason)
+                require(len(merged.encode())<=32768 and not records.SECRET.search(merged.encode()),reason)
+                resolved[k]=merged
+                files[k]=blueprint.blob_id(merged.encode())
+                continue
+            require(k not in blueprint.RUNTIME and k in original and k in tree and k in files,reason)
+            before=decode(p,original[k])
+            left=json.loads(resolved[k]) if k in resolved else decode(p,files[k])
+            right=decode(p,tree[k])
+            require(all(type(v) is dict and v.keys()==before.keys() for v in (before,left,right)),reason)
+            for attr,value in right.items():
+                if k==FORM and attr=="order" and left[attr]!=value and left[attr]!=before[attr] and value!=before[attr]:
+                    initial=before[attr]
+                    require(all(isinstance(items,list) and all(isinstance(item,str) for item in items)
+                                for items in (initial,left[attr],value)),reason)
+                    require(left[attr][:len(initial)]==value[:len(initial)]==initial and
+                            not set(left[attr][len(initial):]).intersection(value[len(initial):]),reason)
+                    left[attr].extend(value[len(initial):])
+                    continue
+                if blueprint.canonical(value)!=blueprint.canonical(before[attr]):
+                    require(blueprint.canonical(left[attr]) in (blueprint.canonical(value),blueprint.canonical(before[attr])),reason)
+                    left[attr]=value
+            body=blueprint.canonical(left)+b"\n"
+            require(len(body)<=2048,"definition_too_large")
+            resolved[k]=body.decode()
+            files[k]=blueprint.blob_id(body)
         touched.update(paths)
         tips[b]=tip
-        for key in paths:
+        for key in paths-conflicts:
             if key in tree:
                 files[key]=tree[key]
             else:
                 files.pop(key,None)
     if code:
         require(tips and len(files)<=500 and len({k.lower() for k in files})==len(files),"invalid_code_union")
-        return dict(base=base,tips=tips,workspace=wid,files=files,changed=sorted(touched))
-    require(FORM in files and len(files)<=19,"form_required")
-    form=decode(p,files[FORM])
-    require(type(form) is dict and set(form) in ({"title"},{"title","print_title","order","theme"}),"invalid_form")
-    fields={Path(k).stem:decode(p,v) for k,v in files.items() if k!=FORM}
-    return dict(base=base,tips=tips,files=files,workspace=wid,
-                app=records.validate(dict(form,fields=fields)))
+        package=dict(base=base,tips=tips,workspace=wid,files=files,changed=sorted(touched))
+        if resolved:
+            package.update(changes=resolved,combined=sorted(resolved),resolved_code=True)
+        return package
+    require(FORM in files,"form_required")
+    def definition(k):
+        return json.loads(resolved[k]) if k in resolved else decode(p,files[k])
+    form=definition(FORM)
+    require(type(form) is dict and "fields" not in form,"invalid_form")
+    fields={Path(k).stem:definition(k) for k in files if re.fullmatch(FIELD,k)}
+    app=records.validate(dict(form,fields=fields))
+    corrections={}
+    if tips and "rules" in app and not touched.intersection(blueprint.RUNTIME):
+        for k,body in blueprint.sources(app).items():
+            oid=blueprint.blob_id(body.encode())
+            if files.get(k)!=oid:
+                files[k]=oid
+                corrections[k]=body
+    blueprint.verify_output(app,files)
+    package=dict(base=base,tips=tips,files=files,workspace=wid,app=app)
+    if corrections or resolved:
+        delta={**resolved,**corrections}
+        for k in touched-delta.keys():
+            if k in files:
+                require(int(n.git_text(p,"cat-file","-s",files[k]))<=32768,"file_too_large")
+                delta[k]=n.git(p,"cat-file","blob",files[k]).decode()
+            else:
+                delta[k]=None
+        package.update(changes=delta,combined=sorted(resolved),regenerated=sorted(corrections))
+    return package
 
 
-def preview(root,wid,branches,owner,rollback=False,code=False,build=False):
+def preview(root,wid,branches,owner,rollback=False,code=False,build=False,idea=None):
     n.owner_required(owner)
     path=location(root,wid)
     controller=n.git_text(root,"rev-parse","HEAD")
@@ -127,6 +195,7 @@ def preview(root,wid,branches,owner,rollback=False,code=False,build=False):
     prev=[0,None]
     parent=None
     parent_commit=None
+    require(idea is None or build,"description_requires_build")
     require(not (build and (rollback or code)),"incompatible_build")
     require(not (code and rollback),"incompatible_actions")
     if code:
@@ -148,13 +217,14 @@ def preview(root,wid,branches,owner,rollback=False,code=False,build=False):
         require(not rollback,"no_previous_release")
     if not rollback and not code:
         p=project_path(root,wid)
-        package=snapshot(p,wid,branches,build=build)
+        package=snapshot(p,wid,branches,build=build,idea=idea)
         if parent:
+            records.domain.compatible(parent["app"],package["app"])
             require(all(n.git_text(p,"merge-base",tip,package["base"])==tip
                         for tip in ([parent_commit] if parent_commit else [parent["base"],*parent["tips"].values()])),"integrate_previous_release_first")
         require(prev[1]!=digest(package),"already_active")
     return dict(session_id="local-"+secrets.token_hex(8),project_id=wid,profile="mac-records-v1",
-                owner=owner,build=build,code_only=code,controller=controller,rollback=rollback,previous=prev,package=package,
+                owner=owner,idea=idea,build=build,code_only=code,controller=controller,rollback=rollback,previous=prev,package=package,
                 expires_at=(n.now()+timedelta(hours=48)).isoformat(),provider_invocations=0)
 
 
@@ -165,13 +235,18 @@ def integrate(root,p,plan,active):
         result=process({"workspace":str(p.parent.parent)},p,["/usr/bin/git",*n.GIT_FLAGS,*args],active)
         require(result.exit_code==0,"local_git_failed:"+args[0])
         return result.output.strip()
-    tips=blueprint.generate(p,package,plan["session_id"],active) if plan["build"] else package["tips"]
+    tips=blueprint.generate(p,package,plan["session_id"],active) if "changes" in package else package["tips"]
     for tip in tips.values():
         tree=run("merge-tree","--write-tree",head,tip)
         require(re.fullmatch("[a-f0-9]{40}",tree),"invalid_merge_tree")
         head=run("-c","user.name=Automation Rig","-c","user.email=automation-rig@localhost",
                  "commit-tree",tree,"-p",head,"-p",tip,"-m",plan["session_id"])
         require(re.fullmatch("[a-f0-9]{40}",head),"invalid_commit")
+    if "combined" in package:
+        parents=[arg for tip in sorted(set(package["tips"].values())) for arg in ("-p",tip)]
+        head=run("-c","user.name=Automation Rig","-c","user.email=automation-rig@localhost",
+                 "commit-tree",run("rev-parse",head+"^{tree}"),"-p",head,*parents,"-m",plan["session_id"])
+        require(re.fullmatch("[a-f0-9]{40}",head),"invalid_resolution_commit")
     read=code_files if plan["code_only"] else blobs
     require(read(p,head)==package["files"],"merged_content_mismatch")
     ref=None
@@ -184,6 +259,7 @@ def integrate(root,p,plan,active):
 
 def probe(package):
     app=package["app"]
+    blueprint.verify_output(app,package["files"])
     raw={k:{"date":"2026-01-01","integer":"12","money":"1.2"}.get(f["kind"],"<probe>")
          for k,f in app["fields"].items()}
     data=records.values(app,raw)
@@ -198,7 +274,17 @@ def probe(package):
         path=Path(td).resolve()/"probe"/"db"
         rev=records.activate(path,[0,None],package,"probe",lambda:True)["revision"]
         with records.database(path,write=True) as db:
-            db.execute("INSERT INTO entries(rev,body) VALUES(?,?)",(rev,json.dumps(data)))
+            key=db.execute("INSERT INTO entries(rev,body) VALUES(?,?)",(rev,json.dumps(data))).lastrowid
+            if "rules" in app:
+                records.domain.index(db,rev,app,key,data)
+                require(json.loads(db.execute("SELECT body FROM app_views WHERE rev=? AND entry=?",(rev,key)).fetchone()[0])==data,"projection_failed")
+                if app["rules"]["unique"]:
+                    try:
+                        records.domain.index(db,rev,app,key+1,data)
+                    except ValueError as err:
+                        require(str(err)=="unique_constraint_conflict","unexpected_constraint")
+                    else:
+                        raise ValueError("duplicate_accepted")
         with records.database(path) as db:
             row=db.execute("SELECT id,body,created FROM entries WHERE rev=?",(rev,)).fetchone()
             require(json.loads(row[1])==data and "<probe>" not in records.page(app,rev,"",[],row),
@@ -237,7 +323,7 @@ def execute(root,plan,confirmed):
                 require(list(records.current(db))==plan["previous"] and
                         records.bundle(db,plan["previous"][1])==package,"release_changed")
         elif not plan["rollback"]:
-            require(snapshot(p,wid,list(package["tips"]),plan["code_only"],plan["build"])==package,"branch_changed")
+            require(snapshot(p,wid,list(package["tips"]),plan["code_only"],plan["build"],plan.get("idea"))==package,"branch_changed")
     stable()
     store=n._approval_store(root)
     row=dict(approval_ref=sid+"-owner",principal="release",action="release.prepare",
@@ -380,6 +466,8 @@ def main():
         sub.add_argument("workspace")
         if cmd in ("login","build","combine","ship","rollback"):
             sub.add_argument("--owner",required=True)
+        if cmd=="build":
+            sub.add_argument("--idea")
         if cmd in ("ship","combine"):
             sub.add_argument("--branch",action="append",default=[])
         if cmd in ("login","build","ship"):
@@ -394,7 +482,7 @@ def main():
         if a.action=="login":
             plan=login_preview(root,wid,a.owner)
         else:
-            plan=preview(root,wid,getattr(a,"branch",[]),a.owner,a.action=="rollback",a.action=="combine",a.action=="build")
+            plan=preview(root,wid,getattr(a,"branch",[]),a.owner,a.action=="rollback",a.action=="combine",a.action=="build",getattr(a,"idea",None))
         if getattr(a,"login_port",None) is not None:
             from engine.local_login import prepare
             plan["login"]=prepare(root,plan["controller"],path,wid,a.login_port)
@@ -420,6 +508,6 @@ def main():
 if __name__=="__main__":
     try:
         main()
-    except (ValueError,RuntimeError,OSError,EOFError,records.sqlite3.Error) as exc:
+    except (ValueError,TypeError,RuntimeError,OSError,EOFError,records.sqlite3.Error) as exc:
         print(json.dumps(dict(status="blocked",reason=str(exc),automatic_retry=False)))
         sys.exit(1)

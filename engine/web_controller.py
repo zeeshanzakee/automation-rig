@@ -32,6 +32,8 @@ def plan(root, sid):
     return path,value
 
 def run_action(root, action, body):
+    if action in ("local-preview","local-apply","local-status"):
+        return local_control(root,action,body)
     from engine import adam_intake, operator_session, goal_authority
     if action in ("preview-request","submit-request"):
         if set(body) != ({"request"} if action=="preview-request" else {"request","digest"}) or not isinstance(body["request"],dict):
@@ -97,7 +99,7 @@ def run_action(root, action, body):
 def install(app,root,token,port):
     @app.get("/api/control/config")
     def config():
-        return {"enabled":bool(token),"operations":["preview-request","submit-request","status","pause","cancel","review-goal","approve-goal","run-goal","package-status","package-resume","package-revoke","batch-status","batch-resume","batch-revoke","package-lesson"] if token else []}
+        return {"enabled":bool(token),"operations":["local-preview","local-apply","local-status","preview-request","submit-request","status","pause","cancel","review-goal","approve-goal","run-goal","package-status","package-resume","package-revoke","batch-status","batch-resume","batch-revoke","package-lesson"] if token else []}
 
     @app.post("/api/control/{action}")
     async def control(action: str, request: Request):
@@ -119,5 +121,58 @@ def install(app,root,token,port):
             if not isinstance(body,dict): raise ValueError()
             return await run_in_threadpool(run_action,root,action,body)
         except (ValueError,TypeError,KeyError,AttributeError,OSError,RuntimeError) as exc:
+            if action.startswith("local-") and isinstance(exc,ValueError) and re.fullmatch(
+                r"clarify_[a-z_0-9]{1,90}|preview_changed|expired_local_ticket|invalid_local_options|"
+                r"clean_project_main_required|no_previous_release|invalid_thread|integrate_previous_release_first|"
+                r"already_active|no_definition_changes|invalid_[a-z_]{1,40}|destructive_schema_change|"
+                r"field_removal_requires_migration|promote_local:migration_rejected_record_[0-9]+",str(exc)):
+                raise HTTPException(409,str(exc)) from None
             # Avoid forwarding exception text (may contain secret paths/provider details).
             raise HTTPException(409,"native_control_rejected:"+type(exc).__name__) from None
+
+
+def local_control(root,action,body):
+    """Reconstruct each goal from source. Never execute a browser-supplied package."""
+    from engine import local_mac as m
+    from engine.retained_continuation import require
+    wid=body["workspace"]
+    path=m.location(root,wid)
+    if action=="local-status":
+        require(set(body)=={"workspace"},"unexpected_fields")
+        return m.status(path,wid) if path.exists() else {"status":"inactive"}
+    apply=action=="local-apply"
+    expected={"workspace","operation","idea","branches","port"}
+    require(set(body)==(expected|{"ticket"} if apply else expected),"unexpected_fields")
+    op,idea,branches,port=(body[k] for k in ("operation","idea","branches","port"))
+    require(op in ("build","ship","rollback","combine","login") and
+            type(branches) is list and all(type(b) is str for b in branches) and
+            (not branches or op in ("ship","combine")) and (idea is None or op=="build") and
+            ((port is None and op!="login") or (type(port) is int and 1024<=port<=65535
+             and op in ("build","ship","login"))),"invalid_local_options")
+    owner=getpass.getuser()
+    def rebuild():
+        plan=(m.login_preview(root,wid,owner) if op=="login" else
+              m.preview(root,wid,branches,owner,op=="rollback",op=="combine",op=="build",idea))
+        if port is not None:
+            from engine.local_login import prepare
+            plan["login"]=prepare(root,plan["controller"],path,wid,port)
+        return plan
+    if not apply:
+        plan=rebuild()
+        bundle=plan["package"]
+        return dict(status="review_required",workspace=wid,operation=op,owner=owner,login_port=port,
+                    controller=plan["controller"],previous=plan["previous"],provider_invocations=0,
+                    ticket=dict(session_id=plan["session_id"],expires_at=plan["expires_at"],digest=m.digest(plan)),
+                    proposal=select(bundle,("app","base","tips","combined","regenerated","files","changed")))
+    ticket=body["ticket"]
+    require(type(ticket) is dict and set(ticket)=={"session_id","expires_at","digest"} and
+            re.fullmatch("local-[a-f0-9]{16}",ticket["session_id"]) and _HEX.fullmatch(ticket["digest"]),
+            "invalid_local_ticket")
+    with m.n.lock(root):
+        plan=rebuild()
+        until=m.n.datetime.fromisoformat(ticket["expires_at"])
+        require(m.n.now()<until<=m.n.datetime.fromisoformat(plan["expires_at"]),"expired_local_ticket")
+        plan.update(session_id=ticket["session_id"],expires_at=ticket["expires_at"])
+        require(hmac.compare_digest(m.digest(plan),ticket["digest"]),"preview_changed")
+        result=m.execute(root,plan,ticket["digest"])
+        return select(result,("status","session_id","integration","release","provider_invocations","main_changed","release_approved"))

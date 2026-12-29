@@ -257,3 +257,185 @@ def test_login_only_bound_to_current_generation(rig,monkeypatch):
     r.activate(path,[1,first["revision"]],other,"new",lambda:True)
     with pytest.raises(ValueError,match="release_changed"):
         run(root,stale)
+
+
+IDEA=("Build a Workshop app. Track Name as text, Quantity as integer, Rate as money and optional Notes as notes. "
+      "Quantity must be positive. Name must be unique. Calculate Total as Quantity times Rate. Print as Work order. Use midnight.")
+
+
+def test_local_control_generation(rig):
+    from engine.web_controller import run_action
+    root,p,path=rig
+    options=dict(workspace="ledger",operation="build",branches=[],idea=IDEA,port=None)
+    review=run_action(root,"local-preview",options)
+    assert not path.exists() and review["proposal"]["app"]["rules"]["unique"]==["name"]
+    approved=dict(options,ticket=review["ticket"])
+    with pytest.raises(ValueError,match="preview_changed"):
+        run_action(root,"local-apply",dict(approved,idea=IDEA.replace("Rate","Price")))
+    result=run_action(root,"local-apply",approved)
+    assert result["status"]=="activated"
+    commit=result["integration"]["commit"]
+    assert set(result["integration"]["parents"])=={"model","layout","frontend","backend"}
+    assert "def create_app" in git(p,"show",commit+":app/runtime/service.py")
+    git(p,"merge","--ff-only",commit)
+    assert plan(root)["package"]["app"]==review["proposal"]["app"]
+    with pytest.raises(ValueError):
+        run_action(root,"local-apply",approved)
+    assert run_action(root,"local-status",dict(workspace="ledger"))["generation"]==1
+    other=p.parents[1]/"copy"
+    git(p,"worktree","add","-b","rig/thread/label",str(other),"main")
+    (other/"app/fields/name.json").write_text(field("Client"))
+    git(other,"commit","-am","rename label")
+    repair=plan(root,"label")
+    assert "app/runtime/model.py" in repair["package"]["regenerated"]
+    merged=run(root,repair)["integration"]["commit"]
+    assert git(p,"merge-base",merged,"rig/thread/label")==git(other,"rev-parse","HEAD")
+    assert "Client" in git(p,"show",merged+":app/runtime/model.py")
+
+
+def test_property_integration_preserves_both_parents(rig):
+    root,p,path=rig
+    for i,edit in enumerate([dict(label="Customer"),dict(kind="notes")]):
+        other=p.parents[1]/str(i)
+        git(p,"worktree","add","-b","rig/thread/t"+str(i),str(other),"main")
+        (other/"app/fields/name.json").write_text(field(**edit))
+        git(other,"commit","-am","edit")
+    a=plan(root,"t0","t1")
+    assert a["package"]["combined"]==["app/fields/name.json"]
+    head=run(root,a)["integration"]["commit"]
+    assert json.loads(git(p,"show",head+":app/fields/name.json"))==json.loads(field("Customer","notes"))
+    for branch in a["package"]["tips"].values():
+        assert git(p,"merge-base",head,branch)==branch
+
+
+def test_code_integration_merges_independent_functions(rig):
+    root,p,path=rig
+    src="def read():\n    return 1\n\ndef write():\n    return 2\n"
+    (p/"src").mkdir()
+    (p/"src/api.py").write_text(src)
+    git(p,"add","src")
+    git(p,"commit","-m","baseline")
+    branches=[]
+    for n,v in (("one","1"),("two","2")):
+        branch="rig/thread/code-"+n
+        branches.append(branch)
+        folder=p.parents[1]/("code-"+n)
+        git(p,"worktree","add","-b",branch,str(folder),"main")
+        (folder/"src/api.py").write_text(src.replace(v,v+v))
+        (folder/("src/"+n+".js")).write_text("// other edit")
+        git(folder,"add",".")
+        git(folder,"commit","-m","change")
+    goal=m.preview(root,"ledger",branches,"Test Reviewer",code=True)
+    result=run(root,goal)
+    head=result["integration"]["commit"]
+    assert git(p,"show",head+":src/api.py")==src.replace("1","11").replace("2","22").strip()
+    assert git(p,"show",head+":src/one.js")=="// other edit"
+    assert not result["release_approved"] and not path.exists()
+    for change in [src.replace("read","get"),src.replace("1","5"),"import os\n"+src]:
+        with pytest.raises(ValueError,match="conflict"):
+            m.blueprint.combine_functions(src,src.replace("1","3"),change,"conflict")
+
+
+def test_business_constraints_and_migration(tmp_path):
+    from engine.local_domain import interpret
+    from engine.local_blueprint import compile_spec
+    path=tmp_path.resolve()/"local"/"records.sqlite3"
+    def package(text,**rules):
+        spec=interpret(text)
+        spec["rules"].update(rules)
+        return compile_spec(spec,{},"test")
+    def activate(previous,data,key,rollback=False):
+        return r.activate(path,previous,data,key,lambda:True,rollback=rollback)["revision"]
+    def insert(rev,app,**values):
+        with r.database(path,write=True) as db:
+            row=r.values(app,values)
+            key=db.execute("INSERT INTO entries(rev,body) VALUES(?,?)",(rev,json.dumps(row))).lastrowid
+            r.domain.index(db,rev,app,key,row)
+    first=package("Build a Contacts app. Track Name as text. Name must be unique.")
+    v1=activate([0,None],first,"one")
+    for name in ("Ada","David"):
+        insert(v1,first["app"],name=name)
+    with pytest.raises(ValueError,match="unique_constraint_conflict"):
+        insert(v1,first["app"],name=" Ada ")
+    second=package(IDEA.replace("Name","Customer"),aliases={"customer":"name"},defaults={"quantity":"2","rate":"1.25"})
+    rejected=package(IDEA+" Quantity must be unique.",defaults={"quantity":"1","rate":"0.25"})
+    with pytest.raises(ValueError,match="migration_rejected_record_2"):
+        activate([1,v1],rejected,"bad")
+    v2=activate([1,v1],second,"two")
+    with r.database(path) as db:
+        assert json.loads(db.execute("SELECT body FROM app_views WHERE rev=? AND entry=1",(v2,)).fetchone()[0])==dict(
+            customer="Ada",rate="1.25",quantity="2",notes="",total="2.50")
+        assert json.loads(db.execute("SELECT body FROM entries WHERE id=1").fetchone()[0])==dict(name="Ada")
+    with pytest.raises(ValueError,match="positive_required"):
+        insert(v2,second["app"],customer="Tom",quantity="0",rate="1.25",notes="")
+    insert(v2,second["app"],customer="Tom",quantity="3",rate="1.25",notes="")
+    assert activate([2,v2],first,"three",rollback=True)==v1
+    with r.database(path) as db:
+        assert json.loads(db.execute("SELECT body FROM app_views WHERE rev=? AND entry=3",(v1,)).fetchone()[0])==dict(name="Tom")
+        assert db.execute("SELECT COUNT(*) FROM entries").fetchone()==(3,)
+
+
+def test_description_requires_explicit_meaning():
+    from engine.local_domain import interpret
+    from engine.local_blueprint import compile_spec, verify_output
+    for bad in (IDEA+" Email a copy.",IDEA.replace("integer","number"),IDEA.replace("times","plus"),
+                IDEA.replace("Quantity must","Notes must"),IDEA+" Use bronze."):
+        with pytest.raises(ValueError):
+            compile_spec(interpret(bad),{},"test")
+    good=compile_spec(interpret(IDEA),{},"test")
+    with pytest.raises(ValueError,match="derived_artifact_changed"):
+        verify_output(good["app"],{**good["files"],"app/runtime/model.py":"0"*40})
+
+
+def test_two_generated_branches_rebuild_union_and_refuse_drift(rig):
+    from engine.local_domain import interpret
+    root,p,path=rig
+    def write(folder,idea,old):
+        edits=m.blueprint.compile_spec(interpret(idea),old,"test")
+        for k,content in edits["changes"].items():
+            (folder/k).parent.mkdir(parents=True,exist_ok=True)
+            (folder/k).write_bytes(content.encode())
+        git(folder,"add","app")
+        git(folder,"commit","-m","build")
+        return edits["files"]
+    base="Build a Test app. Track Name as text."
+    files=write(p,base,{})
+    for b,f in [("alpha","Cost as money"),("beta","Quantity as integer")]:
+        folder=p.parents[1]/b
+        git(p,"worktree","add","-b","rig/thread/"+b,str(folder),"main")
+        write(folder,base+" Track "+f+".",files)
+    preview=plan(root,"beta","alpha")["package"]
+    assert preview["app"]["order"]==["name","cost","quantity"]
+    assert "app/runtime/model.py" in preview["regenerated"]
+    (folder/"app/runtime/model.py").write_text("raise Exception()")
+    git(folder,"commit","-am","drift")
+    with pytest.raises(ValueError,match="derived_artifact_changed"):
+        plan(root,"alpha","beta")
+
+
+def test_local_controls_auth_expiry_and_scope(rig):
+    import asyncio
+    import httpx
+    from fastapi import FastAPI
+    from engine.web_controller import install
+    root,p,path=rig
+    app=FastAPI()
+    install(app,root,"temporary",9312)
+    host="http://127.0.0.1:9312"
+    async def exercise():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app),base_url=host) as c:
+            body=dict(workspace="ledger",operation="build",branches=[],idea=IDEA,port=None)
+            url="/api/control/local-preview"
+            assert (await c.post(url,json=body)).status_code==403
+            c.headers["Authorization"]="Bearer temporary"
+            c.headers["Origin"]="http://untrusted.invalid"
+            assert (await c.post(url,json=body)).status_code==403
+            c.headers["Origin"]=host
+            assert (await c.post(url,json=dict(body,command="anything"))).status_code==409
+            assert (await c.post(url,json=dict(body,workspace="../ledger"))).status_code==409
+            assert (await c.post(url,json=dict(body,idea=IDEA+" Email it."))).json()["detail"]=="clarify_unsupported_sentence_8"
+            ticket=(await c.post(url,json=body)).json()["ticket"]
+            ticket["expires_at"]="2000-01-01T00:00:00+00:00"
+            assert (await c.post("/api/control/local-apply",json=dict(body,ticket=ticket))).json()["detail"]=="expired_local_ticket"
+            assert not path.exists()
+    asyncio.run(exercise())

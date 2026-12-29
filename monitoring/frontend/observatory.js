@@ -191,12 +191,76 @@ function render(){
   gridtable("Analytics measurement readiness","Unavailable metrics are not zero, simulated or inferred.",gaps.map(([title,reason],i)=>({id:"SDLC-"+(i+1),title,status:"not measured / partial",reason})),[["id","View"],["title","Metric"],["status","Status"],["reason","Missing source"]]);
  }else if(view==="control"){controller()}
 }
+function localDelivery(container){
+ const section=make("section",undefined,"controls");
+ const field=(label,id,tag="input")=>{
+  const e=make(tag),l=make("label",label);
+  e.id="local-"+id;l.htmlFor=e.id;e.autocomplete="off";append(section,l,e);
+  return e;
+ };
+ section.append(make("h3","Local app delivery"),make("p","Use a clean project on this Mac. Preview checks the current branches. Applying runs one local goal. Project main stays unchanged."));
+ const project=field("Project ID","workspace");
+ const op=field("Operation","operation","select");
+ for(const [key,label] of [["build","Build and activate"],["ship","Integrate definitions and activate"],["combine","Integrate code for testing only"],["rollback","Restore previous release"],["login","Install at Mac login"]]){
+  const option=make("option",label);option.value=key;op.append(option);
+ }
+ const idea=field("App description · leave blank for the committed brief","idea","textarea");
+ idea.placeholder="Build a Workshop app. Track Name as text, Quantity as integer and Rate as money. Calculate Total as Quantity times Rate.";
+ const branches=field("Thread branches · comma separated","branches");
+ const port=field("Optional port · installs a persistent login service","port");
+ port.type="number";port.min=1024;port.max=65535;
+ const buttons=make("div",undefined,"actions"),output=make("pre","Preview a goal or check the active release.");
+ output.setAttribute("role","status");output.setAttribute("aria-live","polite");
+ const status=make("button","Check release"),preview=make("button","Preview goal"),apply=make("button","Approve and run once");
+ append(buttons,status,preview,apply);append(section,buttons,output);container.append(section);
+ let ticket=null,pending=false;
+ function reset(){
+  ticket=null;apply.disabled=true;
+  branches.disabled=!["ship","combine"].includes(op.value);
+  idea.disabled=op.value!=="build";
+  port.disabled=!["build","ship","login"].includes(op.value);
+  output.textContent="Preview the current selection before applying.";
+ }
+ section.oninput=reset;op.onchange=reset;reset();
+ const inputs=[op,project,idea,branches,port];
+ async function submit(action){
+  if(pending)return;
+  if(!token){output.textContent="Enter the owner token first.";return}
+  const body={workspace:project.value.trim()};
+  if(action!=="status")Object.assign(body,{operation:op.value,idea:idea.disabled?null:idea.value.trim()||null,
+    port:port.disabled||!port.value?null:Number(port.value),
+    branches:branches.disabled?[]:branches.value.split(",").map(v=>v.trim()).filter(Boolean)});
+  if(action==="apply"){
+   if(!ticket)return;
+   body.ticket=ticket;
+  }
+  pending=true;ticket=null;
+  for(const e of [...inputs,status,preview,apply])e.disabled=true;
+  output.textContent=action==="apply"?"Executing the reviewed goal…":"Checking release inputs…";
+  try{
+   const response=await fetch("/api/control/local-"+action,{method:"POST",cache:"no-store",
+    headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(body)});
+   const result=await response.json();
+   if(response.ok&&action==="preview")ticket=result.ticket;
+   output.textContent=JSON.stringify(result,null,2);
+   if(response.ok&&action==="apply")queue();
+  }catch{output.textContent="Connection interrupted. Check release status before attempting another action."}
+  finally{
+   pending=false;
+   for(const e of [...inputs,status,preview])e.disabled=false;
+   const text=output.textContent,review=ticket;
+   reset();output.textContent=text;ticket=review;apply.disabled=!ticket;
+  }
+ }
+ status.onclick=()=>submit("status");preview.onclick=()=>submit("preview");apply.onclick=()=>submit("apply");
+}
 function controller(){
  const p=add("Owner access","Start central monitor with --enable-controls. Copy the process-local token; it stays in this tab's memory.");
  if(!config||!config.enabled){p.append(make("p","Controls disabled. Read-only monitoring remains available.","alert"));return}
  const container=make("div",undefined,"controls");p.append(container);
  const field=(label,id,type="text")=>{const l=make("label",label);l.htmlFor=id;const i=make("input");i.id=id;i.type=type;i.autocomplete="off";append(container,l,i);return i};
  const password=field("Local owner token","owner-token","password");password.value=token;password.oninput=()=>{token=password.value};
+ if(config.operations?.includes("local-preview"))localDelivery(container);
  const label=make("label","Adam request · structured JSON");label.htmlFor="adam-request";const area=make("textarea");area.id="adam-request";area.placeholder='{"request_id":"demo-01","workspace_id":"demo","intent":"new_project"}';append(container,label,area);
  const digest=field("Reviewed request digest","request-digest");digest.value=requestDigest;const session=field("Session or batch ID","session-id"),goal=field("Exact reviewed native envelope digest","goal-digest"),out=make("pre","No control operation submitted.");
  const actions=make("div",undefined,"actions");out.setAttribute("role","status");out.setAttribute("aria-live","polite");container.append(actions,out);

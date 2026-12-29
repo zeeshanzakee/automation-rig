@@ -16,6 +16,7 @@ from urllib.parse import parse_qsl
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
+from engine import local_domain as domain
 from engine.commissioned_inputs import canonical, digest
 from engine.retained_continuation import require
 from engine.publish_preflight import SECRET
@@ -30,7 +31,7 @@ def label(value):
 
 
 def validate(app):
-    require(type(app) is dict and set(app) in ({"title","fields"},{"title","fields","order","theme","print_title"}) and type(app["fields"]) is dict
+    require(type(app) is dict and set(app) in ({"title","fields"},{"title","fields","order","theme","print_title"},{"title","fields","order","theme","print_title","rules"}) and type(app["fields"]) is dict
             and 1<=len(app["fields"])<=18 and not SECRET.search(canonical(app)),"invalid_application")
     label(app["title"])
     if "order" in app:
@@ -43,6 +44,12 @@ def validate(app):
                 and set(field)=={"label","kind","required"} and type(field["kind"]) is str and field["kind"] in KINDS
                 and type(field["required"]) is bool,"invalid_field")
         label(field["label"])
+    if "rules" in app:
+        domain.validate(app)
+        if app["rules"]["defaults"]:
+            sample={k:{"integer":"1","date":"2026-01-01","money":"1.00"}.get(f["kind"],"example")
+                    for k,f in app["fields"].items()}
+            values(app,{**sample,**app["rules"]["defaults"]})
     return app
 
 
@@ -64,7 +71,7 @@ def values(app,raw):
             value=format(Decimal(value),".2f")
         result[k]=value
     require(any(result.values()),"empty_record")
-    return result
+    return domain.compute(app,result)
 
 
 @contextmanager
@@ -106,6 +113,11 @@ def bundle(db,rev):
 
 def health(db,rev):
     app=bundle(db,rev)["app"]
+    if "rules" in app:
+        count=db.execute("SELECT COUNT(*) FROM entries").fetchone()[0]
+        require(db.execute("SELECT COUNT(*) FROM app_views WHERE rev=?",(rev,)).fetchone()[0]==count and
+                db.execute("SELECT COUNT(*) FROM app_keys WHERE rev=?",(rev,)).fetchone()[0]==count*len(app["rules"]["unique"]),
+                "incomplete_record_projection")
     require(db.execute("PRAGMA quick_check").fetchall()==[("ok",)],"database_unhealthy")
     require('method="post"' in page(app,rev,"test",[]) and
             'class="sheet"' in page(app,rev,"",[],record=(1,"{}", "test")),"render_failed")
@@ -132,9 +144,7 @@ def activate(path,expected,package,goal,active,*,rollback=False,commit=None):
             require(previous==(rev,) and bundle(db,rev)==package,"rollback_target_changed")
         else:
             for (old,) in db.execute("SELECT id FROM releases"):
-                fields=bundle(db,old)["app"]["fields"]
-                require(all(k in app["fields"] and app["fields"][k]["kind"]==f["kind"]
-                            for k,f in fields.items()),"destructive_schema_change")
+                domain.compatible(bundle(db,old)["app"],app)
             db.execute("INSERT OR IGNORE INTO releases VALUES(?,?)",(rev,canonical(package)))
         # Additive migration for Patch 23 stores. DDL rolls back with the release.
         if not rollback and commit:
@@ -142,6 +152,7 @@ def activate(path,expected,package,goal,active,*,rollback=False,commit=None):
             db.execute("CREATE TABLE IF NOT EXISTS release_sources(id TEXT PRIMARY KEY, git_commit TEXT NOT NULL)")
             db.execute("INSERT OR IGNORE INTO release_sources VALUES(?,?)",(rev,commit))
             require(source_commit(db,rev)==commit,"release_source_changed")
+        domain.migrate(db,rev,app)
         require(expected[1]!=rev,"already_active")
         db.execute("INSERT INTO changes(id,goal) VALUES(?,?)",(rev,goal))
         health(db,rev)
@@ -176,6 +187,8 @@ def page(app,rev,csrf,rows,record=None):
         out.append(f'<nav><a href="/">All records</a> · Print with ⌘P</nav><div class="sheet"><h2>Record {key}</h2>{escape(created)} UTC<dl>')
         for k,f in fields:
             out.append(f'<dt>{escape(f["label"])}</dt><dd>{escape(data[k]) if k in data else ""}</dd>')
+        for c in app.get("rules",{}).get("calculations",[]):
+            out.append(f'<dt>{escape(c["label"])}</dt><dd><strong>{escape(data.get(c["key"],""))}</strong></dd>')
         out.append("</dl></div>")
     else:
         out.append(f'<form method="post" action="/save"><input type="hidden" name="_csrf" value="{csrf}"><input type="hidden" name="_rev" value="{rev}">')
@@ -185,6 +198,10 @@ def page(app,rev,csrf,rows,record=None):
             control=(f'<textarea name="{k}" maxlength="2000"{required}></textarea>' if kind=="notes" else
                      f'<input type="{"date" if kind=="date" else "text"}" maxlength="160" name="{k}"{required}>')
             out.append(f'<label>{escape(f["label"])}{" *" if required else ""}{control}</label>')
+        for c in app.get("rules",{}).get("calculations",[]):
+            left=escape(app["fields"][c["left"]]["label"])
+            right=escape(app["fields"][c["right"]]["label"])
+            out.append(f'<div><b>{escape(c["label"])}</b><br>{left} {c["op"]} {right}</div>')
         out.append('<button>Save record</button></form><section><h2>Records</h2>')
         for key,body,created in rows[:50]:
             summary=next((v for v in json.loads(body).values() if v),"")
@@ -222,6 +239,17 @@ def server(path,port,password,workspace):
         with database(path) as db:
             rev=current(db)[1]
             return {"revision":rev,"app":application(db,rev)}
+
+    @api.get("/api/records")
+    def listing(before:int=2**63-1):
+        with database(path) as db:
+            rev=current(db)[1]
+            app=application(db,rev)
+            limit=min(2**63-1,max(0,before))
+            rows=(db.execute("SELECT entry,body FROM app_views WHERE rev=? AND entry<? ORDER BY entry DESC LIMIT 51",(rev,limit))
+                  if "rules" in app else db.execute("SELECT id,body FROM entries WHERE id<? ORDER BY id DESC LIMIT 51",(limit,))).fetchall()
+            return {"revision":rev,"items":[{"id":k,"values":json.loads(v)} for k,v in rows[:50]],
+                    "before":rows[49][0] if len(rows)>50 else None}
 
     @api.get("/api/records/{key}")
     def read_record(key:int):
@@ -268,9 +296,16 @@ def server(path,port,password,workspace):
                 rev=current(db)[1]
                 if fields.pop("_rev","")!=rev:
                     return Response("Release changed. Reload the form.",status_code=409)
-                data=values(application(db,rev),fields)
+                app=application(db,rev)
+                data=values(app,fields)
                 key=db.execute("INSERT INTO entries(rev,body) VALUES(?,?)",(rev,canonical(data).decode())).lastrowid
+                if "rules" in app:
+                    domain.index(db,rev,app,key,data)
             return RedirectResponse(f"/record/{key}",status_code=303)
         except ValueError as exc:
+            if str(exc)=="unique_constraint_conflict":
+                return Response("That identifier is already in use.",status_code=409)
+            if str(exc).startswith("positive_required_"):
+                return Response("Enter a positive value for "+str(exc)[18:],status_code=422)
             return Response("Invalid form data. Check required values, amounts and dates.",status_code=422)
     return api

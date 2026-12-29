@@ -20283,6 +20283,7 @@
         },
         {
           "id": "RIG-0005.36",
+          "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Exercise the supported English brief through a disposable records project. Reject ambiguous descriptions. See docs/PATCH25.md and tests/test_local_mac.py.",
           "parent_id": "RIG-0005",
           "title": "Repeatable showcase demo use cases and operational UAT",
           "status": "proposed",
@@ -20365,6 +20366,7 @@
         },
         {
           "id": "RIG-0005.37",
+          "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Derive typed field, source and schema contracts from a local brief. Full architecture handoff remains open. See docs/PATCH25.md and tests/test_local_mac.py.",
           "parent_id": "RIG-0005",
           "title": "Aharon architecture commissioning and Mary-to-David architecture handoff",
           "status": "proposed",
@@ -20653,6 +20655,7 @@
           ],
           "evidence_status": "not_run",
           "id": "RIG-0005.38",
+          "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Verify parallel threads, deterministic rebuilding of derived files and branch ancestry. Arbitrary conflicting semantics require review. See docs/PATCH25.md and tests/test_local_mac.py.",
           "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Compile scoped local records briefs into independent field changes. Check exact dependencies, stale input and overlapping edits. Require integration ancestry and deterministic output.",
           "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. David plans exact parallel branch tips and rejects overlapping edits or stale inputs. Validate clean and conflicting histories.",
           "patch22_candidate": "Owner follow-up to 21, SD-074. Pending native acceptance. David queue approved packages across workspaces with verified dependencies, durable restart and head checks. Test blocked peers, revoke and replay.",
@@ -20856,6 +20859,7 @@
           ],
           "evidence_status": "not_run",
           "id": "RIG-0005.39",
+          "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Check form and print presentation, escaped sample values, field order and responsive layout. Independent visual review remains open. See docs/PATCH25.md and tests/test_local_mac.py.",
           "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Generate local application definitions from typed briefs. Validate exact paths, disallow arbitrary code activation. Verify generation, checkout integrity and parallel composition.",
           "title": "Sarratum optional visual and experience design commissioning",
           "description": "Owner-directed agent commissioning; see bounded acceptance criteria.",
@@ -21355,6 +21359,7 @@
           ],
           "evidence_status": "not_run",
           "id": "RIG-0005.40",
+          "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Generate application-specific model, ASGI factory, HTML previews and contract tests. Check calculations, duplicate rejection, SQLite migration and drift. See docs/PATCH25.md and tests/test_local_mac.py.",
           "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Derive field-specific rejection probes plus API and print checks. Require failed probe and replay tests.",
           "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Noah tests the local form runtime, SQLite persistence and print HTML against composed definitions before and after integration. Exercise invalid and malicious inputs.",
           "patch22_candidate": "Owner follow-up to 21, SD-074. Pending native acceptance. Idris update tracked JSON program in place on clean multi-commit baseline. Noah derive tests and check seeded errors. Test original integrity and rejection. Mary preserve approved criterion mapping.",
@@ -21475,6 +21480,7 @@
           ],
           "evidence_status": "not_run",
           "id": "RIG-0005.41",
+          "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Verify registered local quality and release evidence after correction. Reject stale authority, wrong scope and replay. See docs/PATCH25.md and tests/test_local_mac.py.",
           "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Bind promotion to fresh deterministic evidence, schema, version and source. Exercise stale evidence rejection.",
           "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Solomon checks independent observed gates. Test missing receipts and stale approval denial.",
           "patch22_candidate": "Owner follow-up to 21, SD-074. Pending native acceptance. Solomon reassess findings. Moshe verify isolated fallback. Scope lessons to exact workspace and evidence. Test changed sources, expired authority and drift.",
@@ -30141,6 +30147,7 @@
         },
         {
           "id": "RIG-0009.6",
+          "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Exercise authenticated central controls, expired previews, changed inputs and workspace isolation. See docs/PATCH25.md and tests/test_local_mac.py.",
           "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Local record templates, print layout and central-only status. Check data leakage, rendering and browser print.",
           "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Sarratum responsive forms and printable records. Test escapes, focus and print output.",
           "patch22_candidate": "Owner follow-up to 21, SD-074. Pending native acceptance. Owner controls and accessible status feedback. Test browser and deny unapproved dispatch.",
@@ -33121,6 +33128,7 @@
         },
         {
           "id": "RIG-0011.9",
+          "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Check transactional local SQLite projections, rename defaults and rollback. Reject incompatible historical records. See docs/PATCH25.md and tests/test_local_mac.py.",
           "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Local Mac process supervision and rollback-safe data evolution. Check launch configuration, stale forms and record preservation. Cloud deferred.",
           "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Owner prioritised local Mac promotion and rollback. Preserve user records and main. Test scoped promotion, concurrent changes, failed health and rollback. Docker and cloud deferred.",
           "parent_id": "RIG-0011",
@@ -33785,6 +33793,7 @@
         },
         {
           "id": "RIG-0011.17",
+          "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Verify active release, generation, projected record count, restart, duplicate rejection and PDF rendering in a disposable local project. See docs/PATCH25.md and tests/test_local_mac.py.",
           "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Health and release management. Prove read-only inventory and restart behaviour. Require native evidence before acceptance.",
           "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Health and SQLite checks on activation. Browser test login, save, print and restart.",
           "parent_id": "RIG-0011",
