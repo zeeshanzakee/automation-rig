@@ -152,7 +152,9 @@ def semantic(scope,sources,query,active):
     """One writer per workspace under the conversation lock. No document text stored in Chroma."""
     require(active(),"expired")
     fp,encode=encoder()
-    name="adam_v1_"+sha(scope)[:32]
+    from engine.conversation import THREAD
+    namespace=scope if THREAD.get()=="main" else scope+"/"+THREAD.get()
+    name="adam_v1_"+sha(namespace)[:32]
     meta={"model":fp,"workspace":sha(scope)}
     target=client().get_or_create_collection(name=name,metadata=meta,embedding_function=None)
     require(target.metadata==meta and target.count()<=1000,"index_identity_changed")

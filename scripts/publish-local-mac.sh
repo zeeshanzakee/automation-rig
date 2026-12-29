@@ -57,7 +57,7 @@ if [[ "$mode" == --check ]]; then
   exit 0
 fi
 if ! git diff --cached --quiet; then
-  git commit -m "Provision isolated MiniLM retrieval and persistent Adam conversations through Codex CLI"
+  git commit -m "Connect conversational delivery, scoped specialists and supervised owner controls"
 fi
 tip=$(git rev-parse HEAD)
 [[ "$(git rev-parse "$tip^{tree}")" == "$expected" ]] || stop "Commit changed"

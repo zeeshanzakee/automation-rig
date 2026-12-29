@@ -359,7 +359,11 @@ def execute(plan, *, root=ROOT, delegated=False):
         grant_store = ChatGrants(root,plan)
     else:
         grant_store = LazyGrantStore(root)
-    check = _permission_check(grant_store, role, flow, wid, repo_root=root)
+    principal=role
+    if role=="intake" and plan["speaker"]!="Adam":
+        principal=plan["approval_identity"]["principal"]
+        skill="common.consult"
+    check = _permission_check(grant_store, principal, flow, wid, repo_root=root)
     rows = {r["permission"]: r for r in _ai_rows(root, payload)}
     def authority():
         return (review_authorised(root, plan) if delegated else _approval(store, plan)) and all(_allowed(check, r) for r in rows.values())
@@ -393,8 +397,11 @@ def execute(plan, *, root=ROOT, delegated=False):
             permission_check=lambda p, s: p in rows and digest(s) == plan["approval_identity"]["fingerprint"] and _allowed(check, rows[p]),
             approval_check=approved, usage_recorder=UsageLedger(database), cancellation_check=cancel,
             durable_budget_store=DurableBudgetStore(database, uuid.uuid4().hex))
-        agent = json.loads((root / "agents" / (role+".json")).read_text())
-        with prepared_structured_call(gateway, payload, plan["route"]):
+        from engine.conversation import emit, lease
+        agent = json.loads((root / "agents" / (principal+".json")).read_text())
+        if role=="intake":
+            emit(plan["speaker"],"Thinking · Codex CLI")
+        with lease(principal,payload), prepared_structured_call(gateway, payload, plan["route"]):
             result = execute_registered_skill(agent, skill, payload, workflow_id=flow, permission_check=check,
                 state_store=state, idempotency_key=key, max_attempts=1, time_limit_seconds=BUDGET["timeout_seconds"]+15, repo_root=root)
         return result

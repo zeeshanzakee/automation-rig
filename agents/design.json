@@ -5,6 +5,7 @@
   "scope": "assigned_workspace",
   "purpose": "Optional visual and experience design ownership; no architecture or quality authority",
   "skills": [
+    "common.consult",
     "common.read_artefact",
     "common.compare_artefacts",
     "common.validate_contract",
@@ -22,6 +23,7 @@
   ],
   "status": "active",
   "active_skills": [
+    "common.consult",
     "design.assess",
     "design.retrieve_patterns",
     "design.define_experience",

@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "purpose": "testing ownership",
   "skills": [
+    "common.consult",
     "testing.design",
     "testing.generate",
     "testing.execute",
@@ -24,6 +25,7 @@
   "scope": "assigned_workspace",
   "status": "active",
   "active_skills": [
+    "common.consult",
     "testing.execute_retained",
     "testing.design",
     "testing.generate",

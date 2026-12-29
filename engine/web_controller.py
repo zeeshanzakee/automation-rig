@@ -35,6 +35,9 @@ def run_action(root, action, body):
     if action.startswith("chat-"):
         from engine.adam_chat import control
         return control(root,action[5:],body)
+    if action=="local-journal":
+        from engine.local_mac import journal
+        return journal(root,body["workspace"])
     if action in ("local-preview","local-apply","local-status"):
         return local_control(root,action,body)
     from engine import adam_intake, operator_session, goal_authority
@@ -102,16 +105,18 @@ def run_action(root, action, body):
 def install(app,root,token,port):
     @app.get("/api/control/config")
     def config():
-        return {"enabled":bool(token),"operations":["chat-preview","chat-open","chat-send","chat-stop","chat-history","local-preview","local-apply","local-status","preview-request","submit-request","status","pause","cancel","review-goal","approve-goal","run-goal","package-status","package-resume","package-revoke","batch-status","batch-resume","batch-revoke","package-lesson"] if token else []}
+        secret=token() if callable(token) else token
+        return {**({"controller":token.controller} if callable(token) else {}),"enabled":bool(secret),"operations":["chat-stream","local-stream","local-journal","chat-list","chat-preview","chat-open","chat-send","chat-stop","chat-history","local-preview","local-apply","local-status","preview-request","submit-request","status","pause","cancel","review-goal","approve-goal","run-goal","package-status","package-resume","package-revoke","batch-status","batch-resume","batch-revoke","package-lesson"] if secret else []}
 
     @app.post("/api/control/{action}")
     async def control(action: str, request: Request):
-        if not token: raise HTTPException(403,"owner_controls_disabled")
+        secret=token() if callable(token) else token
+        if not secret: raise HTTPException(403,"owner_controls_disabled")
         host=request.headers.get("host","")
         if (request.client is None or request.client.host not in {"127.0.0.1","::1"}
                 or host not in {f"127.0.0.1:{port}",f"localhost:{port}"}
                 or request.headers.get("origin")!=f"http://{host}"
-                or not hmac.compare_digest(request.headers.get("authorization",""),"Bearer "+token)):
+                or not hmac.compare_digest(request.headers.get("authorization",""),"Bearer "+secret)):
             raise HTTPException(403,"local_owner_authority_required")
         if request.headers.get("content-type","").split(";")[0].lower()!="application/json":
             raise HTTPException(415,"json_required")
@@ -122,8 +127,11 @@ def install(app,root,token,port):
         try:
             body=json.loads(data)
             if not isinstance(body,dict): raise ValueError()
+            if action in ("chat-stream","local-stream"):
+                from engine.conversation_stream import stream
+                return stream(root,"chat-send" if action=="chat-stream" else "local-apply",body,run_action)
             result=await run_in_threadpool(run_action,root,action,body)
-            if action.startswith("chat-"):
+            if action.startswith(("chat-","local-")):
                 from fastapi.responses import JSONResponse
                 return JSONResponse(result,headers={"Cache-Control":"no-store"})
             return result
@@ -144,6 +152,9 @@ def install(app,root,token,port):
                 r"already_active|no_definition_changes|invalid_[a-z_]{1,40}|destructive_schema_change|"
                 r"field_removal_requires_migration|promote_local:migration_rejected_record_[0-9]+",str(exc)):
                 raise HTTPException(409,str(exc)) from None
+            if action.startswith(("chat-","local-")):
+                from engine.conversation_stream import safe_reason
+                raise HTTPException(409,safe_reason(exc)) from None
             # Avoid forwarding exception text (may contain secret paths/provider details).
             raise HTTPException(409,"native_control_rejected:"+type(exc).__name__) from None
 
@@ -159,17 +170,25 @@ def local_control(root,action,body):
         return m.status(path,wid) if path.exists() else {"status":"inactive"}
     apply=action=="local-apply"
     expected={"workspace","operation","idea","branches","port"}
+    if "advance" in body:
+        require(type(body["advance"]) is bool and body["operation"] in ("build","ship","create"),"invalid_local_options")
+        expected.add("advance")
     require(set(body)==(expected|{"ticket"} if apply else expected),"unexpected_fields")
     op,idea,branches,port=(body[k] for k in ("operation","idea","branches","port"))
-    require(op in ("build","ship","rollback","combine","login") and
+    require(op in ("create","build","ship","rollback","combine","login") and
             type(branches) is list and all(type(b) is str for b in branches) and
-            (not branches or op in ("ship","combine")) and (idea is None or op=="build") and
+            (not branches or op in ("ship","combine")) and (idea is None or op in ("create","build")) and
             ((port is None and op!="login") or (type(port) is int and 1024<=port<=65535
-             and op in ("build","ship","login"))),"invalid_local_options")
+             and op in ("create","build","ship","login"))),"invalid_local_options")
     owner=getpass.getuser()
     def rebuild():
-        plan=(m.login_preview(root,wid,owner) if op=="login" else
+        from engine.local_start import new_preview
+        plan=(new_preview(root,wid,owner,idea) if op=="create" else m.login_preview(root,wid,owner) if op=="login" else
               m.preview(root,wid,branches,owner,op=="rollback",op=="combine",op=="build",idea))
+        if body.get("advance"):
+            require(op=="create" or m.n.git_text(m.project_path(root,wid),"symbolic-ref","--short","HEAD")=="main",
+                    "application_main_required")
+            plan["advance"]=True
         if port is not None:
             from engine.local_login import prepare
             plan["login"]=prepare(root,plan["controller"],path,wid,port)
@@ -177,7 +196,8 @@ def local_control(root,action,body):
     if not apply:
         plan=rebuild()
         bundle=plan["package"]
-        return dict(status="review_required",workspace=wid,operation=op,owner=owner,login_port=port,
+        return dict(**({"scaffold":plan["initialise"]["payload"]} if op=="create" else {}),
+                    status="review_required",advance=bool(plan.get("advance")),workspace=wid,operation=op,owner=owner,login_port=port,
                     controller=plan["controller"],previous=plan["previous"],provider_invocations=0,
                     ticket=dict(session_id=plan["session_id"],expires_at=plan["expires_at"],digest=m.digest(plan)),
                     proposal=select(bundle,("app","base","tips","combined","regenerated","files","changed")))

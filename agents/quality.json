@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "purpose": "quality ownership",
   "skills": [
+    "common.consult",
     "quality.assess_code",
     "quality.assess_security",
     "quality.assess_compliance",
@@ -23,6 +24,7 @@
   "scope": "assigned_workspace",
   "status": "active",
   "active_skills": [
+    "common.consult",
     "quality.evaluate_gate",
     "quality.prepare_review",
     "quality.assess_code",

@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "purpose": "release ownership",
   "skills": [
+    "common.consult",
     "release.prepare",
     "release.package",
     "release.promote",
@@ -26,6 +27,7 @@
   "scope": "assigned_workspace",
   "status": "active",
   "active_skills": [
+    "common.consult",
     "release.prepare_integrated_manifest",
     "release.prepare",
     "release.package",

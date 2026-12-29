@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "purpose": "knowledge ownership",
   "skills": [
+    "common.consult",
     "knowledge.aggregate",
     "knowledge.detect_patterns",
     "knowledge.capture",
@@ -22,6 +23,7 @@
   "scope": "rig_wide",
   "status": "active",
   "active_skills": [
+    "common.consult",
     "knowledge.capture",
     "knowledge.deduplicate",
     "knowledge.aggregate",

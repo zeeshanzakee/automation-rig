@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+if [[ "${1:-}" == disable ]]; then exec .venv/bin/python -m engine.di_owner disable; fi
 export RIG_CODEX_AUTH_HOME="${RIG_CODEX_AUTH_HOME:-$HOME/.local/automation-rig-codex-auth}"
 export RIG_CODEX_NODE_EXECUTABLE="${RIG_CODEX_NODE_EXECUTABLE:-$(command -v node)}"
 [[ -x "$RIG_CODEX_NODE_EXECUTABLE" ]] || { echo "Node executable missing"; exit 1; }
@@ -16,4 +17,4 @@ print("Controller and Luna inventory ready")
 PY
 CODEX_HOME="$RIG_CODEX_AUTH_HOME" codex -c 'cli_auth_credentials_store="file"' login status
 .venv/bin/python -m engine.adam_rag check
-exec .venv/bin/python monitoring/start.py --enable-controls
+exec .venv/bin/python -m engine.di_owner "${1:-connect}"

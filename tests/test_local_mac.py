@@ -274,6 +274,10 @@ def test_local_control_generation(rig):
         run_action(root,"local-apply",dict(approved,idea=IDEA.replace("Rate","Price")))
     result=run_action(root,"local-apply",approved)
     assert result["status"]=="activated"
+    record=run_action(root,"local-journal",dict(workspace="ledger"))["runs"][0]
+    assert record["complete"] and all(step["execution"] for step in record["steps"])
+    assert [step["agent"] for step in record["steps"]]==["Noah","Idris","Noah","Solomon","Moshe"]
+    assert "idea" not in record and "package" not in record
     commit=result["integration"]["commit"]
     assert set(result["integration"]["parents"])=={"model","layout","frontend","backend"}
     assert "def create_app" in git(p,"show",commit+":app/runtime/service.py")
@@ -439,3 +443,19 @@ def test_local_controls_auth_expiry_and_scope(rig):
             assert (await c.post("/api/control/local-apply",json=dict(body,ticket=ticket))).json()["detail"]=="expired_local_ticket"
             assert not path.exists()
     asyncio.run(exercise())
+
+
+def test_explicit_tested_project_fast_forward(rig):
+    from engine.web_controller import run_action
+    root,p,path=rig
+    options=dict(workspace="ledger",operation="build",branches=[],idea=IDEA,port=None,advance=True)
+    preview=run_action(root,"local-preview",options)
+    before=git(p,"rev-parse","HEAD")
+    approved=dict(options,ticket=preview["ticket"])
+    with pytest.raises(ValueError,match="preview_changed"):
+        run_action(root,"local-apply",dict(approved,advance=False))
+    assert git(p,"rev-parse","HEAD")==before and not path.exists()
+    result=run_action(root,"local-apply",approved)
+    assert result["main_changed"] and git(p,"rev-parse","HEAD")==result["integration"]["commit"]!=before
+    assert git(p,"status","--porcelain")==""
+    assert m.journal(root,"ledger")["runs"][0]["steps"][-1]["phase"]=="advance_main"

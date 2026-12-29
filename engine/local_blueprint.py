@@ -100,6 +100,8 @@ def generate(p,package,sid,active):
             commit=git("-c","user.name=Automation Rig","-c","user.email=automation-rig@localhost",
                        "commit-tree",tree,"-p",base,"-m",sid+" "+role)
             return role,commit
+    from engine.conversation import emit
+    emit("Idris","Preparing independent Git indices · "+", ".join(role for role,names in jobs if names))
     with ThreadPoolExecutor(max_workers=2) as pool:
         return dict(pool.map(worker,[j for j in jobs if j[1]]))
 

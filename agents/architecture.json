@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "purpose": "architecture ownership",
   "skills": [
+    "common.consult",
     "architecture.assess",
     "architecture.retrieve_patterns",
     "architecture.design",
@@ -22,6 +23,7 @@
   "scope": "assigned_workspace",
   "status": "active",
   "active_skills": [
+    "common.consult",
     "architecture.assess",
     "architecture.retrieve_patterns",
     "architecture.design",

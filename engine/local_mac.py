@@ -228,14 +228,14 @@ def preview(root,wid,branches,owner,rollback=False,code=False,build=False,idea=N
                 expires_at=(n.now()+timedelta(hours=48)).isoformat(),provider_invocations=0)
 
 
-def integrate(root,p,plan,active):
+def integrate(root,p,plan,active,initial=None):
     package=plan["package"]
-    base=head=package["base"]
+    base=head=initial or package["base"]
     def run(*args):
         result=process({"workspace":str(p.parent.parent)},p,["/usr/bin/git",*n.GIT_FLAGS,*args],active)
         require(result.exit_code==0,"local_git_failed:"+args[0])
         return result.output.strip()
-    tips=blueprint.generate(p,package,plan["session_id"],active) if "changes" in package else package["tips"]
+    tips=blueprint.generate(p,dict(package,base=base),plan["session_id"],active) if "changes" in package else package["tips"]
     for tip in tips.values():
         tree=run("merge-tree","--write-tree",head,tip)
         require(re.fullmatch("[a-f0-9]{40}",tree),"invalid_merge_tree")
@@ -308,23 +308,76 @@ def login_preview(root,wid,owner):
                 expires_at=(n.now()+timedelta(hours=48)).isoformat())
 
 
+STEPS={
+    "provision":("Adam","Provisioning a new project"),
+    "baseline":("Idris","Checking and committing the generated scaffold"),
+    "candidate_check":("Noah","Testing the candidate"),
+    "merge_local":("Idris","Integrating independent changes"),
+    "check_local":("Noah","Checking the integrated package"),
+    "assess_local":("Solomon","Verifying tests and integration evidence"),
+    "promote_local":("Moshe","Activating the local release"),
+    "rollback_local":("Moshe","Restoring the prior release"),
+    "login_local":("Moshe","Installing and probing the login service"),
+    "advance_main":("Idris","Fast-forwarding the verified application branch"),
+}
+
+
+def journal(root,wid):
+    """Only receipt metadata. Absence of confirmation is not evidence of failure."""
+    from engine.structured_host import private_json
+    location(root,wid)
+    base=shared_state_root(root)/"plans"
+    require(base.resolve()==base,"linked_plans")
+    rows=[]
+    for folder in base.glob("local-*"):
+        if not re.fullmatch(r"local-[0-9a-f]{16}",folder.name) or folder.resolve()!=folder:
+            continue
+        try:
+            plan=private_json(folder/"goal.json")
+            if plan.get("project_id")!=wid or plan.get("session_id")!=folder.name:
+                continue
+            steps=[]
+            for phase,(name,label) in STEPS.items():
+                marker=folder/(phase+".started")
+                if not marker.exists():
+                    continue
+                done=folder/(phase+".done")
+                steps.append(dict(agent=name,label=label,phase=phase,
+                    execution=private_json(done)["execution"] if done.exists() else None))
+            rows.append(dict(session=folder.name,created=(folder/"goal.json").stat().st_mtime,
+                             steps=steps,complete=(folder/"receipts.json").is_file()))
+        except (ValueError,KeyError,OSError,TypeError,AttributeError):
+            continue
+    return {"runs":sorted(rows,key=lambda r:r["created"],reverse=True)[:5],"provider_invocations":0}
+
+
 def execute(root,plan,confirmed):
+    from engine.conversation import emit
+    emit("David","Checking goal, source and previous release")
     require(confirmed==digest(plan),"goal_changed")
     wid=plan["project_id"]
     package=plan["package"]
     path=location(root,wid)
     sid=plan["session_id"]
     p=project_path(root,wid)
+    creating=plan.get("initialise",False)
+    initial=None
     def stable():
         require(n.verify_checkout(root,plan["controller"]) and n.now()<n.datetime.fromisoformat(plan["expires_at"]),
                 "controller_changed_or_expired")
-        if plan.get("login_only"):
+        if creating and initial is None:
+            from engine.local_start import new_inputs
+            require(new_inputs(root,wid,plan["idea"])==(plan["initialise"],package),"scaffold_plan_changed")
+        elif plan.get("login_only"):
             with records.database(path) as db:
                 require(list(records.current(db))==plan["previous"] and
                         records.bundle(db,plan["previous"][1])==package,"release_changed")
         elif not plan["rollback"]:
-            require(snapshot(p,wid,list(package["tips"]),plan["code_only"],plan["build"],plan.get("idea"))==package,"branch_changed")
+            require(snapshot(p,wid,list(package["tips"]),plan["code_only"],plan["build"],plan.get("idea"))==(dict(package,base=initial) if creating else package),"branch_changed")
     stable()
+    if plan.get("advance"):
+        require(not plan.get("login_only") and not plan["code_only"] and not plan["rollback"]
+                and (creating or n.git_text(p,"symbolic-ref","--short","HEAD")=="main"),"application_main_required")
     store=n._approval_store(root)
     row=dict(approval_ref=sid+"-owner",principal="release",action="release.prepare",
              approval_kind="release_promotion",resource=dict(resource="local_records",workspace_id=wid,
@@ -333,6 +386,10 @@ def execute(root,plan,confirmed):
              target_fingerprint=digest(plan["previous"]),expires_at=plan["expires_at"],
              rationale="One exact local records release including scoped checks and local integration.")
     require(store.lookup(row["approval_ref"]) is None,"goal_already_started_check_status")
+    if creating:
+        row["rationale"]+=" Create a new independent scaffold, allocate its dashboard port and commit only the validated template."
+    if plan.get("advance"):
+        row["rationale"]+=" Includes a fast-forward of this project main after verified activation."
     if plan.get("login_only"):
         row["resource"]["operation"]="install_login"
         row["rationale"]="Start this active local release at login with the exact reviewed controller and port."
@@ -362,6 +419,8 @@ def execute(root,plan,confirmed):
         require(scopes and authority(),"invalid_local_authority")
         check=n.checker(root,plan,role,{k:[v] for k,v in scopes.items()},authority)
         key=sid+":"+phase
+        emit(*STEPS[phase])
+        n._save(directory/(phase+".started"),dict(phase=phase,goal=confirmed))
         token=stage.set((payload,authority,operation))
         try:
             result=n.execute_registered_skill(json.loads((root/"agents"/(role+".json")).read_text()),
@@ -377,7 +436,18 @@ def execute(root,plan,confirmed):
         require(rec.task["input"]==payload and rec.task["runtime_skill_owner"]==role and out["status"]=="ok",
                 "receipt_mismatch")
         receipts[phase]=dict(execution=rec.execution_id,result=out["data"])
+        n._save(directory/(phase+".done"),dict(execution=rec.execution_id,revision=digest(package)))
         return out["data"]
+    if creating:
+        from engine.local_start import provision,baseline
+        stable()
+        emit(*STEPS["provision"])
+        n._save(directory/"provision.started",dict(goal=confirmed))
+        receipt=provision(root,plan,state,authority)
+        receipts["provision"]=receipt
+        n._save(directory/"provision.done",receipt)
+        initial=step("merge_local",lambda active:baseline(p,plan,active),"baseline")["commit"]
+        stable()
     if plan.get("login_only"):
         from engine.local_login import install
         stable()
@@ -391,7 +461,7 @@ def execute(root,plan,confirmed):
         return dict(status="integration_ready_for_testing",integration=result,session_id=sid,
                     main_changed=False,release_approved=False,provider_invocations=0)
     candidate=step("check_local",lambda active:probe(package),"candidate_check")
-    merged=None if plan["rollback"] else step("merge_local",lambda active:integrate(root,p,plan,active))
+    merged=None if plan["rollback"] else step("merge_local",lambda active:integrate(root,p,plan,active,initial))
     tested=step("check_local",lambda active:probe(package))
     def assess(active):
         stable()
@@ -419,8 +489,29 @@ def execute(root,plan,confirmed):
         from engine.local_login import install
         stable()
         step("login_local",lambda active:install(root,plan["controller"],path,wid,plan["login"],active))
+    if plan.get("advance"):
+        def advance(active):
+            stable()
+            commit=merged["commit"]
+            start=initial or package["base"]
+            require(merged["ref"] and n.git_text(p,"symbolic-ref","--short","HEAD")=="main"
+                    and n.git_text(p,"rev-parse",merged["ref"])==commit
+                    and n.git_text(p,"merge-base",start,commit)==start
+                    and blobs(p,commit)==package["files"] and active(),"integration_ref_changed")
+            changed(p,start,commit)
+            require(not n.git(p,"ls-files","--others","--ignored","--exclude-standard","--","app")
+                    and not any(x[:1]==b"S" or x[:1].islower() for x in n.git(p,"ls-files","-v","-z").split(b"\0")),
+                    "application_hidden_files")
+            require(status(path,wid)["session_id"]==sid and n.git_text(p,"rev-parse","HEAD")==start
+                    and active(),"release_changed")
+            result=process({"workspace":str(p.parent.parent)},p,
+                ["/usr/bin/git",*n.GIT_FLAGS,"merge","--ff-only","--no-overwrite-ignore",commit],active)
+            require(result.exit_code==0 and n.git_text(p,"rev-parse","HEAD")==commit
+                    and not n.git(p,"status","--porcelain"),"check_project_main_after_activation")
+            return dict(commit=commit)
+        step("merge_local",advance,"advance_main")
     n._save(directory/"receipts.json",receipts)
-    return dict(status="activated",session_id=sid,release=release,integration=merged,
+    return dict(status="activated",main_changed=bool(plan.get("advance")),session_id=sid,release=release,integration=merged,
                 receipts=receipts,provider_invocations=0)
 
 

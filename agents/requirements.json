@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "purpose": "requirements ownership",
   "skills": [
+    "common.consult",
     "requirements.extract",
     "requirements.manage",
     "requirements.define_acceptance",
@@ -22,6 +23,7 @@
   "scope": "assigned_workspace",
   "status": "active",
   "active_skills": [
+    "common.consult",
     "requirements.extract",
     "requirements.manage",
     "requirements.define_acceptance",

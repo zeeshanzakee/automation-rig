@@ -215,3 +215,75 @@ def test_unrecognised_citation_rejected(fixture,monkeypatch):
     with pytest.raises(ValueError,match="unknown_citation"):
         fixture("send",session_id=sid,turn=1,message="Source?")
     assert not fixture("history")["messages"]
+
+
+@pytest.mark.parametrize("who",list(chat.ROLES))
+def test_direct_consult(fixture,who,monkeypatch):
+    sid=open_chat(fixture)
+    original=Adapter.invoke
+    calls=[]
+    def capture(self,payload,**kw):
+        calls.append(payload["reason"].split()[2].rstrip(",").lower())
+        return original(self,payload,**kw)
+    monkeypatch.setattr(Adapter,"invoke",capture)
+    if who=="Aharon":
+        with pytest.raises(ValueError,match="chat_route_unavailable"):
+            fixture("send",session_id=sid,turn=1,message="@Aharon next?")
+        assert not calls
+        return
+    entry=fixture("send",session_id=sid,turn=1,message="@"+who+" next?")["entry"]
+    assert entry["speaker"]==who and calls==[who.lower()]
+
+
+def test_thread_isolation(fixture):
+    def one(action,**kwargs):
+        return fixture(action,thread="orders",**kwargs)
+    sid=open_chat(one)
+    one("send",session_id=sid,turn=1,message="hello")
+    assert fixture("history")["messages"]==[]
+    assert fixture("list")["threads"][0]["thread"]=="orders"
+    with pytest.raises((ValueError,OSError)):
+        fixture("send",session_id=sid,turn=2,message="leak")
+    with pytest.raises(ValueError,match="invalid_thread_name"):
+        fixture("history",thread="../outside")
+    with pytest.raises(ValueError,match="unknown_specialist"):
+        one("send",session_id=sid,turn=2,message="@Someone hello")
+
+
+def test_one_authorised_draft_correction(fixture,monkeypatch):
+    sid=open_chat(fixture)
+    original=Adapter.invoke
+    calls=[]
+    def invoke(*args,**kw):
+        calls.append(1)
+        result=original(*args,**kw)
+        if len(calls)==1:
+            result["output"]["brief"]="Build this invalid app."
+        return result
+    monkeypatch.setattr(Adapter,"invoke",invoke)
+    result=fixture("send",session_id=sid,turn=1,message="I want a diary app",repair=True)
+    assert result["entry"]["brief_issue"] and not result["entry"]["brief"]
+    assert result["turn"]==2 and len(calls)==result["provider_invocations"]==2
+    assert result["correction"]["speaker"]=="Idris" and result["correction"]["brief"]
+
+
+def test_owner_stream(fixture):
+    import asyncio
+    from fastapi import FastAPI
+    import httpx
+    from engine.web_controller import install
+    app=FastAPI()
+    install(app,ROOT,"sample",9103)
+    url="http://127.0.0.1:9103"
+    async def exercise():
+        async with httpx.AsyncClient(base_url=url,transport=httpx.ASGITransport(app=app)) as client:
+            endpoint="/api/control/chat-stream"
+            body=dict(workspace="alpha",session_id=open_chat(fixture),turn=1,message="@Noah check it")
+            assert (await client.post(endpoint,json=body)).status_code==403
+            client.headers.update({"Origin":url,"Authorization":"Bearer sample"})
+            response=await client.post(endpoint,json=body)
+            assert response.headers["cache-control"]=="no-store"
+            assert "Thinking" in response.text and "event: result" in response.text and "Noah" in response.text
+            assert "sample" not in response.text
+            assert "event: blocked" in (await client.post(endpoint,json=body)).text
+    asyncio.run(exercise())

@@ -72,7 +72,7 @@ def test_registry_contracts_and_references_are_valid():
     assert skill["status"] == "active"
     release_agent = json.loads((ROOT / "agents/release.json").read_text())
     assert release_agent["status"] == "active"
-    assert set(release_agent["active_skills"]) == {'common.validate_contract', 'common.retrieve_knowledge', 'release.plan_rollback', 'common.read_artefact', 'release.prepare_integrated_manifest', 'release.gate_csv', 'release.promote_local', 'release.login_local', 'release.rollback_local', 'release.prepare', 'release.package', 'common.retrieve_context', 'release.verify', 'common.compare_artefacts'}
+    assert set(release_agent["active_skills"]) == {'common.consult', 'common.validate_contract', 'common.retrieve_knowledge', 'release.plan_rollback', 'common.read_artefact', 'release.prepare_integrated_manifest', 'release.gate_csv', 'release.promote_local', 'release.login_local', 'release.rollback_local', 'release.prepare', 'release.package', 'common.retrieve_context', 'release.verify', 'common.compare_artefacts'}
     release_skills = [json.loads(p.read_text()) for p in (ROOT / "skills/release").glob("*.json")]
     assert {s["id"] for s in release_skills if s["status"] == "active"} == {'release.plan_rollback', 'release.prepare_integrated_manifest', 'release.gate_csv', 'release.promote_local', 'release.login_local', 'release.rollback_local', 'release.prepare', 'release.package', 'release.verify'}
     assert all(s["status"] == "planned" for s in release_skills if s["id"] in {"release.promote","release.rollback","release.prepare_candidate_manifest"})

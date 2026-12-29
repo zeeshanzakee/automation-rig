@@ -1,5 +1,6 @@
 {
   "active_skills": [
+    "common.consult",
     "development.implement",
     "development.prepare_changeset",
     "development.commit_changeset",
@@ -24,6 +25,7 @@
   "purpose": "development ownership",
   "scope": "assigned_workspace",
   "skills": [
+    "common.consult",
     "development.analyse",
     "development.scaffold",
     "development.implement",

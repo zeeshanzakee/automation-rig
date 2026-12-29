@@ -31,7 +31,7 @@ def test_catalogue():
         "development.commit_csv", "release.gate_csv", "quality.prepare_review",
         "quality.interpret_review",
     }
-    adam_commissioning_skills |= project_skills
+    adam_commissioning_skills |= project_skills | {'common.consult'}
     assert adam_commissioning_skills <= {s['id'] for s in skills}
     assert len([s for s in skills if s['id'] not in continuation_skills | adam_commissioning_skills])==69
     assert len(skills)==69+len(continuation_skills)+len(adam_commissioning_skills)
@@ -54,7 +54,7 @@ def test_catalogue():
     approved_active |= {
         'common.read_artefact', 'common.compare_artefacts',
         'common.validate_contract', 'common.persist_artefact',
-        'common.retrieve_context', 'common.retrieve_knowledge',
+        'common.retrieve_context', 'common.retrieve_knowledge', 'common.consult',
     }
     approved_active |= set(['design.assess', 'design.compose', 'design.define_experience', 'design.define_language', 'design.manage_assets', 'design.prototype', 'design.retrieve_patterns', 'design.validate', 'development.analyse', 'development.fix', 'development.manage_dependencies', 'development.refactor', 'development.scaffold', 'knowledge.aggregate', 'knowledge.assess_effectiveness', 'knowledge.capture', 'knowledge.deduplicate', 'knowledge.detect_patterns', 'knowledge.plan_synchronisation', 'knowledge.recommend', 'quality.assess_code', 'quality.assess_compliance', 'quality.assess_security', 'quality.review_changes', 'quality.validate_traceability', 'release.package', 'release.plan_rollback', 'release.prepare', 'release.verify', 'testing.analyse_failure', 'testing.assess_coverage', 'testing.design', 'testing.execute', 'testing.generate', 'testing.report', 'testing.validate_visual'])
     approved_active |= project_skills

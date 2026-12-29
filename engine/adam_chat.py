@@ -1,6 +1,7 @@
 """Owner console conversation. Model responses can only propose work."""
 from contextlib import contextmanager
 from datetime import timedelta
+from engine.conversation import THREAD, ROLES, address, dialogue, emit
 import getpass
 import json
 import os
@@ -43,6 +44,11 @@ def private(root,wid):
         info=path.lstat()
         require(stat.S_ISDIR(info.st_mode) and info.st_uid==os.getuid() and not info.st_mode&0o077,
                 "private_chat_required")
+    if THREAD.get()!="main":
+        directory=directory/("topic-"+THREAD.get())
+        directory.mkdir(mode=0o700,exist_ok=True)
+        st=directory.lstat()
+        require(stat.S_ISDIR(st.st_mode) and st.st_uid==os.getuid() and not st.st_mode&0o077,"private_chat_required")
     return directory
 
 
@@ -128,7 +134,7 @@ def ticket(root,wid,sid,expires):
     n._approval_store(root)
     owner=getpass.getuser()
     n.owner_required(owner)
-    return dict(workspace=wid,owner=owner,session_id=sid,expires_at=expires,commit=commit,
+    return dict(thread=THREAD.get(),specialists=list(ROLES),workspace=wid,owner=owner,session_id=sid,expires_at=expires,commit=commit,
                 host=host._host_identity(root),documents=manifest(documents(root,wid)),
                 max_invocations=LIMIT,budget=dict(host.BUDGET),paid_fallback=False,
                 scope="Owner messages, same-workspace history and listed excerpts for Codex discussion, local Adam index sync and retrieval only")
@@ -151,7 +157,7 @@ def read_ticket(root,wid,sid):
 def live(root,t):
     try:
         d=session_dir(root,t["workspace"],t["session_id"])
-        return (not (d/"stop").exists() and t["owner"]==getpass.getuser() and
+        return (t.get("thread","main")==THREAD.get() and not (d/"stop").exists() and t["owner"]==getpass.getuser() and
                 host._approval(n._approval_store(root),{"approval_identity":approval(t)}))
     except Exception:
         return False
@@ -205,7 +211,7 @@ def memory(past):
     if not past:
         return []
     pinned=["Owner note: "+e["message"][:360] for e in past if e.get("remember")][-4:]
-    turns=[f'Owner: {e["message"][:400]}\nAdam: {e["reply"][:400]}' for e in past[-4:]]
+    turns=[f'Owner: {e["message"][:400]}\n{e.get("speaker","Adam")}: {e["reply"][:400]}' for e in past[-4:]]
     return pinned+["Previous summary (unverified): "+past[-1]["summary"]]+turns
 
 
@@ -215,20 +221,24 @@ def make_plan(root,t,index,data):
     task=sid+f"-{index:02d}"
     i,o,s=(t["budget"][k] for k in ("max_input_tokens","max_output_tokens","timeout_seconds"))
     policy=json.loads((root/"config/model-routing.json").read_text())
-    route=host.select_model(host.Request(task,"adam","interpret",host.Factors(0,1,0,0,0,1,1,0),
+    who=address(data["message"])
+    principal,focus=ROLES[who]
+    instruction=REASON if who=="Adam" else ("You are "+who+", Automation Rig specialist. Your role is to "+focus+
+        ". This is advisory only. "+REASON[REASON.index("Respond naturally"):])
+    route=host.select_model(host.Request(task,who.lower(),"interpret",host.Factors(0,1,0,0,0,1,1,0),
         ("interpret",),i,o,s),policy,(model,),host.Budget(1,i,o,s))
     require(route["decision"]=="execute" and not route["approval_required"],"chat_route_unavailable")
-    call=dict(operation="interpret",agent_id="adam",execution_id=task+":interpret",provider=model.provider,
+    call=dict(operation="interpret",agent_id=who.lower(),execution_id=task+":interpret",provider=model.provider,
               model=model.model,transport="cli",fallback_reason=None,workflow_id=FLOW,workspace_id=t["workspace"],
-              task_id=task,reason=REASON,approval_id=task,cancellation_token=task+"-cancel",
+              task_id=task,reason=instruction,approval_id=task,cancellation_token=task+"-cancel",
               edit_scope=[],context_refs=[],input=data,budget=t["budget"])
     fp=host._identity(call,*host._contracts(root,"intake"))
     rev=host.digest(t)
-    identity=dict(approval_ref=task,principal="intake",action="ai.interpret",approval_kind="workflow_continuation",
+    identity=dict(approval_ref=task,principal=principal,action="ai.interpret",approval_kind="workflow_continuation",
         resource=dict(resource="structured_provider_invocation",scope_sha256=fp,request_sha256=host.digest(call),
                       document_revision=rev,host_sha256=t["host"],parent=sid),
         fingerprint=fp,source_fingerprint=rev,target_fingerprint=rev)
-    return dict(role="intake",session_id=sid,index=index,approval_id=task,approval_identity=identity,
+    return dict(role="intake",speaker=who,session_id=sid,index=index,approval_id=task,approval_identity=identity,
                 route=json.loads(json.dumps(route)),payload=call)
 
 
@@ -247,12 +257,13 @@ class ChatGrants:
     def __init__(self,root,plan):
         self.root=root
         self.t=read_ticket(root,plan["payload"]["workspace_id"],plan["session_id"])
+        self.principal=plan["approval_identity"]["principal"]
         self.rows=host._ai_rows(root,plan["payload"])
         self.original=host.LazyGrantStore(root)
 
     def grant_sets_for(self,**selectors):
         sets=self.original.grant_sets_for(**selectors)
-        if (not live(self.root,self.t) or selectors["principal"]!="intake" or selectors["workflow"]!=FLOW
+        if (not live(self.root,self.t) or selectors["principal"]!=self.principal or selectors["workflow"]!=FLOW
             or selectors["workspace"]!=self.t["workspace"] or not any(
                 r["permission"]==selectors["permission"] and r["scope"]==selectors["scope"] for r in self.rows)):
             return {layer:[] for layer in sets}
@@ -260,13 +271,13 @@ class ChatGrants:
         return {layer:[*values,grant] for layer,values in sets.items()}
 
 
-def permitted(root,t,scope):
+def permitted(root,t,scope,principal="intake"):
     from engine.permissions import PermissionDecision
     if not live(root,t) or scope!={"resource":"vector_collection","scope":t["workspace"]}:
         return PermissionDecision(False,"wrong_scope")
     store=host.LazyGrantStore(root)
     for perm in ("vector.read","vector.write","vector.index","vector.delete"):
-        sets=store.grant_sets_for(principal="intake",workflow=FLOW,workspace=t["workspace"],
+        sets=store.grant_sets_for(principal=principal,workflow=FLOW,workspace=t["workspace"],
                                   permission=perm,scope=scope)
         if any(row.get("effect")=="deny" for rows in sets.values() for row in rows):
             return PermissionDecision(False,"explicit_deny")
@@ -295,12 +306,13 @@ def weekly(root,t,rows):
     return host.private_json(file)
 
 
-def send(root,t,body):
+def send(root,t,body,*,correction=False):
     wid=t["workspace"]
     require(live(root,t),"expired_or_revoked")
     message=body["message"].strip()
     require(0<len(message)<=3000 and safe(message) and all(c.isprintable() or c in "\n\t\r" for c in message),
             "unsafe_or_empty_message")
+    emit("Adam","Checking conversation and source revisions")
     past=history(root,wid)
     rows=sources(root,t,past)
     report=weekly(root,t,rows)
@@ -316,11 +328,13 @@ def send(root,t,body):
     if pin:
         message=message[10:].strip()
         require(0<len(message)<=360,"invalid_note")
+    who=address(message)
     def active():
         return live(root,t)
     def permit(perm,scope):
         require(perm=="vector.read","invalid_vector_permission")
-        return permitted(root,t,scope)
+        return permitted(root,t,scope,ROLES[who][0])
+    emit("Khwarizmi","Retrieving workspace knowledge")
     result=rag.lookup(wid,rows,message,permit,active)
     hits=result["matches"]
     prompts=[dict(ref=m["source_ref"],text=m["text"]) for m in hits]
@@ -340,8 +354,10 @@ def send(root,t,body):
     try:
         n.ensure_record(n._approval_store(root),dict(plan["approval_identity"],approved_by=t["owner"],
             expires_at=t["expires_at"],rationale="Exact conversational turn under "+t["session_id"]))
+        emit(who,"Checking model route and authority")
         execution=host.execute(plan,root=root)
         require(execution.get("status")=="success","provider_or_budget_blocked")
+        emit(who,"Validating response and citations")
         answer=execution["output"]["output"]
         from jsonschema import Draft202012Validator
         require(Draft202012Validator(host._contracts(root,"intake")[1]).is_valid(answer)
@@ -349,29 +365,65 @@ def send(root,t,body):
         allowed={s["ref"] for s in prompts}
         require(set(answer["citations"])<=allowed,"unknown_citation")
         brief=answer["brief"]
+        issue=""
         if brief:
             from engine.local_domain import interpret
             from engine.local_blueprint import compile_spec
             try:
                 compile_spec(interpret(brief),{},rag.sha(brief))
-            except (ValueError,KeyError,TypeError):
+            except (ValueError,KeyError,TypeError) as exc:
+                from engine.conversation_stream import safe_reason
+                issue=safe_reason(exc)
                 answer["brief"]=""
-        entry=dict(**answer,date=n.now().isoformat(),id=plan["approval_id"],message=message,remember=pin,
+        entry=dict(**answer,speaker=who,correction=correction,brief_issue=issue,date=n.now().isoformat(),id=plan["approval_id"],message=message,remember=pin,
                    retrieval=data["retrieval"],execution_id=execution["execution_id"],
                    sources={m["source_ref"]:m["source_hash"] for m in hits if m["source_ref"] in allowed})
         require(active(),"expired_or_revoked")
         n._save(folder/"result.json",entry)
-        return dict(status="answered",turn=i,entry=entry,provider_invocations=execution["trace"]["ai_invocations"])
+        response=dict(status="answered",turn=i,entry=entry,provider_invocations=execution["trace"]["ai_invocations"])
     except Exception:
         n._save(folder/"failed",{"automatic_retry":False})
         raise
+    if issue and not correction and body.get("repair") is True and i<LIMIT and active():
+        emit("David","Invalid draft · requesting one correction from Idris")
+        follow=dict(body,turn=i+1,message=("@Idris Correct the preceding app brief. Validation reported "+issue+
+            ". Keep the original intent and only return a supported brief if possible. Draft: "+brief[:1700]))
+        try:
+            next_turn=send(root,t,follow,correction=True)
+        except Exception:
+            response["correction_stopped"]=True
+        else:
+            response.update(correction=next_turn["entry"],turn=i+1,
+                            provider_invocations=response["provider_invocations"]+next_turn["provider_invocations"])
+    return response
 
 
 def control(root,action,body):
+    body=dict(body)
+    with dialogue(body.pop("thread","main")):
+        return scoped_control(root,action,body)
+
+
+def scoped_control(root,action,body):
     wid=body["workspace"]
     require(valid_workspace_id(wid),"invalid_workspace")
+    if action=="list":
+        require(set(body)=={"workspace"},"unexpected_chat_fields")
+        with dialogue("main"):
+            base=private(root,wid)
+        names=["main"]+[p.name[6:] for p in base.glob("topic-*") if p.is_dir() and not p.is_symlink()]
+        topics=[]
+        for name in names:
+            with dialogue(name):
+                messages=history(root,wid)
+                if name=="main" or messages or any(private(root,wid).glob("adam-*/policy.json")):
+                    topics.append(dict(thread=name,count=len(messages),latest=messages[-1]["date"] if messages else ""))
+        return dict(threads=sorted(topics,key=lambda r:r["latest"],reverse=True),provider_invocations=0)
     fields={"preview":set(),"open":{"ticket"},"history":set(),"stop":{"session_id"},
             "send":{"session_id","turn","message"}}
+    if action=="send" and "repair" in body:
+        require(type(body["repair"]) is bool,"invalid_repair")
+        fields[action].add("repair")
     require(action in fields and set(body)==fields[action]|{"workspace"},"unexpected_chat_fields")
     if action=="preview":
         sid="adam-"+secrets.token_hex(10)
@@ -391,7 +443,7 @@ def control(root,action,body):
                 turns=sorted(path.glob("turn-*"))
                 sessions.append(dict(session_id=path.name,expires_at=t["expires_at"],next_turn=len(turns)+1,
                     paused=bool(turns and not (turns[-1]/"result.json").exists())))
-        return dict(status="history",messages=history(root,wid)[-48:],
+        return dict(status="history",messages=history(root,wid)[-200:],
                     sessions=sorted(sessions,key=lambda x:x["expires_at"],reverse=True),provider_invocations=0)
     t=read_ticket(root,wid,body["session_id"])
     if action=="stop":

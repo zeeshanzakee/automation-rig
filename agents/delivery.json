@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "purpose": "delivery ownership",
   "skills": [
+    "common.consult",
     "delivery.decompose",
     "delivery.manage_backlog",
     "delivery.manage_plan",
@@ -30,6 +31,7 @@
   "scope": "assigned_workspace",
   "status": "active",
   "active_skills": [
+    "common.consult",
     "delivery.manage_backlog",
     "delivery.plan_self",
     "delivery.prepare_worktree",
