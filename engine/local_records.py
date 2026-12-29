@@ -1,0 +1,237 @@
+"""Fixed local record application. No templates, SQL, code or URLs from branches."""
+import base64
+from contextlib import contextmanager
+from datetime import date
+from decimal import Decimal
+from html import escape
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import sqlite3
+import stat
+from urllib.parse import parse_qsl
+
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
+
+from engine.commissioned_inputs import canonical, digest
+from engine.retained_continuation import require
+from engine.publish_preflight import SECRET
+
+KINDS = {"text","notes","date","integer","money"}
+
+
+def label(value):
+    require(type(value) is str and 1<=len(value)<=80 and value.strip()==value
+            and value.isprintable(),"invalid_label")
+    return value
+
+
+def validate(app):
+    require(type(app) is dict and set(app)=={"title","fields"} and type(app["fields"]) is dict
+            and 1<=len(app["fields"])<=18 and not SECRET.search(canonical(app)),"invalid_application")
+    label(app["title"])
+    for name,field in app["fields"].items():
+        require(re.fullmatch("[a-z][a-z0-9_]{0,29}",name) and type(field) is dict
+                and set(field)=={"label","kind","required"} and field["kind"] in KINDS
+                and type(field["required"]) is bool,"invalid_field")
+        label(field["label"])
+    return app
+
+
+def values(app,raw):
+    require(set(raw)==set(app["fields"]),"incorrect_fields")
+    result={}
+    for k,v in raw.items():
+        f=app["fields"][k]
+        kind=f["kind"]
+        value=v.strip()
+        require(len(value)<=(2000 if kind=="notes" else 160) and "\0" not in value,"invalid_length")
+        require(value or not f["required"],"missing_required_field")
+        if value and kind=="date":
+            require(date.fromisoformat(value).isoformat()==value,"invalid_date")
+        if value and kind=="integer":
+            require(re.fullmatch("-?[0-9]{1,15}",value),"invalid_number")
+        if value and kind=="money":
+            require(re.fullmatch(r"-?[0-9]{1,15}(?:\.[0-9]{1,2})?",value),"invalid_money")
+            value=format(Decimal(value),".2f")
+        result[k]=value
+    require(any(result.values()),"empty_record")
+    return result
+
+
+@contextmanager
+def database(path,*,create=False,write=False):
+    path=Path(path)
+    require(path.resolve()==path,"linked_app_database")
+    if create:
+        path.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+        if not path.exists():
+            os.close(os.open(path,os.O_CREAT|os.O_EXCL|os.O_WRONLY,0o600))
+    info=path.lstat()
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink==1 and not info.st_mode&0o077
+            and info.st_uid==os.getuid() and not path.parent.stat().st_mode&0o077,"private_database_required")
+    db=sqlite3.connect(path.as_uri()+("?mode=rw" if write else "?mode=ro"),uri=True,timeout=5)
+    try:
+        db.execute("PRAGMA trusted_schema=OFF")
+        db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
+        if create:
+            db.execute("CREATE TABLE IF NOT EXISTS releases(id TEXT PRIMARY KEY, body BLOB NOT NULL)")
+            db.execute("CREATE TABLE IF NOT EXISTS changes(seq INTEGER PRIMARY KEY, id TEXT, goal TEXT UNIQUE)")
+            db.execute("CREATE TABLE IF NOT EXISTS entries(id INTEGER PRIMARY KEY, rev TEXT, body TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP)")
+        yield db
+        db.commit()
+    finally:
+        db.close()
+
+
+def current(db):
+    return db.execute("SELECT seq,id FROM changes ORDER BY seq DESC LIMIT 1").fetchone() or (0,None)
+
+
+def bundle(db,rev):
+    row=db.execute("SELECT body FROM releases WHERE id=?",(rev,)).fetchone()
+    require(row and digest(json.loads(row[0]))==rev,"package_integrity_failed")
+    data=json.loads(row[0])
+    validate(data["app"])
+    return data
+
+
+def health(db,rev):
+    app=bundle(db,rev)["app"]
+    require(db.execute("PRAGMA quick_check").fetchall()==[("ok",)],"database_unhealthy")
+    require('method="post"' in page(app,rev,"test",[]) and
+            'class="sheet"' in page(app,rev,"",[],record=(1,"{}", "test")),"render_failed")
+
+
+def activate(path,expected,package,goal,active,*,rollback=False):
+    """One transaction. A failed probe leaves both the old pointer and records intact."""
+    require(active(),"authority_changed")
+    with database(path,create=expected==[0,None] and not rollback,write=True) as db:
+        require(list(current(db))==expected,"stale_release")
+        app=validate(package["app"])
+        rev=digest(package)
+        if rollback:
+            previous=db.execute("SELECT id FROM changes ORDER BY seq DESC LIMIT 1 OFFSET 1").fetchone()
+            require(previous==(rev,) and bundle(db,rev)==package,"rollback_target_changed")
+        else:
+            for (old,) in db.execute("SELECT id FROM releases"):
+                fields=bundle(db,old)["app"]["fields"]
+                require(all(k in app["fields"] and app["fields"][k]["kind"]==f["kind"]
+                            for k,f in fields.items()),"destructive_schema_change")
+            db.execute("INSERT OR IGNORE INTO releases VALUES(?,?)",(rev,canonical(package)))
+        require(expected[1]!=rev,"already_active")
+        db.execute("INSERT INTO changes(id,goal) VALUES(?,?)",(rev,goal))
+        health(db,rev)
+        require(current(db)[1]==rev and active(),"activation_changed")
+        return dict(revision=rev,previous=expected[1],generation=current(db)[0],health="passed")
+
+
+CSS="""
+*{box-sizing:border-box}body{margin:0;background:#f4f1eb;color:#202c30;font:17px/1.5 system-ui}
+main{max-width:1040px;margin:auto;padding:5vw}header{background:radial-gradient(ellipse at 95% 0%,#41615e,transparent 66%),#12282d;color:#fff;padding:2rem;border-bottom:4px solid #b9945f}
+small{letter-spacing:.16em;color:#ecd5ab}h1,h2{font-family:Georgia,serif;font-weight:400;margin:.3em 0;line-height:1.15}h1{font-size:clamp(2rem,6vw,4rem)}
+form,.sheet,section{padding:1.7rem;background:white;margin-top:1.3rem;border:1px solid #d7cdbb}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:1rem}
+input,textarea,button{font:inherit;padding:.65rem;width:100%;border:1px solid #82928d;border-radius:5px}
+button{background:#183e3b;color:white;cursor:pointer;align-self:end}
+a{color:#12534b}article{padding:.85rem 0;border-bottom:1px solid #dedad2}dd{white-space:pre-wrap;margin:0 0 1rem}dt{font-weight:bold}
+:focus-visible{outline:3px solid #ae591b;outline-offset:4px}main{overflow-wrap:anywhere}
+@media print{nav,form,section,small{display:none}header,body,.sheet{background:white;color:black;padding:0;border:0}main{padding:0}dt{break-after:avoid}dd{break-inside:avoid} @page{margin:18mm}}
+"""
+
+
+def page(app,rev,csrf,rows,record=None):
+    title=escape(app["title"])
+    out=[f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{CSS}</style><main><header><small>LOCAL RECORDS</small><h1>{title}</h1></header>']
+    if record:
+        key,body,created=record
+        data=json.loads(body)
+        out.append(f'<nav><a href="/">All records</a> · Print with ⌘P</nav><div class="sheet"><h2>Record {key}</h2>{escape(created)} UTC<dl>')
+        for k,f in sorted(app["fields"].items()):
+            out.append(f'<dt>{escape(f["label"])}</dt><dd>{escape(data[k]) if k in data else ""}</dd>')
+        out.append("</dl></div>")
+    else:
+        out.append(f'<form method="post" action="/save"><input type="hidden" name="_csrf" value="{csrf}"><input type="hidden" name="_rev" value="{rev}">')
+        for k,f in sorted(app["fields"].items()):
+            kind=f["kind"]
+            required=" required" if f["required"] else ""
+            control=(f'<textarea name="{k}" maxlength="2000"{required}></textarea>' if kind=="notes" else
+                     f'<input type="{"date" if kind=="date" else "text"}" maxlength="160" name="{k}"{required}>')
+            out.append(f'<label>{escape(f["label"])}{" *" if required else ""}{control}</label>')
+        out.append('<button>Save record</button></form><section><h2>Records</h2>')
+        for key,body,created in rows[:50]:
+            summary=next((v for v in json.loads(body).values() if v),"")
+            out.append(f'<article><a href="/record/{key}">#{key} · {escape(summary[:72])}</a> · {escape(created)} UTC</article>')
+        if len(rows)>50:
+            out.append(f'<a href="/?before={rows[49][0]}">Older records</a>')
+        out.append('</section>')
+    return "".join(out)+"</main></html>"
+
+
+def server(path,port,password,workspace):
+    api=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
+    csrf=secrets.token_hex(32)
+    host=f"127.0.0.1:{port}"
+    auth=b"Basic "+base64.b64encode(("owner:"+password).encode())
+
+    @api.middleware("http")
+    async def protect(request:Request,call_next):
+        if request.headers.get("host")!=host:
+            return Response(status_code=403)
+        if not secrets.compare_digest(request.headers.get("authorization","").encode(),auth):
+            return Response(status_code=401,headers={"WWW-Authenticate":'Basic realm="Local records"'})
+        response=await call_next(request)
+        response.headers.update({"Cache-Control":"no-store","Referrer-Policy":"same-origin",
+            "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'"})
+        return response
+
+    def application(db,rev):
+        data=bundle(db,rev)
+        require(data["workspace"]==workspace,"workspace_changed")
+        return data["app"]
+
+    @api.get("/")
+    def home(before:int=2**63-1):
+        with database(path) as db:
+            rev=current(db)[1]
+            rows=db.execute("SELECT id,body,created FROM entries WHERE id<? ORDER BY id DESC LIMIT 51",
+                            (min(2**63-1,max(0,before)),)).fetchall()
+            return HTMLResponse(page(application(db,rev),rev,csrf,rows))
+
+    @api.get("/record/{key}")
+    def detail(key:int):
+        with database(path) as db:
+            row=db.execute("SELECT id,body,created,rev FROM entries WHERE id=?",(key,)).fetchone() if 0<key<2**63 else None
+            if not row:
+                return Response(status_code=404)
+            return HTMLResponse(page(application(db,row[3]),row[3],csrf,[],row[:3]))
+
+    @api.post("/save")
+    async def save(request:Request):
+        if (request.headers.get("origin")!="http://"+host or
+            request.headers.get("content-type")!="application/x-www-form-urlencoded"):
+            return Response(status_code=403)
+        raw=bytearray()
+        async for chunk in request.stream():
+            raw.extend(chunk)
+            if len(raw)>65536:
+                return Response(status_code=413)
+        try:
+            pairs=parse_qsl(raw.decode(),strict_parsing=True,errors="strict",max_num_fields=20,keep_blank_values=True)
+            fields=dict(pairs)
+            require(len(fields)==len(pairs),"duplicate_field")
+            if not secrets.compare_digest(fields.pop("_csrf","").encode(),csrf.encode()):
+                return Response(status_code=403)
+            with database(path,write=True) as db:
+                rev=current(db)[1]
+                if fields.pop("_rev","")!=rev:
+                    return Response("Release changed. Reload the form.",status_code=409)
+                data=values(application(db,rev),fields)
+                key=db.execute("INSERT INTO entries(rev,body) VALUES(?,?)",(rev,canonical(data).decode())).lastrowid
+            return RedirectResponse(f"/record/{key}",status_code=303)
+        except ValueError as exc:
+            return Response("Invalid form data. Check required values, amounts and dates.",status_code=422)
+    return api

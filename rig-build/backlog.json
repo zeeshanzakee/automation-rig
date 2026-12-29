@@ -20652,6 +20652,7 @@
           ],
           "evidence_status": "not_run",
           "id": "RIG-0005.38",
+          "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. David plans exact parallel branch tips and rejects overlapping edits or stale inputs. Validate clean and conflicting histories.",
           "patch22_candidate": "Owner follow-up to 21, SD-074. Pending native acceptance. David queue approved packages across workspaces with verified dependencies, durable restart and head checks. Test blocked peers, revoke and replay.",
           "patch21_candidate": "Owner P0/P1 follow-up, SD-074, local candidate pending native acceptance. David orders up to four dependent component stories into one approved local JSON CLI package. Check stale approvals, cycles, claim conflict and resume.",
           "patch20_followup": "Owner request 2026-12-29. Candidate only, native acceptance pending. Optimise repeated contract validation during workflow planning. Verify edits, removal and mutation isolation. David orders scoped work by verified prerequisites and priority, flags holds and cycles, and checks retained proofs before authorisation. Require mixed-workspace and stale-proof tests.",
@@ -21351,6 +21352,7 @@
           ],
           "evidence_status": "not_run",
           "id": "RIG-0005.40",
+          "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Noah tests the local form runtime, SQLite persistence and print HTML against composed definitions before and after integration. Exercise invalid and malicious inputs.",
           "patch22_candidate": "Owner follow-up to 21, SD-074. Pending native acceptance. Idris update tracked JSON program in place on clean multi-commit baseline. Noah derive tests and check seeded errors. Test original integrity and rejection. Mary preserve approved criterion mapping.",
           "patch21_candidate": "Owner P0/P1 follow-up, SD-074, local candidate pending native acceptance. Idris and Noah deliver a local standard library JSON CLI with frozen requirement examples. Verify isolated pre and post integration, rejection, source drift and repair.",
           "patch20_followup": "Owner request 2026-12-29. Candidate only, native acceptance pending. Noah compiles data-only examples bound to approved requirements for offline candidate and integration comparison. Require negative cases, stale evidence and isolation tests. Idris receives specific failed checks.",
@@ -21469,6 +21471,7 @@
           ],
           "evidence_status": "not_run",
           "id": "RIG-0005.41",
+          "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Solomon checks independent observed gates. Test missing receipts and stale approval denial.",
           "patch22_candidate": "Owner follow-up to 21, SD-074. Pending native acceptance. Solomon reassess findings. Moshe verify isolated fallback. Scope lessons to exact workspace and evidence. Test changed sources, expired authority and drift.",
           "patch21_candidate": "Owner P0/P1 follow-up, SD-074, local candidate pending native acceptance. Independent Solomon decisions and Moshe gates for JSON package with evidence-bound resolution and workspace-only retrieval. Check replay and revoked access.",
           "patch20_followup": "Owner request 2026-12-29. Candidate only, native acceptance pending. Keep local retrospective lessons scoped to independently accepted evidence. Require exact source, test and decision identities. No authority follows from observations.",
@@ -30133,6 +30136,7 @@
         },
         {
           "id": "RIG-0009.6",
+          "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Sarratum responsive forms and printable records. Test escapes, focus and print output.",
           "patch22_candidate": "Owner follow-up to 21, SD-074. Pending native acceptance. Owner controls and accessible status feedback. Test browser and deny unapproved dispatch.",
           "patch21_candidate": "Owner P0/P1 follow-up, SD-074, local candidate pending native acceptance. Add owner-only package status and revocation controls. Check scope and action boundaries.",
           "patch20_followup": "Owner request 2026-12-29. Candidate only, native acceptance pending. Show scoped work order, dependencies and next owner in Delivery Intelligence. Require browser and scope isolation checks.",
@@ -32350,6 +32354,7 @@
         },
         {
           "id": "RIG-0011.2",
+          "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Moshe persists immutable digest-bound declarative release packages. Verify retrieval, compatibility and integrity.",
           "parent_id": "RIG-0011",
           "title": "Versioned release packaging and reversible migration",
           "status": "proposed",
@@ -33110,6 +33115,7 @@
         },
         {
           "id": "RIG-0011.9",
+          "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Owner prioritised local Mac promotion and rollback. Preserve user records and main. Test scoped promotion, concurrent changes, failed health and rollback. Docker and cloud deferred.",
           "parent_id": "RIG-0011",
           "title": "Environment promotion",
           "status": "proposed",
@@ -33772,6 +33778,7 @@
         },
         {
           "id": "RIG-0011.17",
+          "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Health and SQLite checks on activation. Browser test login, save, print and restart.",
           "parent_id": "RIG-0011",
           "title": "Post-deployment verification",
           "status": "proposed",

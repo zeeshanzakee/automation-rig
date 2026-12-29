@@ -1,0 +1,14 @@
+{
+  "status": "active",
+  "id": "quality.assess_local",
+  "version": "1.0.0",
+  "execution_type": "deterministic",
+  "entrypoint": "tools.project.local_mac:assess_local",
+  "permissions": [
+    "quality.assess",
+    "evidence.read",
+    "approval.read"
+  ],
+  "side_effects": [],
+  "recovery": "none"
+}

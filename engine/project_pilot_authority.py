@@ -29,9 +29,12 @@ def valid_project(value):
 
 
 def identity(plan):
+    if plan.get("profile")=="mac-records-v1" and valid_project(plan["project_id"]):
+        return plan["project_id"], "project_local_records", ()
     if plan.get("profile")=="json-cli-v1":
         if not valid_project(plan["project_id"]):
             raise ValueError("invalid_project")
         return plan["project_id"], "project_native_json", ("src/report.py",)
     from engine.project_pilot import SCOPE
     return WORKSPACE, FLOW, SCOPE
+local_stage=ContextVar("local_release",default=None)

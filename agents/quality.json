@@ -17,7 +17,8 @@
     "common.persist_artefact",
     "common.retrieve_context",
     "common.retrieve_knowledge",
-    "quality.interpret_review"
+    "quality.interpret_review",
+    "quality.assess_local"
   ],
   "scope": "assigned_workspace",
   "status": "active",
@@ -34,6 +35,7 @@
     "common.validate_contract",
     "common.retrieve_context",
     "common.retrieve_knowledge",
-    "quality.interpret_review"
+    "quality.interpret_review",
+    "quality.assess_local"
   ]
 }

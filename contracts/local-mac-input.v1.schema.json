@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://automation-rig.local/contracts/local-mac-input.v1.schema.json",
+  "type": "object",
+  "properties": {
+    "workspace_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{1,47}$",
+      "not": {
+        "enum": [
+          "showcase-csv",
+          "rig-build"
+        ]
+      }
+    },
+    "input": {
+      "type": "object",
+      "properties": {
+        "session_id": {
+          "type": "string",
+          "pattern": "^local-[a-f0-9]{16}$"
+        },
+        "phase": {
+          "enum": [
+            "merge_local",
+            "check_local",
+            "assess_local",
+            "promote_local",
+            "rollback_local"
+          ]
+        },
+        "data": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "session_id",
+        "phase",
+        "data"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "workspace_id",
+    "input"
+  ],
+  "additionalProperties": false
+}

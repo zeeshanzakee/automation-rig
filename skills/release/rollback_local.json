@@ -1,0 +1,46 @@
+{
+  "id": "release.rollback_local",
+  "version": "1.0.0",
+  "status": "active",
+  "execution_type": "non_generative",
+  "input_schema_id": "https://automation-rig.local/contracts/local-mac-input.v1.schema.json",
+  "output_schema_id": "https://automation-rig.local/contracts/local-mac-output.v1.schema.json",
+  "proposed_tool_sequence": [
+    "release.rollback_local"
+  ],
+  "bindings": [
+    {
+      "id": "result",
+      "tool_id": "release.rollback_local",
+      "tool_version": "1.0.0",
+      "input_schema_id": "https://automation-rig.local/contracts/local-mac-input.v1.schema.json",
+      "output_schema_id": "https://automation-rig.local/contracts/local-mac-output.v1.schema.json",
+      "depends_on": [],
+      "input_mapping": {
+        "workspace_id": {
+          "from_input": true,
+          "path": [
+            "workspace_id"
+          ]
+        },
+        "input": {
+          "from_input": true,
+          "path": [
+            "input"
+          ]
+        }
+      },
+      "output_mapping": {
+        "status": [
+          "status"
+        ],
+        "reason_code": [
+          "reason_code"
+        ],
+        "data": [
+          "data"
+        ]
+      }
+    }
+  ]
+}

@@ -16,7 +16,8 @@
     "common.retrieve_knowledge",
     "development.prepare_csv",
     "development.commit_csv",
-    "development.integrate_csv"
+    "development.integrate_csv",
+    "development.merge_local"
   ],
   "id": "development",
   "name": "Idris",
@@ -40,7 +41,8 @@
     "common.retrieve_knowledge",
     "development.prepare_csv",
     "development.commit_csv",
-    "development.integrate_csv"
+    "development.integrate_csv",
+    "development.merge_local"
   ],
   "status": "active",
   "version": "1.0.0"

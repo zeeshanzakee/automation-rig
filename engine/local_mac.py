@@ -1,0 +1,347 @@
+"""David's bounded coordinator for the localhost records profile."""
+import argparse
+from datetime import timedelta
+import json
+from pathlib import Path
+import re
+import secrets
+import sys
+import tempfile
+
+from engine import project_native as n, local_records as records
+from engine.commissioned_inputs import digest, exact_scope
+from engine.project_pilot_authority import valid_project, identity
+from engine.runtime_paths import shared_state_root
+from engine.retained_continuation import require
+from tools.project.local_mac import stage, OPS
+from tools.project.native import process
+
+FIELD=r"app/fields/([a-z][a-z0-9_]{0,29})\.json"
+FORM="app/form.json"
+
+
+def project_path(root,wid):
+    return root/"projects"/wid
+
+
+def location(root,wid):
+    require(valid_project(wid),"invalid_project")
+    return shared_state_root(root)/"local-apps"/wid/"records.sqlite3"
+
+
+def decode(p,oid):
+    require(int(n.git_text(p,"cat-file","-s",oid))<=2048,"definition_too_large")
+    def unique(pairs):
+        require(len(pairs)==len(dict(pairs)),"duplicate_definition_key")
+        return dict(pairs)
+    return json.loads(n.git(p,"cat-file","blob",oid),object_pairs_hook=unique)
+
+
+def blobs(p,tip):
+    result={}
+    for item in n.git(p,"ls-tree","-rz",tip,"--","app").split(b"\0"):
+        if not item:
+            continue
+        meta,path=item.decode().split("\t",1)
+        require(meta.startswith("100644 blob ") and (path==FORM or re.fullmatch(FIELD,path)),
+                "app_definition_files_only")
+        result[path]=meta.split()[2]
+    require(len(result)<=19,"too_many_fields")
+    return result
+
+
+def code_files(p,tip):
+    result={}
+    for entry in n.git(p,"ls-tree","-rz",tip,"--","src","tests","static","templates").split(b"\0"):
+        if not entry:
+            continue
+        meta,path=entry.decode().split("\t",1)
+        require(meta.startswith("100644 blob ") and len(path)<=200 and
+                re.fullmatch(r"(src|tests|static|templates)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-][A-Za-z0-9_.-]*\.(py|js|mjs|css|html|json|sql|ts|tsx|svg|md)",path),
+                "unsupported_code_path")
+        require(path.lower() not in {k.lower() for k in result} and len(result)<500,"ambiguous_or_large_tree")
+        result[path]=meta.split()[2]
+    return result
+
+
+def changed(p,base,tip,code=False):
+    paths=set(n.git(p,"diff","--name-only","--no-renames","-z",base,tip).decode().split("\0"))-{""}
+    require(paths and all((k.split("/")[0] in {"src","tests","static","templates"} if code else k==FORM or re.fullmatch(FIELD,k)) for k in paths),"thread_outside_scope_or_empty")
+    return paths
+
+
+def snapshot(p,wid,branches,code=False):
+    require(p.resolve(strict=True)==p and (p/".git").is_dir() and not (p/".git").is_symlink(),
+            "independent_project_required")
+    keys=n.git_text(p,"config","--local","--no-includes","--name-only","--list").splitlines()
+    require(all(k in {"core.repositoryformatversion","core.filemode","core.bare","core.logallrefupdates",
+                       "core.ignorecase","core.precomposeunicode","user.name","user.email",
+                       "remote.origin.url","remote.origin.fetch","branch.main.remote","branch.main.merge"}
+                for k in keys) and not n.git(p,"for-each-ref","refs/replace"),"unsafe_project_config")
+    require(n.git_text(p,"symbolic-ref","--short","HEAD") in ("main","master")
+            and not n.git(p,"status","--porcelain","--untracked-files=all"),"clean_project_main_required")
+    base=n.git_text(p,"rev-parse","--verify","HEAD^{commit}")
+    project=json.loads(n.safe_file(p,"project.json"))
+    require(project.get("id")==wid and project.get("type")=="project" and
+            n.git(p,"show",base+":project.json")==n.safe_file(p,"project.json"),"project_mismatch")
+    require(len(branches)==len(set(branches))<=8,"invalid_threads")
+    read=code_files if code else blobs
+    files=read(p,base)
+    touched=set()
+    tips={}
+    for b in sorted(branches):
+        require(re.fullmatch(r"rig/thread/[a-z][a-z0-9-]{0,39}",b),"invalid_thread")
+        tip=n.git_text(p,"rev-parse","--verify","refs/heads/"+b+"^{commit}")
+        require(n.git_text(p,"merge-base",base,tip)==base,"rebase_thread_required")
+        paths=changed(p,base,tip,code)
+        require(not paths & touched,"overlap_requires_resolution:"+",".join(sorted(paths & touched)))
+        touched.update(paths)
+        tips[b]=tip
+        tree=read(p,tip)
+        for key in paths:
+            if key in tree:
+                files[key]=tree[key]
+            else:
+                files.pop(key,None)
+    if code:
+        require(tips and len(files)<=500 and len({k.lower() for k in files})==len(files),"invalid_code_union")
+        return dict(base=base,tips=tips,workspace=wid,files=files,changed=sorted(touched))
+    require(FORM in files and len(files)<=19,"form_required")
+    form=decode(p,files[FORM])
+    require(type(form) is dict and set(form)=={"title"},"invalid_form")
+    fields={Path(k).stem:decode(p,v) for k,v in files.items() if k!=FORM}
+    return dict(base=base,tips=tips,files=files,workspace=wid,
+                app=records.validate(dict(title=form["title"],fields=fields)))
+
+
+def preview(root,wid,branches,owner,rollback=False,code=False):
+    n.owner_required(owner)
+    path=location(root,wid)
+    controller=n.git_text(root,"rev-parse","HEAD")
+    require(n.verify_checkout(root,controller),"clean_controller_required")
+    prev=[0,None]
+    parent=None
+    require(not (code and rollback),"incompatible_actions")
+    if code:
+        package=snapshot(project_path(root,wid),wid,branches,True)
+    elif path.exists():
+        with records.database(path) as db:
+            if db.execute("SELECT count(*) FROM sqlite_master").fetchone()[0]:
+                prev=list(records.current(db))
+                parent=records.bundle(db,prev[1])
+                require(parent["workspace"]==wid,"workspace_mismatch")
+            if rollback:
+                require(parent and not branches,"rollback_requires_history")
+                row=db.execute("SELECT id FROM changes ORDER BY seq DESC LIMIT 1 OFFSET 1").fetchone()
+                require(row,"no_previous_release")
+                package=records.bundle(db,row[0])
+                require(package["workspace"]==wid,"rollback_workspace_mismatch")
+    else:
+        require(not rollback,"no_previous_release")
+    if not rollback and not code:
+        p=project_path(root,wid)
+        package=snapshot(p,wid,branches)
+        if parent:
+            require(all(n.git_text(p,"merge-base",tip,package["base"])==tip
+                        for tip in [parent["base"],*parent["tips"].values()]),"integrate_previous_release_first")
+        require(prev[1]!=digest(package),"already_active")
+    return dict(session_id="local-"+secrets.token_hex(8),project_id=wid,profile="mac-records-v1",
+                owner=owner,code_only=code,controller=controller,rollback=rollback,previous=prev,package=package,
+                expires_at=(n.now()+timedelta(hours=48)).isoformat(),provider_invocations=0)
+
+
+def integrate(root,p,plan,active):
+    package=plan["package"]
+    base=head=package["base"]
+    def run(*args):
+        result=process({"workspace":str(p.parent.parent)},p,["/usr/bin/git",*n.GIT_FLAGS,*args],active)
+        require(result.exit_code==0,"local_git_failed:"+args[0])
+        return result.output.strip()
+    for tip in package["tips"].values():
+        tree=run("merge-tree","--write-tree",head,tip)
+        require(re.fullmatch("[a-f0-9]{40}",tree),"invalid_merge_tree")
+        head=run("-c","user.name=Automation Rig","-c","user.email=automation-rig@localhost",
+                 "commit-tree",tree,"-p",head,"-p",tip,"-m",plan["session_id"])
+        require(re.fullmatch("[a-f0-9]{40}",head),"invalid_commit")
+    read=code_files if plan["code_only"] else blobs
+    require(read(p,head)==package["files"],"merged_content_mismatch")
+    ref=None
+    if head!=base:
+        changed(p,base,head,plan["code_only"])
+        ref="refs/heads/rig/integration/"+plan["session_id"]
+        run("update-ref",ref,head,"0"*40)
+    return dict(commit=head,ref=ref,revision=digest(package))
+
+
+def probe(package):
+    app=package["app"]
+    raw={k:{"date":"2026-01-01","integer":"12","money":"1.2"}.get(f["kind"],"<probe>")
+         for k,f in app["fields"].items()}
+    data=records.values(app,raw)
+    try:
+        records.values(app,dict.fromkeys(raw,""))
+    except ValueError:
+        pass
+    else:
+        raise ValueError("empty_input_accepted")
+    with tempfile.TemporaryDirectory() as td:
+        path=Path(td).resolve()/"probe"/"db"
+        rev=records.activate(path,[0,None],package,"probe",lambda:True)["revision"]
+        with records.database(path,write=True) as db:
+            db.execute("INSERT INTO entries(rev,body) VALUES(?,?)",(rev,json.dumps(data)))
+        with records.database(path) as db:
+            row=db.execute("SELECT id,body,created FROM entries WHERE rev=?",(rev,)).fetchone()
+            require(json.loads(row[1])==data and "<probe>" not in records.page(app,rev,"",[],row),
+                    "roundtrip_failed")
+    return dict(revision=rev,empty_rejected=True,roundtrip=True,print_render=True)
+
+
+def execute(root,plan,confirmed):
+    require(confirmed==digest(plan),"goal_changed")
+    wid=plan["project_id"]
+    package=plan["package"]
+    path=location(root,wid)
+    sid=plan["session_id"]
+    p=project_path(root,wid)
+    def stable():
+        require(n.verify_checkout(root,plan["controller"]) and n.now()<n.datetime.fromisoformat(plan["expires_at"]),
+                "controller_changed_or_expired")
+        if not plan["rollback"]:
+            require(snapshot(p,wid,list(package["tips"]),plan["code_only"])==package,"branch_changed")
+    stable()
+    store=n._approval_store(root)
+    row=dict(approval_ref=sid+"-owner",principal="release",action="release.prepare",
+             approval_kind="release_promotion",resource=dict(resource="local_records",workspace_id=wid,
+             operation="rollback" if plan["rollback"] else "promote",goal_sha256=confirmed),
+             approved_by=plan["owner"],fingerprint=confirmed,source_fingerprint=digest(package),
+             target_fingerprint=digest(plan["previous"]),expires_at=plan["expires_at"],
+             rationale="One exact local records release including scoped checks and local integration.")
+    require(store.lookup(row["approval_ref"]) is None,"goal_already_started_check_status")
+    if plan["code_only"]:
+        row.update(principal="development",action="git.merge",approval_kind="permission_grant",
+                   resource=dict(resource="local_integration",workspace_id=wid,goal_sha256=confirmed),
+                   rationale="Create one pinned integration branch without execution, main update or promotion.")
+    require(re.fullmatch("local-[0-9a-f]{16}",sid),"invalid_session")
+    directory=shared_state_root(root)/"plans"/sid
+    require(directory.resolve()==directory,"invalid_plan_directory")
+    directory.mkdir(mode=0o700,parents=True,exist_ok=False)
+    n._save(directory/"goal.json",plan)
+    n.ensure_record(store,row)
+    state=n.ExecutionStateStore(n.shared_state_database(root))
+    def authority():
+        old=store.lookup(row["approval_ref"])
+        return (old and all(old.get(k)==v for k,v in row.items()) and not store.lookup(sid+"-stop")
+                and n.now()<n.datetime.fromisoformat(plan["expires_at"]) and digest(plan)==confirmed)
+    receipts={}
+    def step(name,operation,phase=None):
+        phase=phase or name
+        role,tool,perms=OPS[name]
+        skill=role+"."+name
+        payload=dict(workspace_id=wid,input=dict(session_id=sid,phase=name,data=dict(
+                     goal=confirmed,revision=digest(package),prior=digest(receipts))))
+        scopes=exact_scope(payload,tool,perms)
+        require(scopes and authority(),"invalid_local_authority")
+        check=n.checker(root,plan,role,{k:[v] for k,v in scopes.items()},authority)
+        key=sid+":"+phase
+        token=stage.set((payload,authority,operation))
+        try:
+            result=n.execute_registered_skill(json.loads((root/"agents"/(role+".json")).read_text()),
+                skill,payload,workflow_id=identity(plan)[1],permission_check=check,state_store=state,
+                idempotency_key=key,max_attempts=1,time_limit_seconds=900,repo_root=root)
+        finally:
+            stage.reset(token)
+        if result["status"]!="success":
+            out=result.get("output") or {}
+            raise ValueError(name+":"+str(out.get("result",out).get("reason_code") or
+                                         (result.get("error") or {}).get("code","blocked")))
+        rec,out=n.completed(state,key,"skill-"+skill.replace(".","-"))
+        require(rec.task["input"]==payload and rec.task["runtime_skill_owner"]==role and out["status"]=="ok",
+                "receipt_mismatch")
+        receipts[phase]=dict(execution=rec.execution_id,result=out["data"])
+        return out["data"]
+    if plan["code_only"]:
+        result=step("merge_local",lambda active:integrate(root,p,plan,active))
+        stable()
+        n._save(directory/"receipts.json",receipts)
+        return dict(status="integration_ready_for_testing",integration=result,session_id=sid,
+                    main_changed=False,release_approved=False,provider_invocations=0)
+    candidate=step("check_local",lambda active:probe(package),"candidate_check")
+    merged=None if plan["rollback"] else step("merge_local",lambda active:integrate(root,p,plan,active))
+    tested=step("check_local",lambda active:probe(package))
+    def assess(active):
+        stable()
+        rev=digest(package)
+        require(candidate==tested and tested==dict(revision=rev,roundtrip=True,empty_rejected=True,print_render=True),
+                "test_evidence_mismatch")
+        if merged:
+            require(merged["revision"]==rev and blobs(p,merged["commit"])==package["files"],
+                    "integration_evidence_mismatch")
+        return dict(revision=rev,evidence=digest(receipts),scope="fixed_records_profile")
+    checked=digest(receipts)
+    assessment=step("assess_local",assess)
+    def promote(active):
+        stable()
+        require(assessment["revision"]==digest(package) and assessment["evidence"]==checked,
+                "review_evidence_mismatch")
+        if merged and merged["ref"]:
+            require(n.git_text(p,"rev-parse",merged["ref"])==merged["commit"],"integration_ref_changed")
+        return records.activate(path,plan["previous"],package,sid,active,rollback=plan["rollback"])
+    release=step("rollback_local" if plan["rollback"] else "promote_local",promote)
+    n._save(directory/"receipts.json",receipts)
+    return dict(status="activated",session_id=sid,release=release,integration=merged,
+                receipts=receipts,provider_invocations=0)
+
+
+def status(path,wid):
+    with records.database(path) as db:
+        seq,rev=records.current(db)
+        require(rev and records.bundle(db,rev)["workspace"]==wid,"no_active_release")
+        records.health(db,rev)
+        session=db.execute("SELECT goal FROM changes WHERE seq=?",(seq,)).fetchone()[0]
+        return dict(status="active",generation=seq,revision=rev,session_id=session,
+                    source=records.bundle(db,rev)["base"],records=db.execute("SELECT COUNT(*) FROM entries").fetchone()[0])
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    commands=parser.add_subparsers(dest="action",required=True)
+    for cmd in ("combine","ship","rollback","serve","status"):
+        sub=commands.add_parser(cmd)
+        sub.add_argument("workspace")
+        if cmd in ("combine","ship","rollback"):
+            sub.add_argument("--owner",required=True)
+        if cmd in ("ship","combine"):
+            sub.add_argument("--branch",action="append",default=[])
+        if cmd=="serve":
+            sub.add_argument("--port",type=int,required=True)
+    a=parser.parse_args()
+    root=Path(__file__).resolve().parents[1]
+    wid=a.workspace
+    path=location(root,wid)
+    if a.action in ("combine","ship","rollback"):
+        plan=preview(root,wid,getattr(a,"branch",[]),a.owner,a.action=="rollback",a.action=="combine")
+        fp=digest(plan)
+        print(json.dumps(dict(plan,goal=fp),indent=2))
+        require(input("Type APPROVE for this local "+a.action+" only > ")=="APPROVE","cancelled")
+        with n.lock(root):
+            print(json.dumps(execute(root,plan,fp),indent=2))
+    else:
+        print(json.dumps(status(path,wid),indent=2))
+        if a.action=="serve":
+            import uvicorn
+            require(1024<=a.port<=65535 and sys.stdout.isatty(),"interactive_terminal_and_high_port_required")
+            import socket
+            with socket.socket() as sock:
+                sock.bind(("127.0.0.1",a.port))
+                password=secrets.token_urlsafe(24)
+                print(f"http://127.0.0.1:{a.port}/  user owner  temporary password {password}")
+                uvicorn.Server(uvicorn.Config(records.server(path,a.port,password,wid),
+                    host="127.0.0.1",port=a.port,access_log=False,proxy_headers=False)).run(sockets=[sock])
+
+
+if __name__=="__main__":
+    try:
+        main()
+    except (ValueError,RuntimeError,OSError,EOFError,records.sqlite3.Error) as exc:
+        print(json.dumps(dict(status="blocked",reason=str(exc),automatic_retry=False)))
+        sys.exit(1)

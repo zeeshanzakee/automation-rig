@@ -18,7 +18,9 @@
     "common.retrieve_context",
     "common.retrieve_knowledge",
     "release.plan_rollback",
-    "release.gate_csv"
+    "release.gate_csv",
+    "release.promote_local",
+    "release.rollback_local"
   ],
   "scope": "assigned_workspace",
   "status": "active",
@@ -33,6 +35,8 @@
     "common.validate_contract",
     "common.retrieve_context",
     "common.retrieve_knowledge",
-    "release.gate_csv"
+    "release.gate_csv",
+    "release.promote_local",
+    "release.rollback_local"
   ]
 }

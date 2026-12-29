@@ -1,0 +1,22 @@
+{
+  "status": "active",
+  "id": "release.rollback_local",
+  "version": "1.0.0",
+  "execution_type": "external",
+  "entrypoint": "tools.project.local_mac:rollback_local",
+  "permissions": [
+    "release.prepare",
+    "release.rollback",
+    "evidence.read",
+    "filesystem.read",
+    "filesystem.write",
+    "approval.read"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "local_release",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
+}

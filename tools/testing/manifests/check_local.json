@@ -1,0 +1,21 @@
+{
+  "status": "active",
+  "id": "testing.check_local",
+  "version": "1.0.0",
+  "execution_type": "external",
+  "entrypoint": "tools.project.local_mac:check_local",
+  "permissions": [
+    "testing.execute",
+    "filesystem.read",
+    "filesystem.create",
+    "filesystem.write",
+    "approval.read"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "test_execution",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
+}

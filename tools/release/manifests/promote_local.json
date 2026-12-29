@@ -1,0 +1,23 @@
+{
+  "status": "active",
+  "id": "release.promote_local",
+  "version": "1.0.0",
+  "execution_type": "external",
+  "entrypoint": "tools.project.local_mac:promote_local",
+  "permissions": [
+    "release.prepare",
+    "release.promote",
+    "evidence.read",
+    "filesystem.create",
+    "filesystem.read",
+    "filesystem.write",
+    "approval.read"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "local_release",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
+}

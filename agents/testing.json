@@ -18,7 +18,8 @@
     "common.retrieve_context",
     "common.retrieve_knowledge",
     "testing.validate_visual",
-    "testing.test_csv"
+    "testing.test_csv",
+    "testing.check_local"
   ],
   "scope": "assigned_workspace",
   "status": "active",
@@ -36,6 +37,7 @@
     "common.validate_contract",
     "common.retrieve_context",
     "common.retrieve_knowledge",
-    "testing.test_csv"
+    "testing.test_csv",
+    "testing.check_local"
   ]
 }

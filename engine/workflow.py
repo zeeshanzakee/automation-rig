@@ -131,6 +131,11 @@ _SUCCESS_STATUSES = {
     'testing.project_run': {"ok"},
     'git.project_commit': {"ok"},
     'release.project_gate': {"ok"},
+    "git.merge_local": {"ok"},
+    "testing.check_local": {"ok"},
+    "quality.assess_local": {"ok"},
+    "release.promote_local": {"ok"},
+    "release.rollback_local": {"ok"},
     'git.project_integrate': {"ok"},
     "ai.execute_coding_task": {"succeeded"},
     "ai.interpret": {"succeeded"},
@@ -422,6 +427,10 @@ def resolve_agent_skill_subset(agent: object, repo_root: str | Path = ROOT) -> A
             ("development", "development.prepare_csv", "git.project_prepare"),
             ("development", "development.commit_csv", "git.project_commit"),
             ("development", "development.integrate_csv", "git.project_integrate"),
+            ("development", "development.merge_local", "git.merge_local"),
+            ("testing", "testing.check_local", "testing.check_local"),
+            ("release", "release.promote_local", "release.promote_local"),
+            ("release", "release.rollback_local", "release.rollback_local"),
             ("testing", "testing.test_csv", "testing.project_run"),
         }
         for binding in ordered:

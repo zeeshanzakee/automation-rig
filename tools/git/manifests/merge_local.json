@@ -1,0 +1,25 @@
+{
+  "status": "active",
+  "id": "git.merge_local",
+  "version": "1.0.0",
+  "execution_type": "external",
+  "entrypoint": "tools.project.local_mac:merge_local",
+  "permissions": [
+    "git.read",
+    "git.merge",
+    "git.branch",
+    "git.commit",
+    "process.execute",
+    "filesystem.read",
+    "filesystem.create",
+    "filesystem.write",
+    "approval.read"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "git_repository",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
+}
