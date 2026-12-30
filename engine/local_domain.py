@@ -4,6 +4,7 @@ import json
 import sqlite3
 import re
 
+from engine import local_schedule as schedule
 from engine.commissioned_inputs import canonical
 from engine.retained_continuation import require
 
@@ -26,7 +27,16 @@ def interpret(text):
     seen=set()
     for number,s in enumerate(sentences[1:],2):
         require(len(s)<=1024,"sentence_too_long")
-        if m:=re.fullmatch(r"(?:track|record|capture|collect) (.+)",s,re.I):
+        if re.fullmatch("schedule equipment reservations",s,re.I):
+            require(number==2,"clarify_schedule_first")
+            rules["schedule"]=schedule.PROFILE
+            app["fields"]=schedule.fields(False)
+        elif re.fullmatch("include optional notes",s,re.I) and "schedule" in rules:
+            require("@notes" not in seen,"duplicate_notes")
+            seen.add("@notes")
+            app["fields"]=schedule.fields(True)
+        elif m:=re.fullmatch(r"(?:track|record|capture|collect) (.+)",s,re.I):
+            require("schedule" not in rules,"clarify_unsupported_schedule_fields")
             for part in re.split(r",\s*(?:and )?| and ",m[1],flags=re.I):
                 f=re.fullmatch(r"(?:(optional|required) )?([\w ]+?) (?:as )?(text|notes|date|integer|money|number|amount|currency|aud|whole number)",part.strip(),re.I)
                 require(f,"clarify_field_type_sentence_"+str(number))
@@ -61,6 +71,8 @@ def interpret(text):
 def validate(app):
     fields=app["fields"]
     rules=app["rules"]
+    if type(rules) is dict and schedule.enabled(app):
+        return schedule.validate(app)
     require(type(rules) is dict and set(rules)=={"unique","positive","calculations","defaults","aliases"},"invalid_rules")
     for kind in ("unique","positive"):
         names=rules[kind]
@@ -91,6 +103,8 @@ def validate(app):
 
 def compute(app,row):
     rules=app.get("rules",{})
+    if schedule.enabled(app):
+        return schedule.normalize(row)
     for k in rules.get("positive",[]):
         require(Decimal(row[k])>0,"positive_required_"+k)
     with localcontext() as ctx:
@@ -104,6 +118,7 @@ def compute(app,row):
 
 def compatible(old,new):
     require("rules" not in old or "rules" in new,"implicit_downgrade_denied")
+    require(schedule.enabled(old)==schedule.enabled(new),"application_profile_changed")
     mapping={v:k for k,v in new.get("rules",{}).get("aliases",{}).items()}
     for k,f in old["fields"].items():
         dest=mapping.get(k,k)
@@ -130,6 +145,8 @@ def project(app,row,source):
 
 def index(db,rev,app,entry,row):
     try:
+        if schedule.enabled(app):
+            schedule.reserve(db,rev,entry,row)
         db.execute("INSERT INTO app_views VALUES(?,?,?)",(rev,entry,canonical(row).decode()))
         for k in app["rules"]["unique"]:
             value=str(int(row[k])) if app["fields"][k]["kind"]=="integer" else row[k]
@@ -147,6 +164,8 @@ def migrate(db,rev,app):
     db.execute("CREATE TABLE IF NOT EXISTS app_keys(rev TEXT, field TEXT, value TEXT, entry INTEGER, PRIMARY KEY(rev,field,value))")
     db.execute("DELETE FROM app_views WHERE rev=?",(rev,))
     db.execute("DELETE FROM app_keys WHERE rev=?",(rev,))
+    if schedule.enabled(app):
+        schedule.rebuild(db,rev)
     from engine.local_records import bundle
     schemas={}
     for entry,body,origin in db.execute("SELECT id,body,rev FROM entries ORDER BY id"):

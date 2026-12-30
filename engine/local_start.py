@@ -22,11 +22,15 @@ def new_inputs(root,wid,idea):
     require(safe(idea),"invalid_description")
     hash_id=n.sha(idea.encode())
     package=dict(workspace=wid,base=None,tips={},**blueprint.compile_spec(brief,{},hash_id))
+    kind="equipment reservations" if domain.schedule.enabled(package["app"]) else "records"
     payload={"request":dict(request_id="create-"+hash_id[:16],intent="new_project",workspace_id=wid),
              "name":brief["title"],
-             "initial_requirements":{"items":[dict(id="REQ-001",title="Local records · "+brief["title"],description=idea,status="proposed")]},
-             "initial_backlog":{"items":[dict(id="PRJ-001",title="Review the local records application",
+             "initial_requirements":{"items":[dict(id="REQ-001",title="Local "+kind+" · "+brief["title"],description=idea,status="proposed")]},
+             "initial_backlog":{"items":[dict(id="PRJ-001",title="Review the local "+kind+" application",
                                                status="proposed",requirement_refs=["REQ-001"])]}}
+    if domain.schedule.enabled(package["app"]):
+        from engine.local_handoff import proposal
+        payload["initial_requirements"]=proposal(package["app"],idea)["requirements"]
     scopes=workspace.permission_scopes(payload,root)
     require(scopes,"invalid_project")
     return dict(payload=payload,scopes=scopes),package

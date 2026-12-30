@@ -57,7 +57,21 @@
         "gpt-6.2-sol": {
           "max_input_tokens": 30000,
           "max_output_tokens": 12000,
-          "requires_separate_authorization": true
+          "requires_separate_authorization": true,
+          "owner_conversation_cli": {
+            "profile": "sol",
+            "agent": "aharon",
+            "principal": "architecture",
+            "skill": "common.consult",
+            "workflow": "adam.intake",
+            "billing_type": "subscription",
+            "transport_only": "cli",
+            "capabilities": [
+              "interpret"
+            ],
+            "max_timeout_seconds": 300,
+            "max_context_bytes": 16384
+          }
         },
         "subscription-default": {
           "billing_type": "subscription",

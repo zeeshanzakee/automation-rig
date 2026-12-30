@@ -208,7 +208,9 @@ def verify(root,output):
                                 page.locator("#panels .panel").first.wait_for()
                                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1"),view+" overflow"
                                 check_observed_contrast(page)
-                            assert page.get_by_text("Controls disabled.",exact=False).count()==1
+                            disabled=page.get_by_text("Controls disabled.",exact=False)
+                            disabled.wait_for(state="visible")
+                            assert disabled.count()==1 and page.locator("#owner-token").count()==0
                             page.locator('button[data-view="delivery"]').click()
                             record=page.locator("#panels table tbody button.record").first
                             if record.count():

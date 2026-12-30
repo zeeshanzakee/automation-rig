@@ -1,6 +1,7 @@
-"""Fixed local record application. No templates, SQL, code or URLs from branches."""
+"""Bounded local applications. No templates, SQL, code or URLs from branches."""
 import base64
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
+from itertools import zip_longest
 from datetime import date
 from decimal import Decimal
 from html import escape
@@ -16,7 +17,7 @@ from urllib.parse import parse_qsl
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
-from engine import local_domain as domain
+from engine import local_domain as domain, local_schedule as schedule
 from engine.commissioned_inputs import canonical, digest
 from engine.retained_continuation import require
 from engine.publish_preflight import SECRET
@@ -118,6 +119,8 @@ def health(db,rev):
         require(db.execute("SELECT COUNT(*) FROM app_views WHERE rev=?",(rev,)).fetchone()[0]==count and
                 db.execute("SELECT COUNT(*) FROM app_keys WHERE rev=?",(rev,)).fetchone()[0]==count*len(app["rules"]["unique"]),
                 "incomplete_record_projection")
+        if schedule.enabled(app):
+            schedule.health(db,rev,count)
     require(db.execute("PRAGMA quick_check").fetchall()==[("ok",)],"database_unhealthy")
     require('method="post"' in page(app,rev,"test",[]) and
             'class="sheet"' in page(app,rev,"",[],record=(1,"{}", "test")),"render_failed")
@@ -132,11 +135,47 @@ def source_commit(db,rev):
     return None
 
 
+def same_rows(left,right,sql):
+    return all(a==b for a,b in zip_longest(left.execute(sql),right.execute(sql)))
+
+
+@contextmanager
+def release_guard(path,db,expected,active):
+    """Verify a failed upgrade before releasing the writer lock. No backup files."""
+    require(list(current(db))==expected,"stale_release")
+    if expected==[0,None]:
+        yield
+        return
+    # BEGIN IMMEDIATE excludes other writers. A separate read connection can
+    # snapshot the last committed generation without backing up a write handle.
+    with closing(sqlite3.connect(":memory:")) as copy:
+        copy.execute("PRAGMA trusted_schema=OFF")
+        with database(path) as reader:
+            reader.backup(copy)
+        require(list(current(copy))==expected and copy.execute("PRAGMA quick_check").fetchall()==[("ok",)],
+                "release_snapshot_unhealthy")
+        entries="SELECT id,rev,body,created FROM entries ORDER BY id"
+        db.execute("SAVEPOINT release_test")
+        try:
+            yield
+            require(same_rows(db,copy,entries),"release_changed_original_data")
+            require(active(),"activation_changed")
+        except Exception:
+            db.execute("ROLLBACK TO release_test")
+            require(same_rows(db,copy,"SELECT name,type,sql FROM sqlite_master ORDER BY name,type"),
+                    "release_schema_restore_failed")
+            for table in ("entries","releases","changes","release_sources","app_views","app_keys","booking_slots"):
+                if copy.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(table,)).fetchone():
+                    require(same_rows(db,copy,"SELECT * FROM "+table+" ORDER BY rowid"),"release_data_restore_failed")
+            raise
+        db.execute("RELEASE release_test")
+
+
 def activate(path,expected,package,goal,active,*,rollback=False,commit=None):
     """One transaction. A failed probe leaves both the old pointer and records intact."""
     require(active(),"authority_changed")
-    with database(path,create=expected==[0,None] and not rollback,write=True) as db:
-        require(list(current(db))==expected,"stale_release")
+    with (database(path,create=expected==[0,None] and not rollback,write=True) as db,
+          release_guard(path,db,expected,active)):
         app=validate(package["app"])
         rev=digest(package)
         if rollback:
@@ -174,11 +213,16 @@ a{color:#12534b}article{padding:.85rem 0;border-bottom:1px solid #dedad2}dd{whit
 """
 
 
-def page(app,rev,csrf,rows,record=None):
+PALETTE = {"bronze": ("#b9945f", "#30251b"), "midnight": ("#86adce", "#152744"),
+           "forest": ("#a6b68b", "#12322b")}
+
+
+def page(app,rev,csrf,rows,record=None,*,day="2026-01-01",offset=0):
     title=escape(app.get("print_title",app["title"]) if record else app["title"])
-    accent,base={"bronze":("#b9945f","#30251b"),"midnight":("#86adce","#152744"),
-                 "forest":("#a6b68b","#12322b")}[app.get("theme","forest")]
+    accent,base=PALETTE[app.get("theme","forest")]
     style=CSS.replace("#12282d",base).replace("#b9945f",accent).replace("#183e3b",base)
+    if schedule.enabled(app):
+        return schedule.page(app,rev,csrf,rows,record,style,day,offset)
     fields=[(k,app["fields"][k]) for k in app.get("order",sorted(app["fields"]))]
     out=[f'<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title}</title><style>{style}</style><main><header><small>LOCAL RECORDS</small><h1>{title}</h1></header>']
     if record:
@@ -261,12 +305,20 @@ def server(path,port,password,workspace):
                     "app":application(db,row[2])}
 
     @api.get("/")
-    def home(before:int=2**63-1):
+    def home(before:int=2**63-1,day:str|None=None,offset:int=0):
         with database(path) as db:
             rev=current(db)[1]
+            app=application(db,rev)
+            if schedule.enabled(app):
+                selected=date.today().isoformat() if day is None else day
+                try:
+                    rows=schedule.agenda(db,rev,selected,offset)
+                except ValueError:
+                    return Response("Invalid date or page.",status_code=422)
+                return HTMLResponse(page(app,rev,csrf,rows,day=selected,offset=offset))
             rows=db.execute("SELECT id,body,created FROM entries WHERE id<? ORDER BY id DESC LIMIT 51",
                             (min(2**63-1,max(0,before)),)).fetchall()
-            return HTMLResponse(page(application(db,rev),rev,csrf,rows))
+            return HTMLResponse(page(app,rev,csrf,rows))
 
     @api.get("/record/{key}")
     def detail(key:int):
@@ -303,6 +355,12 @@ def server(path,port,password,workspace):
                     domain.index(db,rev,app,key,data)
             return RedirectResponse(f"/record/{key}",status_code=303)
         except ValueError as exc:
+            if str(exc)=="booking_conflict":
+                return Response("That equipment is already reserved for this time. Choose another slot.",status_code=409)
+            if str(exc)=="invalid_booking_window":
+                return Response("Use HH:MM. The end must be later than the start on the same day.",status_code=422)
+            if str(exc)=="invalid_equipment_id":
+                return Response("Enter an equipment ID with up to 40 letters, digits, underscores or hyphens.",status_code=422)
             if str(exc)=="unique_constraint_conflict":
                 return Response("That identifier is already in use.",status_code=409)
             if str(exc).startswith("positive_required_"):

@@ -145,6 +145,7 @@ def sources(app):
     config=canonical(app).decode()
     sample={k:{"integer":"3","money":"1.20","date":"2026-01-01"}.get(v["kind"],"Example")
             for k,v in app["fields"].items()}
+    records.schedule.sample(app,sample)
     data=records.values(app,sample)
     model=f'''"""Generated application model. Import with the reviewed Rig on PYTHONPATH."""
 import json

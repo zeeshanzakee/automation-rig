@@ -7,6 +7,7 @@ authoritative; the host binds them to one exact request and document revision.
 from __future__ import annotations
 
 import argparse
+from dataclasses import asdict
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -49,6 +50,12 @@ def digest(value):
     return hashlib.sha256(_canonical_bytes(value)).hexdigest()
 
 
+def _unique_keys(pairs):
+    if len(dict(pairs)) != len(pairs):
+        raise ValueError("ambiguous_private_json")
+    return dict(pairs)
+
+
 def private_json(path):
     """Read an owner-only regular file; reject links and replacement races."""
     with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), "rb") as f:
@@ -59,7 +66,7 @@ def private_json(path):
         raw = f.read(1048577)
         if len(raw) > 1048576:
             raise ValueError("private_file_too_large")
-        return json.loads(raw)
+        return json.loads(raw, object_pairs_hook=_unique_keys)
 
 
 def _identity(payload, input_schema, output_schema):
@@ -103,6 +110,80 @@ def _inventory(root):
     if len(models) != 1:
         raise ValueError("explicit_luna_interpret_inventory_required")
     return models[0]
+
+
+SOL = "gpt-6.2-sol"
+
+
+def _sol_candidate(root):
+    """Review candidate only. The general inventory still excludes separate grants."""
+    try:
+        cfg = json.loads((root / "config/providers.json").read_text(), object_pairs_hook=_unique_keys)
+        provider = cfg["providers"]["openai"]
+        cli = provider["transports"]["cli"]
+        spec = provider["models"][SOL]
+        scoped = spec["owner_conversation_cli"]
+        expected = dict(profile="sol", agent="aharon", principal="architecture",
+                        skill="common.consult", workflow="adam.intake", billing_type="subscription",
+                        transport_only="cli", capabilities=["interpret"], max_timeout_seconds=300,
+                        max_context_bytes=BUDGET["max_local_context_bytes"])
+        if (cfg["execution_mode"] != "cli_only" or provider["enabled"] is not True
+                or cli["enabled"] is not True or cli["requires_runtime_authorization"] is not True
+                or cli["adapter"] != "providers.codex_cli:CodexCLIAdapter" or cli["executable"] != "codex"
+                or spec.get("enabled", True) is not True or spec["requires_separate_authorization"] is not True
+                or digest(scoped) != digest(expected)
+                or set(spec) - {"enabled", "max_input_tokens", "max_output_tokens",
+                                "requires_separate_authorization", "owner_conversation_cli"}):
+            raise ValueError
+        rows = private_json(shared_state_root(root) / "model-inventory.json")
+        row, = [r for r in rows if r["model"] == SOL]
+        if (row["provider"] != "openai" or row["profile"] != scoped["profile"]
+                or row["available"] is not True or row["authorised"] is not True
+                or row.get("max_cost_minor") is not None or row.get("currency") is not None):
+            raise ValueError
+        # This one-entry projection never escapes to ordinary model selection.
+        # Enforce the most restrictive limits without relaxing the global policy.
+        budget = cfg["budget_policy"]
+        limits = {
+            "max_input_tokens": [spec["max_input_tokens"], cli["soft_limits"]["input_tokens"],
+                                 budget["max_aggregate_input_tokens"]],
+            "max_output_tokens": [spec["max_output_tokens"], cli["soft_limits"]["output_tokens"],
+                                  budget["max_aggregate_output_tokens"]],
+            "max_timeout_seconds": [scoped["max_timeout_seconds"], cli["hard_limits"]["duration_seconds"],
+                                    budget["max_task_duration_seconds"]],
+            "max_context_bytes": [scoped["max_context_bytes"], budget["max_cli_context_bytes"]]}
+        capacities = [cli["hard_limits"]["launches"], cli["hard_limits"]["concurrency"],
+                      budget["max_generation_attempts"], budget["max_network_requests"]]
+        if any(type(x) is not int or x <= 0 for values in (*limits.values(), capacities) for x in values):
+            raise ValueError
+        admission = {**scoped, **{k: min(v) for k, v in limits.items()}}
+        projection = {"execution_mode": cfg["execution_mode"], "providers": {
+            "openai": {**provider, "models": {SOL: admission}}}}
+        model, = load_machine_models([row], projection)
+        if (model.capabilities != ("interpret",)
+                or model.max_input_tokens < BUDGET["max_input_tokens"]
+                or model.max_output_tokens < BUDGET["max_output_tokens"]
+                or model.max_seconds < BUDGET["timeout_seconds"]
+                or admission["max_context_bytes"] < BUDGET["max_local_context_bytes"]):
+            raise ValueError
+        return model
+    except (OSError, KeyError, ValueError, TypeError, AttributeError):
+        raise ValueError("sol_route_unavailable") from None
+
+
+def route_descriptor(model):
+    # Only the effective approved candidate contributes to session identity.
+    return {**asdict(model), "capabilities": list(model.capabilities)}
+
+
+def chat_model(root, ticket, speaker):
+    sol = speaker == "Aharon"
+    if sol and ticket.get("sol") is not True:
+        raise ValueError("chat_route_unavailable")
+    model = _sol_candidate(root) if sol else _inventory(root)
+    if ticket["routes"]["sol" if sol else "luna"] != route_descriptor(model):
+        raise ValueError("chat_source_changed")
+    return model
 
 
 def _environment(root):
@@ -376,7 +457,16 @@ def execute(plan, *, root=ROOT, delegated=False):
     key = payload["execution_id"]
     if state.get_execution_by_key(key) is not None:
         raise ValueError("semantic_execution_already_recorded")
-    model = _inventory(root)
+    if role == "intake":
+        model = chat_model(root, grant_store.t, plan["speaker"])
+        if (plan["route"]["selected"] != route_descriptor(model)
+                or payload["model"] != model.model
+                or (model.profile == "sol" and
+                    (principal, skill, flow, payload["agent_id"], payload["operation"]) !=
+                    ("architecture", "common.consult", "adam.intake", "aharon", "interpret"))):
+            raise ValueError("chat_route_unavailable")
+    else:
+        model = _inventory(root)
     with tempfile.TemporaryDirectory(prefix="rig-semantic-") as directory:
         scratch = Path(directory).resolve(strict=True)
         protected = (root, shared_state_root(root), auth)

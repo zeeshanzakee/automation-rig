@@ -67,6 +67,27 @@ def _failed_event_code(events_text: str) -> str | None:
     return "cli_provider_error_event" if seen_error else None
 
 
+def _model_conflict(events_text: str, expected: str) -> bool:
+    """Reject a reported switch. Absent identity is not model attestation."""
+    for line in events_text.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if not isinstance(event, Mapping):
+            continue
+        if event.get("type") in ("model.fallback", "model.substituted", "model.changed", "model.rerouted"):
+            return True
+        for record in (event, event.get("response"), event.get("turn")):
+            if not isinstance(record, Mapping):
+                continue
+            if any(record.get(k) for k in ("fallback_model", "model_substituted", "fallback_reason")):
+                return True
+            if any(record[k] != expected for k in ("model", "resolved_model", "model_id") if k in record):
+                return True
+    return False
+
+
 def _artifact_directory(worktree: Path, idempotency_key: str) -> Path:
     if not isinstance(idempotency_key, str) or not idempotency_key or len(idempotency_key) > 512:
         raise ValueError("cli_idempotency_key_invalid")
@@ -330,8 +351,11 @@ class CodexCLIAdapter:
                 returncode = result.returncode
             if returncode != 0:
                 raise CLIExecutionError(_failed_event_code(stdout) or "cli_execution_failed")
-            output = _read_private_json(output_path, self.worktree)
             usage = {**self._usage(stdout),"cost_amount":None,"cost_currency":None}
+            if model == "gpt-6.2-sol" and (_failed_event_code(stdout) or _model_conflict(stdout, model)):
+                # No usable response. The gateway records the failed attempt with native usage.
+                return {"usage": usage, "outcome": "failed", "transport": "cli"}
+            output = _read_private_json(output_path, self.worktree)
             retained=True
             if self._proposal_retainer is not None and payload.get("operation") not in ("interpret", "generate_structured"):
                 try:self._proposal_retainer(idempotency_key,dict(output),usage,payload)

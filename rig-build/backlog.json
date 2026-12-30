@@ -7804,6 +7804,7 @@
         },
         {
           "id": "RIG-0002.6",
+          "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Progressive retrieval by exact source, criterion and field. Reject stale, unsafe or oversize selections. tests/test_chat_context.py and docs/CHAT-CONTEXT.md. Live vector and learning checks pending. Native acceptance pending.",
           "patch26_candidate": "Owner request 2026-12-29. SD-073 and SD-074. Local MiniLM provisioning and isolated indexing. Test exact-first, stale, denied, semantic, offline and scoped retrieval. Candidate only. See docs/PATCH26.md and tests/test_adam_chat.py.",
           "parent_id": "RIG-0002",
           "title": "Exact and structured knowledge retrieval before vectors",
@@ -16332,6 +16333,7 @@
         },
         {
           "id": "RIG-0005.13",
+          "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Owner review after confirmed equipment integration. Recheck scoped authority and immutable receipts. Stop on changed, expired or ambiguous effects. tests/test_commissioning29.py. No extension of provider or execution budgets. Native acceptance pending.",
           "patch28_candidate": "Conversation intervention, bounded diagnostic consultation and resume controls. Verify denied, stale and interrupted requests.",
           "parent_id": "RIG-0005",
           "title": "Operational controls and recovery interface",
@@ -18482,6 +18484,7 @@
         },
         {
           "id": "RIG-0005.26",
+          "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Read-only trust preflight for 11 historical families. Test registration, permission mismatch, empty grants and inactive declarations in tests/test_commissioning_trust.py. Review all reported differences separately. No manifest activation or cross-platform inference. Native acceptance pending.",
           "patch28_candidate": "Reconcile the original 97 open P0/P1 items against current evidence. Keep unverified lifecycle states pending.",
           "parent_id": "RIG-0005",
           "title": "Post-Wave-6 integrated capability acceptance, activation and agent E2E commissioning",
@@ -20288,6 +20291,7 @@
         },
         {
           "id": "RIG-0005.36",
+          "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Equipment Desk second-app trial, real project Git and SQLite, private runtime and four parallel change groups. Verify all ten registered principals, disconnection, changed scope, replay rejection, amendment, failed migration and rollback. tests/test_commissioning29.py, tests/test_equipment_schedule.py and scripts/verify-equipment.py. Synthetic data only. Retain Mac trial receipts, compare to CSV and independently assess scenarios A-F. Native acceptance pending.",
           "patch27_candidate": "2026-12-29 owner request SD-074. One reviewed records-app creation with registered intake.provision, verified scaffold, local build, release and optional application fast-forward. Test absent project, occupied path, drift and replay. No remote effects. Native acceptance pending.",
           "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Exercise the supported English brief through a disposable records project. Reject ambiguous descriptions. See docs/PATCH25.md and tests/test_local_mac.py.",
           "parent_id": "RIG-0005",
@@ -20372,6 +20376,7 @@
         },
         {
           "id": "RIG-0005.37",
+          "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Explicit owner opt-in for advisory Sol via subscription CLI, denial on mismatch. Verify with tests/test_sol_conversation.py. Equipment interface validation is deterministic. Separate ADR approval and live route proof pending. Native acceptance pending.",
           "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Derive typed field, source and schema contracts from a local brief. Full architecture handoff remains open. See docs/PATCH25.md and tests/test_local_mac.py.",
           "parent_id": "RIG-0005",
           "title": "Aharon architecture commissioning and Mary-to-David architecture handoff",
@@ -20866,6 +20871,7 @@
           ],
           "evidence_status": "not_run",
           "id": "RIG-0005.39",
+          "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Check supplied booking form palette via registered design skill. Retain rendered agenda and print evidence for independent visual and accessibility review. scripts/verify-equipment.py. Native acceptance pending.",
           "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Check form and print presentation, escaped sample values, field order and responsive layout. Independent visual review remains open. See docs/PATCH25.md and tests/test_local_mac.py.",
           "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Generate local application definitions from typed briefs. Validate exact paths, disallow arbitrary code activation. Verify generation, checkout integrity and parallel composition.",
           "title": "Sarratum optional visual and experience design commissioning",
@@ -21366,6 +21372,7 @@
           ],
           "evidence_status": "not_run",
           "id": "RIG-0005.40",
+          "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Verify generated booking sources against exact integrated blobs and test real overlap, race and amended bookings. tests/test_local_mac.py and tests/test_equipment_schedule.py. General implementation and test repair remain open. Native acceptance pending.",
           "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Generate application-specific model, ASGI factory, HTML previews and contract tests. Check calculations, duplicate rejection, SQLite migration and drift. See docs/PATCH25.md and tests/test_local_mac.py.",
           "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Derive field-specific rejection probes plus API and print checks. Require failed probe and replay tests.",
           "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Noah tests the local form runtime, SQLite persistence and print HTML against composed definitions before and after integration. Exercise invalid and malicious inputs.",
@@ -21487,6 +21494,7 @@
           ],
           "evidence_status": "not_run",
           "id": "RIG-0005.41",
+          "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Separate exact post-assessment owner promotion. Test blocked replay and failed SQLite savepoint restoration. Require protected durable operational backup and host UAT. tests/test_commissioning29.py plus tests/test_equipment_schedule.py. Native acceptance pending.",
           "patch27_candidate": "Owner request 2026-12-29, SD-074. Record Noah checks and Solomon gate. Reject bad briefs and provide corrective feedback without authorising a retry. Native acceptance pending.",
           "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Verify registered local quality and release evidence after correction. Reject stale authority, wrong scope and replay. See docs/PATCH25.md and tests/test_local_mac.py.",
           "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Bind promotion to fresh deterministic evidence, schema, version and source. Exercise stale evidence rejection.",
@@ -21580,6 +21588,7 @@
           ],
           "evidence_status": "not_run",
           "id": "RIG-0005.42",
+          "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Scoped booking regression lesson proposal from checked integration. Verify one retained lesson receipt on resume with tests/test_commissioning29.py. Cross-run publication still requires governed review and deduplication. Native acceptance pending.",
           "title": "Khwarizmi knowledge and continuous improvement commissioning",
           "description": "Owner-directed agent commissioning; see bounded acceptance criteria.",
           "owner": "Khwarizmi",
@@ -30158,6 +30167,7 @@
         },
         {
           "id": "RIG-0009.6",
+          "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Repair lost disabled-owner notice identified by Patch 28 GitHub Actions run 73 on Ubuntu and Windows. Retain existing classic smoke plus hidden credential input check in engine/dashboard_browser.py. Re-run browser matrix and all CI lanes. Native acceptance pending.",
           "patch28_candidate": "Replace DI composition using supplied Living Canvas modules and preserve controls. Browser and source adapter suite, screenshots and independent acceptance required.",
           "patch27_candidate": "Owner request 2026-12-29, SD-074. Stream real stage events over authenticated POST, test browser and disconnect. Native acceptance pending.",
           "patch26_candidate": "Owner request 2026-12-29. SD-073 and SD-074. Central conversational controls, private evidence and handoff to local preview. Check browser interaction and secret isolation. Candidate only. See docs/PATCH26.md and tests/test_adam_chat.py.",

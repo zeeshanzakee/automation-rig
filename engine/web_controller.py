@@ -44,6 +44,25 @@ def run_action(root, action, body):
             if run["session"]==body["session"]:
                 return {"draft":diagnostic(run),"provider_invocations":0}
         raise ValueError("incident_unavailable")
+    if action in ("local-review","local-promote","local-revoke"):
+        from engine import local_handoff, local_mac as m
+        from engine.retained_continuation import require
+        required={"workspace","session"}
+        if action!="local-review":
+            required.add("promotion")
+        require(set(body)==required,"unexpected_fields")
+        with m.n.lock(root):
+            goal,review=local_handoff.checkpoint(root,body["workspace"],body["session"],getpass.getuser())
+            fp=m.digest(review)
+            if action=="local-review":
+                return dict(review=review,promotion=fp,provider_invocations=0)
+            require(body["promotion"]==fp,"review_evidence_mismatch")
+            if action=="local-revoke":
+                m.n._save(shared_state_root(root)/"plans"/goal["session_id"]/"revoked.json",
+                          dict(goal=m.digest(goal),promotion=fp,owner=goal["owner"],at=m.n.now().isoformat()))
+                return dict(status="revoked",session_id=goal["session_id"],provider_invocations=0)
+            result=m.execute(root,goal,m.digest(goal),promotion=fp)
+            return select(result,("status","session_id","integration","release","main_changed","provider_invocations"))
     if action=="local-journal":
         from engine.local_mac import journal
         return journal(root,body["workspace"])
@@ -120,7 +139,7 @@ def install(app,root,token,port):
     @app.get("/api/control/config")
     def config():
         secret=token() if callable(token) else token
-        return {**({"controller":token.controller} if callable(token) else {}),"enabled":bool(secret),"operations":["chat-stream","local-stream","local-journal","local-diagnose","native-diagnose","chat-list","chat-preview","chat-open","chat-send","chat-stop","chat-history","local-preview","local-apply","local-status","preview-request","submit-request","status","pause","cancel","review-goal","approve-goal","run-goal","package-status","package-resume","package-revoke","batch-status","batch-resume","batch-revoke","package-lesson"] if secret else []}
+        return {**({"controller":token.controller} if callable(token) else {}),"enabled":bool(secret),"operations":["chat-stream","local-stream","local-journal","local-diagnose","native-diagnose","chat-list","chat-preview","chat-open","chat-send","chat-stop","chat-history","local-preview","local-apply","local-status","local-review","local-promote","local-revoke","preview-request","submit-request","status","pause","cancel","review-goal","approve-goal","run-goal","package-status","package-resume","package-revoke","batch-status","batch-resume","batch-revoke","package-lesson"] if secret else []}
 
     @app.post("/api/control/{action}")
     async def control(action: str, request: Request):
@@ -206,11 +225,14 @@ def local_control(root,action,body):
         if port is not None:
             from engine.local_login import prepare
             plan["login"]=prepare(root,plan["controller"],path,wid,port)
+        from engine.local_handoff import bind
+        bind(root,plan)
         return plan
     if not apply:
         plan=rebuild()
         bundle=plan["package"]
         return dict(**({"scaffold":plan["initialise"]["payload"]} if op=="create" else {}),
+                    **({"handoff":plan["handoff"]} if "handoff" in plan else {}),
                     status="review_required",advance=bool(plan.get("advance")),workspace=wid,operation=op,owner=owner,login_port=port,
                     controller=plan["controller"],previous=plan["previous"],provider_invocations=0,
                     ticket=dict(session_id=plan["session_id"],expires_at=plan["expires_at"],digest=m.digest(plan)),
@@ -226,4 +248,4 @@ def local_control(root,action,body):
         plan.update(session_id=ticket["session_id"],expires_at=ticket["expires_at"])
         require(hmac.compare_digest(m.digest(plan),ticket["digest"]),"preview_changed")
         result=m.execute(root,plan,ticket["digest"])
-        return select(result,("status","session_id","integration","release","provider_invocations","main_changed","release_approved"))
+        return select(result,("status","session_id","integration","release","provider_invocations","main_changed","release_approved","review","promotion"))

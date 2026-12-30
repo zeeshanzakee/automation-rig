@@ -316,3 +316,78 @@ def test_solomon_incident_through_registered_consultation(fixture):
     result=fixture("send",session_id=open_chat(fixture),turn=1,message=question)
     assert result["provider_invocations"]==1
     assert result["entry"]["speaker"]=="Solomon"
+
+
+def test_progressive_turn_and_source_reapproval(fixture, monkeypatch):
+    # Run the registered Mary path through the real host and budget store.
+    criteria = ["Observed target %d " % i + "ø" * 140 for i in range(8)]
+    row = dict(id="RIG-0024.24", title="Local policy", status="proposed",
+               acceptance_criteria=criteria, exclusions=["private external writes"])
+    rows = [chat.context.project(row, "alpha", "backlog.json#20.24", "a"*64, chat.safe)]
+    monkeypatch.setattr(chat, "documents", lambda root,wid: rows.copy())
+    monkeypatch.setattr(chat.rag, "lookup", lambda *args: pytest.fail("semantic fallback"))
+    captured = []
+    original = Adapter.invoke
+    def invoke(self,payload,**kw):
+        captured.append(payload)
+        result = original(self,payload,**kw)
+        result["output"]["citations"] = [rows[0].source_ref]
+        return result
+    monkeypatch.setattr(Adapter,"invoke",invoke)
+    sid = open_chat(fixture)
+    message = "@Mary show me the acceptance criteria for RIG-0024.24."
+    result = fixture("send",session_id=sid,turn=1,message=message)
+    assert len(captured) == result["provider_invocations"] == 1
+    source, = captured[0]["input"]["sources"]
+    assert json.loads(source["text"])["included"]["acceptance_criteria"] == criteria
+    ticket = chat.read_ticket(ROOT, "alpha", sid)
+    req = chat.host.private_json(chat.turn_dir(ROOT,ticket,1)/"request.json")
+    assert req["excerpts"][0]["excerpt_sha256"] == chat.rag.sha(source["text"])
+    assert req["local_metrics"]["cli_with_schema_bytes"] <= 16384
+    assert req["input"] == captured[0]["input"]
+    with pytest.raises(ValueError,match="source_unavailable"):
+        fixture("send",session_id=sid,turn=2,message="RIG-0024.2")
+    old = rows[0]
+    row["exclusions"][0] = "changed since preview"
+    rows[0] = chat.context.project(row,"alpha",old.source_ref,old.document_hash,chat.safe)
+    assert old.text == rows[0].text and old.record_hash != rows[0].record_hash
+    with pytest.raises(ValueError,match="sources_changed"):
+        fixture("send",session_id=sid,turn=2,message=message)
+    assert len(captured) == 1
+
+
+def test_progressive_provenance_tampering_stops_registered_turn(fixture,monkeypatch):
+    sid = open_chat(fixture)
+    original = chat.host.execute
+    def tamper(plan, *, root):
+        path = chat.session_dir(root, "alpha", sid)/"turn-01/request.json"
+        value = json.loads(path.read_bytes())
+        value["projection"] = "unreviewed"
+        path.write_text(json.dumps(value))
+        return original(plan,root=root)
+    monkeypatch.setattr(chat.host,"execute",tamper)
+    monkeypatch.setattr(Adapter,"invoke",lambda *args,**kw:pytest.fail("tampered request"))
+    with pytest.raises(ValueError,match="chat_source_changed"):
+        fixture("send",session_id=sid,turn=1,message="Hello")
+
+
+def test_progressive_vector_batch_revocation(monkeypatch):
+    writes=[]
+    class Collection:
+        def get_or_create_collection(self,**kw):
+            self.metadata=kw["metadata"]
+            return self
+        def count(self):
+            return 0
+        def get(self,**kw):
+            return dict(ids=[],metadatas=[])
+        def upsert(self,**kw):
+            writes.append(len(kw["ids"]))
+    monkeypatch.setattr(rag,"client",Collection)
+    monkeypatch.setattr(rag,"encoder",lambda:("fp",lambda items:[[1.0]]*len(items)))
+    rows=[Source(f"ref-{i}","alpha",str(i),"item") for i in range(65)]
+    def permitted(action,scope):
+        assert action=="vector.read" and scope=={"resource":"vector_collection","scope":"alpha"}
+        return PermissionDecision(not writes,"allowed" if not writes else "explicit_deny")
+    assert rag.lookup("alpha",rows,"vehicle",permitted,lambda:True)["degraded"]
+    assert writes == [64]

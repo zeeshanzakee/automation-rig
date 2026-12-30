@@ -251,6 +251,32 @@ function render(){
   gridtable("Analytics measurement readiness","Unavailable metrics are not zero, simulated or inferred.",gaps.map(([title,reason],i)=>({id:"SDLC-"+(i+1),title,status:"not measured / partial",reason})),[["id","View"],["title","Metric"],["status","Status"],["reason","Missing source"]]);
  }else if(["control","conversation"].includes(view)){controller()}
 }
+function showActivation(element,data){
+ const review=data.review, key={workspace:review.workspace,session:review.session_id};
+ const title=make("h4","Awaiting activation · "+review.workspace);
+ const hint=make("p","Integration "+review.integration.commit+" · "+(review.advance?"Update application main":"Leave application main unchanged")+
+    (review.login_port?" · Install login service on "+review.login_port:" · No login service"));
+ const details=make("details");append(details,make("summary","Tests, approvals and proposed lesson"),make("pre",JSON.stringify(review,null,2)));
+ const cancel=make("button","Revoke pending activation");
+ const run=make("button","Approve activation once"),notice=make("p","No activation has been requested.");
+ run.onclick=async()=>{
+  cancel.disabled=run.disabled=true;notice.textContent="Rechecking receipts, source and permissions…";
+  try{
+   const result=await ownerRequest("local-promote",{...key,promotion:data.promotion});
+   notice.textContent=result.status+" · "+key.workspace+" · "+result.release.revision;
+   queue();
+  }catch(error){notice.textContent=error.message+" · Check the journal and release before taking any further action."}
+ };
+ cancel.onclick=async()=>{
+  cancel.disabled=run.disabled=true;
+  try{
+   await ownerRequest("local-revoke",{...key,promotion:data.promotion});
+   notice.textContent="Activation revoked. The integration remains available for inspection.";
+  }catch(error){notice.textContent=error.message+" · Check the journal."}
+ };
+ element.replaceChildren(title,hint,details,run,cancel,notice);
+}
+
 function localDelivery(container){
  const section=make("section",undefined,"controls");
  const field=(label,id,tag="input")=>{
@@ -266,6 +292,7 @@ function localDelivery(container){
  }
  const idea=field("App description · leave blank for the committed brief","idea","textarea");
  idea.placeholder="Build a Workshop app. Track Name as text, Quantity as integer and Rate as money. Calculate Total as Quantity times Rate.";
+ section.append(make("p","For a booking trial use a fresh project and this description. Build an Equipment Desk app. Schedule equipment reservations. Use midnight. Print a Booking slip. Review activation separately after integration."));
  const branches=field("Thread branches · comma separated","branches");
  const port=field("Optional port · installs a persistent login service","port");
  port.type="number";port.min=1024;port.max=65535;
@@ -274,6 +301,23 @@ function localDelivery(container){
  output.setAttribute("role","status");output.setAttribute("aria-live","polite");
  const status=make("button","Check release"),preview=make("button","Preview goal"),apply=make("button","Approve and run once");
  append(buttons,status,preview,apply);append(section,buttons,output);container.append(section);
+ const release=make("div"),resume=make("button","Review pending activation");
+ section.append(resume,release);
+ resume.onclick=async()=>{
+  const workspace=project.value.trim();
+  release.replaceChildren();resume.disabled=true;
+  try{
+   const journal=await ownerRequest("local-journal",{workspace});
+   const available=journal.runs.filter(run=>run.awaiting_activation);
+   if(!available.length)throw Error("No pending activation in the last five runs.");
+   for(const row of available){
+    const entry=make("div");release.append(entry);
+    try{showActivation(entry,await ownerRequest("local-review",{workspace,session:row.session}))}
+    catch(e){entry.textContent=row.session+" · "+e.message}
+   }
+  }catch(e){release.textContent=e.message}
+  finally{resume.disabled=false}
+ };
  let ticket=null,pending=false;
  function reset(){
   ticket=null;apply.disabled=true;
@@ -283,7 +327,7 @@ function localDelivery(container){
   port.disabled=!["build","create","ship","login"].includes(op.value);
   output.textContent="Preview the current selection before applying.";
  }
- section.oninput=reset;op.onchange=reset;reset();
+ section.oninput=()=>{release.replaceChildren();reset()};op.onchange=reset;reset();
  const inputs=[op,project,idea,branches,port,advance];
  async function submit(action){
   if(pending)return;
@@ -303,7 +347,11 @@ function localDelivery(container){
   try{
    const result=await ownerRequest(action==="apply"?"local-stream":"local-"+action,body,
       action==="apply"?({agent,label})=>{output.textContent=agent+" · "+label}:undefined);
-   if(action==="preview")ticket=result.ticket;
+   if(action==="preview"){
+    ticket=result.ticket;
+    apply.textContent=result.handoff?"Approve build and pause before activation":"Approve and run once";
+   }
+   if(result.status==="activation_review_required")showActivation(release,result);
    output.textContent=JSON.stringify(result,null,2);
    if(action==="apply")queue();
   }catch(err){output.textContent=err.message+" · Check release status before retrying."}
@@ -388,7 +436,9 @@ function adamConversation(container){
  search=field("search","Search recent messages"),message=field("message","Message Adam or start with @Mary","textarea"),
  port=field("port","Optional login port"),newProject=field("createProject","Create independent project"),advance=field("advance","Update application main"),repair=field("repair","Allow one draft correction");
  const calls=field("calls","Maximum calls"),hours=field("hours","Hours"),assist=field("assist","Diagnose stopped delivery");
- assist.type="checkbox";
+ const sol=field("sol","Include Aharon on Sol"),solInfo=make("small");
+ assist.type=sol.type="checkbox";sol.checked=false;
+ sol.onchange=()=>{ticket=null;info.textContent="Review chat access to confirm this choice.";refresh()};
  for(const [input,max] of [[calls,12],[hours,48]]){
   input.type="number";input.min=1;input.max=max;input.value=max;input.oninput=()=>{ticket=null;refresh()};
  }
@@ -434,8 +484,8 @@ function adamConversation(container){
     const app=plan.proposal.app;
     const details=make("details");append(details,make("summary","Exact plan and changes"),make("pre",JSON.stringify(plan,null,2)));
     append(decision,make("h4","Review · "+app.title),make("p",(local.operation==="create"?"Create project and commit its initial scaffold · ":"")+local.workspace+" · "+(local.port?"Activate and install login service on "+local.port:"Activate local database only")),
-      make("p",row.brief),make("p",local.advance?"Activates, then fast-forwards this application’s main branch. No push or model calls.":"Creates a tested integration branch. No update to project main. No model calls."),details,
-      button("Approve this build and activate",task(async()=>{
+      make("p",row.brief),make("p",plan.handoff?"First run builds and checks the integration. A separate approval activates it.":local.advance?"Activates, then fast-forwards this application’s main branch. No push or model calls.":"Creates a tested integration branch. No update to project main. No model calls."),details,
+      button(plan.handoff?"Approve build and pause before activation":"Approve this build and activate",task(async()=>{
        if(!pending)throw Error("Preview this goal again");
        const exact=pending;pending=null;decision.replaceChildren();
        let result;
@@ -449,6 +499,9 @@ function adamConversation(container){
         const advice=await post("stream",{session_id:chat.session_id,turn:chat.next_turn,message:draft.draft},progress);
         rows.push(advice.entry);chat.next_turn++;chat.paused=false;draw();bottom();
         info.textContent="Delivery stopped. Diagnostic advice only. Check the delivery receipts before acting.";return
+       }
+       if(result.status==="activation_review_required"){
+        showActivation(decision,result);await journal();queue();return;
        }
        decision.append(make("h4","Moshe · "+result.status),make("p",result.integration?.ref||result.session_id));
        if(exact.operation==="create")decision.append(make("p","Project created. Revoke and reopen chat to refresh its project sources."));
@@ -473,8 +526,11 @@ function adamConversation(container){
  }
  function refresh(){
   const locked=busy||!active||active.paused||active.next_turn>(active.max_invocations??12);
-  for(const e of [load,review,wid,topic,create,search,port,newProject,advance,calls,hours,assist,...threads.querySelectorAll("button"),...decision.querySelectorAll("button")])e.disabled=busy;
+  for(const e of [load,review,wid,topic,create,search,port,newProject,advance,calls,hours,assist,sol,...threads.querySelectorAll("button"),...decision.querySelectorAll("button")])e.disabled=busy;
   stop.disabled=!active;open.disabled=busy||!ticket;
+  solInfo.textContent=active?.sol_status==="authorised"?"Aharon · Sol (gpt-6.2-sol) approved for this chat":
+   active?.sol_status==="renew"?"Aharon · access changed. Revoke and review again.":"Aharon needs separate Sol approval.";
+  route.querySelector('[value="Aharon"]').disabled=active?.sol_status!=="authorised";
   for(const e of [message,send,repair,route,...log.querySelectorAll("button")])e.disabled=locked;
   weekly.disabled=busy||!active;
   title.textContent=room().workspace?room().workspace+" / "+room().thread:"Talk to Adam";
@@ -482,13 +538,14 @@ function adamConversation(container){
    ((active.max_invocations??12)+1-active.next_turn)+" turns left · expires "+new Date(active.expires_at).toLocaleString();
   state.classList.toggle("waiting",busy);if(!busy)state.textContent=active&&!locked?"Ready":"Waiting for access";
  }
- function task(fn){
+ function task(fn,authorising=false){
   return async()=>{
-   if(busy)return;busy=true;info.textContent="";timeline.replaceChildren();refresh();state.textContent="Working…";
+   if(busy)return;if(!authorising)ticket=null;busy=true;info.textContent="";timeline.replaceChildren();refresh();state.textContent="Working…";
    try{await fn()}catch(err){
     const reason=String(err.message);
     if(active?.paused){draw();info.textContent="Check history before retrying."}
-    const hints={chat_route_unavailable:"This agent requires a different model profile. Try @Adam for intake advice.",
+    const hints={sol_route_unavailable:"Aharon unavailable. Verify the private Sol inventory or uncheck Sol and review Luna only.",
+     chat_route_unavailable:"This agent requires a different model profile. Try @Adam for intake advice.",
      workspace_or_plan_missing:"Select Create new project for a new workspace, or use a committed application.",
      integrate_previous_release_first:"Integrate the last approved branch into project main before a new release.",
      new_workspace_required:"Choose a new project ID or uncheck Create new project for an existing workspace.",
@@ -500,7 +557,7 @@ function adamConversation(container){
  }
  function reset(){
   pending=null;ticket=null;active=null;rows=[];search.value=message.value="";decision.replaceChildren();runs.replaceChildren();timeline.replaceChildren();
-  threads.replaceChildren();info.textContent="";route.value="Adam";assist.checked=newProject.checked=advance.checked=repair.checked=false;port.value="";draw();refresh()
+  threads.replaceChildren();info.textContent="";route.value="Adam";sol.checked=assist.checked=newProject.checked=advance.checked=repair.checked=false;port.value="";draw();refresh()
  }
  async function journal(){
   if(room().workspace==="rig-build"){
@@ -521,8 +578,12 @@ function adamConversation(container){
   if(key!==JSON.stringify(room())||!box.isConnected)return;
   runs.replaceChildren();
   for(const run of data.runs){
-   const entry=make("details");append(entry,make("summary",(run.complete?"Completed":"Check state")+" · "+new Date(run.created*1000).toLocaleString()),make("small",run.session));
+   const entry=make("details");append(entry,make("summary",(run.complete?"Completed":run.revoked?"Revoked":run.awaiting_activation?"Awaiting activation":"Check state")+" · "+new Date(run.created*1000).toLocaleString()),make("small",run.session));
    for(const step of run.steps)entry.append(make("p",step.agent+" · "+step.label+(step.execution?" ✓":" · unconfirmed")));
+   if(run.awaiting_activation)entry.append(button("Review pending activation",task(async()=>{
+    const data=await ownerRequest("local-review",{workspace:room().workspace,session:run.session});
+    if(key===JSON.stringify(room())&&box.isConnected)showActivation(decision,data);
+   })));
    if(run.intervention){
     const item=run.intervention;
     entry.append(make("p",item.agent+" · "+item.code.replaceAll("_"," ")+" · "+item.advice));
@@ -539,7 +600,8 @@ function adamConversation(container){
  }
  async function resume(){
   if(!room().workspace)throw Error("Choose a workspace");
-  const result=await post("history");rows=result.messages;active=result.sessions[0]||null;ticket=null;lastRoom=room();draw();
+  const result=await post("history");rows=result.messages;
+  active=result.sessions.find(s=>!s.paused&&s.next_turn<=s.max_invocations)||result.sessions[0]||null;ticket=null;lastRoom=room();draw();
   const list=await post("list");threads.replaceChildren();
   for(const row of list.threads){
    const b=button("# "+row.thread+" · "+row.count,task(async()=>{topic.value=row.thread;reset();await resume()}));
@@ -551,9 +613,13 @@ function adamConversation(container){
   ticket=null;await resume();
   if(active&&!active.paused&&active.next_turn<=(active.max_invocations??12)){info.textContent="You already have access. Revoke to renew.";return}
   if(!calls.checkValidity()||!hours.checkValidity()||!calls.value||!hours.value)throw Error("Choose 1–12 calls and 1–48 hours");
-  const plan=await post("preview",{calls:Number(calls.value),hours:Number(hours.value)});ticket=plan.ticket;
-  info.textContent=hours.value+" hours · "+plan.max_invocations+" Codex CLI calls for "+plan.workspace+" / "+room().thread+", including addressed specialists. Each call can send your message, conversation memory and up to four excerpts from "+plan.sources+" records ("+plan.paths.join(", ")+"). Local index updates in Chroma. No project writes or paid fallback. Keep secrets out of chat.";
- })),open=button("Authorise chat",task(async()=>{await post("open",{ticket});await resume()})),
+  const plan=await post("preview",{calls:Number(calls.value),hours:Number(hours.value),sol:sol.checked});ticket=plan.ticket;
+  const b=plan.budget;
+  info.textContent=plan.scope+" "+plan.workspace+" / "+room().thread+" · "+plan.max_invocations+
+   " shared calls until "+new Date(ticket.expires_at).toLocaleString()+". Per call "+b.max_input_tokens+
+   " input and "+b.max_output_tokens+" output tokens, "+b.timeout_seconds+" seconds. "+
+   plan.sources+" records ("+plan.paths.join(", ")+"). No project writes. Keep secrets out of chat.";
+ })),open=button("Authorise chat",task(async()=>{const reviewed=ticket;ticket=null;await post("open",{ticket:reviewed});sol.checked=false;await resume()},true)),
  create=button("+ New conversation",()=>{topic.value="";reset();topic.focus();info.textContent="Use a unique lowercase name with hyphens, then review chat access."}),
  stop=button("Revoke chat",async()=>{
   if(!active)return;
@@ -587,7 +653,7 @@ function adamConversation(container){
  append(check,repair,document.createTextNode(" One extra Idris turn for an invalid draft"));
  append(opts,route,send);append(foot,state,info,decision,message,opts,check,make("small","Enter sends · Shift + Enter adds a line · /remember saves a note"));
  const heading=el("div","chat-head");append(heading,el("span","chat-face","A"),append(make("div"),title,quota),jump);
- append(rail,make("h3","Conversations"),make("label","Workspace"),wid,menu,make("label","Conversation"),topic,create,load,threads,append(make("label"),document.createTextNode("Calls · up to 12"),calls),append(make("label"),document.createTextNode("Hours · up to 48"),hours),review,open,stop);
+ append(rail,make("h3","Conversations"),make("label","Workspace"),wid,menu,make("label","Conversation"),topic,create,load,threads,append(make("label"),document.createTextNode("Calls · up to 12"),calls),append(make("label"),document.createTextNode("Hours · up to 48"),hours),append(make("label"),sol,document.createTextNode(" Include Aharon on Sol")),solInfo,review,open,stop);
  append(center,heading,search,log,foot);
  append(context,make("h3","Working context"),summary,refs,weekly,make("h4","Activity"),timeline,make("h4","Local delivery"),append(make("label"),newProject,document.createTextNode(" Create new project")),port,append(make("label"),advance,document.createTextNode(" Fast-forward app main after activation")),append(make("label"),assist,document.createTextNode(" Use one chat turn to diagnose a stopped build")),runs,button("Refresh delivery",task(journal)));
  append(box,rail,center,context);container.append(box);
@@ -600,7 +666,7 @@ function adamConversation(container){
 function controller(){
  const p=add("Owner access","Use the private token from your terminal. It stays in this tab’s memory.");
  if(!config||!config.enabled){
-  p.append(make("p","Run bash scripts/adam-console.sh in the Rig checkout to enable owner access.","alert"));
+  p.append(make("p","Controls disabled. Run bash scripts/adam-console.sh in the Rig checkout to enable owner access.","alert"));
   const check=make("button","Check access");check.onclick=async()=>{await load();render()};p.append(check);return
  }
  const container=make("div",undefined,"controls");p.append(container);

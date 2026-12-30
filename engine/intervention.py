@@ -4,6 +4,11 @@ import re
 PHASES = {
     "provision": ("Adam", "Verify workspace allocation, permissions and the provisioning receipt."),
     "baseline": ("Idris", "Compare the generated scaffold, the index and the project's initial commit."),
+    "criteria": ("Mary", "Review the proposed requirements and matching criteria."),
+    "interface": ("Aharon", "Check the supplied form and interface contract."),
+    "language": ("Sarratum", "Check header colours and contrast."),
+    "dependencies": ("David", "Review the pinned backlog, outstanding dependencies and manual holds."),
+    "lesson": ("Khwarizmi", "Review the lesson receipt and scoped knowledge access."),
     "candidate_check": ("Noah", "Identify the failing assertion and compare its expected result with the brief."),
     "merge_local": ("Idris", "Compare branch tips and integration receipts before proposing a conflict resolution."),
     "check_local": ("Noah", "Compare the integrated files with candidate evidence and isolate failing checks."),

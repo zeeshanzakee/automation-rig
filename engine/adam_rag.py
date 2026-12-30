@@ -156,7 +156,9 @@ def semantic(scope,sources,query,active):
     namespace=scope if THREAD.get()=="main" else scope+"/"+THREAD.get()
     name="adam_v1_"+sha(namespace)[:32]
     meta={"model":fp,"workspace":sha(scope)}
-    target=client().get_or_create_collection(name=name,metadata=meta,embedding_function=None)
+    connection=client()
+    require(active(),"expired")
+    target=connection.get_or_create_collection(name=name,metadata=meta,embedding_function=None)
     require(target.metadata==meta and target.count()<=1000,"index_identity_changed")
     previous=target.get(include=["metadatas"])
     existing=dict(zip(previous["ids"],previous["metadatas"],strict=True))
@@ -168,14 +170,17 @@ def semantic(scope,sources,query,active):
     for start in range(0,len(changed),64):
         batch=changed[start:start+64]
         ids=[s.source_id for s in batch]
+        require(active(),"expired")
         target.upsert(ids=ids,embeddings=vectors[start:start+len(ids)],metadatas=[expected[k] for k in ids])
     stale=existing.keys()-expected.keys()
     if stale:
+        require(active(),"expired")
         target.delete(ids=sorted(stale))
     actual=target.get(include=["metadatas"])
     require(dict(zip(actual["ids"],actual["metadatas"],strict=True))==expected,"index_verification_failed")
     if not sources:
         return {"ids":[[]],"metadatas":[[]]}
+    require(active(),"expired")
     return target.query(query_embeddings=[vectors[-1]],n_results=min(len(sources),4),include=["metadatas"])
 
 
@@ -184,7 +189,13 @@ def lookup(scope,sources,text,permission,active):
     context=vector.VectorAccessContext(scope)
     def backend(wid,query,*,access_context):
         require(wid==scope and access_context==context,"scope_changed")
-        return semantic(scope,sources,query,active)
+        def authorised():
+            from engine.permissions import PermissionDecision
+            if not active():
+                return False
+            decision=permission("vector.read",{"resource":"vector_collection","scope":scope})
+            return isinstance(decision,PermissionDecision) and decision.allowed and decision.reason_code=="allowed"
+        return semantic(scope,sources,query,authorised)
     try:
         result=retrieve(scope,sources,access_context=context,source_id=text,query=text,limit=4,
             allow_semantic=True,semantic_permission_check=permission,semantic_backend=backend)

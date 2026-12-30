@@ -459,3 +459,24 @@ def test_explicit_tested_project_fast_forward(rig):
     assert result["main_changed"] and git(p,"rev-parse","HEAD")==result["integration"]["commit"]!=before
     assert git(p,"status","--porcelain")==""
     assert m.journal(root,"ledger")["runs"][0]["steps"][-1]["phase"]=="advance_main"
+
+
+def test_registered_schedule_release(rig):
+    root,p,path=rig
+    # Reuse the existing project fixture without its sample records definition.
+    git(p,"rm","-r","app")
+    git(p,"commit","-m","empty project")
+    idea="Build an Equipment Desk app. Schedule equipment reservations. Use midnight. Print a Booking slip."
+    proposal=m.preview(root,"ledger",[],"Test Reviewer",build=True,idea=idea)
+    with pytest.raises(ValueError,match="goal_changed"):
+        m.execute(root,proposal,"0"*64)
+    assert not path.exists()
+    result=run(root,proposal)
+    receipts=result["receipts"]
+    assert receipts["check_local"]["result"]["checks"]["overlap_rejected"] is True
+    assert receipts["assess_local"]["result"]["scope"]=="equipment-v1"
+    assert set(result["integration"]["parents"])=={"layout","model","frontend","backend"}
+    assert result["provider_invocations"]==0 and not result["main_changed"]
+    assert m.status(path,"ledger")["source"]==result["integration"]["commit"]
+    with pytest.raises(ValueError,match="already_started"):
+        run(root,proposal)

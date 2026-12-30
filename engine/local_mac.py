@@ -8,7 +8,7 @@ import secrets
 import sys
 import tempfile
 
-from engine import intervention
+from engine import intervention, local_handoff as handoff
 from engine import local_blueprint as blueprint
 from engine import project_native as n, local_records as records
 from engine.commissioned_inputs import digest, exact_scope
@@ -263,6 +263,7 @@ def probe(package):
     blueprint.verify_output(app,package["files"])
     raw={k:{"date":"2026-01-01","integer":"12","money":"1.2"}.get(f["kind"],"<probe>")
          for k,f in app["fields"].items()}
+    records.schedule.sample(app,raw)
     data=records.values(app,raw)
     checks=blueprint.exercise(app,raw)
     try:
@@ -279,6 +280,18 @@ def probe(package):
             if "rules" in app:
                 records.domain.index(db,rev,app,key,data)
                 require(json.loads(db.execute("SELECT body FROM app_views WHERE rev=? AND entry=?",(rev,key)).fetchone()[0])==data,"projection_failed")
+                if records.schedule.enabled(app):
+                    conflict=records.values(app,dict(raw,equipment="kit-1",start="09:30",end="10:30"))
+                    try:
+                        records.domain.index(db,rev,app,key+1,conflict)
+                    except ValueError as err:
+                        require(str(err)=="booking_conflict","unexpected_booking_failure")
+                    else:
+                        raise ValueError("overlap_accepted")
+                    slots=records.schedule.agenda(db,rev,raw["day"],0)
+                    require(len(slots)==1 and slots[0][0]==key and
+                            "&lt;probe&gt;" in records.page(app,rev,"",slots,day=raw["day"]),"agenda_failed")
+                    checks["overlap_rejected"]=True
                 if app["rules"]["unique"]:
                     try:
                         records.domain.index(db,rev,app,key+1,data)
@@ -312,10 +325,12 @@ def login_preview(root,wid,owner):
 STEPS={
     "provision":("Adam","Provisioning a new project"),
     "baseline":("Idris","Checking and committing the generated scaffold"),
+    **{k:v for k,v in handoff.PHASES.items() if k!="lesson"},
     "candidate_check":("Noah","Testing the candidate"),
     "merge_local":("Idris","Integrating independent changes"),
     "check_local":("Noah","Checking the integrated package"),
     "assess_local":("Solomon","Verifying tests and integration evidence"),
+    "lesson":handoff.PHASES["lesson"],
     "promote_local":("Moshe","Activating the local release"),
     "rollback_local":("Moshe","Restoring the prior release"),
     "login_local":("Moshe","Installing and probing the login service"),
@@ -349,13 +364,19 @@ def journal(root,wid):
                     execution=private_json(done)["execution"] if done.exists() else None))
             rows.append(dict(session=folder.name,created=(folder/"goal.json").stat().st_mtime,
                              steps=steps,complete=(folder/"receipts.json").is_file()))
-            rows[-1]["intervention"]=intervention.review(rows[-1])
+            pending=(folder/"review.json").is_file() and not (folder/"promotion.started").exists() and not rows[-1]["complete"]
+            if pending:
+                if (folder/"revoked.json").exists():
+                    rows[-1]["revoked"]=True
+                else:
+                    rows[-1]["awaiting_activation"]=True
+            rows[-1]["intervention"]=None if pending else intervention.review(rows[-1])
         except (ValueError,KeyError,OSError,TypeError,AttributeError):
             continue
     return {"runs":sorted(rows,key=lambda r:r["created"],reverse=True)[:5],"provider_invocations":0}
 
 
-def execute(root,plan,confirmed):
+def execute(root,plan,confirmed,*,promotion=None):
     from engine.conversation import emit
     emit("David","Checking goal, source and previous release")
     require(confirmed==digest(plan),"goal_changed")
@@ -365,6 +386,8 @@ def execute(root,plan,confirmed):
     sid=plan["session_id"]
     p=project_path(root,wid)
     creating=plan.get("initialise",False)
+    replay=promotion is not None
+    require(not replay or "handoff" in plan,"unexpected_promotion")
     initial=None
     def stable():
         require(n.verify_checkout(root,plan["controller"]) and n.now()<n.datetime.fromisoformat(plan["expires_at"]),
@@ -378,7 +401,8 @@ def execute(root,plan,confirmed):
                         records.bundle(db,plan["previous"][1])==package,"release_changed")
         elif not plan["rollback"]:
             require(snapshot(p,wid,list(package["tips"]),plan["code_only"],plan["build"],plan.get("idea"))==(dict(package,base=initial) if creating else package),"branch_changed")
-    stable()
+    if not replay:
+        stable()
     if plan.get("advance"):
         require(not plan.get("login_only") and not plan["code_only"] and not plan["rollback"]
                 and (creating or n.git_text(p,"symbolic-ref","--short","HEAD")=="main"),"application_main_required")
@@ -389,11 +413,15 @@ def execute(root,plan,confirmed):
              approved_by=plan["owner"],fingerprint=confirmed,source_fingerprint=digest(package),
              target_fingerprint=digest(plan["previous"]),expires_at=plan["expires_at"],
              rationale="One exact local records release including scoped checks and local integration.")
-    require(store.lookup(row["approval_ref"]) is None,"goal_already_started_check_status")
+    if "handoff" in plan:
+        row.update(principal="development",action="git.merge",approval_kind="permission_grant",
+                   resource=dict(resource="local_integration",workspace_id=wid,goal_sha256=confirmed),
+                   rationale="Build the reviewed equipment brief with scoped role checks. Pause before activation.")
+    require(replay or store.lookup(row["approval_ref"]) is None,"goal_already_started_check_status")
     if creating:
         row["rationale"]+=" Create a new independent scaffold, allocate its dashboard port and commit only the validated template."
     if plan.get("advance"):
-        row["rationale"]+=" Includes a fast-forward of this project main after verified activation."
+        row["rationale"]+=" After any required activation review, includes a fast-forward of this project main after verified activation."
     if plan.get("login_only"):
         row["resource"]["operation"]="install_login"
         row["rationale"]="Start this active local release at login with the exact reviewed controller and port."
@@ -404,13 +432,19 @@ def execute(root,plan,confirmed):
     require(re.fullmatch("local-[0-9a-f]{16}",sid),"invalid_session")
     directory=shared_state_root(root)/"plans"/sid
     require(directory.resolve()==directory,"invalid_plan_directory")
-    directory.mkdir(mode=0o700,parents=True,exist_ok=False)
-    n._save(directory/"goal.json",plan)
-    n.ensure_record(store,row)
+    if not replay:
+        directory.mkdir(mode=0o700,parents=True,exist_ok=False)
+        n._save(directory/"goal.json",plan)
+        n.ensure_record(store,row)
+    approved=[row]
     state=n.ExecutionStateStore(n.shared_state_database(root))
     def authority():
-        old=store.lookup(row["approval_ref"])
-        return (old and all(old.get(k)==v for k,v in row.items()) and not store.lookup(sid+"-stop")
+        for expected in approved:
+            old=store.lookup(expected["approval_ref"])
+            if not old or not all(old.get(k)==v for k,v in expected.items()):
+                return False
+        return (not store.lookup(sid+"-stop") and not (directory/"revoked.json").exists()
+                and not (directory/"revoked.json").is_symlink()
                 and n.now()<n.datetime.fromisoformat(plan["expires_at"]) and digest(plan)==confirmed)
     receipts={}
     def step(name,operation,phase=None):
@@ -423,6 +457,14 @@ def execute(root,plan,confirmed):
         require(scopes and authority(),"invalid_local_authority")
         check=n.checker(root,plan,role,{k:[v] for k,v in scopes.items()},authority)
         key=sid+":"+phase
+        if replay:
+            handoff.recheck(root,skill,payload,check)
+            rec,out=n.completed(state,key,"skill-"+skill.replace(".","-"))
+            require(rec.task["input"]==payload and rec.task["runtime_skill_owner"]==role
+                    and rec.task["runtime_parent_workflow_id"]==identity(plan)[1] and out["status"]=="ok",
+                    "receipt_mismatch")
+            receipts[phase]=dict(execution=rec.execution_id,result=out["data"])
+            return out["data"]
         emit(*STEPS[phase])
         n._save(directory/(phase+".started"),dict(phase=phase,goal=confirmed))
         token=stage.set((payload,authority,operation))
@@ -446,7 +488,21 @@ def execute(root,plan,confirmed):
         receipts[phase]=dict(execution=rec.execution_id,result=out["data"])
         n._save(directory/(phase+".done"),dict(execution=rec.execution_id,revision=digest(package)))
         return out["data"]
-    if creating:
+    if creating and replay:
+        from tools.workspace import provision as workspace
+        init=plan["initialise"]
+        payload=init["payload"]
+        require(authority() and workspace.permission_scopes(payload,root)==init["scopes"],"provision_scope_changed")
+        check=n.checker(root,plan,"intake",{k:[v] for k,v in init["scopes"].items()},authority)
+        handoff.recheck(root,"intake.provision",payload,check)
+        record,out=n.completed(state,sid+":provision","skill-intake-provision")
+        require(record.task["input"]==payload and record.task["runtime_skill_owner"]=="intake"
+                and record.task["runtime_parent_workflow_id"]==identity(plan)[1]
+                and out["status"]=="provisioned" and out["workspace"]["id"]==wid,"provision_receipt_mismatch")
+        receipts["provision"]=dict(execution=record.execution_id)
+        initial=step("merge_local",None,"baseline")["commit"]
+        stable()
+    elif creating:
         from engine.local_start import provision,baseline
         stable()
         emit(*STEPS["provision"])
@@ -468,9 +524,16 @@ def execute(root,plan,confirmed):
         n._save(directory/"receipts.json",receipts)
         return dict(status="integration_ready_for_testing",integration=result,session_id=sid,
                     main_changed=False,release_approved=False,provider_invocations=0)
+    if "handoff" in plan:
+        stable()
+        handoff.consult(root,plan,state,authority,directory,receipts,replay=replay)
     candidate=step("check_local",lambda active:probe(package),"candidate_check")
     merged=None if plan["rollback"] else step("merge_local",lambda active:integrate(root,p,plan,active,initial))
-    tested=step("check_local",lambda active:probe(package))
+    def integrated_probe(active):
+        if merged:
+            require(active() and blobs(p,merged["commit"])==package["files"],"integration_evidence_mismatch")
+        return probe(package)
+    tested=step("check_local",integrated_probe)
     def assess(active):
         stable()
         rev=digest(package)
@@ -480,9 +543,42 @@ def execute(root,plan,confirmed):
         if merged:
             require(merged["revision"]==rev and blobs(p,merged["commit"])==package["files"],
                     "integration_evidence_mismatch")
-        return dict(revision=rev,evidence=digest(receipts),scope="fixed_records_profile")
+        profile="fixed_records_profile"
+        if records.schedule.enabled(package["app"]):
+            require(tested["checks"].get("overlap_rejected") is True,"missing_booking_evidence")
+            profile=records.schedule.PROFILE
+        return dict(revision=rev,evidence=digest(receipts),scope=profile)
     checked=digest(receipts)
     assessment=step("assess_local",assess)
+    if "handoff" in plan:
+        handoff.lesson(root,plan,state,authority,directory,receipts,replay)
+        stable()
+        if replay:
+            require(assessment==dict(assess(authority),evidence=checked),"review_evidence_mismatch")
+        require(merged["ref"] and n.git_text(p,"rev-parse",merged["ref"])==merged["commit"],
+                "integration_ref_changed")
+        review=dict(goal=confirmed,workspace=wid,session_id=sid,controller=plan["controller"],
+                    expires_at=plan["expires_at"],integration=merged,previous=plan["previous"],
+                    checks=tested,assessment=assessment,advance=bool(plan.get("advance")),
+                    login_port=plan.get("login",{}).get("port"),evidence=digest(receipts),
+                    executions={k:v["execution"] for k,v in receipts.items()},
+                    lesson=receipts["lesson"]["result"],requirements=plan["handoff"]["requirements"])
+        if not replay:
+            n._save(directory/"review.json",review)
+            return dict(status="activation_review_required",session_id=sid,review=review,
+                        promotion=digest(review),main_changed=False,provider_invocations=0)
+        require(authority() and digest(review)==promotion and handoff.private_json(directory/"review.json")==review
+                and not (directory/"promote_local.started").exists(),"review_evidence_mismatch")
+        release_row=dict(row,approval_ref=sid+"-activation",principal="release",action="release.prepare",
+            approval_kind="release_promotion",fingerprint=promotion,
+            resource=dict(resource="local_records",workspace_id=wid,operation="promote",goal_sha256=confirmed),
+            rationale="Owner approved one activation of the assessed integration, including reviewed options.")
+        require(store.lookup(release_row["approval_ref"]) is None,"goal_already_started_check_status")
+        with (directory/"promotion.started").open("x") as marker:
+            marker.write(promotion)
+        n.ensure_record(store,release_row)
+        approved.append(release_row)
+        replay=False
     def promote(active):
         stable()
         require(assessment["revision"]==digest(package) and assessment["evidence"]==checked,
@@ -585,6 +681,8 @@ def main():
         if getattr(a,"login_port",None) is not None:
             from engine.local_login import prepare
             plan["login"]=prepare(root,plan["controller"],path,wid,a.login_port)
+        require(not (plan.get("build") and records.schedule.enabled(plan["package"]["app"])),
+                "use_owner_console_for_booking_build")
         fp=digest(plan)
         print(json.dumps(dict(plan,goal=fp),indent=2))
         require(input("Type APPROVE for this local "+a.action+" only > ")=="APPROVE","cancelled")
