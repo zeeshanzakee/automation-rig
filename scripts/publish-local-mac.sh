@@ -49,7 +49,7 @@ if len(nodes)<MIN_FULL:
     raise SystemExit("Full collection below CI threshold")
 print(report_nodes(root/"junit.xml",make_plan(nodes,1)[0]["expected"]))
 PYCODE
-node --test tests/study/*.mjs
+node --test tests/study/*.mjs tests/canvas/*.mjs
 verify
 [[ "$(git rev-parse HEAD)" == "$base" ]] || stop "Branch moved during tests"
 if [[ "$mode" == --check ]]; then
@@ -57,7 +57,7 @@ if [[ "$mode" == --check ]]; then
   exit 0
 fi
 if ! git diff --cached --quiet; then
-  git commit -m "Connect conversational delivery, scoped specialists and supervised owner controls"
+  git commit -m "Integrate Sarratum Delivery Intelligence, agent incident consultation and commissioning audit"
 fi
 tip=$(git rev-parse HEAD)
 [[ "$(git rev-parse "$tip^{tree}")" == "$expected" ]] || stop "Commit changed"

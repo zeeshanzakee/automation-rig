@@ -8,6 +8,7 @@ import secrets
 import sys
 import tempfile
 
+from engine import intervention
 from engine import local_blueprint as blueprint
 from engine import project_native as n, local_records as records
 from engine.commissioned_inputs import digest, exact_scope
@@ -342,10 +343,13 @@ def journal(root,wid):
                 if not marker.exists():
                     continue
                 done=folder/(phase+".done")
+                failed=folder/(phase+".failed")
                 steps.append(dict(agent=name,label=label,phase=phase,
+                    failure=intervention.classify(private_json(failed)["code"]) if failed.exists() else None,
                     execution=private_json(done)["execution"] if done.exists() else None))
             rows.append(dict(session=folder.name,created=(folder/"goal.json").stat().st_mtime,
                              steps=steps,complete=(folder/"receipts.json").is_file()))
+            rows[-1]["intervention"]=intervention.review(rows[-1])
         except (ValueError,KeyError,OSError,TypeError,AttributeError):
             continue
     return {"runs":sorted(rows,key=lambda r:r["created"],reverse=True)[:5],"provider_invocations":0}
@@ -430,8 +434,12 @@ def execute(root,plan,confirmed):
             stage.reset(token)
         if result["status"]!="success":
             out=result.get("output") or {}
-            raise ValueError(name+":"+str(out.get("result",out).get("reason_code") or
-                                         (result.get("error") or {}).get("code","blocked")))
+            detail=(out.get("result") or out) if isinstance(out,dict) else {}
+            error=result.get("error")
+            code=(detail.get("reason_code") if isinstance(detail,dict) else None) or (error.get("code") if isinstance(error,dict) else "blocked")
+            n._save(directory/(phase+".failed"),dict(code=intervention.classify(code)))
+            emit("David","Review required · "+intervention.PHASES[phase][0])
+            raise ValueError(name+":"+str(code))
         rec,out=n.completed(state,key,"skill-"+skill.replace(".","-"))
         require(rec.task["input"]==payload and rec.task["runtime_skill_owner"]==role and out["status"]=="ok",
                 "receipt_mismatch")

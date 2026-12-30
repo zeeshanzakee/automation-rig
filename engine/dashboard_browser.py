@@ -180,7 +180,7 @@ def verify(root,output):
                         page=browser.new_page(viewport=viewport,device_scale_factor=contract["device_scale_factor"],
                                               reduced_motion=contract["reduced_motion"],locale=contract["locale"])
                         page.on("pageerror",lambda err:errors.append(str(err)))
-                        page.goto(url+"/intelligence?theme="+theme,wait_until="domcontentloaded")
+                        page.goto(url+"/intelligence?classic=1&theme="+theme,wait_until="domcontentloaded")
                         page.get_by_text("Leaf tasks",exact=True).wait_for()
                         faces=font_faces(page,contract)
                         ready=page.evaluate("performance.now()")
@@ -228,7 +228,7 @@ def verify(root,output):
                 page=browser.new_page(viewport={"width":390,"height":844},reduced_motion="reduce",locale=contract["locale"])
                 page.route("**/*.woff2",lambda route:route.abort())
                 page.route("**/api/events",lambda route:route.abort())
-                page.goto(url+"/intelligence",wait_until="domcontentloaded")
+                page.goto(url+"/intelligence?classic=1",wait_until="domcontentloaded")
                 page.get_by_text("Leaf tasks",exact=True).wait_for()
                 page.locator('#connection[data-state="disconnected"]').wait_for()
                 assert page.locator("#presentation").is_enabled()
@@ -246,7 +246,7 @@ def verify(root,output):
                 page.close()
                 with serve(root,scope="rig-build") as scoped:
                     page=browser.new_page(viewport={"width":390,"height":844},reduced_motion="reduce")
-                    page.goto(scoped+"/intelligence",wait_until="domcontentloaded")
+                    page.goto(scoped+"/intelligence?classic=1",wait_until="domcontentloaded")
                     page.get_by_text("Leaf tasks",exact=True).wait_for()
                     assert not page.locator('button[data-view="usage"]').is_visible()
                     assert not page.locator('button[data-view="control"]').is_visible()

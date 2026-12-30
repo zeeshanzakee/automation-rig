@@ -15,6 +15,17 @@ from engine.events import event_watermark, read_event_page, read_recent_events
 from engine.foundation import ROOT, check, discover, read
 
 
+def canvas_shell(html):
+    import re
+    html=re.sub(r'<link rel="stylesheet" href="/assets/[^"]+">', '', html)
+    return (html.replace('<html lang="en" class="sarratum">','<html lang="en">')
+            .replace('</head>', '<link rel="stylesheet" href="/assets/canvas/sarratum.css">'
+                     '<link rel="stylesheet" href="/assets/canvas/native.css"></head>')
+            .replace('<body>', '<body><main id="living">Loading delivery intelligence…</main>'
+                     '<div id="legacy" hidden>')
+            .replace('</body>', '</div></body>'))
+
+
 def _snapshot(root: Path, scope: str | None, valid: dict, watermark: int) -> dict[str, Any]:
     rows = []
     for path, manifest in discover(root):
@@ -149,16 +160,23 @@ def create_app(root: str | Path = ROOT, scope: str | None = None, *, control_tok
         allowed |= {"study/sarratum.css","study/core.mjs","study/charts.mjs","study/surfaces.mjs",
                     "study/fonts/Inter_400Regular.ttf","study/fonts/Inter_700Bold.ttf",
                     "study/fonts/Forma.woff2","study/fonts/Nexus.woff2"}
+        allowed |= {"canvas/"+name for name in (
+            "dashboard.mjs","adapter.mjs","art.mjs","charts.mjs","core.mjs","render-charts.mjs",
+            "sarratum.css","native.css","fonts/Inter_400Regular.ttf","fonts/Inter_700Bold.ttf",
+            "fonts/Forma.woff2","fonts/Nexus.woff2")}
         if asset not in allowed:
             raise HTTPException(404, "asset_not_found")
         file = ROOT / "monitoring/frontend" / asset
         if not file.is_file() or file.resolve()!=file or any(is_link_or_reparse(p) for p in (file,*file.parents) if p.is_relative_to(ROOT)):
             raise HTTPException(404, "asset_not_found")
-        return FileResponse(file, headers={"X-Content-Type-Options":"nosniff","Cache-Control":"no-cache"})
+        return FileResponse(file, media_type="text/javascript" if asset.endswith(".mjs") else None, headers={"X-Content-Type-Options":"nosniff","Cache-Control":"no-cache"})
 
     @app.get("/intelligence", response_class=HTMLResponse)
-    def intelligence_home():
-        return HTMLResponse((ROOT / "monitoring/frontend/index.html").read_text(encoding="utf-8"),
+    def intelligence_home(classic: bool = False):
+        html=(ROOT / "monitoring/frontend/index.html").read_text(encoding="utf-8")
+        if not classic:
+            html=canvas_shell(html)
+        return HTMLResponse(html,
                             headers={"Content-Security-Policy":"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"})
 
     def snapshot() -> dict[str, Any]:

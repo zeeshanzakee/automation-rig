@@ -16332,6 +16332,7 @@
         },
         {
           "id": "RIG-0005.13",
+          "patch28_candidate": "Conversation intervention, bounded diagnostic consultation and resume controls. Verify denied, stale and interrupted requests.",
           "parent_id": "RIG-0005",
           "title": "Operational controls and recovery interface",
           "status": "active",
@@ -18481,6 +18482,7 @@
         },
         {
           "id": "RIG-0005.26",
+          "patch28_candidate": "Reconcile the original 97 open P0/P1 items against current evidence. Keep unverified lifecycle states pending.",
           "parent_id": "RIG-0005",
           "title": "Post-Wave-6 integrated capability acceptance, activation and agent E2E commissioning",
           "status": "proposed",
@@ -25789,6 +25791,7 @@
         },
         {
           "id": "RIG-0007.35",
+          "patch28_candidate": "Evidence-based recovery routing without implicit approval, validate no blind replay.",
           "parent_id": "RIG-0007",
           "title": "Complete autonomous commissioning across independent assessment, recovery and operator decisions",
           "status": "proposed",
@@ -30155,6 +30158,7 @@
         },
         {
           "id": "RIG-0009.6",
+          "patch28_candidate": "Replace DI composition using supplied Living Canvas modules and preserve controls. Browser and source adapter suite, screenshots and independent acceptance required.",
           "patch27_candidate": "Owner request 2026-12-29, SD-074. Stream real stage events over authenticated POST, test browser and disconnect. Native acceptance pending.",
           "patch26_candidate": "Owner request 2026-12-29. SD-073 and SD-074. Central conversational controls, private evidence and handoff to local preview. Check browser interaction and secret isolation. Candidate only. See docs/PATCH26.md and tests/test_adam_chat.py.",
           "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Exercise authenticated central controls, expired previews, changed inputs and workspace isolation. See docs/PATCH25.md and tests/test_local_mac.py.",

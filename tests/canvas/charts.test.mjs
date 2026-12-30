@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {chartModel} from '../../monitoring/frontend/canvas/charts.mjs';
+const row=(id,fields={})=>({id,label:id,...fields});
+test('A orbital uses exact fraction; zero denominator is unknown',()=>{assert.equal(chartModel({family:'A',rows:[row('a',{numerator:1,denominator:4})]}).marks[0].fraction,.25);assert.equal(chartModel({family:'A',rows:[row('a',{numerator:0,denominator:0})]}).marks[0].value,null);});
+test('B landscape preserves individual release coverages',()=>assert.deepEqual(chartModel({family:'B',rows:[row('a',{numerator:2,denominator:2}),row('b',{numerator:0,denominator:2})]}).marks.map(x=>x.value),[100,0]));
+const rows=[row('a'),row('b'),row('c')], edge=(from,to,kind='membership')=>({from,to,kind,evidenceRef:'fixture'});
+test('C only evidenced relationships',()=>{assert.equal(chartModel({family:'C',rows,edges:[edge('a','b','prerequisite')]}).edges.length,1);assert.throws(()=>chartModel({family:'C',rows,edges:[edge('a','z','prerequisite')]}));assert.throws(()=>chartModel({family:'C',rows,edges:[edge('a','b')]}));});
+test('D stock allocation does not fabricate transitions',()=>{const model=chartModel({family:'D',semantics:'allocation',rows:[row('a',{value:3}),row('b',{value:1})]});assert.equal(model.total,4);assert.equal(model.marks[0].fraction,.75);assert.throws(()=>chartModel({family:'D',rows:[]}));});
+test('E dated observations sorted with null preserved',()=>{let m=chartModel({family:'E',rows:[row('a',{date:'2026-12-28',value:null}),row('b',{date:'2026-12-26',value:4})]});assert.deepEqual(m.marks.map(r=>r.value),[4,null]);assert.throws(()=>chartModel({family:'E',rows:[row('a',{date:'2026-02-30',value:1})]}));});
+test('F matrix distinguishes zero and null',()=>{const m=chartModel({family:'F',rows:[row('a',{row:'r',column:'a',value:0}),row('b',{row:'r',column:'b',value:null})]});assert.deepEqual(m.marks.map(r=>r.fraction),[0,null]);});
+test('G hierarchy keeps explicit parent linkage, rejects cycles and multiple parents',()=>{assert.equal(chartModel({family:'G',rows,edges:[edge('a','b'),edge('b','c')]}).edges.length,2);assert.throws(()=>chartModel({family:'G',rows,edges:[edge('a','b'),edge('b','a')]}),/cycle/);assert.throws(()=>chartModel({family:'G',rows,edges:[edge('a','c'),edge('b','c')]}),/multiple/);});
+test('H precision compares compatible units only',()=>{assert.equal(chartModel({family:'H',unit:'seconds',rows:[row('a',{value:2}),row('b',{value:4})]}).marks[0].fraction,.5);assert.throws(()=>chartModel({family:'H',rows:[row('a',{unit:'seconds',value:2}),row('b',{unit:'tokens',value:4})]}));});

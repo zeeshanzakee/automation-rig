@@ -51,6 +51,21 @@ class TestDeliveryIntelligencePortable:
         assert c.get("/api/observability").status_code==404
         assert c.get("/api/control/config").status_code==404
 
+    def test_central_filter_excludes_owner_and_telemetry(self):
+        result=self.client.get("/api/intelligence?workspace=alpha").json()
+        assert not {"sessions","agents","package_history","approvals","events","priority_audit","knowledge","platform"}.intersection(result)
+        assert [p["manifest"]["id"] for p in result["projects"]]==["alpha"]
+
+    def test_canvas_assets_and_rollback(self):
+        assert 'id="living"' in self.client.get("/intelligence").text
+        assert 'id="living"' not in self.client.get("/intelligence?classic=1").text
+        for module in ("dashboard","adapter","core","charts","render-charts","art"):
+            response=self.client.get("/assets/canvas/"+module+".mjs")
+            assert response.status_code==200
+            assert response.headers["content-type"].startswith("text/javascript")
+        assert self.client.get("/assets/canvas/examples/approved-review.html").status_code==404
+        assert self.client.post("/api/control/native-diagnose",json={"session_id":"example"}).status_code==403
+
     def test_invalid_backlog_not_zero_certification(self):
         (self.root/"projects/alpha/backlog.json").write_text("{}")
         r=project(self.root,"alpha")["projects"][0]

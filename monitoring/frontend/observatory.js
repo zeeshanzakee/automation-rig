@@ -9,6 +9,54 @@ const initial=new URL(location.href).searchParams;
 let requestedWorkspace=initial.get("workspace")||"";
 let deepRecord=initial.has("record")?{table:initial.get("table"),id:initial.get("record"),scope:initial.get("recordScope")||""}:null;
 const root=document.documentElement;
+const living=$("living");
+let surface,adapter,version=0,stageScope,canvasSignature="",scopeOptions=[];
+const native=document.createElement("section");
+native.className="rig-native";
+if(living){native.append($("notice"),$("filters"),$("panels"),$("detail"));$("legacy").append(native)}
+function canvasRoute(key){
+ const next=adapter.legacy(key);
+ if(view!==next){view=next;deepRecord=null;for(const k of ["query","status-filter","release-filter"])$(k).value=""}
+ syncURL();
+ if(view==="usage"&&!usage)queue();
+}
+function island(slot,{view:page}){
+ const key=adapter.legacy(page);
+ view=key;
+ if(["control","conversation"].includes(key)){
+   slot.append(native);
+ }else{
+   const detail=make("details"),summary=make("summary","Source records and operational details");
+   detail.open=Boolean(deepRecord);
+   detail.append(summary,native);slot.append(detail);
+ }
+ render();
+ return ()=>{if($("detail").open)$("detail").close();$("legacy").append(native)};
+}
+async function reconcile(signature,stale=false){
+ const pinned=workspace;
+ const [{mountDashboard},module]=await Promise.all([import("/assets/canvas/dashboard.mjs"),import("/assets/canvas/adapter.mjs")]);
+ if(pinned!==workspace||!data)return;
+ adapter=module;
+ const snap=adapter.snapshot(data,usage,++version,!!workspace,stale);
+ const scope=snap.scope.kind+"/"+snap.scope.id;
+ scopeOptions.splice(0,scopeOptions.length,...(data.mode==="central"?[{id:"@operations",label:"All workspaces"},...data.workspaces.map(r=>({id:r.id,label:r.name||r.id}))]:[]));
+ if(!surface){
+    const target=adapter.routes[view]||view;
+    surface=mountDashboard(living,{snapshot:snap,scopes:scopeOptions,mountNative:island,onNavigate:canvasRoute,onScopeChange:id=>{
+       if($("detail").open)$("detail").close();
+       living.hidden=true;token="";requestDigest="";lastRoom=null;tableState.clear();
+       $("workspace").value=id==="@operations"?"":id;$("workspace").onchange();
+    }});
+    if(target!=="overview"&&(snap.scope.kind==="operations"||!["usage","owner","conversation"].includes(target)))surface.navigate(target);
+ }else if(scope!==stageScope){surface.replaceScope(snap)}
+ else if(signature!==canvasSignature||stale){
+   surface.update(snap);
+   if(!["control","conversation"].includes(view)&&!$("detail").open&&!native.contains(document.activeElement))render();
+ }
+ stageScope=scope;canvasSignature=stale?"":signature;living.hidden=false;
+}
+
 if ($("still")) $("still").onchange=()=>{root.dataset.motion=$("still").checked?"still":"normal"};
 function setPresentation(mode,theme){
  root.dataset.presentation=["inspector","operational"].includes(mode)?mode:"contemplative";
@@ -17,16 +65,28 @@ function setPresentation(mode,theme){
  $("presentation").value=root.dataset.presentation;$("theme").value=root.dataset.theme;
 }
 function syncURL(record=null){
- const url=new URL(location.href);url.search="";
+ const url=new URL(location.href);url.search="";if(!living)url.searchParams.set("classic","1");
  for(const [k,v] of Object.entries({view,workspace,presentation:root.dataset.presentation,theme:root.dataset.theme}))if(v)url.searchParams.set(k,v);
  if(record)for(const [k,v] of Object.entries({table:record.table,record:record.id,recordScope:record.scope}))url.searchParams.set(k,v||"");
  history.replaceState(null,"",url);
 }
 function connection(state,label){connectionState=state;$("connection").dataset.state=state;$("connection").textContent=label}
+function acceptedActivity(e){
+ if(!surface||workspace||living.hidden||stageScope!=="operations/@operations")return;
+ try{
+  const r=JSON.parse(e.data);
+  const safe=s=>typeof s==="string"&&/^[a-zA-Z0-9_.:-]{1,128}$/.test(s);
+  if(!Number.isSafeInteger(r.sequence)||String(r.sequence)!==e.lastEventId||r.event_type!==e.type||
+     ![r.event_id,r.correlation_id,r.actor_id,r.task_id].every(safe)||r.event_id===r.correlation_id)return;
+  surface.notifyEvent({scopeKind:"operations",scopeId:"@operations",id:r.event_id,from:r.actor_id,to:r.task_id,
+      label:e.type,evidence:"Event "+r.sequence+" · "+r.correlation_id});
+ }catch{/* The subsequent reconciled read remains authoritative. */}
+}
 function eventTime(e){$("event-time").textContent="Last stream event received "+new Date().toLocaleTimeString()+(e.lastEventId?" · sequence "+e.lastEventId:"")}
 function staleLabel(){if(lastRead&&Date.now()-lastRead>45000)$("timestamp").textContent="Stale snapshot · last read "+new Date(lastRead).toLocaleString()}
 
 const views={
+conversation:["Conversations","Discuss a workspace with Adam or a specialist."],
 overview:["Delivery intelligence","Canonical progress and delivery risk across the selected workspaces."],
 delivery:["Delivery & roadmap","Release and milestone gates, epic progress, dependencies and the authoritative backlog."],
 requirements:["Requirements & architecture","Requirements readiness, traceability and actual delivery dependencies."],
@@ -129,7 +189,7 @@ function render(){
  const all=list("backlog"),req=list("requirements"),status=Object.create(null);for(const i of all)status[i.status]=(status[i.status]||0)+1;
  for(const [id,opts] of [["status-filter",[...new Set([...all,...req].map(x=>x.status).filter(Boolean))]],["release-filter",[...new Set(all.map(x=>x.release).filter(Boolean))]]]){const e=$(id),old=e.value;e.replaceChildren(new Option(id==="status-filter"?"All statuses":"All releases",""));opts.sort().forEach(v=>e.add(new Option(v,v)));e.value=opts.includes(old)?old:""}
  const missing=!data.projects.length||data.projects.some(p=>!p.kpi.available);const missingRequirements=!data.projects.length||data.projects.some(p=>!p.requirements_available||!p.kpi.available);
- if((!missing || view==="usage") && ["overview","delivery","requirements","quality","governance","analytics","usage"].includes(view)){
+ if(!living&&(!missing || view==="usage") && ["overview","delivery","requirements","quality","governance","analytics","usage"].includes(view)){
    const region=make("div",undefined,"study-region");
    const current=view,scope=workspace,source=data;
    const rows=["delivery","requirements","governance"].includes(view)?filtered(all):all;
@@ -170,7 +230,7 @@ function render(){
   const overall=usage.overall||{};const m=overall.metrics||{};metrics([["AI attempts",usage.usage_status==="available"?overall.attempts:"—","Deduplicated invocation records"],["Input tokens",m.input_tokens?.known_total??"—","Unknown attempts: "+(usage.usage_status==="available"?(m.input_tokens?.unknown_attempts??"—"):"—")],["Output tokens",m.output_tokens?.known_total??"—","Unknown attempts: "+(usage.usage_status==="available"?(m.output_tokens?.unknown_attempts??"—"):"—")],["Recorded metered cost",Object.entries(overall.cost_by_currency||{}).map(([k,v])=>k+" "+v.known_amount).join(" · ")||"—","Unknown cost attempts: "+(usage.usage_status==="available"?(overall.unknown_cost_attempts??"—"):"—")+" · not invoice verified"]]);const daily=(usage.daily||[]).flatMap(d=>Object.entries(d.agents).map(([agent,v])=>({id:d.day_utc+" / "+agent,day:d.day_utc,agent,attempts:v.attempts,input:v.metrics.input_tokens.known_total,output:v.metrics.output_tokens.known_total,unknown:v.metrics.input_tokens.unknown_attempts,cost:Object.entries(v.cost_by_currency||{}).map(([k,c])=>k+" "+c.known_amount).join(" · ")})));bar(p,Object.fromEntries((usage.daily||[]).map(d=>[d.day_utc,d.overall.attempts])));gridtable("Daily usage by agent","Known tokens, unknown attempts and costs in original currencies.",daily,[["day","UTC day"],["agent","Agent"],["attempts","Attempts"],["input","Input"],["output","Output"],["unknown","Unknown input"],["cost","Recorded metered cost"]]);const e=add("Execution efficiency","Actual execution state counts, no fabricated savings.");if(usage.execution_status==="available")bar(e,usage.execution_counts||{});else e.append(make("p","Execution counts unavailable.","empty"));
  }else if(view==="governance"){
   if(data.mode==="central"&&!workspace){
-   if(data.localReleases===null)p.append(make("p","Local release inventory unavailable.","empty"));
+   if(data.localReleases===null)$("panels").append(make("p","Local release inventory unavailable.","empty"));
    else gridtable("Local Mac releases","Installed definitions. Process health is checked separately.",data.localReleases||[],[["id","Project"],["generation","Generation"],["revision","Revision"],["state","State"]]);
   }
   gridtable("Release readiness",gatesDesc,filtered(list("releases")),gates);if(data.mode==="central")gridtable("Human approval records","Immutable records, not proof of active grants or a quality verdict.",data.approvals||[],[["id","Reference"],["approval_kind","Kind"],["principal","Principal"],["action","Action"],["status","Status"],["expires_at","Expiry"]]);gridtable("Defects & observations","Recorded product/environment observations.",filtered(list("observations")),[...common,["classification","Classification"],["backlog_ref","Backlog ref"]]);gridtable("Restoration obligations","Authoritative backlog restoration records.",filtered(list("restoration")),[...common,["backlog_refs","Restoration tasks"],["target_milestones","Target"]]);gridtable("Technical debt & pending controls","Canonical task records, not an alternate debt register.",filtered(all.filter(r=>["technical_debt","control_restoration","defect","security_remediation"].includes(r.classification)||/debt|restor|exemption|defect|control/i.test(r.title||""))),backlogCols);
@@ -189,7 +249,7 @@ function render(){
   gridtable("Risk-based verification & standards","Declared test coverage and blocked dependencies, not certified compliance.",all,[...common,["required_tests","Required tests"],["unverified_dependencies","Dependency blockers"]]);
   const gaps=[["Critical path & float","Duration and schedule baseline required"],["Schedule variance","Approved time baseline required"],["Historical forecasts","Comparable completion history required"],["Resource capacity","Time-based allocation required"],["Probabilistic forecasts","Sufficient calibrated history required"],["What-if simulator","Approved schedule and capacity inputs required"],["Five DORA metrics","Deployment, incident and recovery records required"],["SLO & error budgets","Service telemetry and SLO targets required"],["Runtime topology","Observed runtime dependencies required"],["Product quality","Product quality measurements required"],["Risk verification","Risk-to-test evidence required"],["Requirements readiness","Available in requirements view; criterion-level readiness pending"],["Bidirectional traceability","Available in requirements view; criterion-level evidence pending"],["Requirements volatility","Historical baselines required"],["Progressive release","Promotion and rollout telemetry required"],["Standards assurance","Independent compliance evidence required"],["Benefits realisation","Approved baselines and measured outcomes required"],["Engineering maturity","Approved model and assessment evidence required"],["Knowledge & vector health","Independent live health verification required"]];
   gridtable("Analytics measurement readiness","Unavailable metrics are not zero, simulated or inferred.",gaps.map(([title,reason],i)=>({id:"SDLC-"+(i+1),title,status:"not measured / partial",reason})),[["id","View"],["title","Metric"],["status","Status"],["reason","Missing source"]]);
- }else if(view==="control"){controller()}
+ }else if(["control","conversation"].includes(view)){controller()}
 }
 function localDelivery(container){
  const section=make("section",undefined,"controls");
@@ -327,8 +387,13 @@ function adamConversation(container){
  const wid=field("workspace","Workspace ID"),topic=field("thread","Conversation name"),
  search=field("search","Search recent messages"),message=field("message","Message Adam or start with @Mary","textarea"),
  port=field("port","Optional login port"),newProject=field("createProject","Create independent project"),advance=field("advance","Update application main"),repair=field("repair","Allow one draft correction");
+ const calls=field("calls","Maximum calls"),hours=field("hours","Hours"),assist=field("assist","Diagnose stopped delivery");
+ assist.type="checkbox";
+ for(const [input,max] of [[calls,12],[hours,48]]){
+  input.type="number";input.min=1;input.max=max;input.value=max;input.oninput=()=>{ticket=null;refresh()};
+ }
  const menu=make("datalist");menu.id="room-suggestions";wid.setAttribute("list",menu.id);
- for(const id of new Set(["rig-build",...data.projects.map(p=>p.id).filter(Boolean)])){const o=make("option");o.value=id;menu.append(o)}
+ for(const id of new Set(["rig-build",...data.projects.map(p=>p.manifest.id).filter(Boolean)])){const o=make("option");o.value=id;menu.append(o)}
  wid.value=lastRoom?.workspace||workspace||"";topic.value=lastRoom?.thread||"main";topic.maxLength=40;
  message.rows=2;message.maxLength=3000;newProject.type=advance.type=repair.type="checkbox";port.type="number";port.min=1024;port.max=65535;
  const people=["Adam","Mary","Aharon","David","Idris","Noah","Solomon","Moshe","Khwarizmi","Sarratum"];
@@ -373,7 +438,18 @@ function adamConversation(container){
       button("Approve this build and activate",task(async()=>{
        if(!pending)throw Error("Preview this goal again");
        const exact=pending;pending=null;decision.replaceChildren();
-       const result=await ownerRequest("local-stream",exact,progress);
+       let result;
+       const diagnose=assist.checked;assist.checked=false;
+       try{result=await ownerRequest("local-stream",exact,progress)}
+       catch(error){
+        await journal().catch(()=>{});
+        if(!diagnose||!box.isConnected||!active||active.paused||active.next_turn>active.max_invocations)throw error;
+        const draft=await ownerRequest("local-diagnose",{workspace:room().workspace,session:exact.ticket.session_id});
+        const chat=active;chat.paused=true;
+        const advice=await post("stream",{session_id:chat.session_id,turn:chat.next_turn,message:draft.draft},progress);
+        rows.push(advice.entry);chat.next_turn++;chat.paused=false;draw();bottom();
+        info.textContent="Delivery stopped. Diagnostic advice only. Check the delivery receipts before acting.";return
+       }
        decision.append(make("h4","Moshe · "+result.status),make("p",result.integration?.ref||result.session_id));
        if(exact.operation==="create")decision.append(make("p","Project created. Revoke and reopen chat to refresh its project sources."));
        await journal();queue();
@@ -396,14 +472,14 @@ function adamConversation(container){
   refs.replaceChildren(...(recent?.citations||[]).map(r=>make("p",r)));bottom();
  }
  function refresh(){
-  const locked=busy||!active||active.paused||active.next_turn>12;
-  for(const e of [load,review,wid,topic,create,search,port,newProject,advance,...threads.querySelectorAll("button"),...decision.querySelectorAll("button")])e.disabled=busy;
+  const locked=busy||!active||active.paused||active.next_turn>(active.max_invocations??12);
+  for(const e of [load,review,wid,topic,create,search,port,newProject,advance,calls,hours,assist,...threads.querySelectorAll("button"),...decision.querySelectorAll("button")])e.disabled=busy;
   stop.disabled=!active;open.disabled=busy||!ticket;
   for(const e of [message,send,repair,route,...log.querySelectorAll("button")])e.disabled=locked;
   weekly.disabled=busy||!active;
   title.textContent=room().workspace?room().workspace+" / "+room().thread:"Talk to Adam";
   quota.textContent=!active?"No active chat":active.paused?"Paused · check history before retrying":
-   (13-active.next_turn)+" turns left · expires "+new Date(active.expires_at).toLocaleString();
+   ((active.max_invocations??12)+1-active.next_turn)+" turns left · expires "+new Date(active.expires_at).toLocaleString();
   state.classList.toggle("waiting",busy);if(!busy)state.textContent=active&&!locked?"Ready":"Waiting for access";
  }
  function task(fn){
@@ -424,15 +500,40 @@ function adamConversation(container){
  }
  function reset(){
   pending=null;ticket=null;active=null;rows=[];search.value=message.value="";decision.replaceChildren();runs.replaceChildren();timeline.replaceChildren();
-  threads.replaceChildren();info.textContent="";route.value="Adam";newProject.checked=advance.checked=repair.checked=false;port.value="";draw();refresh()
+  threads.replaceChildren();info.textContent="";route.value="Adam";assist.checked=newProject.checked=advance.checked=repair.checked=false;port.value="";draw();refresh()
  }
  async function journal(){
-  if(room().workspace==="rig-build")return;
+  if(room().workspace==="rig-build"){
+   runs.replaceChildren();
+   const sid=make("input");sid.placeholder="Interrupted Rig session ID";sid.maxLength=96;
+   const prepare=button("Prepare agent diagnosis",task(async()=>{
+    const key=JSON.stringify(room());
+    const answer=await ownerRequest("native-diagnose",{session_id:sid.value.trim()});
+    if(key!==JSON.stringify(room())||!box.isConnected)return;
+    if(message.value.trim())throw Error("Save your draft first");
+    message.value=answer.draft;resize();message.focus();
+    info.textContent="Review before sending to "+answer.agent+". This will use one turn. No action will be retried.";
+   }));
+   append(runs,sid,prepare);return
+  }
+  const key=JSON.stringify(room());
   const data=await ownerRequest("local-journal",{workspace:room().workspace});
+  if(key!==JSON.stringify(room())||!box.isConnected)return;
   runs.replaceChildren();
   for(const run of data.runs){
    const entry=make("details");append(entry,make("summary",(run.complete?"Completed":"Check state")+" · "+new Date(run.created*1000).toLocaleString()),make("small",run.session));
    for(const step of run.steps)entry.append(make("p",step.agent+" · "+step.label+(step.execution?" ✓":" · unconfirmed")));
+   if(run.intervention){
+    const item=run.intervention;
+    entry.append(make("p",item.agent+" · "+item.code.replaceAll("_"," ")+" · "+item.advice));
+    entry.append(button("Prepare diagnostic question",task(async()=>{
+      const draft=await ownerRequest("local-diagnose",{workspace:room().workspace,session:run.session});
+      if(key!==JSON.stringify(room())||!box.isConnected)return;
+      if(message.value.trim())throw Error("Save your draft first");
+      message.value=draft.draft;resize();message.focus();
+      info.textContent="Review and send when ready. If out of turns, review a new chat allowance.";
+    })));
+   }
    runs.append(entry);
   }
  }
@@ -448,9 +549,10 @@ function adamConversation(container){
  }
  const load=button("Load conversation",task(resume)),review=button("Review chat access",task(async()=>{
   ticket=null;await resume();
-  if(active&&!active.paused&&active.next_turn<=12){info.textContent="You already have access. Revoke to renew.";return}
-  const plan=await post("preview");ticket=plan.ticket;
-  info.textContent="48 hours · 12 Codex CLI calls for "+plan.workspace+" / "+room().thread+", including addressed specialists. Each call can send your message, conversation memory and up to four excerpts from "+plan.sources+" records ("+plan.paths.join(", ")+"). Local index updates in Chroma. No project writes or paid fallback. Keep secrets out of chat.";
+  if(active&&!active.paused&&active.next_turn<=(active.max_invocations??12)){info.textContent="You already have access. Revoke to renew.";return}
+  if(!calls.checkValidity()||!hours.checkValidity()||!calls.value||!hours.value)throw Error("Choose 1–12 calls and 1–48 hours");
+  const plan=await post("preview",{calls:Number(calls.value),hours:Number(hours.value)});ticket=plan.ticket;
+  info.textContent=hours.value+" hours · "+plan.max_invocations+" Codex CLI calls for "+plan.workspace+" / "+room().thread+", including addressed specialists. Each call can send your message, conversation memory and up to four excerpts from "+plan.sources+" records ("+plan.paths.join(", ")+"). Local index updates in Chroma. No project writes or paid fallback. Keep secrets out of chat.";
  })),open=button("Authorise chat",task(async()=>{await post("open",{ticket});await resume()})),
  create=button("+ New conversation",()=>{topic.value="";reset();topic.focus();info.textContent="Use a unique lowercase name with hyphens, then review chat access."}),
  stop=button("Revoke chat",async()=>{
@@ -485,9 +587,9 @@ function adamConversation(container){
  append(check,repair,document.createTextNode(" One extra Idris turn for an invalid draft"));
  append(opts,route,send);append(foot,state,info,decision,message,opts,check,make("small","Enter sends · Shift + Enter adds a line · /remember saves a note"));
  const heading=el("div","chat-head");append(heading,el("span","chat-face","A"),append(make("div"),title,quota),jump);
- append(rail,make("h3","Conversations"),make("label","Workspace"),wid,menu,make("label","Conversation"),topic,create,load,threads,review,open,stop);
+ append(rail,make("h3","Conversations"),make("label","Workspace"),wid,menu,make("label","Conversation"),topic,create,load,threads,append(make("label"),document.createTextNode("Calls · up to 12"),calls),append(make("label"),document.createTextNode("Hours · up to 48"),hours),review,open,stop);
  append(center,heading,search,log,foot);
- append(context,make("h3","Working context"),summary,refs,weekly,make("h4","Activity"),timeline,make("h4","Local delivery"),append(make("label"),newProject,document.createTextNode(" Create new project")),port,append(make("label"),advance,document.createTextNode(" Fast-forward app main after activation")),runs,button("Refresh delivery",task(journal)));
+ append(context,make("h3","Working context"),summary,refs,weekly,make("h4","Activity"),timeline,make("h4","Local delivery"),append(make("label"),newProject,document.createTextNode(" Create new project")),port,append(make("label"),advance,document.createTextNode(" Fast-forward app main after activation")),append(make("label"),assist,document.createTextNode(" Use one chat turn to diagnose a stopped build")),runs,button("Refresh delivery",task(journal)));
  append(box,rail,center,context);container.append(box);
  wid.oninput=topic.oninput=reset;newProject.oninput=advance.oninput=port.oninput=()=>{pending=null;decision.replaceChildren()};
  search.oninput=()=>{draw();refresh()};
@@ -496,13 +598,17 @@ function adamConversation(container){
  draw();refresh();if(lastRoom&&token)load.click()
 }
 function controller(){
- const p=add("Owner access","Start central monitor with --enable-controls. Copy the process-local token; it stays in this tab's memory.");
- if(!config||!config.enabled){p.append(make("p","Controls disabled. Read-only monitoring remains available.","alert"));return}
+ const p=add("Owner access","Use the private token from your terminal. It stays in this tab’s memory.");
+ if(!config||!config.enabled){
+  p.append(make("p","Run bash scripts/adam-console.sh in the Rig checkout to enable owner access.","alert"));
+  const check=make("button","Check access");check.onclick=async()=>{await load();render()};p.append(check);return
+ }
  const container=make("div",undefined,"controls");p.append(container);
  const field=(label,id,type="text")=>{const l=make("label",label);l.htmlFor=id;const i=make("input");i.id=id;i.type=type;i.autocomplete="off";append(container,l,i);return i};
  const password=field("Local owner token","owner-token","password");password.value=token;password.oninput=()=>{token=password.value};
- if(config.operations?.includes("chat-preview"))adamConversation(container);
+ if((!living||view==="conversation")&&config.operations?.includes("chat-preview"))adamConversation(container);
  if(config.operations?.includes("local-preview"))localDelivery(container);
+ if(view==="conversation")return;
  const label=make("label","Adam request · structured JSON");label.htmlFor="adam-request";const area=make("textarea");area.id="adam-request";area.placeholder='{"request_id":"demo-01","workspace_id":"demo","intent":"new_project"}';append(container,label,area);
  const digest=field("Reviewed request digest","request-digest");digest.value=requestDigest;const session=field("Session or batch ID","session-id"),goal=field("Exact reviewed native envelope digest","goal-digest"),out=make("pre","No control operation submitted.");
  const actions=make("div",undefined,"actions");out.setAttribute("role","status");out.setAttribute("aria-live","polite");container.append(actions,out);
@@ -531,20 +637,26 @@ async function load(){
   $("mode").textContent=data.mode==="central"?"Rig Operations":"Workspace observatory";
   $("timestamp").textContent="Source read "+new Date(data.generated_at).toLocaleString();
   $("source-summary").textContent="Scope: "+(workspace|| (data.mode==="workspace"?opts[0]?.id||"Unavailable":"All discovered workspaces"))+" · canonical backlog / declared status · current snapshot, acceptance not revalidated";
-  document.querySelectorAll("[data-central]").forEach(e=>e.hidden=data.mode!=="central");
-  if(data.mode!=="central"&&["usage","control"].includes(view))navigate("overview",false);
-  if(data.mode==="central"){if(view==="usage")usage=await fetch("/api/observability").then(r=>r.ok?r.json():null).catch(()=>null);if(config===null)config=await fetch("/api/control/config").then(r=>r.ok?r.json():null).catch(()=>null)}
+  document.querySelectorAll("[data-central]").forEach(e=>e.hidden=data.mode!=="central"||!!workspace);
+  if((data.mode!=="central"||workspace)&&["usage","control","conversation"].includes(view))navigate("overview",false);
+  if(data.mode==="central"){if(view==="usage"&&!workspace)usage=await fetch("/api/observability").then(r=>r.ok?r.json():null).catch(()=>null);if(!workspace&&(!config?.enabled||view==="conversation"||view==="control"))config=await fetch("/api/control/config").then(r=>r.ok?r.json():null).catch(()=>null)}
   if(requested!==workspace){queued=true;return}
   $("notice").replaceChildren();const warnings=data.projects.flatMap(p=>p.warnings);if(warnings.length)$("notice").append(make("div",warnings.join(" · "),"alert"));
-  const signature=JSON.stringify([view,workspace,data.projects,data.agents,data.skills,data.tools,data.sessions,data.events,data.approvals,data.platform,data.knowledge,data.ci_observations,data.commissioning,data.localReleases,usage,config]);
-  if(signature!==currentSignature||!$("panels").children.length){
+  const signature=JSON.stringify([view,workspace,data.projects,data.agents,data.skills,data.tools,data.sessions,data.events,data.approvals,data.platform,data.knowledge,data.ci_observations,data.commissioning,data.priority_audit,data.package_history,data.localReleases,usage,config]);
+  if(living)await reconcile(signature);
+  else if(signature!==currentSignature||!$("panels").children.length){
    if($("detail").open||$("panels").contains(document.activeElement)||view==="control"&&$("owner-token"))pendingRender=true;
    else{currentSignature=signature;render()}
   }
   if(deepRecord&&!$("detail").open){$("notice").append(make("div","Requested record not present in the current scope or view.","alert"));deepRecord=null;syncURL()}
   if(connectionState==="resync")connection("connected","Stream connected · snapshot reconciled");
   if(!deepRecord&&!$("detail").open)syncURL();
- }catch(e){if(requested===workspace){$("notice").replaceChildren(make("div","Unable to refresh: "+e.message+". Last displayed records may be stale.","alert"));$("timestamp").textContent=lastRead?"Stale snapshot · last read "+new Date(lastRead).toLocaleString():"Source unavailable"}}
+ }catch(e){if(requested===workspace){
+ if(living){
+  if(surface&&data&&!living.hidden)await reconcile("",true).catch(()=>{});
+  else {living.hidden=false;living.textContent="Delivery source unavailable. ";const link=make("a","Open classic dashboard");link.href="/intelligence?classic=1";living.append(link);surface=null}
+ }
+ $("notice").replaceChildren(make("div","Unable to refresh: "+e.message+". Last displayed records may be stale.","alert"));$("timestamp").textContent=lastRead?"Stale snapshot · last read "+new Date(lastRead).toLocaleString():"Source unavailable"}}
  finally{busy=false;if(queued){queued=false;queue()}}
 }
 function queue(){clearTimeout(refreshTimer);refreshTimer=setTimeout(load,500)}
@@ -560,14 +672,15 @@ $("refresh").onclick=load;
 for(const id of ["query","status-filter","release-filter"])$(id).addEventListener(id==="query"?"input":"change",render);
 $("presentation").onchange=()=>{setPresentation($("presentation").value,$("theme").value);syncURL()};
 $("theme").onchange=()=>{setPresentation($("presentation").value,$("theme").value);syncURL()};
-$("panels").addEventListener("focusout",()=>setTimeout(()=>{if(pendingRender&&!$("panels").contains(document.activeElement)&&!$("detail").open&&view!=="control"){pendingRender=false;render()}},0));
+$("panels").addEventListener("focusout",()=>setTimeout(()=>{if(pendingRender&&!$("panels").contains(document.activeElement)&&!$("detail").open&&!["control","conversation"].includes(view)){pendingRender=false;render()}},0));
 function connect(){
  source=new EventSource("/api/events");source.onopen=()=>{connection("resync","Stream connected · reconciling");queue()};
  source.onerror=()=>connection("disconnected","Stream disconnected · snapshot fallback");
  for(const name of ["snapshot","resync"]){source.addEventListener(name,e=>{eventTime(e);connection("resync","Resynchronising snapshot");queue()})}
- for(const event of ["workspace.created","backlog.updated","requirements.updated","execution.started","execution.completed","execution.updated","ai.invocation.completed","workflow.updated"])source.addEventListener(event,e=>{eventTime(e);queue()})
+ for(const event of ["workspace.created","backlog.updated","requirements.updated","execution.started","execution.completed","execution.updated","ai.invocation.completed","workflow.updated"])source.addEventListener(event,e=>{eventTime(e);acceptedActivity(e);queue()})
 }
 setPresentation(initial.get("presentation"),initial.get("theme"));
-view=views[initial.get("view")]?initial.get("view"):"overview";
+const entry=initial.get("view");
+view=Object.hasOwn(views,entry)?entry:({architecture:"requirements",agents:"capabilities",execution:"operations",risk:"governance",owner:"control"})[entry]||"overview";
 for(const el of $("nav").querySelectorAll("button")){el.removeAttribute("aria-current");if(el.dataset.view===view)el.setAttribute("aria-current","page")}
 load();connect();setInterval(()=>{staleLabel();if(!document.hidden)queue()},15000);

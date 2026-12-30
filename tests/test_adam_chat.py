@@ -287,3 +287,32 @@ def test_owner_stream(fixture):
             assert "sample" not in response.text
             assert "event: blocked" in (await client.post(endpoint,json=body)).text
     asyncio.run(exercise())
+
+
+def test_explicit_turn_allowance_and_same_thread_renewal(fixture):
+    preview=fixture("preview",calls=1,hours=1)
+    assert preview["max_invocations"]==1
+    with pytest.raises(ValueError,match="preview_changed"):
+        fixture("open",ticket={**preview["ticket"],"calls":2})
+    sid=fixture("open",ticket=preview["ticket"])["session_id"]
+    first=fixture("send",session_id=sid,turn=1,message="Review this delivery")
+    with pytest.raises(ValueError,match="turn_budget_exhausted"):
+        fixture("send",session_id=sid,turn=2,message="Repeat")
+    new=fixture("preview",calls=2,hours=2)
+    assert fixture("open",ticket=new["ticket"])["session_id"]!=sid
+    assert fixture("history")["messages"]==[first["entry"]]
+
+
+@pytest.mark.parametrize("key,value",[("hours",49),("hours",True),("calls",13),("calls",0),("calls",1.5)])
+def test_invalid_allowance_is_rejected(fixture,key,value):
+    with pytest.raises(ValueError,match="invalid_chat"):
+        fixture("preview",**{key:value})
+
+
+def test_solomon_incident_through_registered_consultation(fixture):
+    from engine.intervention import native_diagnostic
+    question=native_diagnostic(dict(status="interrupted",active_task_id="RIG-0020.11",
+                                    failure=dict(stage="quality")))["draft"]
+    result=fixture("send",session_id=open_chat(fixture),turn=1,message=question)
+    assert result["provider_invocations"]==1
+    assert result["entry"]["speaker"]=="Solomon"

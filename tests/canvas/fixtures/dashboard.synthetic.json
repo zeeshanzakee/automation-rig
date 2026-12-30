@@ -1,0 +1,1598 @@
+{
+  "schema": "sarratum.dashboard/v2",
+  "scope": {
+    "kind": "operations",
+    "id": "demo-operations",
+    "label": "Synthetic Rig Operations"
+  },
+  "revision": 1,
+  "freshness": "simulated",
+  "source": "DEMO FIXTURE \u00b7 NOT LIVE",
+  "releases": [
+    {
+      "id": "DEMO-R1",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "title": "Operational foundation",
+      "status": "planned",
+      "verified": 42,
+      "linked": 50
+    },
+    {
+      "id": "DEMO-R2",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "title": "Self-development",
+      "status": "planned",
+      "verified": 55,
+      "linked": 60
+    },
+    {
+      "id": "DEMO-R3",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "title": "Autonomous engineering",
+      "status": "planned",
+      "verified": 13,
+      "linked": 48
+    },
+    {
+      "id": "DEMO-R4",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "title": "Provider-independent AI",
+      "status": "planned",
+      "verified": 7,
+      "linked": 24
+    },
+    {
+      "id": "DEMO-R5",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "title": "Delivery intelligence",
+      "status": "planned",
+      "verified": 8,
+      "linked": 25
+    },
+    {
+      "id": "DEMO-R6",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "title": "Continuous improvement",
+      "status": "proposed",
+      "verified": 0,
+      "linked": 18
+    }
+  ],
+  "agents": [
+    {
+      "id": "demo-Intake",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "name": "Adam",
+      "role": "Intake",
+      "status": "manifest declared"
+    },
+    {
+      "id": "demo-Requirements",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "name": "Mary",
+      "role": "Requirements",
+      "status": "manifest declared"
+    },
+    {
+      "id": "demo-Architecture",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "name": "Aharon",
+      "role": "Architecture",
+      "status": "manifest declared"
+    },
+    {
+      "id": "demo-Design",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "name": "Sarratum",
+      "role": "Design",
+      "status": "manifest declared"
+    },
+    {
+      "id": "demo-Delivery",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "name": "David",
+      "role": "Delivery",
+      "status": "manifest declared"
+    },
+    {
+      "id": "demo-Development",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "name": "Idris",
+      "role": "Development",
+      "status": "manifest declared"
+    },
+    {
+      "id": "demo-Testing",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "name": "Noah",
+      "role": "Testing",
+      "status": "manifest declared"
+    },
+    {
+      "id": "demo-Quality",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "name": "Solomon",
+      "role": "Quality",
+      "status": "manifest declared"
+    },
+    {
+      "id": "demo-Release",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "name": "Moshe",
+      "role": "Release",
+      "status": "manifest declared"
+    },
+    {
+      "id": "demo-Knowledge",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "name": "Khwarizmi",
+      "role": "Knowledge",
+      "status": "manifest declared"
+    }
+  ],
+  "allocation": [
+    {
+      "id": "verified",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "label": "Verified",
+      "value": 125
+    },
+    {
+      "id": "proposed",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "label": "Proposed",
+      "value": 96
+    },
+    {
+      "id": "active",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "label": "Active",
+      "value": 2
+    },
+    {
+      "id": "blocked",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "label": "Blocked",
+      "value": 2
+    }
+  ],
+  "exceptions": [
+    {
+      "id": "dep",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "title": "Dependency attention",
+      "description": "9 fixture tasks have unverified predecessors",
+      "severity": "attention",
+      "route": "architecture"
+    },
+    {
+      "id": "block",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "title": "Blocked work",
+      "description": "2 fixture leaves are blocked",
+      "severity": "exception",
+      "route": "execution"
+    },
+    {
+      "id": "quality",
+      "kind": "engineering",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "title": "Evidence gaps",
+      "description": "Unverified gate records require review",
+      "severity": "attention",
+      "route": "quality"
+    },
+    {
+      "id": "cost",
+      "kind": "ai_cost",
+      "evidence": "Synthetic fixture \u00b7 not live Rig data",
+      "title": "Unmeasured cost",
+      "description": "No invoice evidence",
+      "severity": "unknown",
+      "route": "usage"
+    }
+  ],
+  "views": {
+    "overview": {
+      "title": "Delivery evidence",
+      "description": "Declared scope snapshot.",
+      "metrics": [
+        {
+          "id": "pct",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "label": "Declared verification",
+          "value": 55.55555555555556,
+          "unit": "percent",
+          "availability": "simulated",
+          "note": "125 / 225 declared leaf tasks",
+          "numerator": 125,
+          "denominator": 225
+        },
+        {
+          "id": "dependencies",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "label": "Dependency attention",
+          "value": 9,
+          "unit": "tasks",
+          "availability": "simulated",
+          "note": "Unverified predecessors"
+        },
+        {
+          "id": "active",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "label": "Active leaf tasks",
+          "value": 2,
+          "unit": "tasks",
+          "availability": "simulated",
+          "note": "Declared active, not execution"
+        }
+      ],
+      "charts": [
+        {
+          "id": "coverage",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "family": "A",
+          "caption": "Declared delivery verification",
+          "rows": [
+            {
+              "id": "verified",
+              "label": "Verified leaf tasks",
+              "numerator": 125,
+              "denominator": 225
+            }
+          ],
+          "note": "Arc proportional to declared verification; no acceptance inferred."
+        },
+        {
+          "id": "allocation",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "family": "D",
+          "caption": "Distribution of work",
+          "rows": [
+            {
+              "id": "verified",
+              "label": "Verified",
+              "value": 125
+            },
+            {
+              "id": "proposed",
+              "label": "Proposed",
+              "value": 96
+            },
+            {
+              "id": "active",
+              "label": "Active",
+              "value": 2
+            },
+            {
+              "id": "blocked",
+              "label": "Blocked",
+              "value": 2
+            }
+          ],
+          "note": "Ribbon thickness represents stock count, not transitions.",
+          "semantics": "allocation",
+          "unit": "tasks"
+        }
+      ],
+      "tables": [
+        {
+          "id": "releases",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "title": "Release catalogue",
+          "rows": [
+            {
+              "id": "DEMO-R1",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Operational foundation",
+              "status": "planned",
+              "verified": 42,
+              "linked": 50
+            },
+            {
+              "id": "DEMO-R2",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Self-development",
+              "status": "planned",
+              "verified": 55,
+              "linked": 60
+            },
+            {
+              "id": "DEMO-R3",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Autonomous engineering",
+              "status": "planned",
+              "verified": 13,
+              "linked": 48
+            },
+            {
+              "id": "DEMO-R4",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Provider-independent AI",
+              "status": "planned",
+              "verified": 7,
+              "linked": 24
+            },
+            {
+              "id": "DEMO-R5",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Delivery intelligence",
+              "status": "planned",
+              "verified": 8,
+              "linked": 25
+            },
+            {
+              "id": "DEMO-R6",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Continuous improvement",
+              "status": "proposed",
+              "verified": 0,
+              "linked": 18
+            }
+          ],
+          "columns": [
+            {
+              "key": "id",
+              "label": "Id"
+            },
+            {
+              "key": "title",
+              "label": "Title"
+            },
+            {
+              "key": "status",
+              "label": "Status"
+            },
+            {
+              "key": "verified",
+              "label": "Verified"
+            },
+            {
+              "key": "linked",
+              "label": "Linked"
+            }
+          ]
+        }
+      ]
+    },
+    "delivery": {
+      "title": "A landscape of progress.",
+      "description": "Declared release coverage and explicit milestone membership.",
+      "metrics": [
+        {
+          "id": "releases",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "label": "Release records",
+          "value": 6,
+          "unit": "records",
+          "availability": "simulated",
+          "note": ""
+        },
+        {
+          "id": "linked",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "label": "Canonical leaves",
+          "value": 225,
+          "unit": "records",
+          "availability": "simulated",
+          "note": ""
+        }
+      ],
+      "charts": [
+        {
+          "id": "releases",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "family": "B",
+          "caption": "Release verification landscape",
+          "rows": [
+            {
+              "id": "DEMO-R1",
+              "label": "Operational foundation",
+              "numerator": 42,
+              "denominator": 50
+            },
+            {
+              "id": "DEMO-R2",
+              "label": "Self-development",
+              "numerator": 55,
+              "denominator": 60
+            },
+            {
+              "id": "DEMO-R3",
+              "label": "Autonomous engineering",
+              "numerator": 13,
+              "denominator": 48
+            },
+            {
+              "id": "DEMO-R4",
+              "label": "Provider-independent AI",
+              "numerator": 7,
+              "denominator": 24
+            },
+            {
+              "id": "DEMO-R5",
+              "label": "Delivery intelligence",
+              "numerator": 8,
+              "denominator": 25
+            },
+            {
+              "id": "DEMO-R6",
+              "label": "Continuous improvement",
+              "numerator": 0,
+              "denominator": 18
+            }
+          ],
+          "note": "Shared zero-based 0\u2013100% scale; no schedule inferred."
+        },
+        {
+          "id": "membership",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "family": "G",
+          "caption": "Release decomposition",
+          "rows": [
+            {
+              "id": "DEMO-R2",
+              "label": "Self-development"
+            },
+            {
+              "id": "DEMO-M1",
+              "label": "Admission"
+            },
+            {
+              "id": "DEMO-M2",
+              "label": "Implementation"
+            },
+            {
+              "id": "DEMO-M3",
+              "label": "Evidence"
+            },
+            {
+              "id": "DEMO-C1",
+              "label": "Runtime validation"
+            }
+          ],
+          "note": "Explicit parent-child links; equal discs encode membership, not effort.",
+          "edges": [
+            {
+              "from": "DEMO-R2",
+              "to": "DEMO-M1",
+              "kind": "membership",
+              "evidenceRef": "Synthetic membership"
+            },
+            {
+              "from": "DEMO-R2",
+              "to": "DEMO-M2",
+              "kind": "membership",
+              "evidenceRef": "Synthetic membership"
+            },
+            {
+              "from": "DEMO-R2",
+              "to": "DEMO-M3",
+              "kind": "membership",
+              "evidenceRef": "Synthetic membership"
+            },
+            {
+              "from": "DEMO-M2",
+              "to": "DEMO-C1",
+              "kind": "membership",
+              "evidenceRef": "Synthetic membership"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "id": "releases",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "title": "Release catalogue",
+          "rows": [
+            {
+              "id": "DEMO-R1",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Operational foundation",
+              "status": "planned",
+              "verified": 42,
+              "linked": 50
+            },
+            {
+              "id": "DEMO-R2",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Self-development",
+              "status": "planned",
+              "verified": 55,
+              "linked": 60
+            },
+            {
+              "id": "DEMO-R3",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Autonomous engineering",
+              "status": "planned",
+              "verified": 13,
+              "linked": 48
+            },
+            {
+              "id": "DEMO-R4",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Provider-independent AI",
+              "status": "planned",
+              "verified": 7,
+              "linked": 24
+            },
+            {
+              "id": "DEMO-R5",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Delivery intelligence",
+              "status": "planned",
+              "verified": 8,
+              "linked": 25
+            },
+            {
+              "id": "DEMO-R6",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Continuous improvement",
+              "status": "proposed",
+              "verified": 0,
+              "linked": 18
+            }
+          ],
+          "columns": [
+            {
+              "key": "id",
+              "label": "Id"
+            },
+            {
+              "key": "title",
+              "label": "Title"
+            },
+            {
+              "key": "status",
+              "label": "Status"
+            },
+            {
+              "key": "verified",
+              "label": "Verified"
+            },
+            {
+              "key": "linked",
+              "label": "Linked"
+            }
+          ]
+        },
+        {
+          "id": "tasks",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "title": "Task records",
+          "rows": [
+            {
+              "id": "DEMO-T1",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Intake contract",
+              "status": "proposed"
+            },
+            {
+              "id": "DEMO-T2",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Traceability",
+              "status": "proposed"
+            },
+            {
+              "id": "DEMO-T3",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Design tokens",
+              "status": "proposed"
+            },
+            {
+              "id": "DEMO-T4",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Presentation adapter",
+              "status": "proposed"
+            },
+            {
+              "id": "DEMO-T5",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Visual rendering",
+              "status": "proposed"
+            },
+            {
+              "id": "DEMO-T6",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Browser validation",
+              "status": "proposed"
+            }
+          ],
+          "columns": [
+            {
+              "key": "id",
+              "label": "Id"
+            },
+            {
+              "key": "title",
+              "label": "Title"
+            },
+            {
+              "key": "status",
+              "label": "Status"
+            }
+          ]
+        }
+      ]
+    },
+    "architecture": {
+      "title": "The anatomy of intelligence.",
+      "description": "Prerequisites and requirements traceability.",
+      "metrics": [
+        {
+          "id": "trace",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "label": "Traceability records",
+          "value": 6,
+          "unit": "records",
+          "availability": "simulated",
+          "note": ""
+        }
+      ],
+      "charts": [
+        {
+          "id": "network",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "family": "C",
+          "caption": "Declared prerequisite network",
+          "rows": [
+            {
+              "id": "DEMO-T1",
+              "label": "Intake contract"
+            },
+            {
+              "id": "DEMO-T2",
+              "label": "Traceability"
+            },
+            {
+              "id": "DEMO-T3",
+              "label": "Design tokens"
+            },
+            {
+              "id": "DEMO-T4",
+              "label": "Presentation adapter"
+            },
+            {
+              "id": "DEMO-T5",
+              "label": "Visual rendering"
+            },
+            {
+              "id": "DEMO-T6",
+              "label": "Browser validation"
+            }
+          ],
+          "note": "Arrows indicate actual fixture edges; position does not encode magnitude.",
+          "edges": [
+            {
+              "to": "DEMO-T2",
+              "kind": "prerequisite",
+              "evidenceRef": "Synthetic dependency record",
+              "from": "DEMO-T1"
+            },
+            {
+              "to": "DEMO-T4",
+              "kind": "prerequisite",
+              "evidenceRef": "Synthetic dependency record",
+              "from": "DEMO-T2"
+            },
+            {
+              "to": "DEMO-T5",
+              "kind": "prerequisite",
+              "evidenceRef": "Synthetic dependency record",
+              "from": "DEMO-T3"
+            },
+            {
+              "to": "DEMO-T5",
+              "kind": "prerequisite",
+              "evidenceRef": "Synthetic dependency record",
+              "from": "DEMO-T4"
+            },
+            {
+              "to": "DEMO-T6",
+              "kind": "prerequisite",
+              "evidenceRef": "Synthetic dependency record",
+              "from": "DEMO-T5"
+            }
+          ]
+        }
+      ],
+      "tables": [
+        {
+          "id": "tasks",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "title": "Task records",
+          "rows": [
+            {
+              "id": "DEMO-T1",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Intake contract",
+              "status": "proposed"
+            },
+            {
+              "id": "DEMO-T2",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Traceability",
+              "status": "proposed"
+            },
+            {
+              "id": "DEMO-T3",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Design tokens",
+              "status": "proposed"
+            },
+            {
+              "id": "DEMO-T4",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Presentation adapter",
+              "status": "proposed"
+            },
+            {
+              "id": "DEMO-T5",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Visual rendering",
+              "status": "proposed"
+            },
+            {
+              "id": "DEMO-T6",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Browser validation",
+              "status": "proposed"
+            }
+          ],
+          "columns": [
+            {
+              "key": "id",
+              "label": "Id"
+            },
+            {
+              "key": "title",
+              "label": "Title"
+            },
+            {
+              "key": "status",
+              "label": "Status"
+            }
+          ]
+        }
+      ]
+    },
+    "agents": {
+      "title": "The engineering ensemble.",
+      "description": "Declared registry, not runtime grants.",
+      "metrics": [
+        {
+          "id": "agent-count",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "label": "Registry manifests",
+          "value": 10,
+          "unit": "records",
+          "availability": "simulated",
+          "note": ""
+        }
+      ],
+      "charts": [],
+      "tables": [
+        {
+          "id": "agents",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "title": "Agent registry",
+          "rows": [
+            {
+              "id": "demo-Intake",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "name": "Adam",
+              "role": "Intake",
+              "status": "manifest declared"
+            },
+            {
+              "id": "demo-Requirements",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "name": "Mary",
+              "role": "Requirements",
+              "status": "manifest declared"
+            },
+            {
+              "id": "demo-Architecture",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "name": "Aharon",
+              "role": "Architecture",
+              "status": "manifest declared"
+            },
+            {
+              "id": "demo-Design",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "name": "Sarratum",
+              "role": "Design",
+              "status": "manifest declared"
+            },
+            {
+              "id": "demo-Delivery",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "name": "David",
+              "role": "Delivery",
+              "status": "manifest declared"
+            },
+            {
+              "id": "demo-Development",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "name": "Idris",
+              "role": "Development",
+              "status": "manifest declared"
+            },
+            {
+              "id": "demo-Testing",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "name": "Noah",
+              "role": "Testing",
+              "status": "manifest declared"
+            },
+            {
+              "id": "demo-Quality",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "name": "Solomon",
+              "role": "Quality",
+              "status": "manifest declared"
+            },
+            {
+              "id": "demo-Release",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "name": "Moshe",
+              "role": "Release",
+              "status": "manifest declared"
+            },
+            {
+              "id": "demo-Knowledge",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "name": "Khwarizmi",
+              "role": "Knowledge",
+              "status": "manifest declared"
+            }
+          ],
+          "columns": [
+            {
+              "key": "id",
+              "label": "Id"
+            },
+            {
+              "key": "name",
+              "label": "Name"
+            },
+            {
+              "key": "role",
+              "label": "Role"
+            },
+            {
+              "key": "status",
+              "label": "Status"
+            }
+          ]
+        }
+      ]
+    },
+    "quality": {
+      "title": "The integrity of progress.",
+      "description": "Declared quality states and evidence gaps.",
+      "metrics": [
+        {
+          "id": "gates",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "label": "Observed verified gates",
+          "value": 35,
+          "unit": "records",
+          "availability": "simulated",
+          "note": ""
+        }
+      ],
+      "charts": [
+        {
+          "id": "gates",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "family": "F",
+          "caption": "Gate evidence matrix",
+          "rows": [
+            {
+              "id": "Foundation-Verified",
+              "label": "Foundation Verified",
+              "row": "Foundation",
+              "column": "Verified",
+              "value": 12
+            },
+            {
+              "id": "Foundation-Unverified",
+              "label": "Foundation Unverified",
+              "row": "Foundation",
+              "column": "Unverified",
+              "value": 0
+            },
+            {
+              "id": "Foundation-Unknown",
+              "label": "Foundation Unknown",
+              "row": "Foundation",
+              "column": "Unknown",
+              "value": 1
+            },
+            {
+              "id": "Self-development-Verified",
+              "label": "Self-development Verified",
+              "row": "Self-development",
+              "column": "Verified",
+              "value": 15
+            },
+            {
+              "id": "Self-development-Unverified",
+              "label": "Self-development Unverified",
+              "row": "Self-development",
+              "column": "Unverified",
+              "value": 2
+            },
+            {
+              "id": "Self-development-Unknown",
+              "label": "Self-development Unknown",
+              "row": "Self-development",
+              "column": "Unknown",
+              "value": 0
+            },
+            {
+              "id": "Delivery-Verified",
+              "label": "Delivery Verified",
+              "row": "Delivery",
+              "column": "Verified",
+              "value": 8
+            },
+            {
+              "id": "Delivery-Unverified",
+              "label": "Delivery Unverified",
+              "row": "Delivery",
+              "column": "Unverified",
+              "value": 3
+            },
+            {
+              "id": "Delivery-Unknown",
+              "label": "Delivery Unknown",
+              "row": "Delivery",
+              "column": "Unknown",
+              "value": null
+            }
+          ],
+          "note": "Common intensity scale. Unavailable is not zero."
+        }
+      ],
+      "tables": [
+        {
+          "id": "gates",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "title": "Quality gates",
+          "rows": [
+            {
+              "id": "DEMO-G1",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Gate 1",
+              "status": "verified"
+            },
+            {
+              "id": "DEMO-G2",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Gate 2",
+              "status": "verified"
+            },
+            {
+              "id": "DEMO-G3",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Gate 3",
+              "status": "unverified"
+            },
+            {
+              "id": "DEMO-G4",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Gate 4",
+              "status": "unknown"
+            }
+          ],
+          "columns": [
+            {
+              "key": "id",
+              "label": "Id"
+            },
+            {
+              "key": "title",
+              "label": "Title"
+            },
+            {
+              "key": "status",
+              "label": "Status"
+            }
+          ]
+        }
+      ]
+    },
+    "execution": {
+      "title": "The pulse of engineering.",
+      "description": "Stock allocation and retained checkpoints, not live ownership.",
+      "metrics": [
+        {
+          "id": "sessions",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "label": "Current session observation",
+          "value": null,
+          "unit": "records",
+          "availability": "unavailable",
+          "note": ""
+        }
+      ],
+      "charts": [
+        {
+          "id": "allocation",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "family": "D",
+          "caption": "Distribution of work",
+          "rows": [
+            {
+              "id": "verified",
+              "label": "Verified",
+              "value": 125
+            },
+            {
+              "id": "proposed",
+              "label": "Proposed",
+              "value": 96
+            },
+            {
+              "id": "active",
+              "label": "Active",
+              "value": 2
+            },
+            {
+              "id": "blocked",
+              "label": "Blocked",
+              "value": 2
+            }
+          ],
+          "note": "Ribbon thickness represents stock count, not transitions.",
+          "semantics": "allocation",
+          "unit": "tasks"
+        }
+      ],
+      "tables": [
+        {
+          "id": "sessions",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "title": "Retained session checkpoints",
+          "rows": [
+            {
+              "id": "DEMO-S1",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Example session",
+              "status": "interrupted",
+              "phase": "testing"
+            }
+          ],
+          "columns": [
+            {
+              "key": "id",
+              "label": "Id"
+            },
+            {
+              "key": "title",
+              "label": "Title"
+            },
+            {
+              "key": "status",
+              "label": "Status"
+            },
+            {
+              "key": "phase",
+              "label": "Phase"
+            }
+          ]
+        }
+      ]
+    },
+    "usage": {
+      "title": "The economics of intelligence.",
+      "description": "Known quantities remain separate from unknown costs.",
+      "metrics": [
+        {
+          "id": "attempts",
+          "kind": "ai_usage",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "label": "Known attempts",
+          "value": 11,
+          "unit": "attempts",
+          "availability": "simulated",
+          "note": ""
+        },
+        {
+          "id": "input",
+          "kind": "ai_usage",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "label": "Known input tokens",
+          "value": 72772,
+          "unit": "tokens",
+          "availability": "simulated",
+          "note": ""
+        },
+        {
+          "id": "cost",
+          "kind": "ai_cost",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "label": "Metered cost",
+          "value": null,
+          "unit": "AUD",
+          "availability": "unavailable",
+          "note": ""
+        }
+      ],
+      "charts": [
+        {
+          "id": "tokens",
+          "kind": "ai_usage",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "family": "H",
+          "caption": "Known token quantities",
+          "rows": [
+            {
+              "id": "input",
+              "label": "Input tokens",
+              "value": 72772
+            },
+            {
+              "id": "output",
+              "label": "Output tokens",
+              "value": 21947
+            },
+            {
+              "id": "unattributed",
+              "label": "Unattributed tokens",
+              "value": null
+            }
+          ],
+          "note": "Provider-reported quantities only; unknown counts not imputed.",
+          "unit": "tokens"
+        },
+        {
+          "id": "attempts",
+          "kind": "ai_usage",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "family": "E",
+          "caption": "AI attempts by observed UTC day",
+          "rows": [
+            {
+              "id": "day-0",
+              "label": "2026-12-16",
+              "date": "2026-12-16",
+              "value": 1
+            },
+            {
+              "id": "day-1",
+              "label": "2026-12-17",
+              "date": "2026-12-17",
+              "value": 3
+            },
+            {
+              "id": "day-2",
+              "label": "2026-12-19",
+              "date": "2026-12-19",
+              "value": null
+            },
+            {
+              "id": "day-3",
+              "label": "2026-12-20",
+              "date": "2026-12-20",
+              "value": 5
+            },
+            {
+              "id": "day-4",
+              "label": "2026-12-22",
+              "date": "2026-12-22",
+              "value": 2
+            }
+          ],
+          "note": "Observations retain gaps and unknown values; no interpolation.",
+          "unit": "attempts"
+        }
+      ],
+      "tables": [
+        {
+          "id": "usage",
+          "kind": "ai_usage",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "title": "Daily provider usage",
+          "rows": [
+            {
+              "id": "DEMO-U1",
+              "kind": "ai_usage",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Synthetic usage summary",
+              "status": "reported",
+              "attempts": 11
+            }
+          ],
+          "columns": [
+            {
+              "key": "id",
+              "label": "Id"
+            },
+            {
+              "key": "title",
+              "label": "Title"
+            },
+            {
+              "key": "status",
+              "label": "Status"
+            },
+            {
+              "key": "attempts",
+              "label": "Attempts"
+            }
+          ]
+        }
+      ]
+    },
+    "risk": {
+      "title": "What stands between intent and release.",
+      "description": "Coverage is not a release verdict.",
+      "metrics": [],
+      "charts": [
+        {
+          "id": "releases",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "family": "B",
+          "caption": "Release verification landscape",
+          "rows": [
+            {
+              "id": "DEMO-R1",
+              "label": "Operational foundation",
+              "numerator": 42,
+              "denominator": 50
+            },
+            {
+              "id": "DEMO-R2",
+              "label": "Self-development",
+              "numerator": 55,
+              "denominator": 60
+            },
+            {
+              "id": "DEMO-R3",
+              "label": "Autonomous engineering",
+              "numerator": 13,
+              "denominator": 48
+            },
+            {
+              "id": "DEMO-R4",
+              "label": "Provider-independent AI",
+              "numerator": 7,
+              "denominator": 24
+            },
+            {
+              "id": "DEMO-R5",
+              "label": "Delivery intelligence",
+              "numerator": 8,
+              "denominator": 25
+            },
+            {
+              "id": "DEMO-R6",
+              "label": "Continuous improvement",
+              "numerator": 0,
+              "denominator": 18
+            }
+          ],
+          "note": "Shared zero-based 0\u2013100% scale; no schedule inferred."
+        }
+      ],
+      "tables": [
+        {
+          "id": "releases",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "title": "Release catalogue",
+          "rows": [
+            {
+              "id": "DEMO-R1",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Operational foundation",
+              "status": "planned",
+              "verified": 42,
+              "linked": 50
+            },
+            {
+              "id": "DEMO-R2",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Self-development",
+              "status": "planned",
+              "verified": 55,
+              "linked": 60
+            },
+            {
+              "id": "DEMO-R3",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Autonomous engineering",
+              "status": "planned",
+              "verified": 13,
+              "linked": 48
+            },
+            {
+              "id": "DEMO-R4",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Provider-independent AI",
+              "status": "planned",
+              "verified": 7,
+              "linked": 24
+            },
+            {
+              "id": "DEMO-R5",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Delivery intelligence",
+              "status": "planned",
+              "verified": 8,
+              "linked": 25
+            },
+            {
+              "id": "DEMO-R6",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Continuous improvement",
+              "status": "proposed",
+              "verified": 0,
+              "linked": 18
+            }
+          ],
+          "columns": [
+            {
+              "key": "id",
+              "label": "Id"
+            },
+            {
+              "key": "title",
+              "label": "Title"
+            },
+            {
+              "key": "status",
+              "label": "Status"
+            },
+            {
+              "key": "verified",
+              "label": "Verified"
+            },
+            {
+              "key": "linked",
+              "label": "Linked"
+            }
+          ]
+        },
+        {
+          "id": "restoration",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "title": "Restoration obligations",
+          "rows": [
+            {
+              "id": "DEMO-O1",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Reconcile evidence",
+              "status": "open"
+            }
+          ],
+          "columns": [
+            {
+              "key": "id",
+              "label": "Id"
+            },
+            {
+              "key": "title",
+              "label": "Title"
+            },
+            {
+              "key": "status",
+              "label": "Status"
+            }
+          ]
+        }
+      ]
+    },
+    "analytics": {
+      "title": "The evidence of engineering.",
+      "description": "Measured observations only; unknown is not zero.",
+      "metrics": [
+        {
+          "id": "ci",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "label": "Retained CI wall time",
+          "value": null,
+          "unit": "seconds",
+          "availability": "unavailable",
+          "note": ""
+        }
+      ],
+      "charts": [
+        {
+          "id": "test-times",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "family": "H",
+          "caption": "Recorded test duration",
+          "rows": [
+            {
+              "id": "DEMO-X1",
+              "label": "Contract validation",
+              "value": 12
+            },
+            {
+              "id": "DEMO-X2",
+              "label": "Rendering check",
+              "value": 5
+            },
+            {
+              "id": "DEMO-X3",
+              "label": "CI wall time",
+              "value": null
+            }
+          ],
+          "note": "Measured synthetic observations, no wall time inferred.",
+          "unit": "seconds"
+        }
+      ],
+      "tables": [
+        {
+          "id": "observations",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "title": "Engineering observations",
+          "rows": [
+            {
+              "id": "DEMO-OBS1",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "CI import unavailable",
+              "status": "unknown"
+            }
+          ],
+          "columns": [
+            {
+              "key": "id",
+              "label": "Id"
+            },
+            {
+              "key": "title",
+              "label": "Title"
+            },
+            {
+              "key": "status",
+              "label": "Status"
+            }
+          ]
+        }
+      ]
+    },
+    "owner": {
+      "title": "The boundary of authority.",
+      "description": "Read-only design surface. Existing authorised controls must be mounted by the Rig.",
+      "metrics": [],
+      "charts": [],
+      "tables": [
+        {
+          "id": "approvals",
+          "kind": "engineering",
+          "evidence": "Synthetic fixture \u00b7 not live Rig data",
+          "title": "Approval observations",
+          "rows": [
+            {
+              "id": "DEMO-AP1",
+              "kind": "engineering",
+              "evidence": "Synthetic fixture \u00b7 not live Rig data",
+              "title": "Example approval observation",
+              "status": "unknown"
+            }
+          ],
+          "columns": [
+            {
+              "key": "id",
+              "label": "Id"
+            },
+            {
+              "key": "title",
+              "label": "Title"
+            },
+            {
+              "key": "status",
+              "label": "Status"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

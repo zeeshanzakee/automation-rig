@@ -35,6 +35,15 @@ def run_action(root, action, body):
     if action.startswith("chat-"):
         from engine.adam_chat import control
         return control(root,action[5:],body)
+    if action=="local-diagnose":
+        from engine.local_mac import journal
+        from engine.intervention import diagnostic
+        if set(body)!={"workspace","session"}:
+            raise ValueError("invalid_incident")
+        for run in journal(root,body["workspace"])["runs"]:
+            if run["session"]==body["session"]:
+                return {"draft":diagnostic(run),"provider_invocations":0}
+        raise ValueError("incident_unavailable")
     if action=="local-journal":
         from engine.local_mac import journal
         return journal(root,body["workspace"])
@@ -54,6 +63,11 @@ def run_action(root, action, body):
         return select(result,("status","reason_code","request_id","workspace_id","execution_id","handoff","route"))
     sid=body.get("session_id")
     if not isinstance(sid,str) or not _ID.fullmatch(sid): raise ValueError("invalid_session_id")
+    if action=="native-diagnose":
+        if set(body)!={"session_id"}:
+            raise ValueError("unexpected_fields")
+        from engine.intervention import native_diagnostic
+        return native_diagnostic(operator_session.session_status(sid,root))
     if action in ("batch-status","batch-resume","batch-revoke"):
         if set(body)!={"session_id"}: raise ValueError("unexpected_fields")
         from engine.commission_projects import operate
@@ -106,7 +120,7 @@ def install(app,root,token,port):
     @app.get("/api/control/config")
     def config():
         secret=token() if callable(token) else token
-        return {**({"controller":token.controller} if callable(token) else {}),"enabled":bool(secret),"operations":["chat-stream","local-stream","local-journal","chat-list","chat-preview","chat-open","chat-send","chat-stop","chat-history","local-preview","local-apply","local-status","preview-request","submit-request","status","pause","cancel","review-goal","approve-goal","run-goal","package-status","package-resume","package-revoke","batch-status","batch-resume","batch-revoke","package-lesson"] if secret else []}
+        return {**({"controller":token.controller} if callable(token) else {}),"enabled":bool(secret),"operations":["chat-stream","local-stream","local-journal","local-diagnose","native-diagnose","chat-list","chat-preview","chat-open","chat-send","chat-stop","chat-history","local-preview","local-apply","local-status","preview-request","submit-request","status","pause","cancel","review-goal","approve-goal","run-goal","package-status","package-resume","package-revoke","batch-status","batch-resume","batch-revoke","package-lesson"] if secret else []}
 
     @app.post("/api/control/{action}")
     async def control(action: str, request: Request):

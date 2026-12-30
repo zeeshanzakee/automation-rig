@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {validateSnapshot,validatePreferences} from '../../monitoring/frontend/canvas/dashboard.mjs';
+import {paintChart,chartHeight,exactValue} from '../../monitoring/frontend/canvas/render-charts.mjs';
+import {chartModel} from '../../monitoring/frontend/canvas/charts.mjs';
+import {paintAtlas,paintExhibit,atlasPositions} from '../../monitoring/frontend/canvas/art.mjs';
+const fixture=()=>JSON.parse(readFileSync(new URL('./fixtures/dashboard.synthetic.json',import.meta.url)));
+function canvas(width=760,height=420){
+ const calls=[];const context=new Proxy({}, {get(t,k){if(k==='createRadialGradient'||k==='createLinearGradient')return(...args)=>{assert.ok(args.every(Number.isFinite));calls.push(k);return {addColorStop:(n,v)=>{assert.ok(Number.isFinite(n));assert.equal(typeof v,'string')}}};return (...a)=>{for(const x of a)if(typeof x==='number')assert.ok(Number.isFinite(x),String(k));calls.push(k)}},set(t,k,v){if(typeof v==='number')assert.ok(Number.isFinite(v),String(k));return true}});
+ return {style:{},getBoundingClientRect:()=>({width,height}),getContext:()=>context,calls};
+}
+test('fixture validates and covers eight visualisation families',()=>{const s=validateSnapshot(fixture());assert.deepEqual([...new Set(Object.values(s.views).flatMap(v=>v.charts.map(c=>c.family)))].sort(),[...'ABCDEFGH'])});
+test('all chart canvas render paths execute at 100 and 200% and both themes',()=>{const specs=Object.values(fixture().views).flatMap(v=>v.charts);for(const spec of specs){const model=chartModel(spec);assert.ok(chartHeight(model)>0);for(const day of [false,true])for(const scale of [1,2]){const c=canvas(760*scale);paintChart(c,model,{day,scale,selected:model.marks[0]?.id});assert.ok(c.calls.length>10);assert.ok(c._srHits.length===model.marks.length,spec.family)}}});
+test('atlas decoration handles empty, single and multiple releases',()=>{for(const nodeCount of [0,1,5]){const c=canvas();paintAtlas(c,{nodeCount,chosenRelease:0,day:false,moving:true,time:1});assert.ok(c.calls.length>100);assert.equal(atlasPositions(nodeCount).length,nodeCount)}paintExhibit(canvas(),1,true)});
+test('scope leakage rejected across metrics, charts, tables, exception records',()=>{const s=fixture();s.scope.kind='workspace';delete s.views.usage;s.exceptions=s.exceptions.filter(r=>r.kind==='engineering');validateSnapshot(s);for(const key of ['metrics','charts','tables']){const d=structuredClone(s);d.views.overview[key][0].kind='ai_usage';assert.throws(()=>validateSnapshot(d),/Central-only/)}s.exceptions.push({id:'bad',kind:'ai_cost',evidence:'fixture'});assert.throws(()=>validateSnapshot(s),/Central-only/)});
+test('unavailable metric cannot equal zero; wrong ratio rejected',()=>{let s=fixture();s.views.usage.metrics[2].value=0;assert.throws(()=>validateSnapshot(s));s=fixture();s.views.overview.metrics[0].value=50;assert.throws(()=>validateSnapshot(s),/ratio/)});
+test('preferences clamp and reject unknown modes',()=>{assert.deepEqual(validatePreferences({scale:222,mode:'bad',theme:'luminous',still:true}),{scale:200,mode:'living',theme:'luminous',still:true});assert.equal(validatePreferences({scale:81}).scale,100)});
+test('zero, null and exact denominators distinct',()=>{assert.equal(exactValue({value:0,unit:'tasks'}),'0 tasks');assert.equal(exactValue({value:null}),'Unavailable');assert.equal(exactValue({value:50,numerator:1,denominator:2}),'1 / 2 (50%)')});
+test('renderer has missing-data paths for ratios, timeline, matrix, precision and zero allocation',()=>{for(const spec of [{family:'A',rows:[{id:'x',label:'Unknown',numerator:0,denominator:0}]},{family:'B',rows:[{id:'x',label:'Unknown',numerator:null,denominator:null}]},{family:'D',semantics:'allocation',rows:[{id:'x',label:'None',value:0}]},{family:'E',rows:[{id:'x',label:'Date',date:'2026-12-01',value:null}]},{family:'F',rows:[{id:'x',label:'Cell',row:'a',column:'b',value:null}]},{family:'H',unit:'s',rows:[{id:'x',label:'Value',value:null}]}]){paintChart(canvas(),chartModel(spec));}});

@@ -219,9 +219,13 @@ def project(root,scope,workspace=None):
             "workspaces":[select(m,("id","name","type","port")) for _,m in allowed],"projects":selected}
     from engine.delivery_triage import portfolio
     result["review_queue"]=portfolio(selected)
-    if scope is None or scope=="rig-build":
+    if (scope or workspace) in (None,"rig-build"):
         result.update(catalogue(root))
-    if scope is None:
+    if scope is None and workspace is None:
+        from engine.commissioning_audit import audit
+        rig=next((p for p in selected if p["manifest"]["id"]=="rig-build"),None)
+        if rig and rig["kpi"]["available"]:
+            result["priority_audit"]=audit(rig["backlog"])
         from engine.events import read_recent_events
         from engine.project_package import history as package_history
         result["package_history"]=package_history(root,{p["manifest"]["id"] for p in selected})

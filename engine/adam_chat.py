@@ -127,7 +127,8 @@ def session_dir(root,wid,sid):
     return path
 
 
-def ticket(root,wid,sid,expires):
+def ticket(root,wid,sid,expires,limit=LIMIT):
+    require(type(limit) is int and 1<=limit<=LIMIT,"invalid_chat_limit")
     commit=n.git_text(root,"rev-parse","HEAD")
     require(n.verify_checkout(root,commit),"clean_controller_required")
     host._inventory(root)
@@ -136,7 +137,7 @@ def ticket(root,wid,sid,expires):
     n.owner_required(owner)
     return dict(thread=THREAD.get(),specialists=list(ROLES),workspace=wid,owner=owner,session_id=sid,expires_at=expires,commit=commit,
                 host=host._host_identity(root),documents=manifest(documents(root,wid)),
-                max_invocations=LIMIT,budget=dict(host.BUDGET),paid_fallback=False,
+                max_invocations=limit,budget=dict(host.BUDGET),paid_fallback=False,
                 scope="Owner messages, same-workspace history and listed excerpts for Codex discussion, local Adam index sync and retrieval only")
 
 
@@ -168,7 +169,7 @@ def approve(root,wid,review):
     path=session_dir(root,wid,sid)
     expiry=host.datetime.fromisoformat(review["expires_at"])
     require(n.now()<expiry<=n.now()+timedelta(hours=48),"expired_chat")
-    t=ticket(root,wid,sid,review["expires_at"])
+    t=ticket(root,wid,sid,review["expires_at"],review.get("calls",LIMIT))
     require(host.digest(t)==review["digest"],"preview_changed")
     path.mkdir(mode=0o700)
     n._save(path/"policy.json",t)
@@ -178,7 +179,7 @@ def approve(root,wid,review):
 
 
 def turn_dir(root,t,index):
-    require(type(index) is int and 1<=index<=LIMIT,"turn_budget_exhausted")
+    require(type(index) is int and 1<=index<=min(LIMIT,t["max_invocations"]),"turn_budget_exhausted")
     path=session_dir(root,t["workspace"],t["session_id"])/f"turn-{index:02d}"
     require(path.resolve()==path,"linked_turn")
     return path
@@ -188,7 +189,7 @@ def history(root,wid):
     result=[]
     for folder in private(root,wid).glob("adam-*"):
         t=read_ticket(root,wid,folder.name)
-        for nturn in range(1,LIMIT+1):
+        for nturn in range(1,t["max_invocations"]+1):
             path=turn_dir(root,t,nturn)
             if not path.exists():
                 break
@@ -247,7 +248,7 @@ def checked_turn(root,plan):
     t=read_ticket(root,wid,plan["session_id"])
     path=turn_dir(root,t,plan["index"])
     require(live(root,t) and not (path/"result.json").exists() and not (path/"failed").exists(),"chat_not_authorised")
-    require(t==ticket(root,wid,t["session_id"],t["expires_at"]),"chat_source_changed")
+    require(t==ticket(root,wid,t["session_id"],t["expires_at"],t["max_invocations"]),"chat_source_changed")
     stored=host.private_json(path/"request.json")
     return make_plan(root,t,plan["index"],stored["input"])
 
@@ -318,7 +319,7 @@ def send(root,t,body,*,correction=False):
     report=weekly(root,t,rows)
     if message=="/review":
         return dict(status="weekly_review",report=report,provider_invocations=0)
-    require(t==ticket(root,wid,t["session_id"],t["expires_at"]),"chat_source_changed")
+    require(t==ticket(root,wid,t["session_id"],t["expires_at"],t["max_invocations"]),"chat_source_changed")
     i=body["turn"]
     folder=turn_dir(root,t,i)
     if i>1:
@@ -384,7 +385,7 @@ def send(root,t,body,*,correction=False):
     except Exception:
         n._save(folder/"failed",{"automatic_retry":False})
         raise
-    if issue and not correction and body.get("repair") is True and i<LIMIT and active():
+    if issue and not correction and body.get("repair") is True and i<t["max_invocations"] and active():
         emit("David","Invalid draft · requesting one correction from Idris")
         follow=dict(body,turn=i+1,message=("@Idris Correct the preceding app brief. Validation reported "+issue+
             ". Keep the original intent and only return a supported brief if possible. Draft: "+brief[:1700]))
@@ -421,15 +422,19 @@ def scoped_control(root,action,body):
         return dict(threads=sorted(topics,key=lambda r:r["latest"],reverse=True),provider_invocations=0)
     fields={"preview":set(),"open":{"ticket"},"history":set(),"stop":{"session_id"},
             "send":{"session_id","turn","message"}}
+    if action=="preview":
+        fields["preview"].update({"calls","hours"}.intersection(body))
     if action=="send" and "repair" in body:
         require(type(body["repair"]) is bool,"invalid_repair")
         fields[action].add("repair")
     require(action in fields and set(body)==fields[action]|{"workspace"},"unexpected_chat_fields")
     if action=="preview":
         sid="adam-"+secrets.token_hex(10)
-        t=ticket(root,wid,sid,(n.now()+timedelta(hours=48)).isoformat())
-        return dict(status="review_required",ticket=dict(session_id=sid,expires_at=t["expires_at"],digest=host.digest(t)),
-                    workspace=wid,owner=t["owner"],budget=t["budget"],scope=t["scope"],max_invocations=LIMIT,
+        hours=body.get("hours",48)
+        require(type(hours) is int and 1<=hours<=48,"invalid_chat_hours")
+        t=ticket(root,wid,sid,(n.now()+timedelta(hours=hours)).isoformat(),body.get("calls",LIMIT))
+        return dict(status="review_required",ticket=dict(session_id=sid,calls=t["max_invocations"],expires_at=t["expires_at"],digest=host.digest(t)),
+                    workspace=wid,owner=t["owner"],budget=t["budget"],scope=t["scope"],max_invocations=t["max_invocations"],
                     sources=len(t["documents"]),paths=list(DOCUMENTS),controller=t["commit"],provider_invocations=0)
     if action=="open":
         with conversation_lock(root,wid):
@@ -441,7 +446,7 @@ def scoped_control(root,action,body):
             t=read_ticket(root,wid,path.name)
             if live(root,t):
                 turns=sorted(path.glob("turn-*"))
-                sessions.append(dict(session_id=path.name,expires_at=t["expires_at"],next_turn=len(turns)+1,
+                sessions.append(dict(session_id=path.name,max_invocations=t["max_invocations"],expires_at=t["expires_at"],next_turn=len(turns)+1,
                     paused=bool(turns and not (turns[-1]/"result.json").exists())))
         return dict(status="history",messages=history(root,wid)[-200:],
                     sessions=sorted(sessions,key=lambda x:x["expires_at"],reverse=True),provider_invocations=0)
