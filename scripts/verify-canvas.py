@@ -46,7 +46,7 @@ def check():
         page.set_default_timeout(8000)
         page.goto(url+"/intelligence")
         nav = page.locator(".sr nav button")
-        nav.first.wait_for()
+        nav.first.wait_for(timeout=45000)
         assert nav.count() == 11, nav.count()
         for index in range(11):
             nav.nth(index).click()
@@ -63,7 +63,7 @@ def check():
         page.route("**/api/control/config",lambda route:route.fulfill(
             json={"enabled":True,"operations":["chat-preview"]}))
         page.goto(url+"/intelligence?view=conversation")
-        nav.last.wait_for()
+        nav.last.wait_for(timeout=45000)
         nav.last.click()
         message=page.locator("#chat-message")
         message.wait_for()

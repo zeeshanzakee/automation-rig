@@ -369,9 +369,7 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
         source = profile["settings"].get("coding_api_credentials") if profile else None
         api_available = False
         if mode == "api_only":
-            if source is None:
-                api_available = bool(os.environ.get("OPENAI_API_KEY"))
-            elif source == "macos_keychain":
+            if source == "macos_keychain":
                 api_available = (_macos() and not profile["inputs_changed"]
                                  and payload.get("transport_mode") == "api_only"
                                  and model_spec.get("billing_type", "metered") == "metered")
@@ -400,6 +398,15 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
                 return GatewayResult("denied", reason_code="cli_candidate_scope_invalid",
                                      execution_id=payload.get("execution_id"))
             worktree = worktree_input.resolve(strict=True)
+            from engine.candidate_isolation import check_protected_roots
+            try:
+                check_protected_roots(ROOT, (shared_state_root(ROOT), *project_protected_roots(payload)),
+                                      candidate=worktree, authentication_home=provider_auth_home)
+            except ValueError as exc:
+                reason = str(exc)
+                return GatewayResult("denied", reason_code=reason if reason in {
+                    "candidate_authentication_scope_invalid", "candidate_isolation_scope_invalid"
+                } else "cli_candidate_scope_invalid", execution_id=payload.get("execution_id"))
             if not worktree.is_dir() or worktree.is_relative_to(ROOT.resolve()):
                 return GatewayResult("denied", reason_code="cli_candidate_scope_invalid",
                                      execution_id=payload.get("execution_id"))
@@ -499,8 +506,6 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
             if source == "macos_keychain":
                 adapter = _KeychainCodingAdapter(payload, trusted_scopes, trusted_check, profile, session,
                                                   config, approval, context.get("_trusted_cancel_check"))
-            elif source is None:
-                adapter = OpenAIResponsesAdapter()
             else:
                 return None
         usage_ledger = UsageLedger(shared_state_database(ROOT))

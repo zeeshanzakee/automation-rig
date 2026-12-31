@@ -1,4 +1,4 @@
-"""Deterministic, project-scoped measures and owner-run weekly catch-up.
+"""Deterministic, project-scoped measures and scheduled weekly catch-up.
 
 Only counts and fixed reason codes enter retained observations. The backlog,
 permissions, grants, executable policy and vector collections are never changed.
@@ -44,7 +44,7 @@ def digest(data):
 
 
 def scorecard(items):
-    leaves = [i for i in items if not i.get("subtasks")]
+    leaves = [i for i in items if not i.get("subtasks") and i.get("status") != "cancelled"]
     if len({i["id"] for i in items}) != len(items):
         raise ValueError("duplicate_story")
     verified = [i for i in leaves if i.get("status") == "verified"]
@@ -88,7 +88,7 @@ def recommendations(items, workspace):
     complete = {i["id"] for i in items if i["status"] == "verified"}
     problems = Counter()
     for item in items:
-        if item.get("subtasks"):
+        if item.get("subtasks") or item.get("status") == "cancelled":
             continue
         if item["id"] not in complete:
             if set(item.get("dependencies", [])) - complete:
@@ -130,7 +130,7 @@ def _private_store(root):
 
 
 def weekly(root, workspace, *, zone, now, since=None):
-    """Owner command only. Backfill missed weeks with an explicit missing observation."""
+    """Scheduled or owner run. Backfill missed weeks with an explicit missing observation."""
     paths = [p for p, manifest in discover(root) if manifest["id"] == workspace]
     if len(paths) != 1:
         raise ValueError("unknown_workspace")
@@ -153,9 +153,18 @@ def weekly(root, workspace, *, zone, now, since=None):
         first = since or (date.fromisoformat(most_recent) if most_recent else current)
         if first.weekday() or not 0 <= (current-first).days <= 364:
             raise ValueError("choose_monday_within_52_weeks")
+        checkpoint = None
         for days in range(0, (current-first).days+1, 7):
             period = first + timedelta(days=days)
-            output = dict(version=V1, week=period.isoformat(), zone=zone, workspace=workspace,
+            if db.execute("SELECT 1 FROM review WHERE scope=? AND week=?",
+                          (key, period.isoformat())).fetchone():
+                continue
+            if checkpoint is None and workspace == "rig-build" and root == ROOT:
+                from engine.weekly_audit import audit
+                checkpoint = audit(root, doc)
+                if path.read_bytes() != raw:
+                    raise ValueError("audit_backlog_changed")
+            output = dict(checkpoint=checkpoint, version=V1, week=period.isoformat(), zone=zone, workspace=workspace,
                           observed_at=now.isoformat(), source_sha256=hashlib.sha256(raw).hexdigest(),
                           basis="current_snapshot" if period == current else "catch_up_current_snapshot",
                           historical_snapshot_available=False, measures=scorecard(items),

@@ -30,6 +30,7 @@
           "ready",
           "active",
           "blocked",
+          "cancelled",
           "stale",
           "done",
           "total"

@@ -11,6 +11,9 @@ from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from engine.state import WorkflowAdmission
 import re
 import sqlite3
 import time
@@ -99,6 +102,32 @@ def _agent(task):
     return agent
 
 
+@contextmanager
+def _input_workspace(store, task, effect, slots):
+    """Only the closed set of read-only skills may run with isolated scratch space.
+
+    No plan-supplied path is a runtime workspace. The coordinator separately
+    holds all declared scopes until the command completes or is reconciled.
+    Runtime receipts remain in the shared store. Never persist input text here.
+    """
+    if task["skill"] not in SKILLS:
+        raise ValueError("untrusted_skill")
+    namespace, name = task["skill"].split(".")
+    skill = json.loads((ROOT / "skills" / namespace / (name + ".json")).read_bytes())
+    tools = skill["proposed_tool_sequence"]
+    if (skill["id"] != task["skill"] or skill["execution_type"] != "non_generative"
+            or len(tools) != 1 or [entry["tool_id"] for entry in skill["bindings"]] != tools
+            or not re.fullmatch(r"[a-z_]+\.[a-z_]+", tools[0])):
+        raise ValueError("unsafe_coordination_binding")
+    group, tool = tools[0].split(".")
+    manifest = json.loads((ROOT / "tools" / group / "manifests" / (tool + ".json")).read_bytes())
+    if (manifest["id"] != tools[0] or manifest["side_effects"] != []
+            or manifest["execution_type"] != "deterministic" or manifest["status"] != "active"):
+        raise ValueError("unsafe_coordination_tool")
+    with TemporaryDirectory(prefix="job-" + effect[:10] + "-", dir=store.database.parent) as scratch:
+        yield WorkflowAdmission(str(Path(scratch).resolve(strict=True)), slots)
+
+
 class Coordinator:
     """Host API. All callbacks are supplied by the trusted runtime, never by messages."""
 
@@ -183,7 +212,7 @@ class Coordinator:
         if (type(obs["at"]) is not int or type(obs["slots"]) is not int
                 or not 0 <= obs["slots"] <= 32 or not 0 <= int(self.clock()) - obs["at"] <= 30):
             return 0, None
-        return min(obs["slots"], self._plan["capacity"]), dict(obs)
+        return min(obs["slots"], self._plan["capacity"], 8), dict(obs)
 
     def _occupancy(self, db):
         # A dormant plan's expired, unstarted reservation must not block another workflow.
@@ -350,10 +379,11 @@ class Coordinator:
             self._record(db, cmd, self._result(task["id"], job))
         # No database lock across execution. Loss of the process leaves a durable running checkpoint.
         try:
-            outcome = execute_registered_skill(
-                agent, task["skill"], payload, workflow_id=self._plan["workflow"],
-                permission_check=permission_check, state_store=self.store,
-                idempotency_key=job["effect"], max_attempts=1, time_limit_seconds=90)
+            with _input_workspace(self.store, task, job["effect"], slots) as admission:
+                outcome = execute_registered_skill(
+                    agent, task["skill"], payload, workflow_id=self._plan["workflow"],
+                    permission_check=permission_check, state_store=self.store, admission=admission,
+                    idempotency_key=job["effect"], max_attempts=1, time_limit_seconds=90)
             success = outcome.get("status") == "success"
             evidence = digest(outcome)
             execution_id = outcome.get("execution_id")
@@ -468,6 +498,21 @@ def intelligence(database, project, now=None):
         if not events or any(p["at"] > now for _, p in events):
             return unknown
         latest = {}
+        history = []
+        totals = {}
+        for sequence, p in events[:200]:
+            key = p["reason"]
+            totals[key] = totals.get(key, 0) + 1
+            history.append(dict(record=str(sequence), workflow=p["workflow_id"], task=p["task_id"],
+                                instance=p["instance"], actor=p["actor_id"], observed_at=p["at"],
+                                state=p["checkpoint"]["state"], reason=key, policy=VERSION,
+                                permission=p.get("permission") if type(p.get("permission")) is bool else None,
+                                escalation=p.get("escalation") if p.get("escalation") in ("delivery","human") else None,
+                                ai_assisted=p.get("ai_assisted") is True, revision=p["checkpoint"]["revision"],
+                                source="event_outbox", replay="read_only"))
+        bottlenecks = [dict(reason=reason, count=totals[reason], action=ACTIONS[reason])
+                       for reason in sorted(totals, key=lambda k: (-totals[k], RANK.get(k,99), k))
+                       if reason in ACTIONS]
         for seq, p in events[:200]:
             if p["reason"] == "handover":
                 continue
@@ -486,7 +531,7 @@ def intelligence(database, project, now=None):
         ranked = sorted(latest.values(), key=lambda s: (
             RANK.get(s["reason"], 99), -s["waits"], s["workflow"], s["task"]))
         return dict(version=VERSION, status="stale" if now - events[0][1]["at"] > 86400 else "current",
-                    source="event_outbox", signals=ranked, observed=min(200, len(events)),
+                    source="event_outbox", signals=ranked, history=history, bottlenecks=bottlenecks, observed=min(200, len(events)),
                     truncated=len(events) > 200, attention=sum(s["reason"] in RANK for s in ranked))
     except (ValueError, KeyError, TypeError, OSError, sqlite3.Error):
         return unknown

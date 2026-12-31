@@ -50,11 +50,37 @@ def impact(changed, stories, cases, *, source, execution, previous=None):
                 release_authorised=False, previous_history_preserved=True)
 
 
+def changed_paths(root):
+    """Review an index delta, or the commit against its first parent when clean."""
+    import subprocess
+    import os
+    def run(*args):
+        return subprocess.check_output(["git", "-C", str(root), *args], timeout=30,
+            env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+    head = run("rev-parse", "HEAD").strip().decode("ascii")
+    staged = run("diff", "--cached", "--no-renames", "--name-only", "-z", head)
+    if staged:
+        basis, paths = "index", staged
+        base = head
+    else:
+        chain = run("rev-list", "--parents", "-1", head).decode("ascii").split()
+        if len(chain) == 1:
+            if run("rev-parse", "--is-shallow-repository").strip() == b"true":
+                raise ValueError("commit_parent_unavailable")
+            basis, base = "initial_commit", None
+            paths = run("ls-tree", "-r", "-z", "--name-only", head)
+        else:
+            basis, base = "first_parent", chain[1]
+            paths = run("diff", "--no-renames", "--name-only", "-z", base, head)
+    return dict(basis=basis, base=base, head=head,
+                paths=sorted(p.decode("utf-8") for p in paths.split(b"\0") if p))
+
+
 def for_run(root, nodes, execution, rows, records):
     import json
     from engine.backlog import flatten_items
-    from engine.retained_continuation import git
-    changed = git(root, "diff", "--cached", "--no-renames", "--name-only", "-z", "HEAD").strip("\0").split("\0")
+    changes = changed_paths(root)
+    changed = changes["paths"]
     stories = flatten_items(json.loads((root / "rig-build/backlog.json").read_bytes()))
     specs = {s["id"]: s for s in json.loads((root / "rig-build/requirements/test_specifications.json").read_bytes())["items"]}
     cases = {}
@@ -63,9 +89,10 @@ def for_run(root, nodes, execution, rows, records):
             continue
         sid = record["story"]
         cases[sid] = [specs[c["specification"]]["cases"][c["ordinal"]-1] for c in record["cases"]]
-    result = impact([p for p in changed if p], [s for s in stories if s.get("commissioning_reconciliation")],
+    result = impact([p for p in changed if p], [s for s in stories if s.get("commissioning_reconciliation") and s.get("status") != "cancelled"],
                     cases, source=execution["source"],
                     execution=dict(before=execution["source"], after=execution["after"], actor=execution["actor"],
                                    exit_code=execution["exit_code"], results=rows, report_sha256=rows[0]["report_sha256"]))
+    result["changeset"] = changes
     result["collected_count"] = len(nodes)
     return result

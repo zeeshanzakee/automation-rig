@@ -134,7 +134,9 @@ def validate_candidate_test_run(root: Path, policy_root: Path, task_id: str, evi
         task = tasks[0]
         refs = task.get("test_refs")
         criteria = task.get("acceptance_criteria_refs")
-        if not isinstance(refs, list) or not refs or not isinstance(criteria, list) or not criteria:
+        if (task.get("status") == "cancelled" or not isinstance(refs, list) or not refs
+                or not all(isinstance(x, str) for x in refs) or len(set(refs)) != len(refs)
+                or not isinstance(criteria, list) or not criteria or len(set(criteria)) != len(criteria)):
             return blocked("mandatory_test_scope_invalid")
         spec_rows = catalogue("rig-build/requirements/test_specifications.json")["items"]
         nodes, unmapped = set(), []

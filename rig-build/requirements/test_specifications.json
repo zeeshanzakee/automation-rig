@@ -2294,6 +2294,18 @@
           "review_support": [
             "tests.test_commissioning_review::test_trace_does_not_convert_unmapped_cases_to_pass"
           ]
+        },
+        {
+          "id": "TST-RIG-0004.13-05",
+          "input_or_setup": "Read the independent review with open sequencing predecessors",
+          "expected": "Only the selected story criteria determine review completeness",
+          "pytest_node_id": "tests.test_patch32::test_criteria_only_review_survives_replanning_without_acceptance_or_refresh"
+        },
+        {
+          "id": "TST-RIG-0004.13-06",
+          "input_or_setup": "Weekly independent declaration audit",
+          "expected": "One scheduled checkpoint per calendar period and no synthetic execution",
+          "pytest_node_id": "tests.test_patch32::test_weekly_launchd_catchup_and_independent_trace"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -3249,7 +3261,14 @@
           "expected": "stale checkpoint not reused",
           "review_support": [
             "tests.test_approvals::test_changed_source_requires_a_new_approval_checkpoint"
-          ]
+          ],
+          "pytest_node_id": "tests.test_workflow::test_changed_registry_blocks_resume"
+        },
+        {
+          "id": "TST-RIG-0005.21-06",
+          "input_or_setup": "Repeat one unchanged selection with a second independent story",
+          "expected": "Mary receives the referral and David continues independent work",
+          "pytest_node_id": "tests.test_refinement_commit::test_review_queue_unchanged_selection_yields_to_independent_work"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -3273,9 +3292,7 @@
           "id": "TST-RIG-0005.22-02",
           "input_or_setup": "no or ambiguous rule match",
           "expected": "clarification, no workflow dispatch",
-          "review_support": [
-            "tests.test_adam_commission.TestAdamNative::test_unmatched_and_semantic_confirm_no_effect_and_usage_recorded"
-          ]
+          "pytest_node_id": "tests.test_adam_commission.TestAdamNative::test_unmatched_and_semantic_confirm_no_effect_and_usage_recorded"
         },
         {
           "id": "TST-RIG-0005.22-03",
@@ -3283,7 +3300,8 @@
           "expected": "blocked, no fallback",
           "review_support": [
             "tests.test_session_budgets::test_gateway_enforces_session_budget_before_external_provider"
-          ]
+          ],
+          "pytest_node_id": "tests.test_adam_chat::test_local_intent_denial_budget_and_no_clarification_dispatch"
         },
         {
           "id": "TST-RIG-0005.22-04",
@@ -3291,7 +3309,14 @@
           "expected": "denied before model invocation",
           "review_support": [
             "tests.test_commissioning_trust::test_missing_grants_through_dispatch"
-          ]
+          ],
+          "pytest_node_id": "tests.test_adam_chat::test_local_intent_denied_without_reviewed_model"
+        },
+        {
+          "id": "TST-RIG-0005.22-05",
+          "input_or_setup": "One exact command and one unmatched local request under the approved Adam allowance",
+          "expected": "One local attempt centrally recorded, no external dispatch or retry",
+          "pytest_node_id": "tests.test_adam_chat::test_local_intent_uses_one_shared_turn_and_never_remote"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -3364,9 +3389,7 @@
           "id": "TST-RIG-0005.4-01",
           "input_or_setup": "unknown step",
           "expected": "invalid",
-          "review_support": [
-            "tests.test_workflow::test_registered_skill_rejects_unknown_tool_and_blocks_inactive_agent"
-          ]
+          "pytest_node_id": "tests.test_workflow::test_registered_skill_rejects_unknown_tool_and_blocks_inactive_agent"
         },
         {
           "id": "TST-RIG-0005.4-02",
@@ -3377,10 +3400,23 @@
         {
           "id": "TST-RIG-0005.4-03",
           "input_or_setup": "no applicable agent",
-          "expected": "skip",
+          "expected": "Mandatory workflow steps with no applicable authorised agent are blocked; an explicitly optional step may be skipped only under its declared skip rule. No mandatory permission, evidence or security gate is bypassed.",
           "review_support": [
             "tests.test_common_workflow.TestCommonWorkflow::test_typed_predicates_and_transitive_skip"
-          ]
+          ],
+          "pytest_node_id": "tests.test_patch32::test_missing_mandatory_owner_blocks"
+        },
+        {
+          "id": "TST-RIG-0005.4-04",
+          "input_or_setup": "Open the trusted ledger and attempt an unapproved operation, redirected database or sidecar alias",
+          "expected": "Runtime-owned execution ledger writes must be preflighted and use finite applicable authorisation without requiring agents to administer the database or request recurring approval for the same authorised operation.",
+          "pytest_node_id": "tests.test_patch32::test_runtime_ledger_is_finite_bound_and_rechecked"
+        },
+        {
+          "id": "TST-RIG-0005.4-03-optional",
+          "input_or_setup": "Declared optional predicate evaluates false",
+          "expected": "Skip and propagate dependency result without invoking skipped steps",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_typed_predicates_and_transitive_skip"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4827,6 +4863,12 @@
           "input_or_setup": "DST transition",
           "expected": "correct period",
           "pytest_node_id": "tests.test_operating_review::test_weekly_dst_exactly_once_and_catch_up"
+        },
+        {
+          "id": "TST-RIG-0010.1-04",
+          "input_or_setup": "Melbourne DST crossing, restart and launchd wake",
+          "expected": "Weekly deduplication with missed period catch-up",
+          "pytest_node_id": "tests.test_patch32::test_weekly_launchd_catchup_and_independent_trace"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -5644,9 +5686,7 @@
           "id": "TST-RIG-0024.10-02",
           "input_or_setup": "Context handovers use references, provenance and bounded excerpts; access is revalidated at read time and secret-bearing content is excluded.",
           "expected": "Acceptance evidence demonstrates: Context handovers use references, provenance and bounded excerpts; access is revalidated at read time and secret-bearing content is excluded.",
-          "review_support": [
-            "tests.test_coordination::test_project_reference_requires_exact_recipient_digest_and_revocable_read"
-          ]
+          "pytest_node_id": "tests.test_coordination::test_project_reference_requires_exact_recipient_digest_and_revocable_read"
         },
         {
           "id": "TST-RIG-0024.10-03",
@@ -5658,9 +5698,7 @@
           "id": "TST-RIG-0024.10-04",
           "input_or_setup": "David-authorised plan retains strategic priorities and dependency policy; runtime performs deterministic coordination only.",
           "expected": "Acceptance evidence demonstrates: David-authorised plan retains strategic priorities and dependency policy; runtime performs deterministic coordination only.",
-          "review_support": [
-            "tests.test_coordination::test_contract_compatibility_david_scope_and_dependency_order"
-          ]
+          "pytest_node_id": "tests.test_coordination::test_contract_compatibility_david_scope_and_dependency_order"
         },
         {
           "id": "TST-RIG-0024.10-05",
@@ -5689,6 +5727,12 @@
           "review_support": [
             "tests.test_coordination::test_project_reference_requires_exact_recipient_digest_and_revocable_read"
           ]
+        },
+        {
+          "id": "TST-RIG-0024.10-09",
+          "input_or_setup": "Complete a real registered upstream skill in an isolated project and present it to a second project",
+          "expected": "Only the exact completed reference is available with both workspaces authorised",
+          "pytest_node_id": "tests.test_coordination_host::test_cross_project_exact_receipt_and_revocation"
         }
       ],
       "status": "proposed"
@@ -5760,7 +5804,8 @@
           "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
           "review_support": [
             "tests.test_monitor_replay::test_scoped_snapshot_and_replay_exclude_other_projects_and_central_usage"
-          ]
+          ],
+          "pytest_node_id": "tests.test_coordination::test_scoped_projection_rejects_corrupt_outbox_and_never_copies_payload"
         },
         {
           "id": "TST-RIG-0024.11-09",
@@ -6004,15 +6049,14 @@
           "expected": "Acceptance evidence demonstrates: Proposed versioned contracts define validation, compatibility, identity and stable correlation for commands, events, queries, results and exceptions.",
           "review_support": [
             "tests.test_coordination::test_contract_compatibility_david_scope_and_dependency_order"
-          ]
+          ],
+          "pytest_node_id": "tests.test_coordination::test_exchange_compatibility_and_exception_correlation"
         },
         {
           "id": "TST-RIG-0024.7-02",
           "input_or_setup": "State machines define legal transitions, terminal states, timeout/retry semantics, checkpoints and recovery; invalid transitions fail closed.",
           "expected": "Acceptance evidence demonstrates: State machines define legal transitions, terminal states, timeout/retry semantics, checkpoints and recovery; invalid transitions fail closed.",
-          "review_support": [
-            "tests.test_coordination::test_crash_replay_expiry_unknown_and_no_retry_without_evidence"
-          ]
+          "pytest_node_id": "tests.test_coordination::test_crash_replay_expiry_unknown_and_no_retry_without_evidence"
         },
         {
           "id": "TST-RIG-0024.7-03",
@@ -6032,7 +6076,8 @@
           "expected": "Acceptance evidence demonstrates: No coordination-only logical agent is introduced; existing workflow, dispatcher, scheduler and runtime are extended.",
           "review_support": [
             "tests.test_commissioning_review::test_ten_agent_owner_revision_and_history"
-          ]
+          ],
+          "pytest_node_id": "tests.test_coordination_host::test_host_dispatches_registered_skills_once_with_exact_plan"
         },
         {
           "id": "TST-RIG-0024.7-06",
@@ -6162,7 +6207,8 @@
           "expected": "Acceptance evidence demonstrates: Duplicate or out-of-order events use stable idempotency keys and cannot repeat completed effects.",
           "review_support": [
             "tests.test_coordination::test_crash_replay_expiry_unknown_and_no_retry_without_evidence"
-          ]
+          ],
+          "pytest_node_id": "tests.test_coordination::test_skill_dispatch_checks_principal_input_and_cannot_repeat"
         },
         {
           "id": "TST-RIG-0024.9-02",
@@ -6176,9 +6222,7 @@
           "id": "TST-RIG-0024.9-03",
           "input_or_setup": "Replay reproduces ordered internal transitions and marks non-replayable external observations/effects.",
           "expected": "Acceptance evidence demonstrates: Replay reproduces ordered internal transitions and marks non-replayable external observations/effects.",
-          "review_support": [
-            "tests.test_coordination::test_crash_replay_expiry_unknown_and_no_retry_without_evidence"
-          ]
+          "pytest_node_id": "tests.test_coordination::test_crash_replay_expiry_unknown_and_no_retry_without_evidence"
         },
         {
           "id": "TST-RIG-0024.9-04",
@@ -6852,6 +6896,12 @@
           "input_or_setup": "Isolated deterministic fixture; real Git fixture and fake semantic backend only, no provider or production state",
           "expected": "Extend existing preview/live compiler with exact mandatory test mappings, deterministic capsule digest and component bytes; fail closed on missing or duplicate links; preserve budget bounds.",
           "pytest_node_id": "tests.test_common_context.TestCommonContext::test_existing_compiler_capsule_and_mandatory_links"
+        },
+        {
+          "id": "TST-RIG-0005.25-07",
+          "input_or_setup": "A mandatory test reference occurs twice",
+          "expected": "Preparation and context compilation reject it",
+          "pytest_node_id": "tests.test_patch32::test_duplicate_links_fail_closed_before_provider"
         }
       ],
       "execution_status": "not_run_current_source",

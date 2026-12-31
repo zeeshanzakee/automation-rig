@@ -197,15 +197,19 @@ def ticket(root,wid,sid,expires,limit=LIMIT,sol=False):
             st=os.stat(path,follow_symlinks=False)
             return [st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns]
         identity=host.digest([identity,metadata(executable),metadata(auth/"auth.json")])
+    from engine.local_intent import descriptor
+    local = descriptor()
     scope=("OpenAI Codex CLI subscription, Luna (subscription-default). "+
            ("Aharon advice via Sol ("+host.SOL+"). " if sol else "No Sol access. ")+
            "One shared allowance. No paid fallback. ")
+    if local:
+        scope += "Use /intent for offline MiniLM matching in one shared turn. No remote fallback or dispatch. "
     n._approval_store(root)
     owner=getpass.getuser()
     n.owner_required(owner)
     check_reads(root,wid,"intake")
     rows=documents(root,wid)
-    return dict(thread=THREAD.get(),specialists=list(ROLES),workspace=wid,owner=owner,session_id=sid,expires_at=expires,commit=commit,
+    return dict(local_intent=local,thread=THREAD.get(),specialists=list(ROLES),workspace=wid,owner=owner,session_id=sid,expires_at=expires,commit=commit,
                 sol=sol,routes=routes,routing_policy=host.digest(policy),
                 host=identity,documents=manifest(rows),
                 projection=context.POLICY,document_hashes=getattr(rows,"document_hashes",{}),
@@ -452,10 +456,12 @@ def send(root,t,body,*,correction=False):
     if pin:
         message=message[10:].strip()
         require(0<len(message)<=360,"invalid_note")
+    if re.match(r"^(?:@\w+\s+)?/intent\b", message, re.I):
+        require(not pin and message.startswith("/intent "), "invalid_local_intent")
     who=address(message)
     host.chat_model(root,t,who)
     check_reads(root,wid,ROLES[who][0])
-    past=history(root,wid)
+    past=[e for e in history(root,wid) if not e.get("local_only")]
     rows=sources(root,t,past)
     require(live(root,t),"expired_or_revoked")
     require(t==current_ticket(root,t),"chat_source_changed")
@@ -476,6 +482,9 @@ def send(root,t,body,*,correction=False):
         require(t["document_hashes"]=={k:h for k,_,h in read_documents(root,wid)},"chat_source_changed")
         require(active(),"expired_or_revoked")
         return True
+    if not pin and message.startswith("/intent "):
+        from engine.local_intent import turn
+        return turn(root,t,i,folder,message,recheck)
     def permit(perm,scope):
         require(perm=="vector.read","invalid_vector_permission")
         return permitted(root,t,scope,ROLES[who][0])

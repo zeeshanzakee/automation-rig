@@ -122,6 +122,8 @@ def workspace_projection(root, path, manifest):
         warnings.append("Backlog invalid or unavailable; counts unavailable.")
         raw={};all_items=[]
     leaves=[select(i,("id","title","status","parent_id","priority","owner","release","milestone_ref","epic_ref","dependencies","requirement_refs","required_tests","test_refs","type","classification","implementation_evidence_ref","evidence_ref","readiness","evidence_status")) for i in all_items if not i.get("subtasks")]
+    cancelled = [select(row, ("id", "title", "status")) for row in leaves if row.get("status") == "cancelled"]
+    leaves = [row for row in leaves if row.get("status") != "cancelled"]
     # References can contain nested objects; expose only path-like strings, never arbitrary evidence content.
     for i in leaves:
         for k in ("implementation_evidence_ref","evidence_ref"):
@@ -180,7 +182,7 @@ def workspace_projection(root, path, manifest):
             "kpi":{"available":available,"leaf_tasks":len(leaves) if available else None,"declared_verified":stats["verified"] if available else None,
                    "status_counts":dict(stats) if available else None,"evidence_referenced":sum(bool(i.get("evidence_ref") or i.get("implementation_evidence_ref")) for i in leaves) if available else None,
                    "blocked_dependencies":sum(bool(i["unverified_dependencies"]) for i in leaves) if available else None},
-            "handoffs":handoffs,"backlog":leaves,"requirements":req,"milestones":milestones,"releases":releases,
+            "handoffs":handoffs,"cancelled":cancelled,"backlog":leaves,"requirements":req,"milestones":milestones,"releases":releases,
             "epics":groups(delivery("epics"),leaves,"backlog_refs",available),"restoration":restoration,
             "observations":[select(o,("id","title","status","classification","backlog_ref")) for o in delivery("observations")],
             "test_runs":test_runs(path,root),"git":git_status(root,path),

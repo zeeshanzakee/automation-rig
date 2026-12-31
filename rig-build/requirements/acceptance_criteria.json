@@ -1225,7 +1225,8 @@
       "criteria": [
         "unknown step => invalid",
         "planned => blocked",
-        "no applicable agent => skip"
+        "Mandatory workflow steps with no applicable authorised agent are blocked; an explicitly optional step may be skipped only under its declared skip rule. No mandatory permission, evidence or security gate is bypassed.",
+        "Runtime-owned execution ledger writes must be preflighted and use finite applicable authorisation without requiring agents to administer the database or request recurring approval for the same authorised operation."
       ],
       "status": "unverified_current_source"
     },

@@ -116,10 +116,20 @@ class ExecutionStateStore:
     """Persist execution identity and checkpoints in a caller-selected SQLite DB."""
 
     def __init__(self, database: str | Path):
+        if Path(database).is_symlink():
+            raise CoordinationError("runtime_ledger_denied")
         self.database = Path(database).resolve(strict=False)
+        self._ledger_target = self.database
         if _inside_git_worktree(self.database):
             raise ValueError("execution_state_must_be_outside_worktree")
         self.database.parent.mkdir(parents=True, exist_ok=True)
+        self.preflight_ledger("open")
+        try:
+            fd = os.open(self.database, os.O_CREAT | os.O_EXCL | os.O_RDWR | getattr(os,"O_NOFOLLOW",0), 0o600)
+        except FileExistsError:
+            pass
+        else:
+            os.close(fd)
         with self._connection() as connection:
             connection.execute(_CREATE_TABLE)
             connection.execute("""CREATE TABLE IF NOT EXISTS workflow_admissions (
@@ -129,7 +139,29 @@ class ExecutionStateStore:
             )""")
             ensure_outbox(connection)
 
+    def preflight_ledger(self, operation: str) -> None:
+        """The host owns one store. No agent permission or request can redirect it."""
+        if operation not in ("open", "checkpoint", "execution_writer") or self.database != self._ledger_target:
+            raise CoordinationError("runtime_ledger_denied")
+        try:
+            if self.database.parent.resolve(strict=True) != self.database.parent:
+                raise CoordinationError("runtime_ledger_denied")
+            for suffix in ("", "-journal", "-shm", "-wal"):
+                path = Path(str(self.database)+suffix)
+                try:
+                    meta = path.lstat()
+                except FileNotFoundError:
+                    if not suffix and operation != "open":
+                        raise CoordinationError("runtime_ledger_denied")
+                    continue
+                if (not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1
+                        or (os.name == "posix" and (meta.st_uid != os.getuid() or meta.st_mode & 0o022))):
+                    raise CoordinationError("runtime_ledger_denied")
+        except (OSError, RuntimeError):
+            raise CoordinationError("runtime_ledger_denied") from None
+
     def _connect(self) -> sqlite3.Connection:
+        self.preflight_ledger("checkpoint")
         connection = sqlite3.connect(self.database, timeout=10, isolation_level=None)
         connection.row_factory = sqlite3.Row
         return connection
@@ -154,6 +186,7 @@ class ExecutionStateStore:
         """
         if not isinstance(key, str) or not key.strip():
             raise CoordinationError("invalid_idempotency_key")
+        self.preflight_ledger("execution_writer")
         if self.writer_owned(key):
             raise CoordinationError("runtime_writer_active")
         try:

@@ -208,6 +208,13 @@ def test_delivery_counts_all_leaves_by_authoritative_lifecycle(baseline):
     assert summary["overall"]["verified"] == sum(task["status"] == "verified" for task in leaves)
     assert summary["overall"]["stale"] == 0
     assert summary["overall"]["blocked"] == sum(task["status"] == "blocked" for task in leaves)
+    for counts, scope in (
+        (summary["overall"], leaves),
+        (summary["implementation_overall"], [t for t in leaves if t.get("type") == "implementation"]),
+    ):
+        assert counts.get("cancelled", 0) == sum(t["status"] == "cancelled" for t in scope)
+        assert counts["blocked"] == sum(t["status"] == "blocked" for t in scope)
+        assert counts["total"] == sum(value for key, value in counts.items() if key != "total")
 
 
 def test_milestone_plan_preserves_mixed_lifecycle_counts_and_reasons(baseline):

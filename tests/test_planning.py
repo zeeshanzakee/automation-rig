@@ -260,5 +260,6 @@ def test_assurance_checkpoint_and_release_are_loaded_from_canonical_catalogues(b
     for task_id in ("RIG-0007.7", "RIG-0007.8", "RIG-0007.9"):
         assert task_id not in self_checkpoint["backlog_refs"]
         assert task_id not in self_checkpoint["dependency_closure_refs"]
-        assert task_id in autonomous["backlog_refs"]
-        assert task_id in autonomous["dependency_closure_refs"]
+        active = task_id == "RIG-0007.9"
+        assert (task_id in autonomous["backlog_refs"]) == active
+        assert (task_id in autonomous["dependency_closure_refs"]) == active

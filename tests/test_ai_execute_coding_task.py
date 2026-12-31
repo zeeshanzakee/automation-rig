@@ -122,11 +122,23 @@ def test_build_gateway_uses_production_selector_and_durable_api_accounting(tmp_p
     state=tmp_path.parent/(tmp_path.name+'-trusted');(state/'state').mkdir(parents=True)
     monkeypatch.setenv('AUTOMATION_RIG_STATE_DIR',str(state))
     monkeypatch.setenv('OPENAI_API_KEY','synthetic-test-only')
-    repository=tmp_path/'repo';worktree=tmp_path/'candidate';repository.mkdir();worktree.mkdir();(worktree/'src').mkdir()
-    p=_payload(repository,worktree);p['transport_mode']='api_only'
-    context={'_trusted_permission_scopes':_permissions(),'_trusted_permission_check':lambda *_:PermissionDecision(True,'allowed')}
+    from tests import test_ai_dispatch_scope as scope_fixture
+    from pathlib import Path
+    fixture=scope_fixture._payload(tmp_path)
+    p={**_payload(Path(fixture["repository_path"]),Path(fixture["worktree_path"])),
+       **fixture,"transport_mode":"api_only"}
+    p["budget"].update(max_retries=2,timeout_seconds=120)
+    from engine import dispatch, machine_policy
+    monkeypatch.setattr(dispatch,"ROOT",tmp_path)
+    monkeypatch.setattr(machine_policy,"ROOT",tmp_path)
+    monkeypatch.setattr(coding_tool,"_macos",lambda:True)
+    monkeypatch.setattr(coding_tool,"_keychain_credential",lambda:"synthetic-protected-key")
+    context={'_trusted_permission_scopes':dispatch._ai_coding_permission_scopes(p),
+             '_trusted_permission_check':lambda *_:PermissionDecision(True,'allowed')}
     calls=[]
     class Adapter:
+        def __init__(self,*,api_key):
+            assert api_key == "synthetic-protected-key"
         def count_input_tokens(self,*a,**k):calls.append('count');return 10
         def invoke(self,*a,**k):calls.append('invoke');return {'output':{'summary':'no changes','changes':[]},'usage':{'input_tokens':10,'output_tokens':2,'cached_tokens':0,'reasoning_tokens':0}}
     monkeypatch.setattr(coding_tool,'OpenAIResponsesAdapter',Adapter)
@@ -134,6 +146,12 @@ def test_build_gateway_uses_production_selector_and_durable_api_accounting(tmp_p
     store.record({'approval_ref':p['approval_id'],'principal':'development','action':'ai.execute_coding','approval_kind':'workflow_continuation',
         'resource':{'execution_id':p['execution_id'],'provider':p['provider'],'model':p['model'],'workflow_id':p['workflow_id'],'workspace_id':p['workspace_id'],'task_id':p['task_id'],'edit_scope':json.dumps(tuple(p['edit_scope']),separators=(',',':')),'transport':'api'},
         'fingerprint':'a'*64,'source_fingerprint':'a'*64,'target_fingerprint':'a'*64,'approved_by':'human-operator','rationale':'Disposable API transport integration fixture only','created_at':'2020-01-01T00:00:00Z','expires_at':'2099-01-01T00:00:00Z'})
+    # A configured environment key is insufficient, even with the exact coding approval.
+    result=coding_tool.run(p,context)
+    assert result["error_code"]=="api_credentials_unavailable" and not calls
+    settings={"coding_api_credentials":"macos_keychain"}
+    review=machine_policy.change(tmp_path,"setup",settings)
+    machine_policy.change(tmp_path,"setup",settings,review["digest"])
     result=coding_tool.run(p,context)
     assert (result['status'],result['error_code'])==('failed','implementation_no_changes'),json.dumps(result)
     assert result['ai_invocations']==1 and result['usage']['input_tokens']==10
@@ -142,6 +160,7 @@ def test_build_gateway_uses_production_selector_and_durable_api_accounting(tmp_p
     with sqlite3.connect(state/'state/rig.db') as connection:
         assert connection.execute('select generation_attempts,output_spent,in_flight from ai_budget_executions').fetchone()==(1,2,0)
     monkeypatch.delenv('OPENAI_API_KEY')
+    monkeypatch.setattr(coding_tool,"_macos",lambda:False)
     result=coding_tool.run({**p,'execution_id':'second'},context)
     assert result['error_code']=='api_credentials_unavailable'
     assert calls==['count','invoke']

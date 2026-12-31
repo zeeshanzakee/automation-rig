@@ -1,0 +1,91 @@
+{
+  "plan": {
+    "version": "coordination-v1",
+    "project": "rig-build",
+    "workflow": "review-example",
+    "owner": "delivery",
+    "capacity": 2,
+    "tasks": [
+      {
+        "id": "requirements-check",
+        "actor": "requirements",
+        "instance": "requirements-example",
+        "skill": "common.compare_artefacts",
+        "priority": "P1",
+        "dependencies": [],
+        "input_sha256": "87675949396e95d938510c0fe7b378505833675b7a0e2e68bcbdd589b39bca0c",
+        "files_to_modify": [
+          "demo/requirements-check"
+        ],
+        "resources": [],
+        "interfaces": [],
+        "worktree": [],
+        "references": [],
+        "compensation": "none"
+      },
+      {
+        "id": "delivery-check",
+        "actor": "delivery",
+        "instance": "delivery-example",
+        "skill": "common.compare_artefacts",
+        "priority": "P1",
+        "dependencies": [],
+        "input_sha256": "87675949396e95d938510c0fe7b378505833675b7a0e2e68bcbdd589b39bca0c",
+        "files_to_modify": [
+          "demo/delivery-check"
+        ],
+        "resources": [],
+        "interfaces": [],
+        "worktree": [],
+        "references": [],
+        "compensation": "none"
+      },
+      {
+        "id": "quality-check",
+        "actor": "quality",
+        "instance": "quality-example",
+        "skill": "common.compare_artefacts",
+        "priority": "P1",
+        "dependencies": [
+          "requirements-check",
+          "delivery-check"
+        ],
+        "input_sha256": "87675949396e95d938510c0fe7b378505833675b7a0e2e68bcbdd589b39bca0c",
+        "files_to_modify": [
+          "demo/quality-check"
+        ],
+        "resources": [],
+        "interfaces": [],
+        "worktree": [],
+        "references": [],
+        "compensation": "none"
+      }
+    ]
+  },
+  "inputs": {
+    "requirements-check": {
+      "left": {
+        "version": 1
+      },
+      "right": {
+        "version": 1
+      }
+    },
+    "delivery-check": {
+      "left": {
+        "version": 1
+      },
+      "right": {
+        "version": 1
+      }
+    },
+    "quality-check": {
+      "left": {
+        "version": 1
+      },
+      "right": {
+        "version": 1
+      }
+    }
+  }
+}

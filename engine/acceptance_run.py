@@ -35,14 +35,31 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
+def approved_inventory(root):
+    # A reviewed list of test identities, independent of source/evidence standing.
+    path = root / "config/regression-inventory.json"
+    require(path.resolve(strict=True) == path, "inventory_path_invalid")
+    manifest = read(path)
+    from engine.regression_inventory import OTHER
+    require(manifest.get("version") == 1 and OTHER in manifest.get("nodes", []), "invalid_inventory")
+    expected = inventory(manifest["nodes"], "linux")
+    supplied = os.environ.get("RIG_APPROVED_INVENTORY")
+    require(supplied is None or supplied == expected, "wrong_inventory")
+    return expected
+
+
 def evaluate(root, base, execution):
     path = base / "nodes.json"
     xml = base / "junit.xml"
-    require(execution["exit_code"] == 0 and execution["source"] == execution["after"] == source(root), "unsuccessful_or_stale")
+    # A nonzero pytest exit is sufficient. Do not diagnose drift on a failed run.
+    require(execution["exit_code"] == 0, "regression_failed")
+    require(execution["source"] == execution["after"], "run_inputs_changed_during_regression")
+    require(execution["after"] == source(root), "checkout_or_environment_differs_from_tested_run")
     nodes = read(path)
     require(len(nodes) >= MIN_FULL and not xml.is_symlink() and xml.is_file(), "incomplete_report")
     pin = inventory(nodes)
-    require(not execution["pin"] or pin == execution["pin"], "wrong_inventory")
+    require(bool(execution.get("pin")) and pin == execution["pin"]
+            and pin == approved_inventory(root), "wrong_inventory")
     report = report_nodes(xml, make_plan(nodes, 1)[0]["expected"])
     records = trace(root, path, xml)
     require(records["junit"] == report, "report_changed")
@@ -73,11 +90,12 @@ class Collector:
             json.dump([i.nodeid for i in session.items], out)
 raise SystemExit(pytest.main(["-q", "--junitxml="+sys.argv[2]], plugins=[Collector()]))
 """
+    approved = approved_inventory(root)
     before = source(root)
     run = subprocess.run([sys.executable, "-B", "-c", program, str(base/"nodes.json"), str(base/"junit.xml")],
                          cwd=root, check=False)
     execution = dict(source=before, after=source(root), actor="local-uid-" + str(os.getuid()), exit_code=run.returncode, ended_utc=datetime.now(timezone.utc).isoformat(),
-                     pin=os.environ.get("RIG_APPROVED_INVENTORY"))
+                     pin=approved)
     save(base / "execution.json", execution)
     summary, records, rows = evaluate(root, base, execution)
     save(base / "engineering.json", records)

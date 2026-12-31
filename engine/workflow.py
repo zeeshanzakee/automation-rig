@@ -1067,6 +1067,7 @@ def execute_registered_skill(
     time_limit_seconds: float,
     repo_root: str | Path = ROOT,
     cli_authenticated: bool = False,
+    admission: WorkflowAdmission | None = None,
 ) -> dict[str, Any]:
     """Execute one active registered skill through the existing workflow runner."""
     root = Path(repo_root).resolve()
@@ -1178,6 +1179,7 @@ def execute_registered_skill(
         input_payload=input_payload,
         cli_authenticated=cli_authenticated,
         runtime_metadata=skill_identity,
+        admission=admission,
     )
     execution_id = outcome.get("execution_id") if isinstance(outcome.get("execution_id"), str) else None
     completed = outcome.get("completed_steps", []) if isinstance(outcome.get("completed_steps"), list) else []

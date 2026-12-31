@@ -119,6 +119,11 @@ class AIGateway:
         except (KeyError, TypeError, AttributeError):
             return False
 
+    def invoke_local_intent(self, **request) -> GatewayResult:
+        """Fixed MiniLM adapter, bounded by a reserved Adam chat turn."""
+        from engine.local_intent import invoke
+        return invoke(self, **request)
+
     def invoke(self, request: object) -> GatewayResult:
         # Existing coding entrypoint cannot silently switch to structured AI.
         if isinstance(request, Mapping) and request.get("operation") in ("interpret", "generate_structured"):

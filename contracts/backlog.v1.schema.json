@@ -65,8 +65,16 @@
       "properties": {
         "id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"},
         "title": {"type": "string", "minLength": 1},
-        "status": {"enum": ["proposed", "ready", "active", "blocked", "verified"]},
+        "status": {"enum": ["proposed", "ready", "active", "blocked", "verified", "cancelled"]},
         "description": {"type": "string"},
+        "cancellation": {
+          "type": "object", "required": ["decision", "previous", "reason"], "additionalProperties": false,
+          "properties": {
+            "decision": {"type": "string", "minLength": 1},
+            "previous": {"enum": ["proposed", "ready", "blocked"]},
+            "reason": {"type": "string", "minLength": 1}
+          }
+        },
         "parent_id": {"type": "string", "minLength": 1},
         "dependencies": {"type": "array", "items": {"type": "string", "minLength": 1}},
         "acceptance_criteria": {"type": "array", "items": {"type": "string", "minLength": 1}},
@@ -83,7 +91,19 @@
       },
       "allOf": [
         {"$ref": "#/$defs/nonDispatchableParent"},
-        {"$ref": "#/$defs/classificationRules"}
+        {"$ref": "#/$defs/classificationRules"},
+        {
+          "if": {"properties": {"status": {"const": "cancelled"}}},
+          "then": {
+            "required": ["cancellation", "dispatchable"],
+            "properties": {
+              "dispatchable": {"const": false}, "subtasks": {"maxItems": 0},
+              "restoration_mandatory": {"const": false},
+              "classification": {"not": {"enum": ["defect", "security_remediation"]}}
+            }
+          },
+          "else": {"not": {"required": ["cancellation"]}}
+        }
       ],
       "additionalProperties": true
     },

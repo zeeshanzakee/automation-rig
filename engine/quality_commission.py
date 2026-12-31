@@ -276,11 +276,42 @@ def build(root,sid,stage,owner,judgments=None,rationale=None):
     return prepare_acceptance(root,sid,owner,rationale)
 
 
+def story_review(task, judgments=None):
+    """Prepare Solomon's AC review. This is a read-only worksheet, never an approval."""
+    require(not task.get("subtasks") and task["status"] != "cancelled", "active_leaf_required")
+    criteria = task["acceptance_criteria"]
+    require(isinstance(criteria,list) and criteria and all(isinstance(c,str) and c.strip() for c in criteria),
+            "no_reviewable_criteria")
+    template = [{"ordinal":i, "criterion":s, "verdict":"pending", "evidence":[], "rationale":""}
+                for i,s in enumerate(criteria, 1)]
+    if judgments is None:
+        judgments = dict(task=task["id"], judgments=template)
+    require(isinstance(judgments,dict) and set(judgments)=={"task","judgments"}
+            and judgments["task"] == task["id"] and isinstance(judgments["judgments"],list)
+            and len(judgments["judgments"]) == len(template), "exact_story_judgments_required")
+    pending = []
+    for row,want in zip(judgments["judgments"], template):
+        require(isinstance(row,dict) and set(row)==set(want) and type(row["ordinal"]) is int
+                and row["ordinal"]==want["ordinal"] and row["criterion"]==want["criterion"]
+                and row["verdict"] in ("passed","failed","pending")
+                and isinstance(row["evidence"],list) and isinstance(row["rationale"],str)
+                and all(isinstance(e,str) and e.strip() for e in row["evidence"]),
+                "invalid_story_judgment")
+        if row["verdict"]!="pending":
+            require(row["evidence"] and row["rationale"].strip(), "criterion_evidence_required")
+        if row["verdict"]!="passed":
+            pending.append(row["ordinal"])
+    return {"worksheet":judgments,"open_criteria":pending, "reviewer":"quality",
+            "status":"criteria_outstanding" if pending else "ready_for_independent_endorsement",
+            "acceptance_issued":False, "dispatch_authorised":False, "release_authorised":False}
+
+
 def main(argv=None):
     from engine.registry import ROOT
     p=argparse.ArgumentParser(description=__doc__);sub=p.add_subparsers(dest='command',required=True)
     a=sub.add_parser('handover');a.add_argument('--preview',type=Path,required=True);a.add_argument('--approved-by',required=True);a.add_argument('--confirm-digest',required=True)
     a=sub.add_parser('report');a.add_argument('session_id')
+    a=sub.add_parser('criteria');a.add_argument('task');a.add_argument('--judgments',type=Path)
     for c in ('preview','endorse'):
         a=sub.add_parser(c);a.add_argument('session_id');a.add_argument('--stage',choices=['quality','merge','acceptance'],required=True)
         a.add_argument('--approved-by',required=True);a.add_argument('--judgments',type=Path);a.add_argument('--rationale')
@@ -289,6 +320,10 @@ def main(argv=None):
     try:
         if x.command=='handover':result=handover(ROOT,x.preview,x.approved_by,x.confirm_digest)
         elif x.command=='report':result=quality_report(ROOT,x.session_id)
+        elif x.command=='criteria':
+            doc=json.loads((ROOT/"rig-build/backlog.json").read_bytes())
+            task=next(t for t in flatten_items(doc) if t["id"]==x.task)
+            result=story_review(task,json.loads(x.judgments.read_text()) if x.judgments else None)
         else:
             judgments=json.loads(x.judgments.read_text()) if x.judgments else None
             if x.command=='preview':

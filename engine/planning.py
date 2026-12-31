@@ -145,6 +145,9 @@ def derive_milestone_closures(
                 return
             visiting.add(task_id)
             task = tasks[task_id]
+            if task.get("status") == "cancelled":
+                visiting.remove(task_id)
+                return
             closure.add(task_id)
             children = task.get("subtasks", [])
             if isinstance(children, list):
@@ -450,7 +453,7 @@ def validate_planning_baseline(
         if target_task_id is not None and current_task_id != target_task_id:
             continue
         task_id = current_task_id
-        if task.get("type") != "implementation":
+        if task.get("type") != "implementation" or task.get("status") == "cancelled":
             continue
         if task.get("subtasks"):
             issues.append(PlanningIssue("not_leaf", task_id, "implementation work must reference a leaf task"))
@@ -516,6 +519,9 @@ def validate_planning_baseline(
         if not isinstance(required_tests, list):
             issues.append(PlanningIssue("missing_link", task_id, "required_tests must be a list"))
             required_tests = []
+        if any(not isinstance(ref, str) for ref in test_refs) or len(test_refs) != len(set(test_refs)):
+            issues.append(PlanningIssue("duplicate_or_invalid_test_ref", task_id, "test_refs must be unique strings"))
+            test_refs = [ref for ref in test_refs if isinstance(ref, str)]
         linked_test_refs = list(test_refs)
         for reference in required_tests:
             if isinstance(reference, str) and reference.startswith("TST-") and reference not in linked_test_refs:

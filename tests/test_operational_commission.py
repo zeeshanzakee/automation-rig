@@ -145,7 +145,7 @@ def test_prepare_cli_preserves_external_delivery_reconciliation_blocker(tmp_path
     assert task["status"] == "proposed"
 
 
-def test_prepare_cli_reports_rig_0007_8_dependency_not_verified(tmp_path, capsys):
+def test_prepare_cli_reports_rig_0007_8_cancelled(tmp_path, capsys):
     from engine import operational_commission as commission
 
     story = "RIG-0007.8"
@@ -156,6 +156,6 @@ def test_prepare_cli_reports_rig_0007_8_dependency_not_verified(tmp_path, capsys
     with patch.object(commission, "eligible_tasks", wraps=commission.eligible_tasks) as evaluate:
         result = _rejected_prepare_cli(tmp_path, capsys, [story], source=ROOT, milestone=milestone)
         evaluate.assert_called_once_with(ROOT, milestone, [story])
-    assert result["blocked_stories"] == {story: {"reason_code": "dependency_not_verified"}}
+    assert result["blocked_stories"] == {story: {"reason_code": "story_cancelled"}}
     assert result["eligible"] == []
     assert result["deferred_dependencies"] == {}

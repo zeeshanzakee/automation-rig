@@ -364,8 +364,10 @@ def _delivery_counts(
             continue
         seen.add(task_id)
         status = task.get("status")
-        if status == "verified":
-            counts["verified"] += 1
+        # Preserve the existing count shape for scopes without cancellations.
+        # A cancelled leaf contributes to the historical total, never to blocked.
+        if status == "cancelled":
+            counts["cancelled"] = counts.get("cancelled", 0) + 1
         elif status in counts:
             counts[status] += 1
         else:

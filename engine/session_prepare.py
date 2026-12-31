@@ -56,7 +56,10 @@ def check_test_mappings(baseline, task):
     tid=task['id']
     # The retained-test gate requires exact passing pytest node identities.
     # Decline a plan before spending its provider budget if they are missing.
-    spec_ids=set(task.get('test_refs',[]))
+    refs=task.get('test_refs',[])
+    if not isinstance(refs,list) or not all(isinstance(r,str) for r in refs) or len(set(refs))!=len(refs):
+        raise ValueError('duplicate_or_invalid_test_ref:'+tid)
+    spec_ids=set(refs)
     specs=[s for s in baseline.test_specifications['items'] if s['id'] in spec_ids]
     if (not spec_ids or len(specs)!=len(spec_ids) or any(
         s.get('backlog_ref')!=tid or not s.get('cases') or any(
@@ -89,6 +92,11 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
     if not 1<=duration<=172800 or not 1<=len(task_ids)<=100 or len(set(task_ids))!=len(task_ids):raise ValueError('invalid_finite_session_limits')
     sid=session_id or uuid4().hex
     if not re.fullmatch(r'[A-Za-z0-9_-]{1,60}',sid):raise ValueError('invalid_session_id')
+    if external_commit is None:
+        from engine.candidate_isolation import check_protected_roots
+        from engine.machine_policy import host_reference, AUTH
+        check_protected_roots(root, (shared_state_root(root),), candidate=trees/(sid+'-0-candidate'),
+                              authentication_home=host_reference(root, AUTH))
     baseline=load_planning_baseline(source)
     readiness={tid:evaluate_definition_of_ready(baseline,tid,source) for tid in task_ids}
     eligible,deferred=goal_candidates(dict(baseline.backlog),task_ids,readiness,milestone)

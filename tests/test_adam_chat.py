@@ -455,3 +455,77 @@ def test_machine_policy_caps_conversation_and_revokes_stale_turn(fixture):
         fixture("send",session_id=sid,turn=1,message="@Mary Hello")
     sid=open_chat(fixture)
     assert fixture("send",session_id=sid,turn=1,message="@Mary Hello")["provider_invocations"]==1
+
+
+def test_local_intent_uses_one_shared_turn_and_never_remote(fixture,monkeypatch):
+    from engine import local_intent
+    from engine.session_usage import report
+    monkeypatch.setattr(local_intent,"descriptor",lambda: {"model":local_intent.MODEL,"max_seconds":90,"max_bytes":480})
+    calls=[]
+    def encode(texts,timeout,route):
+        calls.append(texts[0])
+        assert 0<timeout<=90 and route["model"]==local_intent.MODEL
+        def vec(first):
+            return [1.,0.]+[0.]*382 if first else [0.,1.]+[0.]*382
+        return [vec(True)]+[vec(x=="fix defect") for x in texts[1:]],117
+    monkeypatch.setattr(local_intent,"encode",encode)
+    monkeypatch.setattr(Adapter,"invoke",lambda *a,**kw:pytest.fail("remote fallback"))
+    sid=open_chat(fixture)
+    assert fixture("send",session_id=sid,turn=1,message="/intent fix defect")["provider_invocations"]==0
+    result=fixture("send",session_id=sid,turn=2,message="/intent Repair this broken screen")
+    assert result["entry"]["local_only"] and result["entry"]["suggested_intent"]=="defect"
+    assert not result["entry"]["dispatch_authorised"] and calls==["Repair this broken screen"]
+    with pytest.raises(ValueError,match="already_reserved"):
+        fixture("send",session_id=sid,turn=2,message="/intent Try again please")
+    assert report(ROOT,sid)["attempts"]==1
+
+
+def test_minilm_null_tie_and_invalid_embeddings():
+    from engine import local_intent
+    rows=[[1.]+[0.]*383 for _ in range(1+len(local_intent.PROMPTS))]
+    assert local_intent.rank(rows) is None
+    rows[-1][0]=float("nan")
+    with pytest.raises(ValueError):local_intent.rank(rows)
+
+
+def test_local_intent_denied_without_reviewed_model(fixture,monkeypatch):
+    from engine import local_intent
+    monkeypatch.setattr(local_intent,"descriptor",lambda:None)
+    monkeypatch.setattr(Adapter,"invoke",lambda *a,**kw:pytest.fail("remote fallback"))
+    sid=open_chat(fixture)
+    with pytest.raises(ValueError,match="local_intent_unavailable"):
+        fixture("send",session_id=sid,turn=1,message="/intent Investigate this error")
+
+
+def test_malformed_or_readdressed_intent_stays_private(fixture,monkeypatch):
+    monkeypatch.setattr(Adapter,"invoke",lambda *a,**kw:pytest.fail("remote fallback"))
+    sid=open_chat(fixture)
+    for text in ("/intent","/Intent fix","@Mary /intent test","/remember /intent test"):
+        with pytest.raises(ValueError,match="invalid_local_intent"):
+            fixture("send",session_id=sid,turn=1,message=text)
+
+
+def test_local_intent_denial_budget_and_no_clarification_dispatch(monkeypatch):
+    from engine import local_intent as loc
+    from engine.ai_gateway import AIGateway
+    route = dict(model=loc.MODEL,max_seconds=90,max_bytes=480)
+    monkeypatch.setattr(loc,"descriptor",lambda:route)
+    events, calls = [], []
+    def encode(values, timeout, descriptor):
+        calls.append(values)
+        return [[1.]+[0.]*383 for _ in values], 54
+    monkeypatch.setattr(loc,"encode",encode)
+    def invoke(deny=None,seconds=4,approve=True,record=True):
+        gateway=AIGateway(capabilities={}, adapters={}, permission_check=lambda p,s:p!=deny,
+                          approval_check=lambda *a:approve, usage_recorder=lambda e: events.append(e) or record)
+        return gateway.invoke_local_intent(text="a choice", task_id="task", workspace="rig-build",
+                                           session="session", route=route, seconds=seconds)
+    for permission in loc.ACTIONS:
+        assert invoke(deny=permission).status=="denied"
+    for bad in (dict(seconds=0),dict(seconds=91),dict(approve=False),dict(record=False)):
+        assert invoke(**bad).status=="denied"
+    assert not calls
+    result=invoke()
+    assert result.status=="succeeded" and result.output=={"intent":None} and len(calls)==1
+    assert result.invocation_count==1 and events[-1]["input_tokens"]==54
+    assert "a choice" not in str(events)

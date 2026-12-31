@@ -39,6 +39,12 @@ def native_check(root, *, inventory_path=None):
     cli=shutil.which(transport.get("executable","codex"))
     if cli is None: blockers.append("configured_cli_unavailable")
     from engine.machine_policy import AUTH, host_reference
+    from engine.candidate_isolation import check_protected_roots
+    try:
+        check_protected_roots(root, (shared_state_root(root),), authentication_home=host_reference(root, AUTH))
+    except ValueError as exc:
+        blockers.append(str(exc) if str(exc) in {"candidate_authentication_scope_invalid",
+                        "candidate_isolation_scope_invalid"} else "candidate_configuration_invalid")
     if provider_auth_home_ready(host_reference(root,AUTH)) is None:
         blockers.append("dedicated_private_auth_home_required")
     models=()
@@ -75,6 +81,9 @@ def eligible_tasks(source,milestone,requested=None):
     # external publication as satisfying any native dependency either.
     reconcile={}
     for i in ids:
+        if tasks[i].get("status") == "cancelled":
+            reconcile[i]={"reason_code":"story_cancelled"}
+            continue
         delivery=tasks[i].get("external_delivery")
         if isinstance(delivery,dict) and str(delivery.get("status","")).startswith("published") and delivery.get("merge_sha"):
             reconcile[i]={"reason_code":"external_delivery_requires_native_reconciliation","native_acceptance":"pending"}
@@ -99,7 +108,7 @@ def route_stories(tasks,policy,models,*,input_tokens,output_tokens,seconds):
     return routes
 
 
-_PUBLIC_READINESS_CODES = frozenset({"task_not_ready", "dependency_not_verified"})
+_PUBLIC_READINESS_CODES = frozenset({"task_not_ready", "dependency_not_verified", "story_cancelled"})
 
 
 def _public_story_blocker(detail):

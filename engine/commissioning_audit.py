@@ -11,7 +11,7 @@ def audit(items):
         raise ValueError("duplicate_leaf")
     rows = []
     for r in leaves:
-        if r.get("status") == "verified":
+        if r.get("status") in ("verified", "cancelled"):
             continue
         deps = r.get("unverified_dependencies", [])
         refs = r.get("test_refs") or []

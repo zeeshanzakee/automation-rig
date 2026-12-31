@@ -247,6 +247,11 @@ function render(){
   }
   metrics([["Linked requirements",missingRequirements?"Unavailable":req.filter(r=>r.linked_tasks?.length).length,"Declared traceability"],["Missing task links",missingRequirements?"Unavailable":req.filter(r=>!r.linked_tasks?.length).length,"Requirements without a leaf reference"],["Dependency blockers",missing?"Unavailable":all.filter(r=>r.unverified_dependencies.length).length,"Undelivered predecessors"]]);
   gridtable("Coordination intelligence","Latest 200 scoped coordination events per project. Unknown means there is no usable evidence.",data.projects.map(p=>({id:p.manifest.id,...p.coordination})),[["id","Project"],["status","Freshness"],["observed","Events"],["attention","Needs attention"],["source","Source"],["truncated","Limited history"]]);
+  const bottlenecks=data.projects.flatMap(p=>(p.coordination?.bottlenecks||[]).map(s=>({...s,workspace:p.manifest.id})));
+  if(bottlenecks.length)gridtable("Sources of delay","Khwarizmi ranks recurring waits and exceptions by event count within each project.",bottlenecks,[["workspace","Project"],["reason","Reason"],["count","Events"],["action","Next step"]]);
+  const transitions=data.projects.flatMap(p=>(p.coordination?.history||[]).map(s=>({...s,workspace:p.manifest.id,observed:new Date(s.observed_at*1000).toLocaleString()})));
+  if(transitions.length)gridtable("Coordination history","Choose an event number to inspect the checkpoint, permission decision and escalation.",transitions,[["record","Event"],["observed","Observed"],["workspace","Project"],["workflow","Workflow"],["task","Task"],["instance","Instance"],["reason","Reason"],["state","State"]]);
+  if(list("cancelled").length)gridtable("Cancelled stories","Excluded from active work and delivery counts.",list("cancelled"));
   gridtable("Coordination signals","Uncertain outcomes and blocked work first. Use the workflow and task IDs for local history review.",data.projects.flatMap(p=>(p.coordination?.signals||[]).map(s=>({...s,record:String(s.sequence),workspace:p.manifest.id}))),[["workspace","Project"],["workflow","Workflow"],["task","Task"],["owner","Agent"],["state","State"],["reason","Reason"],["waits","Waits"],["attempts","Attempts"],["freshness","Freshness"],["action","Next step"],["record","Source event"]]);
   gridtable("Engineering measures","Per workspace. Ratios describe declared backlog data. Empty denominators stay unknown.",list("measures"),[["workspace","Project"],["id","Measure ID"],["definition","Measure"],["numerator","Count"],["denominator","Base"],["ratio","Ratio"],["status","Basis"],["source","Source"],["principle","Principle"]]);
   if(data.criterion_review){
@@ -440,7 +445,7 @@ function adamConversation(container){
   const e=make(tag);e.id="chat-"+id;e.autocomplete="off";e.placeholder=placeholder;e.setAttribute("aria-label",placeholder);return e
  }
  const wid=field("workspace","Workspace ID"),topic=field("thread","Conversation name"),
- search=field("search","Search recent messages"),message=field("message","Message Adam or start with @Mary","textarea"),
+ search=field("search","Search recent messages"),message=field("message","Message Adam, start with @Mary or use /intent for local matching","textarea"),
  port=field("port","Optional login port"),newProject=field("createProject","Create independent project"),advance=field("advance","Update application main"),repair=field("repair","Allow one draft correction");
  const calls=field("calls","Maximum calls"),hours=field("hours","Hours"),assist=field("assist","Diagnose stopped delivery");
  const sol=field("sol","Include Aharon on Sol"),solInfo=make("small");

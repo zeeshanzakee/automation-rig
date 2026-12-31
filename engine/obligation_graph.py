@@ -240,7 +240,7 @@ def triage(backlog, task_ids, previous=None, capacity=1, milestones=(), releases
     findings, pending, candidates = [], {}, []
     for tid in task_ids:
         task = rows[tid]
-        if dependency_is_satisfied(task):
+        if dependency_is_satisfied(task) or task.get("status") == "cancelled":
             continue
         reasons = []
         issue = structural_issue(graph, tid)

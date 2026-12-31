@@ -258,6 +258,8 @@ def validate_backlog(backlog: object) -> list[BacklogIssue]:
             if dependency not in by_id:
                 issues.append(BacklogIssue("unknown_dependency", f"{item_id}.dependencies", f"unknown dependency: {dependency}"))
             else:
+                if item.get("status") != "cancelled" and by_id[dependency].get("status") == "cancelled":
+                    issues.append(BacklogIssue("cancelled_dependency", item_id, "Reconcile cancelled prerequisite: " + dependency))
                 graph[item_id].append(dependency)
 
     active: set[str] = set()
@@ -645,7 +647,9 @@ def aggregate_parent_status(
         return parent.get("status", "proposed")
     if any(not isinstance(child, dict) for child in children):
         return "blocked"
-    statuses = [child.get("status") for child in children]
+    statuses = [child.get("status") for child in children if child.get("status") != "cancelled"]
+    if not statuses:
+        return "blocked"  # No delivery to certify.
     if "blocked" in statuses:
         return "blocked"
     if "active" in statuses:

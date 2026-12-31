@@ -56,7 +56,7 @@ def graph(doc):
         layers.append(layer);processed.update(layer);remaining.difference_update(layer)
     blockers=[]
     for k,r in sorted(rows.items()):
-        if r.get("subtasks"):continue
+        if r.get("subtasks") or r["status"]=="cancelled":continue
         pending=[d for d in edges[k] if not dependency_is_satisfied(rows[d])]
         if pending or r["status"]=="blocked":
             blockers.append({"id":k,"pending_dependencies":pending,"hold":"dependency_only" if dependency_hold_is_recheckable(r) else "unclassified_or_manual" if r["status"]=="blocked" else "not_verified"})

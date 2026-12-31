@@ -7492,7 +7492,13 @@
             "CR-006"
           ],
           "commissioning_candidate_ref": "RIG-0005.34",
-          "candidate_disposition": "Reviewed scope candidate: pure exact rules and registered bounded semantic gateway; external CI/review, live provider commissioning and canonical acceptance remain pending."
+          "candidate_disposition": "Reviewed scope candidate: pure exact rules and registered bounded semantic gateway; external CI/review, live provider commissioning and canonical acceptance remain pending.",
+          "patch32_review": {
+            "owner_scope": "2026-12-31",
+            "review": "pending_independent_acceptance",
+            "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
+            "test_plan": "docs/PATCH32.md#rig-0001-44"
+          }
         },
         {
           "id": "RIG-0001.45",
@@ -14081,10 +14087,12 @@
                 "TST-RIG-0004.13-01",
                 "TST-RIG-0004.13-02",
                 "TST-RIG-0004.13-03",
-                "TST-RIG-0004.13-AUD-014"
+                "TST-RIG-0004.13-AUD-014",
+                "TST-RIG-0004.13-05",
+                "TST-RIG-0004.13-06"
               ],
-              "grouped_cases_sha256": "bdda84386fcf9cdcd3cdceeaf33376e8c5535f998735702fa7b091e32b34b844",
-              "required_links": 3,
+              "grouped_cases_sha256": "9e9173dee8c56b24ed825a90023aa6c2ddb91d435b4464c44f19dcd4cb08400d",
+              "required_links": 5,
               "supporting_only": 1,
               "qualification": "review_required",
               "independent_review": "pending_solomon",
@@ -14241,6 +14249,30 @@
             "disposition": "superseded_by_SD-072",
             "scope": "Historical per-task evidence freshness, bulk refresh, and dependency-time reconciliation",
             "rationale": "Verified lifecycle satisfies ordinary implementation dependencies; current integrated evidence stays mandatory at execution/integration/release. Retain only legitimate metadata gap or coverage work; no restoration of superseded freshness."
+          },
+          "patch32_review": {
+            "owner_scope": "2026-12-31",
+            "review": "pending_independent_acceptance",
+            "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
+            "test_plan": "docs/PATCH32.md#rig-0004-13",
+            "carry_forward": [
+              {
+                "id": "P31-F01",
+                "description": "Bind the regression inventory to the approved collection. Reject substituted inventories.",
+                "status": "implemented_pending_independent_review",
+                "tests": [
+                  "tests/test_patch32.py::test_inventory_pin_cannot_be_substituted"
+                ]
+              },
+              {
+                "id": "P31-F02",
+                "description": "Include committed changes, staged changes and deletions in regression impact.",
+                "status": "implemented_pending_independent_review",
+                "tests": [
+                  "tests/test_patch32.py::test_changeset_includes_committed_deletes_and_staged_paths"
+                ]
+              }
+            ]
           }
         },
         {
@@ -17439,7 +17471,13 @@
             "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
           },
           "commissioning_candidate_ref": "RIG-0005.35",
-          "remaining_commissioning": "Dependency-only re-evaluation candidate; broad coordinated story decomposition, graph mutation, multi-machine claim transitions and full E2E acceptance remain pending."
+          "remaining_commissioning": "Dependency-only re-evaluation candidate; broad coordinated story decomposition, graph mutation, multi-machine claim transitions and full E2E acceptance remain pending.",
+          "patch32_review": {
+            "owner_scope": "2026-12-31",
+            "review": "pending_independent_acceptance",
+            "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
+            "test_plan": "docs/PATCH32.md#rig-0004-44"
+          }
         },
         {
           "definition_of_ready": {
@@ -18167,7 +18205,7 @@
             "observed_progress": "Registry and skill execution mapping, planned/unknown blocking and ledger-backed execution exist.",
             "remaining_work_or_evidence": "Check complete runtime-owned ledger authorisation and finite scope on actual registered role paths.",
             "criterion_review": {
-              "criteria_sha256": "a2e21737ad712b82a37f8c28fd2f78a6e87ca67d9d354adfeffc50d80d443b70",
+              "criteria_sha256": "817f27b7f0e9cd68259169bdd7b8a44759dbd05c96fb3aec4a9a2966f0170c85",
               "pending_ordinals": [
                 1,
                 2,
@@ -18220,15 +18258,17 @@
               }
             ],
             "patch31": {
-              "criteria_sha256": "a2e21737ad712b82a37f8c28fd2f78a6e87ca67d9d354adfeffc50d80d443b70",
+              "criteria_sha256": "817f27b7f0e9cd68259169bdd7b8a44759dbd05c96fb3aec4a9a2966f0170c85",
               "case_ids": [
                 "TST-RIG-0005.4-01",
                 "TST-RIG-0005.4-02",
-                "TST-RIG-0005.4-03"
+                "TST-RIG-0005.4-03",
+                "TST-RIG-0005.4-04",
+                "TST-RIG-0005.4-03-optional"
               ],
-              "grouped_cases_sha256": "6fe5a5540907865b6abc74e9aa4566b795790bde2176e1a39b5d5dc44a165c96",
-              "required_links": 1,
-              "supporting_only": 2,
+              "grouped_cases_sha256": "a87c07581e937c42bcc570e1fd0fffe686137dc105f6896beff735e46b2e949e",
+              "required_links": 5,
+              "supporting_only": 0,
               "qualification": "review_required",
               "independent_review": "pending_solomon",
               "release_authorised": false
@@ -18285,7 +18325,7 @@
           "acceptance_criteria": [
             "unknown step => invalid",
             "planned => blocked",
-            "no applicable agent => skip",
+            "Mandatory workflow steps with no applicable authorised agent are blocked; an explicitly optional step may be skipped only under its declared skip rule. No mandatory permission, evidence or security gate is bypassed.",
             "Runtime-owned execution ledger writes must be preflighted and use finite applicable authorisation without requiring agents to administer the database or request recurring approval for the same authorised operation."
           ],
           "acceptance_criteria_refs": [
@@ -18366,6 +18406,19 @@
               "Denied, malformed, cross-principal or missing-evidence scenario fails closed"
             ],
             "accepted_scope_preserved": true
+          },
+          "criterion_history": [
+            {
+              "ordinal": 3,
+              "previous": "no applicable agent => skip",
+              "decision": "OWNER-20261231-CLOSURE"
+            }
+          ],
+          "patch32_review": {
+            "owner_scope": "2026-12-31",
+            "review": "pending_independent_acceptance",
+            "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
+            "test_plan": "docs/PATCH32.md#rig-0005-4"
           }
         },
         {
@@ -21058,11 +21111,12 @@
                 "TST-RIG-0005.21-02",
                 "TST-RIG-0005.21-03",
                 "TST-RIG-0005.21-04",
-                "TST-RIG-0005.21-05"
+                "TST-RIG-0005.21-05",
+                "TST-RIG-0005.21-06"
               ],
-              "grouped_cases_sha256": "0e3e0df137c9fb2c6f881bff48cf13eb5b0f9c11966eb3912443e0b603890efe",
-              "required_links": 4,
-              "supporting_only": 1,
+              "grouped_cases_sha256": "2f38302a761aaa18a5f124dde67487c0f6cf6f139ed8f51e319c3454b2542c8f",
+              "required_links": 6,
+              "supporting_only": 0,
               "qualification": "review_required",
               "independent_review": "pending_solomon",
               "release_authorised": false
@@ -21217,6 +21271,12 @@
               "RIG-0008.18"
             ],
             "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
+          },
+          "patch32_review": {
+            "owner_scope": "2026-12-31",
+            "review": "pending_independent_acceptance",
+            "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
+            "test_plan": "docs/PATCH32.md#rig-0005-21"
           }
         },
         {
@@ -21299,11 +21359,12 @@
                 "TST-RIG-0005.22-01",
                 "TST-RIG-0005.22-02",
                 "TST-RIG-0005.22-03",
-                "TST-RIG-0005.22-04"
+                "TST-RIG-0005.22-04",
+                "TST-RIG-0005.22-05"
               ],
-              "grouped_cases_sha256": "7b9d8acceeae7485d55f709090abe13f5a84f7771b13811d5c23e3e2d8dc20df",
-              "required_links": 1,
-              "supporting_only": 3,
+              "grouped_cases_sha256": "67d565ea194523cddd2fa3e3acf086287c6ed3d7fadb710bd52f854c74b9f757",
+              "required_links": 5,
+              "supporting_only": 0,
               "qualification": "review_required",
               "independent_review": "pending_solomon",
               "release_authorised": false
@@ -21423,7 +21484,13 @@
             "CR-020"
           ],
           "commissioning_candidate_ref": "RIG-0005.34",
-          "candidate_disposition": "Reviewed scope candidate: pure exact rules and registered bounded semantic gateway; external CI/review, live provider commissioning and canonical acceptance remain pending."
+          "candidate_disposition": "Reviewed scope candidate: pure exact rules and registered bounded semantic gateway; external CI/review, live provider commissioning and canonical acceptance remain pending.",
+          "patch32_review": {
+            "owner_scope": "2026-12-31",
+            "review": "pending_independent_acceptance",
+            "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
+            "test_plan": "docs/PATCH32.md#rig-0005-22"
+          }
         },
         {
           "id": "RIG-0005.23",
@@ -22194,10 +22261,11 @@
                 "TST-RIG-0005.25-03",
                 "TST-RIG-0005.25-04",
                 "TST-RIG-0005.25-05",
-                "TST-RIG-0005.25-06"
+                "TST-RIG-0005.25-06",
+                "TST-RIG-0005.25-07"
               ],
-              "grouped_cases_sha256": "33559e92b893a14b56c89c0a3d4a57cb724d170e3bb7e01f87e2cc084301c139",
-              "required_links": 6,
+              "grouped_cases_sha256": "633f6cef5735667aa4d6dd620329595f82f60516fd4fb8214769953ccdebe1de",
+              "required_links": 7,
               "supporting_only": 0,
               "qualification": "review_required",
               "independent_review": "pending_solomon",
@@ -22394,6 +22462,12 @@
             "native_acceptance": "pending",
             "independent_quality_acceptance": "not_reconciled",
             "owner_reported_full_junit_passes_per_macos_and_ubuntu": 1112
+          },
+          "patch32_review": {
+            "owner_scope": "2026-12-31",
+            "review": "pending_independent_acceptance",
+            "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
+            "test_plan": "docs/PATCH32.md#rig-0005-25"
           }
         },
         {
@@ -28881,9 +28955,9 @@
         },
         {
           "release": "0.2",
-          "status": "proposed",
+          "status": "cancelled",
           "type": "implementation",
-          "dispatchable": true,
+          "dispatchable": false,
           "milestone_ref": "MS-0.2",
           "owner": "Noah",
           "priority": "P1",
@@ -29083,13 +29157,18 @@
             "disposition": "superseded_by_SD-072",
             "scope": "Historical per-task evidence freshness, bulk refresh, and dependency-time reconciliation",
             "rationale": "Verified lifecycle satisfies ordinary implementation dependencies; current integrated evidence stays mandatory at execution/integration/release. Retain only legitimate metadata gap or coverage work; no restoration of superseded freshness."
+          },
+          "cancellation": {
+            "decision": "OWNER-20261231-CLOSURE",
+            "previous": "proposed",
+            "reason": "Owner-approved descope of optional deterministic bulk evidence refresh, consistent with SD-072. CR-015 retained for historical traceability."
           }
         },
         {
           "release": "0.2",
-          "status": "proposed",
+          "status": "cancelled",
           "type": "implementation",
-          "dispatchable": true,
+          "dispatchable": false,
           "milestone_ref": "MS-0.2",
           "owner": "Noah",
           "priority": "P1",
@@ -29322,6 +29401,11 @@
               "Denied, malformed, cross-principal or missing-evidence scenario fails closed"
             ],
             "accepted_scope_preserved": true
+          },
+          "cancellation": {
+            "decision": "OWNER-20261231-CLOSURE",
+            "previous": "proposed",
+            "reason": "Owner-approved descope of optional contract-aware regression optimisation, consistent with SD-072. CR-017 retained for historical traceability."
           }
         },
         {
@@ -35939,7 +36023,13 @@
             "No paid fallback or live provider call without separate finite authority"
           ],
           "commissioning_route": "PATCH-FIRST: pure compiler/fixtures; Mary reviews scope refinements before future story dispatch.",
-          "evidence_status": "not_run"
+          "evidence_status": "not_run",
+          "patch32_review": {
+            "owner_scope": "2026-12-31",
+            "review": "pending_independent_acceptance",
+            "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
+            "test_plan": "docs/PATCH32.md#rig-0008-16"
+          }
         },
         {
           "id": "RIG-0008.17",
@@ -39786,10 +39876,11 @@
               "case_ids": [
                 "TST-RIG-0010.1-01",
                 "TST-RIG-0010.1-02",
-                "TST-RIG-0010.1-03"
+                "TST-RIG-0010.1-03",
+                "TST-RIG-0010.1-04"
               ],
-              "grouped_cases_sha256": "e51ede0ff3a9129dd468ed1af2eb40623f656f0e8351a4fe043d0248c6efcb08",
-              "required_links": 3,
+              "grouped_cases_sha256": "06f1976bfd09e1ead739c216928a91ac9a33f2e2744695d8d1d108028bbd5965",
+              "required_links": 4,
               "supporting_only": 0,
               "qualification": "review_required",
               "independent_review": "pending_solomon",
@@ -39908,6 +39999,12 @@
             "source": "Owner Patch 3 consolidation; docs/OPERATIONAL_PATCH_3.md",
             "status": "pending",
             "remaining": "Actual scheduled/catch-up weekly learning on operational machine"
+          },
+          "patch32_review": {
+            "owner_scope": "2026-12-31",
+            "review": "pending_independent_acceptance",
+            "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
+            "test_plan": "docs/PATCH32.md#rig-0010-1"
           }
         },
         {
@@ -46193,6 +46290,12 @@
               "Use shared deterministic prerequisite validation in preflight and native candidate setup; reject protected-root overlap before provider reservation.",
               "Return actionable finite reason codes without secrets; preflight must never claim a live provider authentication or sandbox execution proof it did not obtain."
             ]
+          },
+          "patch32_review": {
+            "owner_scope": "2026-12-31",
+            "review": "pending_independent_acceptance",
+            "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
+            "test_plan": "docs/PATCH32.md#rig-0020-8"
           }
         },
         {
@@ -47627,8 +47730,7 @@
             "RIG-0005.2",
             "RIG-0005.3",
             "RIG-0005.5",
-            "RIG-0007.6",
-            "RIG-0007.8"
+            "RIG-0007.6"
           ],
           "requirement_refs": [
             "REQ-026",
@@ -47727,6 +47829,13 @@
               "responsible": "Runtime",
               "dependencies": [],
               "applicable_practices": []
+            }
+          ],
+          "dependency_history": [
+            {
+              "removed": "RIG-0007.8",
+              "decision": "OWNER-20261231-CLOSURE",
+              "reason": "Cancelled optional optimisation. All independent requirements retained."
             }
           ]
         },
@@ -48520,9 +48629,9 @@
                 "TST-RIG-0024.7-09",
                 "TST-RIG-0024.7-10"
               ],
-              "grouped_cases_sha256": "3d9b10432212c41f0bf686fca0f2db55d1d2551c9c4654276e2217b740178a0c",
-              "required_links": 5,
-              "supporting_only": 5,
+              "grouped_cases_sha256": "04d71620e026948b4a4d1636eb096769c2078091765cc0c383bd4fd3f44dc98c",
+              "required_links": 8,
+              "supporting_only": 2,
               "qualification": "review_required",
               "independent_review": "pending_solomon",
               "release_authorised": false
@@ -48630,6 +48739,12 @@
               "registered David workflow test"
             ],
             "approval_basis": "AGENTS authoritative backlog completeness and binding SELF instructions sections7-8; metadata reconciliation only"
+          },
+          "patch32_review": {
+            "owner_scope": "2026-12-31",
+            "review": "pending_independent_acceptance",
+            "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
+            "test_plan": "docs/PATCH32.md#rig-0024-7"
           }
         },
         {
@@ -48900,7 +49015,13 @@
               "dependencies": [],
               "applicable_practices": []
             }
-          ]
+          ],
+          "patch32_review": {
+            "owner_scope": "2026-12-31",
+            "review": "pending_independent_acceptance",
+            "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
+            "test_plan": "docs/PATCH32.md#rig-0024-8"
+          }
         },
         {
           "parent_id": "RIG-0024",
@@ -49017,9 +49138,9 @@
                 "TST-RIG-0024.9-09",
                 "TST-RIG-0024.9-10"
               ],
-              "grouped_cases_sha256": "72d4e71da171c7cf802e23c75f30d959ddb8aeb5b659856af71c58a225d152d9",
-              "required_links": 3,
-              "supporting_only": 7,
+              "grouped_cases_sha256": "523a86265f8992fb0c170b458c44e85f38831baa5463435864f47f2284459097",
+              "required_links": 5,
+              "supporting_only": 5,
               "qualification": "review_required",
               "independent_review": "pending_solomon",
               "release_authorised": false
@@ -49156,7 +49277,13 @@
               "dependencies": [],
               "applicable_practices": []
             }
-          ]
+          ],
+          "patch32_review": {
+            "owner_scope": "2026-12-31",
+            "review": "pending_independent_acceptance",
+            "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
+            "test_plan": "docs/PATCH32.md#rig-0024-9"
+          }
         },
         {
           "parent_id": "RIG-0024",
@@ -49248,11 +49375,12 @@
                 "TST-RIG-0024.10-05",
                 "TST-RIG-0024.10-06",
                 "TST-RIG-0024.10-07",
-                "TST-RIG-0024.10-08"
+                "TST-RIG-0024.10-08",
+                "TST-RIG-0024.10-09"
               ],
-              "grouped_cases_sha256": "79cb02d9214bdb1589fdb7e446f99d488da2bcf0b87e0d3072b32604e94e40dd",
-              "required_links": 4,
-              "supporting_only": 4,
+              "grouped_cases_sha256": "dea5e6e30e2bdf8b88a88b58f811a2dabb120ee7c6372d55185947fa4a536786",
+              "required_links": 7,
+              "supporting_only": 2,
               "qualification": "review_required",
               "independent_review": "pending_solomon",
               "release_authorised": false
@@ -49381,7 +49509,13 @@
               "dependencies": [],
               "applicable_practices": []
             }
-          ]
+          ],
+          "patch32_review": {
+            "owner_scope": "2026-12-31",
+            "review": "pending_independent_acceptance",
+            "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
+            "test_plan": "docs/PATCH32.md#rig-0024-10"
+          }
         },
         {
           "parent_id": "RIG-0024",
@@ -49498,9 +49632,9 @@
                 "TST-RIG-0024.11-10",
                 "TST-RIG-0024.11-11"
               ],
-              "grouped_cases_sha256": "5f158fa90bb80fa386fa4eb693478aeafeb106b9dbabf18b4a901519f64e92b2",
-              "required_links": 2,
-              "supporting_only": 9,
+              "grouped_cases_sha256": "fa6cbf21d5fd37ea8b2839b3f8a27eab1fa0f34e39a142b44c8ea913be50fd11",
+              "required_links": 3,
+              "supporting_only": 8,
               "qualification": "review_required",
               "independent_review": "pending_solomon",
               "release_authorised": false
@@ -49619,6 +49753,12 @@
               "registered David workflow test"
             ],
             "approval_basis": "AGENTS authoritative backlog completeness and binding SELF instructions sections7-8; metadata reconciliation only"
+          },
+          "patch32_review": {
+            "owner_scope": "2026-12-31",
+            "review": "pending_independent_acceptance",
+            "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
+            "test_plan": "docs/PATCH32.md#rig-0024-11"
           }
         },
         {
@@ -50716,6 +50856,12 @@
               "RIG-0001.49"
             ],
             "effect": "Planning metadata only; existing lifecycle, design approval, dependency graph, milestone allocation, evidence, defect disposition and restoration records remain unchanged. Respect existing obligations; refine through governed approval before dispatch."
+          },
+          "patch32_review": {
+            "owner_scope": "2026-12-31",
+            "review": "pending_independent_acceptance",
+            "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
+            "test_plan": "docs/PATCH32.md#rig-0024-24"
           }
         }
       ]

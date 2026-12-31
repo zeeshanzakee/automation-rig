@@ -58,7 +58,7 @@ def readiness(items, requirements, *, workspace, complete):
     index={i["id"]:i for i in items}
     counts=Counter(r["id"] for r in requirements if r.get("id"))
     req={r["id"]:r for r in requirements if r.get("id") and counts[r["id"]]==1}
-    graph={k:set(refs(v.get("dependencies"))) for k,v in index.items() if v.get("status")!="verified"}
+    graph={k:set(refs(v.get("dependencies"))) for k,v in index.items() if v.get("status") not in {"verified","cancelled"}}
     sorter=TopologicalSorter({k:v.intersection(graph) for k,v in graph.items()})
     try:
         sorter.prepare()
@@ -72,7 +72,7 @@ def readiness(items, requirements, *, workspace, complete):
         sorter.done(*ready)
     result=[]
     for k,item in index.items():
-        if item.get("subtasks") or item.get("status")=="verified":
+        if item.get("subtasks") or item.get("status") in {"verified","cancelled"}:
             continue
         issues=[]
         def add(agent,code):
@@ -113,7 +113,7 @@ def portfolio(projects):
         workspace = project["manifest"]["id"]
         handoffs = {item["id"]: item for item in project["handoffs"]}
         for item in project["backlog"]:
-            if item["status"] == "verified":
+            if item["status"] in {"verified","cancelled"}:
                 continue
             handoff = handoffs[item["id"]]
             reasons = handoff["reasons"]

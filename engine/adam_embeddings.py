@@ -23,8 +23,13 @@ def main():
     from sentence_transformers import SentenceTransformer
     model=SentenceTransformer(str(target),device="cpu",local_files_only=True,trust_remote_code=False,
                               model_kwargs={"use_safetensors":True})
-    data=model.encode(json.load(sys.stdin),batch_size=8,normalize_embeddings=True,show_progress_bar=False)
-    json.dump(data.tolist(),sys.stdout,allow_nan=False)
+    texts=json.load(sys.stdin)
+    if sys.argv[1]=="intent":
+        lengths=[len(ids) for ids in model.tokenizer(texts,truncation=False)["input_ids"]]
+        if max(lengths)>model.max_seq_length or sum(lengths)>1024:
+            raise ValueError("intent_too_long")
+    data=model.encode(texts,batch_size=8,normalize_embeddings=True,show_progress_bar=False)
+    json.dump([data.tolist(),sum(lengths)] if sys.argv[1]=="intent" else data.tolist(),sys.stdout,allow_nan=False)
 
 
 if __name__=="__main__":

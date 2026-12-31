@@ -1,0 +1,8 @@
+{
+  "task": "RIG-0002.6",
+  "allocations": [
+    {"title":"Resolve exact requests and enforce scope","level":"story","ordinals":[1,3],"after":[],"tests":["TST-RIG-0002.6-01","TST-RIG-0002.6-03"]},
+    {"title":"Handle fallback and empty results","level":"story","ordinals":[2,4],"after":[1],"tests":["TST-RIG-0002.6-02","TST-RIG-0002.6-04"]}
+  ],
+  "downstream": {"RIG-0010.1":[1,2,3,4]}
+}

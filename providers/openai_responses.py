@@ -1,14 +1,13 @@
 """Bounded OpenAI Responses API adapter using only the standard library.
 
 The destination is fixed to the operator-approved OpenAI API origin. Callers
-must supply an API key through an approved environment/secret source. This
+must supply an API key through an approved protected secret backend. This
 adapter never follows redirects, sends provider tools, or logs request data.
 """
 
 from __future__ import annotations
 
 import json
-import os
 from typing import Any, Callable, Mapping
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, build_opener, HTTPRedirectHandler
@@ -47,7 +46,7 @@ class OpenAIResponsesAdapter:
     ) -> None:
         if base_url.rstrip("/") != API_ORIGIN:
             raise ValueError("provider_destination_not_approved")
-        self._api_key = api_key if api_key is not None else os.environ.get("OPENAI_API_KEY")
+        self._api_key = api_key
         self._opener = opener or build_opener(_NoRedirect()).open
 
     def _headers(self) -> dict[str, str]:

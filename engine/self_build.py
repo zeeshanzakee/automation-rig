@@ -273,6 +273,9 @@ def build_coding_context(task, trusted, scope, test_targets, repository, commit,
 
     if not isinstance(commit, str) or not COMMIT.fullmatch(commit):
         raise CodingContextError("coding_context_commit_invalid")
+    refs = task.get("test_refs", [])
+    if not isinstance(refs, list) or not all(isinstance(r, str) for r in refs) or len(set(refs)) != len(refs):
+        raise CodingContextError("coding_context_duplicate_or_invalid_test_ref")
     paths = set(task.get("files_to_read", [])) | set(scope)
     # Repository instructions explicitly require constitutional context. Include
     # the tracked constitution whenever AGENTS.md is requested; never invent it.

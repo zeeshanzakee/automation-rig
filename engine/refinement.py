@@ -175,8 +175,9 @@ def _check_eligible(root, backlog, task):
     if validate_backlog(backlog) or validate_planning_baseline(load_planning_baseline(root), root, task["id"]):
         raise ValueError("refinement_planning_invalid")
     tasks = {t["id"]: t for t in flatten_items(backlog)}
-    if (task.get("status") not in {"ready", "active"} or task.get("subtasks")
-            or not all(dependency_is_satisfied(tasks.get(dep)) for dep in task.get("dependencies", []))):
+    # Recognition reviews existing work. No dispatch or predecessor admission.
+    if (task.get("status") not in {"proposed", "ready", "active"} and not dependency_hold_is_recheckable(task)
+            or task.get("subtasks")):
         raise ValueError("refinement_task_not_eligible")
     affected = {task["id"], *task.get("acceptance_criteria_refs", []), *task.get("test_refs", [])}
     if any(t.get("classification") == "defect"
@@ -236,6 +237,7 @@ def record_refinement_recognition(repo_root, task_id, expected_revision, *, stor
                 raise ValueError("revision_conflict")
             backlog = json.loads(data)
             task = next(t for t in flatten_items(backlog) if t["id"] == task_id)
+            task.pop("readiness_hold", None)
             task.update(status="verified", evidence_status="historically_verified_refinement",
                         evidence_ref=decision["evidence_ref"], independent_assessment_required=True,
                         independent_assessment_approval_ref=decision["approval_ref"], pending_verification_gates=[])

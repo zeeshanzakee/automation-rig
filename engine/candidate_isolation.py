@@ -336,6 +336,25 @@ def _provider_launcher(command: list[str], protected: set[Path], candidate: Path
     return [str(node), str(executable), *command[1:]]
 
 
+def check_protected_roots(stable, extra, *, candidate=None, authentication_home=None):
+    """Pure location validation shared by preview, provider admission and sandbox."""
+    home = Path(os.environ.get("HOME") or Path.home()).resolve(strict=True)
+    protected = {Path(stable).resolve(), *(Path(p).resolve() for p in extra),
+                 *(p.resolve() for p in _operator_auth_roots(home))}
+    if os.environ.get("CODEX_HOME"):
+        protected.add(Path(os.environ["CODEX_HOME"]).expanduser().resolve())
+    def overlaps(a, b):
+        return a.is_relative_to(b) or b.is_relative_to(a)
+    auth = Path(authentication_home).resolve() if authentication_home else None
+    if auth and any(overlaps(auth, p) for p in protected):
+        raise ValueError("candidate_authentication_scope_invalid")
+    if candidate is not None:
+        path = Path(candidate).resolve()
+        if (auth and overlaps(path, auth)) or any(overlaps(path, p) for p in protected):
+            raise ValueError("candidate_isolation_scope_invalid")
+    return protected
+
+
 @dataclass(frozen=True)
 class MacOSCandidateIsolation:
     """Stable-owned profile with a scratch root and exact candidate/auth paths."""
@@ -355,30 +374,16 @@ class MacOSCandidateIsolation:
             raise ValueError("candidate_isolation_unavailable")
         candidate = self.candidate_root.resolve(strict=True)
         stable = self.stable_root.resolve(strict=True)
-        operator_home_value = os.environ.get("HOME")
-        operator_auth_roots = (
-            _operator_auth_roots(Path(operator_home_value).resolve(strict=True))
-            if operator_home_value else _operator_auth_roots(Path.home().resolve(strict=True))
-        )
-        configured_codex = os.environ.get("CODEX_HOME")
-        if configured_codex:
-            operator_auth_roots = (*operator_auth_roots, Path(configured_codex).expanduser())
-        protected = {stable, *(p.resolve() for p in self.protected_roots),
-                     *(p.resolve() for p in operator_auth_roots)}
         authentication_home = _private_auth_home(self.authentication_home) if self.authentication_home else None
+        protected = check_protected_roots(stable, self.protected_roots, candidate=candidate,
+                                          authentication_home=authentication_home)
         from engine.test_network import bind_rules
         if self.local_tcp4_bind_ports and (self.provider_egress or self.authentication_home is not None):
             raise ValueError('test_network_provider_combination_denied')
         network_rules = bind_rules(self.local_tcp4_bind_ports)
         if self.provider_egress and authentication_home is None:
             raise ValueError("candidate_authentication_unavailable")
-        if authentication_home is not None and any(
-                authentication_home.is_relative_to(path) or path.is_relative_to(authentication_home)
-                for path in protected):
-            raise ValueError("candidate_authentication_scope_invalid")
-        if (candidate.is_relative_to(stable) or stable.is_relative_to(candidate)
-                or not cwd.is_relative_to(candidate)
-                or any(candidate.is_relative_to(path) for path in protected)):
+        if not cwd.resolve(strict=True).is_relative_to(candidate):
             raise ValueError("candidate_isolation_scope_invalid")
 
         if self.provider_egress:

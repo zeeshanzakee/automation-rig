@@ -358,6 +358,7 @@ def locations(root, session_id=None):
     _require(Path(root).resolve()==ROOT, "trusted_runtime_required")
     config = _read_config()
     model = _read_embedding_config()
+    from engine.local_intent import descriptor, MODEL
     monitor = json.loads((root/"monitoring/config.json").read_text())
     cli = shutil.which("codex")
     output = {"controller":str(root), "interpreter":sys.executable,
@@ -366,6 +367,8 @@ def locations(root, session_id=None):
               "machine_identity_file":str(state/"machine-id"),
               "state_db":str(db),"approval_db":str(db.parent/"approvals.db"),"usage_db":str(db),
               "dashboard_port":monitor["port"], "connectivity":"not_checked",
+              "local_matching":{"model":MODEL, "metadata_found":descriptor() is not None,
+                                "worker_checked":False, "remote_fallback":False},
               "vector":{"mode":config["mode"],"host":config.get("host"),"port":config.get("port"),
                         "collection_pattern":"project_<scope>","embedding":model["model_id"],
                         "version":model["version"],"dimension":model["dimension"]},

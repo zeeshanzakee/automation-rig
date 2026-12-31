@@ -43,19 +43,21 @@ def paths():
     return private,model
 
 
-def worker(action,path,inputs):
+def worker(action,path,inputs,*,timeout=100):
     private,_=paths()
     python=private/"venv/bin/python"
     require(python.is_file(),"embedding_runtime_missing")
     env={"PATH":"/usr/bin:/bin","HOME":str(private),"HF_HOME":str(private/"cache"),
          "LANG":"en_US.UTF-8","PYTHONNOUSERSITE":"1"}
     proc=subprocess.run([str(python),"-I","-B",str(ROOT/"engine/adam_embeddings.py"),action,str(path)],
-        env=env,cwd=private,input=json.dumps(inputs),text=True,timeout=900 if action=="download" else 100,
+        env=env,cwd=private,input=json.dumps(inputs),text=True,timeout=900 if action=="download" else timeout,
         stdout=subprocess.PIPE,stderr=None if action=="download" else subprocess.PIPE)
     require(proc.returncode==0,"local_embedding_worker_failed")
     if action=="download":
         return
     rows=json.loads(proc.stdout)
+    if action=="intent":
+        return rows
     require(isinstance(rows,list) and len(rows)==len(inputs) and all(
         isinstance(v,list) and len(v)==384 and all(type(x) is float and math.isfinite(x) for x in v)
         and abs(sum(x*x for x in v)-1)<.01 for v in rows),"invalid_embedding")
