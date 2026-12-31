@@ -509,7 +509,7 @@ def test_nonzero_pytest_exit_is_failed(tmp_path, monkeypatch):
     '<testsuite tests="1" failures="0" errors="0" skipped="0"/>',
     '<testsuite tests="1" failures="0" errors="0" skipped="0">'
     '<testcase classname="tests.test_example" name="test_bad"><failure/></testcase></testsuite>',
-])
+], ids=["empty-suite","hidden-failure"])
 def test_pytest_capture_rejects_inconsistent_or_empty_junit_reports(tmp_path, monkeypatch, xml_text):
     _fake_capture_run(monkeypatch, xml_text=xml_text)
 

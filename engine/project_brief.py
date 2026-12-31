@@ -186,6 +186,73 @@ def plan_brief(document):
     return plan
 
 
+def _difference(old, new):
+    return {"added": sorted(new.keys() - old.keys()), "removed": sorted(old.keys() - new.keys()),
+            "modified": sorted(k for k in new.keys() & old.keys() if canonical(old[k]) != canonical(new[k]))}
+
+
+def amendment(original, proposed, expected_digest):
+    """Compare two supplied briefs. Story numbers are projections, never stable requirement keys."""
+    before = plan_brief(original)
+    if _revision(expected_digest) != before["brief_sha256"]:
+        raise ValueError("stale_original_brief")
+    if before["issues"]:
+        raise ValueError("unresolved_original_brief")
+    after = plan_brief(proposed)
+    if before["workspace_id"] != after["workspace_id"]:
+        raise ValueError("amendment_workspace_changed")
+    result = dict(workspace_id=before["workspace_id"], original_sha256=before["brief_sha256"],
+                  proposed_sha256=after["brief_sha256"], issues=after["issues"],
+                  dispatch_authorised=False, provider_invocations=0, approvals_carried_forward=False)
+    if after["issues"]:
+        return dict(result, status="needs_clarification")
+    old, new = ({o["id"]: o for o in doc["outcomes"]} for doc in (original, proposed))
+    outcomes = _difference(old, new)
+    fields = {k: sorted(key for values in _difference(old[k], new[k]).values() for key in values)
+              for k in outcomes["modified"]}
+    previous, revised = ({s["requirement_refs"][0]: s for s in p["stories"]} for p in (before, after))
+    checks = {}
+    for key in sorted(old.keys() | new.keys()):
+        # Match text since AC numbers are positional and may be reused after removals.
+        prior, updated = ({c["criterion"].casefold(): c for c in stories.get(key, {}).get("acceptance_trace", [])}
+                          for stories in (previous, revised))
+        changed = [{"before": prior.get(k), "after": updated.get(k)}
+                   for k in sorted(prior.keys() | updated.keys()) if prior.get(k) != updated.get(k)]
+        if changed:
+            checks[key] = changed
+    old_edges, new_edges = ({i["id"]: i for i in doc["interfaces"]} for doc in (original, proposed))
+    interfaces = _difference(old_edges, new_edges)
+    changed_edges = {i for items in interfaces.values() for i in items}
+    settings = sorted(k for k in (original.keys() | proposed.keys()) - {"interfaces", "outcomes"}
+                      if canonical(original.get(k)) != canonical(proposed.get(k)))
+    direct = {k for items in outcomes.values() for k in items}
+    if settings:
+        direct.update(old.keys() | new.keys())
+    dependants = {}
+    for rows, edges in ((old, old_edges), (new, new_edges)):
+        names = {v["component"]: k for k, v in rows.items()}
+        for rid, row in rows.items():
+            for dependency in row["depends_on"]:
+                dependants.setdefault(names[dependency], set()).add(rid)
+        for key in changed_edges & edges.keys():
+            direct.update(names[edges[key][side]] for side in ("consumer", "provider"))
+    affected = direct.copy()
+    pending = list(direct)
+    while pending:
+        for downstream in dependants.get(pending.pop(), ()):
+            if downstream not in affected:
+                pending.append(downstream)
+                affected.add(downstream)
+    # Keep the full wave plan visible. Unaffected prerequisites still require evidence.
+    mapping = {rid: {"before": previous.get(rid, {}).get("id"), "after": revised.get(rid, {}).get("id")}
+               for rid in sorted(old.keys() | new.keys())}
+    return dict(result, status="review_required", changed=expected_digest != after["brief_sha256"],
+                outcomes=outcomes, changed_fields=fields, changed_settings=settings, interfaces=interfaces,
+                acceptance_changes=checks, direct=sorted(direct), downstream=sorted(affected - direct),
+                story_mapping=mapping, reassess=[revised[k]["id"] for k in sorted(affected & revised.keys())],
+                previous_waves=before["waves"], waves=after["waves"], conflicts=after["conflicts"])
+
+
 def approval_request(document, request):
     """Describe the exact independent review requested. Never read or issue approval records."""
     wid = document["workspace_id"]
@@ -333,7 +400,7 @@ def _no_duplicate_pairs(pairs):
 def main(argv=None):
     from engine.adam_intake import preview_adam_request, submit_adam_request
     parser = argparse.ArgumentParser(description="Review a project brief on stdin. Grants and approvals are never issued here.")
-    parser.add_argument("stage", choices=(*STAGES, "recover", "refine", "review-split", "triage", "trace"))
+    parser.add_argument("stage", choices=(*STAGES, "amend", "recover", "refine", "review-split", "triage", "trace"))
     for field in ("requirements", "inventory", "decision", "backlog", "package", "approval", "requirement"):
         parser.add_argument("--" + field)
     parser.add_argument("--decision-id", default="ADR-001")
@@ -341,9 +408,11 @@ def main(argv=None):
     args = vars(parser.parse_args(argv))
     stage, submit = args.pop("stage"), args.pop("submit")
     try:
-        if submit is not None and stage in ("plan", "recover", "refine", "review-split", "triage", "trace"):
+        if submit is not None and stage in ("plan", "amend", "recover", "refine", "review-split", "triage", "trace"):
             raise ValueError("projection_only")
         limit = 32 * MAX_BYTES if stage == "recover" else MAX_BYTES
+        if stage == "amend":
+            limit = 3 * MAX_BYTES
         if stage in ("review-split", "triage", "trace"):
             limit = 16 * 1024 * 1024
         data = sys.stdin.buffer.read(limit + 1)
@@ -353,7 +422,10 @@ def main(argv=None):
         if stage == "recover":
             print(json.dumps(recover_brief(doc), indent=2))
             return 0
-        if stage == "trace":
+        if stage == "amend":
+            _exact(doc, {"original", "proposed", "expected_digest"})
+            result = amendment(**doc)
+        elif stage == "trace":
             _exact(doc, {"document", "source_sha256", "report"})
             result = trace_results(**doc)
         elif stage == "refine":

@@ -186,7 +186,10 @@
         "RIG-0009.4",
         "RIG-0009.5",
         "RIG-0009.6",
-        "RIG-0022.1"
+        "RIG-0022.1",
+        "RIG-0009.25",
+        "RIG-0009.26",
+        "RIG-0009.27"
       ],
       "design_status": "approved",
       "implementation_status": "planned_or_partial",
@@ -201,7 +204,10 @@
         "AC-RIG-0009.4",
         "AC-RIG-0009.5",
         "AC-RIG-0009.6",
-        "AC-RIG-0022.1"
+        "AC-RIG-0022.1",
+        "AC-RIG-0009.25",
+        "AC-RIG-0009.26",
+        "AC-RIG-0009.27"
       ]
     },
     {
@@ -1532,7 +1538,10 @@
       "acceptance_criteria_refs": [
         "AC-RIG-0009.5",
         "AC-RIG-0009.6",
-        "AC-RIG-0024.2"
+        "AC-RIG-0024.2",
+        "AC-RIG-0009.25",
+        "AC-RIG-0009.26",
+        "AC-RIG-0009.27"
       ],
       "backlog_refs": [
         "RIG-0009.5",
@@ -1540,7 +1549,10 @@
         "RIG-0024.2",
         "RIG-0024.1",
         "RIG-0024.6",
-        "RIG-0024.11"
+        "RIG-0024.11",
+        "RIG-0009.25",
+        "RIG-0009.26",
+        "RIG-0009.27"
       ]
     },
     {

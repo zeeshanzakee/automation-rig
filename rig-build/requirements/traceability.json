@@ -2989,6 +2989,51 @@
         "SD-043",
         "SD-045"
       ]
+    },
+    {
+      "id": "TR-RIG-0009.25",
+      "title": "Slowest test trends by CI lane",
+      "backlog_ref": "RIG-0009.25",
+      "requirement_ref": "REQ-057",
+      "acceptance_criteria_ref": "AC-RIG-0009.25",
+      "test_ref": "TST-RIG-0009.25",
+      "epic_ref": "EP-0009",
+      "milestone_ref": "MS-0.4",
+      "release_ref": "REL-0.4",
+      "architecture_refs": [
+        "SD-017",
+        "SD-045"
+      ]
+    },
+    {
+      "id": "TR-RIG-0009.26",
+      "title": "Unstable test history by revision",
+      "backlog_ref": "RIG-0009.26",
+      "requirement_ref": "REQ-057",
+      "acceptance_criteria_ref": "AC-RIG-0009.26",
+      "test_ref": "TST-RIG-0009.26",
+      "epic_ref": "EP-0009",
+      "milestone_ref": "MS-0.4",
+      "release_ref": "REL-0.4",
+      "architecture_refs": [
+        "SD-017",
+        "SD-045"
+      ]
+    },
+    {
+      "id": "TR-RIG-0009.27",
+      "title": "Weekly regression summary",
+      "backlog_ref": "RIG-0009.27",
+      "requirement_ref": "REQ-057",
+      "acceptance_criteria_ref": "AC-RIG-0009.27",
+      "test_ref": "TST-RIG-0009.27",
+      "epic_ref": "EP-0009",
+      "milestone_ref": "MS-0.4",
+      "release_ref": "REL-0.4",
+      "architecture_refs": [
+        "SD-017",
+        "SD-045"
+      ]
     }
   ]
 }

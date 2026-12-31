@@ -168,6 +168,7 @@ def trace(root, collection, junit=None):
         task = all_items[sid]
         problems = set()
         cases = []
+        raw_cases = []
         refs = task.get("test_refs", [])
         if not refs:
             problems.add("no_specification_reference")
@@ -193,6 +194,7 @@ def trace(root, collection, junit=None):
                 problems.add("no_cases")
             seen = set()
             for ordinal, case in enumerate(spec.get("cases", []), 1):
+                raw_cases.append(case)
                 case_id = case.get("id")
                 if not isinstance(case_id, str) or not case_id or case_id in seen:
                     problems.add("missing_or_duplicate_case_id")
@@ -204,11 +206,21 @@ def trace(root, collection, junit=None):
                 status = ("manual_or_external" if mode != "automated" else
                           "no_node" if not node else "not_collected" if node not in known else
                           "matched_passing_report" if result else "collected_only")
-                cases.append(dict(specification=ref, id=case_id, ordinal=ordinal, node=node, state=status))
+                support = [canonical_test_node(x) for x in case.get("review_support", [])]
+                supporting = {x: "not_collected" if x not in known else "observed" if result else "collected_only"
+                              for x in support}
+                cases.append(dict(specification=ref, id=case_id, ordinal=ordinal, node=node, state=status,
+                                  supporting=supporting))
+        binding = task["commissioning_reconciliation"].get("patch31")
+        if not binding or binding["criteria_sha256"] != fingerprint(task["acceptance_criteria"]):
+            raise ValueError("review_criteria_changed:" + sid)
+        if binding["grouped_cases_sha256"] != fingerprint(raw_cases):
+            problems.add("case_inventory_changed")
         report.append(dict(story=sid,issues=sorted(problems),cases=cases))
     return dict(stories=len(report),collection_size=len(known),junit=result,
                 stories_with_unmapped_cases=sum(any(c["state"] in {"no_node","not_collected"}
                                                     for c in r["cases"]) for r in report),
+                supporting_counts=dict(Counter(v for row in report for c in row["cases"] for v in c["supporting"].values())),
                 case_counts=dict(Counter(c["state"] for row in report for c in row["cases"])),
                 unresolved_stories=sum(bool(r["issues"]) for r in report),records=report,
                 authority="none",source_binding="caller must independently verify source and evidence")

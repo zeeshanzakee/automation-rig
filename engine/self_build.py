@@ -1147,7 +1147,10 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                 failure=runtime_result.get('failure')
                 return fail(reason,execution_id=run.execution_id,checkpoint=public_checkpoint(),
                             **({'failure':failure} if isinstance(failure,dict) else {}))
+            approval_reader=trusted_approval_store(root)
             def live_admission():
+                if approval_reader and approval_reader.lookup(envelope['session_id']+'-solomon-stop'):
+                    return 'solomon_delegation_revoked'
                 if not policy_current():return 'machine_policy_changed'
                 latest=state_store.get_execution(run.execution_id)
                 if latest.task.get('cancel_requested'):return 'cancellation_requested'

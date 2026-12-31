@@ -1,4 +1,4 @@
-"""One owner-approved native story with a separate, bounded Solomon review.
+"""One to three owner-approved native stories with separate, bounded Solomon reviews.
 
 This is an owner-side controller, not a callable candidate tool. The reviewer
 never receives a write, merge, release, grant-management or credential scope.
@@ -7,12 +7,14 @@ The existing native lifecycle performs every effect and reconciles its ledger.
 from __future__ import annotations
 
 import argparse
+import hashlib
 from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
 import sqlite3
+import subprocess
 from contextlib import closing
 from contextlib import contextmanager
 
@@ -25,13 +27,14 @@ from engine.git_source_identity import verify_checkout
 from engine.grants import LazyGrantStore
 from engine.operator_session import run_session, approval_preview, session_status
 from engine.quality_commission import (checkpoint, locked, owner_required, build,
-                                       persist_decision, write_immutable, encode)
-from engine.retained_continuation import require, digest, completed
+                                       persist_decision, write_immutable, encode, decision_namespace)
+from engine.retained_continuation import require, digest, completed, git
 from engine.runtime_paths import shared_state_database, shared_state_root
 from engine.state import ExecutionStateStore
 from engine.proposal_retention import private_state_database
 
-VERSION = "solomon-routine-v1"
+VERSION = "solomon-routine-v1"  # Historical singleton identities remain readable.
+BATCH = "solomon-routine-v2"
 STAGES = ("quality", "merge", "acceptance")
 BLOCKS = dict(zip(("independent_quality_approval_required", "exact_merge_approval_required",
                    "independent_whole_task_acceptance_required"), STAGES))
@@ -55,7 +58,7 @@ def routine_scope(paths):
     return (isinstance(paths, list) and 0 < len(paths) <= 4 and len(set(paths)) == len(paths)
             and all(isinstance(p, str) and PurePosixPath(p).as_posix() == p
                     and re.fullmatch(r"[A-Za-z0-9_./-]+", p) and ".." not in PurePosixPath(p).parts
-                    and (p in {"tests/test_foundation.py", "tests/test_metrics.py", "tests/test_reporting.py", "tests/test_ci_insights.py", "tests/test_monitor_views.py"}
+                    and (p in {"tests/test_foundation.py", "tests/test_metrics.py", "tests/test_reporting.py", "tests/test_ci_insights.py", "tests/test_monitor_views.py", "tests/test_regression_summary.py"}
                          or p in {"engine/metrics.py", "engine/reporting.py", "engine/ci_insights.py"}
                          or re.fullmatch(r"docs/[A-Za-z0-9_/-]+\.md", p)
                          or re.fullmatch(r"(?:monitoring/frontend|templates/monitoring/base)/[A-Za-z0-9_/-]+\.css", p))
@@ -68,31 +71,114 @@ def policy_ref(sid):
     return sid + "-solomon-policy"
 
 
+def _stories(policy):
+    return policy["stories"] if policy.get("policy") == BATCH else [policy]
+
+
+def _bound(policy, tid):
+    stories = _stories(policy)
+    tasks = [row["task_id"] for row in stories]
+    sid = policy["session_id"]
+    prefix = decision_namespace({"session_id":sid, "task_allowlist":tasks}, sid, tid)
+    require(len(prefix+"-solomon-provider") <= 100, "delegation_identity_too_long")
+    return {**policy, **stories[tasks.index(tid)], "prefix":prefix}
+
+
+def _frozen(root, p):
+    suffix = "-" + p["task_id"] if p["policy"] == BATCH else ""
+    return shared_state_root(root)/"plans"/p["session_id"]/("solomon-review"+suffix+".json")
+
+
+def combined(limits, count):
+    """One coding call and one separately reserved review per approved task."""
+    require(type(count) is int and 1 <= count <= 3, "delegation_requires_one_to_three_stories")
+    require(all(type(limits[k]) is int for k in ("max_provider_invocations", "max_stories",
+                "max_duration_seconds", "max_cost_microusd", "max_retries", "max_input_tokens", "max_output_tokens"))
+            and limits["max_stories"] == limits["max_provider_invocations"] == count
+            and 0 < limits["max_duration_seconds"] <= 172800 and limits["paid_api_fallback"] is False
+            and limits["max_cost_microusd"] == limits["max_retries"] == 0
+            and min(limits["max_input_tokens"],limits["max_output_tokens"]) > 0,
+            "delegation_implementation_budget_invalid")
+    return {**limits, "max_provider_invocations":2*count,
+            **{k:limits[k]+count*host.BUDGET[k] for k in ("max_input_tokens","max_output_tokens")}}
+
+
+def _check(p):
+    if p["policy"] == VERSION:
+        require(routine_scope(p["edit_scope"]), "delegated_scope_requires_human_review")
+        return
+    rows = p["stories"]
+    require(p["policy"] == BATCH and isinstance(rows, list)
+            and p["combined_limits"] == combined(p["implementation_limits"], len(rows))
+            and p["review_provider"] == "openai" and p["review_model"] == "subscription-default"
+            and re.fullmatch("[a-f0-9]{64}", p["review_inventory"]), "solomon_delegation_invalid")
+    seen = set()
+    for row in rows:
+        _bound(p, row["task_id"])
+        paths = row["edit_scope"]
+        require(set(row) == {"task_id","edit_scope","criteria_digest","preimages"}
+                and row["task_id"] != "RIG-0008.6" and routine_scope(paths)
+                and set(row["preimages"]) == set(paths)
+                and all(re.fullmatch("[a-f0-9]{64}", h) for h in
+                        [row["criteria_digest"], *row["preimages"].values()]),
+                "delegated_scope_requires_human_review")
+        for path in paths:
+            require(path.casefold() not in seen, "delegation_overlapping_edit_scope")
+            seen.add(path.casefold())
+
+
+def _preimages(checkout, paths):
+    require(set(git(checkout, "ls-files", "--", *paths).splitlines()) == set(paths)
+            and all((checkout/f).is_file() and (checkout/f).resolve() == checkout/f for f in paths),
+            "delegated_tracked_preimages_required")
+    return {f:hashlib.sha256((checkout/f).read_bytes()).hexdigest() for f in paths}
+
+
 def preview(path, owner, root=ROOT):
+    from engine.operational_commission import eligible_tasks
     owner_required(owner)
     goal, _ = approval_records(path, owner, root)
     bundle = json.loads(_read(path))
-    env = bundle["parent"]; sid = env["session_id"]
-    require(len(env["task_allowlist"]) == 1, "delegation_one_story_required")
-    tid = env["task_allowlist"][0]
-    coding = bundle["plans"][tid]["input"]["coding"]
-    paths = coding["edit_scope"]
-    require(routine_scope(paths), "delegated_scope_requires_human_review")
-    require(env["limits"]["max_duration_seconds"] <= 172800, "delegation_duration_exceeded")
-    require(env["limits"]["max_provider_invocations"] <= 1, "delegation_implementation_budget_invalid")
-    require(all((root/p).is_file() and not (root/p).is_symlink() for p in paths), "delegated_tracked_preimages_required")
-    # Never start implementation if the independent reviewer is unavailable.
-    host._inventory(root)
-    host_id = host._host_identity(root)
+    env = bundle["parent"]
+    sid = env["session_id"]
+    policy_ref(sid)
+    tasks = env["task_allowlist"]
+    limits = combined(env["limits"], len(tasks))
     source = next(c["scope"]["source_root"] for c in env["capabilities"]
                   if c["scope"].get("resource") == "continuation_session")
-    body = {"policy": VERSION, "session_id": sid, "task_id": tid, "owner": owner,
+    checkout = Path(source)
+    admitted, deferred, blocked = eligible_tasks(checkout, tuple(env["milestone_allowlist"]), tasks)
+    canonical = {row["id"]:row for row in admitted}
+    require(not deferred and not blocked and not bundle["readiness_blockers"]
+            and not bundle["deferred_dependencies"] and set(canonical) == set(tasks),
+            "delegation_independent_ready_stories_required")
+    model = host._inventory(root)
+    host_id = host._host_identity(root)
+    stories = []
+    for tid in tasks:
+        task = canonical[tid]
+        paths = bundle["plans"][tid]["input"]["coding"]["edit_scope"]
+        criteria = task["acceptance_criteria"]
+        require(not task.get("showcase_execution_hold") and tid != "RIG-0008.6"
+                and routine_scope(paths) and paths == task["files_to_modify"]
+                and isinstance(criteria, list) and 1 <= len(criteria) <= 5,
+                "delegated_scope_requires_human_review")
+        # Fail before implementation if either model routing or machine policy
+        # cannot support the independent review. No grants or calls here.
+        host.review_route(root, model, "solomon-"+digest([sid,tid]), paths)
+        host._machine_budget(root, dict(workflow_id="solomon.review", input=dict(task_id=tid),
+                            agent_id="solomon", model=model.model, budget=host.BUDGET))
+        stories.append(dict(task_id=tid, edit_scope=paths, criteria_digest=digest(criteria),
+                            preimages=_preimages(checkout, paths)))
+    body = {"policy": BATCH, "session_id": sid, "stories":stories, "owner": owner,
             "goal_digest": goal, "controller_commit": env["controller_commit"],
             "baseline_commit": env["initial_baseline_sha"], "source_root": source,
-            "edit_scope": paths, "expires_at": env["expires_at"], "implementation_limits": env["limits"],
+            "combined_limits":limits, "expires_at": env["expires_at"], "implementation_limits": env["limits"],
             "review_budget": dict(host.BUDGET), "review_host": host_id,
+            "review_inventory":digest(host.route_descriptor(model)),
             "review_provider": "openai", "review_model": "subscription-default",
             "stages": list(STAGES), "release_approved": False, "automatic_rework": False}
+    _check(body)
     return {**body, "approval_digest": digest(body)}
 
 
@@ -119,9 +205,10 @@ def _policy(store, sid, *, live=True):
             "solomon_delegation_missing")
     p = json.loads(rec["resource"]["policy_json"])
     owner_required(rec["approved_by"])
-    require(p["policy"] == VERSION and p["session_id"] == sid and p["owner"] == rec["approved_by"]
+    _check(p)
+    require(p["session_id"] == sid and p["owner"] == rec["approved_by"]
             and digest(p) == rec["fingerprint"] and p["expires_at"] == rec["expires_at"]
-            and routine_scope(p["edit_scope"]) and p["review_budget"] == host.BUDGET
+            and p["review_budget"] == host.BUDGET
             and p["stages"] == list(STAGES) and p["release_approved"] is False and p["automatic_rework"] is False,
             "solomon_delegation_invalid")
     parent = store.lookup(sid + "-owner")
@@ -167,7 +254,9 @@ def _session(root, sid):
     env = json.loads(_read(folder/"session.json"))
     require(approval_preview(env, root)["envelope_fingerprint"] == p["goal_digest"]
             and env["controller_commit"] == p["controller_commit"]
-            and env["task_allowlist"] == [p["task_id"]]
+            and env["task_allowlist"] == [row["task_id"] for row in _stories(p)]
+            and env["limits"] == p["implementation_limits"]
+            and (p["policy"] == VERSION or digest(host.route_descriptor(host._inventory(root))) == p["review_inventory"])
             and verify_checkout(root, p["controller_commit"])
             and host._host_identity(root) == p["review_host"], "autonomous_goal_identity_changed")
     return p, env
@@ -182,7 +271,14 @@ def review_authorised(root, plan):
         sid = plan["session_id"]
         p, env = _session(root, sid)
         _, active_env, _, tid, payload, _, _, _ = checkpoint(root, sid)
+        p = _bound(p,tid)
         call = plan["payload"]
+        if p["policy"] == BATCH:
+            require(call["input"]["task_id"] == tid and call["input"]["source_fingerprint"] == plan["revision"]
+                    and digest(call["input"]["report"]["acceptance_criteria"]) == p["criteria_digest"]
+                    and call["approval_id"] == plan["approval_id"]
+                    and call["cancellation_token"] == plan["cancel_token"] == p["prefix"]+"-solomon-cancel"
+                    and digest(plan["route"]["selected"]) == p["review_inventory"], "solomon_review_identity_changed")
         require(active_env == env and tid == p["task_id"] and payload["coding"]["edit_scope"] == p["edit_scope"]
                 and plan["role"] == "quality" and call["workflow_id"] == "solomon.review"
                 and call["agent_id"] == "solomon" and call["operation"] == "interpret"
@@ -190,8 +286,8 @@ def review_authorised(root, plan):
                 and call["transport"] == "cli" and call["budget"] == p["review_budget"]
                 and call["edit_scope"] == [] and call["context_refs"] == []
                 and call["execution_id"] == _review_key(sid, tid, plan["revision"])
-                and plan["approval_id"] == sid+"-solomon-provider", "solomon_review_scope_changed")
-        frozen = host.private_json(shared_state_root(root)/"plans"/sid/"solomon-review.json")
+                and plan["approval_id"] == p["prefix"]+"-solomon-provider", "solomon_review_scope_changed")
+        frozen = host.private_json(_frozen(root,p))
         return frozen == plan
     except (OSError, ValueError, KeyError, TypeError, RuntimeError):
         return False
@@ -237,15 +333,47 @@ def judgments(output, payload):
     return result
 
 
+def criterion_evidence(review, report):
+    """One explicit candidate-bound citation per AC, in canonical order."""
+    citations = review["categories"]["coverage"]["evidence"]
+    criteria = report["acceptance_criteria"]
+    anchors = {c["path"] for c in report["changed_files"]} | {report["test_evidence_sha256"]}
+    require(isinstance(criteria, list) and 1 <= len(criteria) == len(citations) <= 5,
+            "solomon_criterion_count_mismatch")
+    for index, citation in enumerate(citations, 1):
+        parts = citation.split("|",2)
+        require(len(parts) == 3 and parts[0] == "AC"+str(index) and parts[1] in anchors
+                and len(parts[2].strip()) >= 20, "solomon_criterion_evidence_invalid")
+
+
+class _Receipts:
+    """Lookups during approval validation must never initialise or migrate state."""
+    def __init__(self, db):
+        self.uri = Path(db).resolve(strict=True).as_uri()+"?mode=ro"
+
+    def _read(self, query, value):
+        with closing(sqlite3.connect(self.uri, uri=True)) as conn:
+            conn.row_factory = sqlite3.Row
+            row = conn.execute(query, (value,)).fetchone()
+            return ExecutionStateStore._record(row) if row is not None else None
+
+    def get_execution(self, value):
+        return self._read("SELECT * FROM executions WHERE execution_id=?", value)
+
+    def get_execution_by_key(self, value):
+        return self._read("SELECT * FROM executions WHERE idempotency_key=?", value)
+
+
 def _review_receipt(db, p, execution_id):
     require(private_state_database(db), "private_state_database_required")
-    state = ExecutionStateStore(db)
+    state = _Receipts(db)
+    p = _bound(p, p["task_id"])
     rec = state.get_execution(execution_id)
     require(rec is not None and rec.status == "completed" and rec.current_step is None
             and rec.task.get("runtime_skill_owner") == "quality"
             and rec.task.get("runtime_parent_workflow_id") == "solomon.review", "solomon_receipt_missing")
     payload = rec.task["input"]; inp = payload["input"]
-    require(inp["task_id"] == p["task_id"] and payload["approval_id"] == p["session_id"]+"-solomon-provider"
+    require(inp["task_id"] == p["task_id"] and payload["approval_id"] == p["prefix"]+"-solomon-provider"
             and payload["execution_id"] == _review_key(p["session_id"], p["task_id"], inp["source_fingerprint"])
             and payload["budget"] == p["review_budget"] and payload["provider"] == p["review_provider"]
             and payload["model"] == p["review_model"] and payload["transport"] == "cli"
@@ -255,6 +383,14 @@ def _review_receipt(db, p, execution_id):
     actual, out = completed(state, payload["execution_id"], "skill-quality-interpret_review")
     require(actual.execution_id == execution_id, "solomon_receipt_identity_changed")
     assessment = judgments(out, payload)
+    if p["policy"] == BATCH:
+        require(payload["cancellation_token"] == p["prefix"]+"-solomon-cancel"
+                and payload["workflow_id"] == "solomon.review" and payload["workspace_id"] == "rig-build"
+                and payload["task_id"] == payload["execution_id"].removesuffix(":interpret")
+                and payload["fallback_reason"] is None and inp["report"]["changed_files"]
+                and digest(inp["report"]["acceptance_criteria"]) == p["criteria_digest"],
+                "solomon_review_binding_changed")
+        criterion_evidence(out["output"], inp["report"])
     # Confirm the actual independent provider attempt in both durable ledgers.
     with closing(sqlite3.connect(Path(db).resolve().as_uri()+"?mode=ro",uri=True)) as conn:
         conn.row_factory = sqlite3.Row
@@ -280,8 +416,16 @@ def validate_delegated_record(store, value, db):
     try:
         sid = value["delegation_ref"].removesuffix("-solomon-policy")
         require(value["delegation_ref"] == policy_ref(sid), "delegation_ref_invalid")
-        stage = next(s for s in STAGES if value["approval_ref"] == sid+"-"+s)
-        p = _policy(store, sid, live=False)
+        policy = _policy(store, sid, live=False)
+        p, stage = next((bound, s) for row in _stories(policy)
+                        for bound in [_bound(policy,row["task_id"])] for s in STAGES
+                        if value["approval_ref"] == bound["prefix"]+"-"+s)
+        if p["policy"] == BATCH and stage != "quality":
+            previous = store.lookup(p["prefix"]+"-"+STAGES[STAGES.index(stage)-1])
+            require(previous and previous["approval_kind"] == "delegated_quality"
+                    and previous["delegation_ref"] == value["delegation_ref"]
+                    and previous["review_execution_id"] == value["review_execution_id"],
+                    "solomon_previous_decision_missing")
         require(store.lookup(sid+"-solomon-stop") is None, "solomon_delegation_revoked")
         require(value["approved_by"] == "Solomon" and value["principal"] == "quality" and value["action"] == "quality.assess"
                 and value["approval_kind"] == "delegated_quality" and value["expires_at"] == p["expires_at"]
@@ -292,7 +436,7 @@ def validate_delegated_record(store, value, db):
                     and value["resource"] == {"resource":"quality_assessment","task_id":p["task_id"]}, "delegated_candidate_changed")
         else:
             require(value["resource"] == {"resource":"independent_assessment","evidence_ref":
-                f'rig-build/builds/{p["task_id"].split(".")[0]}/evidence/{sid}-independent-review.json'}, "delegated_acceptance_scope_invalid")
+                f'rig-build/builds/{p["task_id"].split(".")[0]}/evidence/{p["prefix"]}-independent-review.json'}, "delegated_acceptance_scope_invalid")
         return True
     except (OSError, RuntimeError, ValueError, KeyError, TypeError, StopIteration, AttributeError, sqlite3.Error):
         return False
@@ -300,9 +444,15 @@ def validate_delegated_record(store, value, db):
 
 def _review(root, sid):
     p, _ = _session(root, sid)
-    path = shared_state_root(root)/"plans"/sid/"solomon-review.json"
-    plan = host.preview_review(sid, sid+"-solomon-provider", sid+"-solomon-cancel", root=root)
-    # A single immutable call identity for the complete goal, even if source changes.
+    _, _, cp, tid, _, _, _, _ = checkpoint(root,sid)
+    p = _bound(p,tid)
+    if p["policy"] == BATCH:
+        # The active baseline advances to the last integrated worktree.
+        require(_preimages(Path(cp["source_root"]),p["edit_scope"]) == p["preimages"],
+                "solomon_approved_preimage_changed")
+    path = _frozen(root,p)
+    plan = host.preview_review(sid, p["prefix"]+"-solomon-provider", p["prefix"]+"-solomon-cancel", root=root)
+    # Freeze exactly one call per story. A revised candidate needs new authority.
     write_immutable(path, encode(plan))
     require(host.private_json(path) == plan, "solomon_review_plan_changed")
     state = ExecutionStateStore(shared_state_database(root))
@@ -317,10 +467,11 @@ def _review(root, sid):
     return old.execution_id, assessment
 
 
-def _endorse(root, sid, stage):
+def _endorse(root, sid, expected_tid, stage):
     with locked(root, sid):
         p, _ = _session(root, sid)
         store, _, _, tid, payload, _, _, _ = checkpoint(root, sid)
+        p = _bound(p,expected_tid)
         require(tid == p["task_id"] and payload["coding"]["edit_scope"] == p["edit_scope"], "delegation_task_changed")
         approvals = _store(root)
         if stage == "quality":
@@ -336,7 +487,7 @@ def _endorse(root, sid, stage):
                     safe_file(candidate,view["request"]["checks"][0]["evidence_ref"]).read_bytes(),
                 view["artifact_ref"]:encode(view["artifact"])})
         else:
-            previous = approvals.lookup(sid+"-quality")
+            previous = approvals.lookup(p["prefix"]+"-quality")
             require(previous and previous["approval_kind"] == "delegated_quality"
                     and previous["delegation_ref"] == policy_ref(sid), "solomon_endorsement_missing")
             rid = previous["review_execution_id"]
@@ -344,7 +495,7 @@ def _endorse(root, sid, stage):
             from engine.evidence import source_fingerprint
             require(source_fingerprint(Path(payload["worktree"]["target_path"]))["digest"] == previous["source_fingerprint"], "solomon_candidate_changed_after_review")
             if stage == "acceptance":
-                merge = approvals.lookup(sid+"-merge")
+                merge = approvals.lookup(p["prefix"]+"-merge")
                 require(merge and merge.get("review_execution_id") == rid, "solomon_merge_endorsement_missing")
                 # Native builder validates integrated Noah evidence and the actual
                 # reviewed scope; additionally require identical edited postimages.
@@ -382,18 +533,91 @@ def run(root,sid):
         prior = session_status(sid,root)
         if prior["status"] == "completed":
             return prior
-        for _ in range(4):
+        tasks = [row["task_id"] for row in _stories(p)]
+        seen = set()
+        for _ in range(1 + len(tasks)*len(STAGES)):
             p, env = _session(root,sid)
             result = run_session(env,Path(p["source_root"]),approval_ref=sid+"-owner",root=root)
             if result.get("status") != "blocked":
                 return result
             reason = result.get("reason_code","")
-            stage = BLOCKS.get(reason.removesuffix(":"+p["task_id"])) if reason.endswith(":"+p["task_id"]) else None
+            code, _, tid = reason.partition(":")
+            stage = BLOCKS.get(code) if tid in tasks else None
             if stage is None:
                 return result
             require(result.get("operator_parent_cleanup", {}).get("status") == "released", "native_authority_cleanup_unverified")
-            _endorse(root,sid,stage)
+            require((tid,stage) not in seen, "solomon_repeated_stage")
+            seen.add((tid,stage))
+            _endorse(root,sid,tid,stage)
         raise ValueError("autonomous_stage_limit_reached")
+
+
+def evidence(root, sid):
+    """Reconcile one complete three-story run without writing or invoking providers."""
+    from engine.native_delivery import sequence_review, status
+    db = shared_state_database(root)
+    require(private_state_database(db) and private_state_database(db.parent/"approvals.db"),
+            "private_state_database_required")
+    approvals = ApprovalStore(db.parent/"approvals.db", read_only=True)
+    policy = _policy(approvals, sid, live=False)
+    require(policy["policy"] == BATCH and len(policy["stories"]) == 3,
+            "three_delegated_stories_required")
+    view = status(root,sid,detailed=True)
+    sequence = sequence_review(view)
+    tasks = [r["task_id"] for r in policy["stories"]]
+    require(view["tasks"] == tasks and view["limits"] == policy["implementation_limits"]
+            and sequence["status"] == "review_required" and view["provider_invocations"] == len(tasks),
+            "native_sequence_unconfirmed")
+    actual = view["actual_tokens"]
+    fields = ("input_tokens","output_tokens")
+    require(isinstance(actual,dict) and all(type(actual.get(k)) is int
+            and 0 <= actual[k] <= view["limits"]["max_"+k] for k in fields),
+            "implementation_usage_unconfirmed")
+    actual = {k:actual[k] for k in fields}
+    reviews = []
+    state = _Receipts(db)
+    for tid in view["completed"]:
+        p = _bound(policy, tid)
+        records = [approvals.lookup(p["prefix"]+"-"+stage) for stage in STAGES]
+        require(all(row and row["approval_kind"] == "delegated_quality"
+                    and row["delegation_ref"] == policy_ref(sid) for row in records)
+                and len({row["review_execution_id"] for row in records}) == 1,
+                "solomon_decisions_unconfirmed:"+tid)
+        rid = records[0]["review_execution_id"]
+        call, _ = _review_receipt(db,p,rid)
+        frozen = host.private_json(_frozen(root,p))
+        require(frozen["payload"] == call and frozen["session_id"] == sid
+                and frozen["revision"] == call["input"]["source_fingerprint"]
+                and digest(frozen["route"]["selected"]) == policy["review_inventory"],
+                "solomon_frozen_receipt_changed:"+tid)
+        review, out = completed(state,call["execution_id"],"skill-quality-interpret_review")
+        stamps = [datetime.fromisoformat(r["created_at"]) for r in records]
+        stages = {r["stage"]:r for r in view["receipts"] if r["task_id"] == tid}
+        require(stages["implement"].get("reported_provider_invocations") == 1
+                and datetime.fromisoformat(stages["test"]["updated_at"]) <= datetime.fromisoformat(review.created_at)
+                <= datetime.fromisoformat(review.updated_at) <= stamps[0]
+                <= datetime.fromisoformat(stages["quality"]["created_at"])
+                and datetime.fromisoformat(stages["commit"]["updated_at"]) <= stamps[1]
+                <= datetime.fromisoformat(stages["merge"]["created_at"])
+                and datetime.fromisoformat(stages["postcheck"]["updated_at"]) <= stamps[2]
+                <= datetime.fromisoformat(stages["reconcile"]["created_at"]),
+                "solomon_decision_order_unconfirmed:"+tid)
+        usage = {k:out["usage"][k] for k in fields}
+        for k in fields:
+            actual[k] += usage[k]
+        reviews.append(dict(task_id=tid, review_execution_id=rid, usage=usage,
+                            candidate_fingerprint=records[0]["source_fingerprint"],
+                            acceptance_fingerprint=records[2]["source_fingerprint"],
+                            criteria_digest=p["criteria_digest"],
+                            criteria_count=len(call["input"]["report"]["acceptance_criteria"]),
+                            decisions=[r["approval_ref"] for r in records]))
+    require(len({r["review_execution_id"] for r in reviews}) == len(tasks)
+            and all(actual[k] <= policy["combined_limits"]["max_"+k] for k in fields),
+            "solomon_combined_usage_invalid")
+    return dict(status="three_delegated_reviews_reconciled",sequence=sequence,reviews=reviews,
+                combined_actual=actual,combined_limits=policy["combined_limits"],
+                provider_invocations=view["provider_invocations"]+len(reviews),
+                release_approved=False, remote_claims_verified=False)
 
 
 def eligible(root=ROOT):
@@ -404,6 +628,8 @@ def eligible(root=ROOT):
     entries = []
     for task in flatten_items(base.backlog):
         if (task.get("status") not in {"proposed","ready"} or task.get("dispatchable") is not True
+                or task.get("showcase_execution_hold") or task["id"] == "RIG-0008.6"
+                or not 1 <= len(task.get("acceptance_criteria",[])) <= 5
                 or not routine_scope(task.get("files_to_modify", []))):
             continue
         paths = task["files_to_modify"]
@@ -411,7 +637,9 @@ def eligible(root=ROOT):
             continue
         ready = evaluate_definition_of_ready(base, task["id"], root)
         entries.append({"task_id":task["id"],"title":task["title"],"milestone":task.get("milestone_ref"),
-                        "edit_scope":paths,"ready":ready.dor_passed and ready.dispatchable,
+                        "edit_scope":paths, "lifecycle":ready.status, "dor_passed":ready.dor_passed,
+                        "ready":ready.dor_passed and ready.dispatchable,
+                        "requires_refinement":ready.status=="proposed" and ready.dor_passed,
                         "blockers":list(ready.blockers)})
     return {"status":"candidate_report","candidates":entries,"provider_invocations":0,
             "native_acceptance":"pending"}
@@ -423,11 +651,13 @@ def main():
         c=sub.add_parser(command); c.add_argument("file",type=Path); c.add_argument("--owner",required=True)
         if command=="approve": c.add_argument("--confirm",required=True)
     sub.add_parser("eligible")
+    c=sub.add_parser("evidence");c.add_argument("session")
     c=sub.add_parser("run");c.add_argument("session")
     c=sub.add_parser("revoke");c.add_argument("session");c.add_argument("--owner",required=True)
     args=a.parse_args()
     try:
         if args.action=="eligible": result=eligible()
+        elif args.action=="evidence": result=evidence(ROOT,args.session)
         elif args.action=="preview": result=preview(args.file,args.owner)
         elif args.action=="approve": result=approve(args.file,args.owner,args.confirm)
         elif args.action=="start":
@@ -446,8 +676,9 @@ def main():
         else: result=run(ROOT,args.session)
         print(json.dumps(result,indent=2))
         return int(result.get("status")=="blocked")
-    except (OSError, RuntimeError, ValueError, KeyError, TypeError) as exc:
-        print(json.dumps({"status":"blocked","reason_code":str(exc) if isinstance(exc,ValueError) else "autonomous_controller_failed"}))
+    except (OSError, RuntimeError, ValueError, KeyError, TypeError, StopIteration, sqlite3.Error, subprocess.SubprocessError) as exc:
+        reason = str(exc) if isinstance(exc,ValueError) and re.fullmatch(r"[a-zA-Z0-9_:.,-]{1,180}", str(exc)) else "autonomous_controller_failed"
+        print(json.dumps({"status":"blocked","reason_code":reason}))
         return 1
 
 

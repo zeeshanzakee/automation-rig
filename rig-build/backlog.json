@@ -2585,7 +2585,23 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "case_ids": [
+                "TST-RIG-0001.22-01",
+                "TST-RIG-0001.22-02",
+                "TST-RIG-0001.22-03",
+                "TST-RIG-0001.22-04",
+                "TST-RIG-0001.22-05"
+              ],
+              "grouped_cases_sha256": "cb26417257d3d4720016a1a445cbced4669cc349ed68c80c1ffc57a5025da263",
+              "required_links": 5,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0001",
           "title": "Review architecture tool declarations (7 original manifests)",
@@ -2928,7 +2944,23 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "case_ids": [
+                "TST-RIG-0001.23-01",
+                "TST-RIG-0001.23-02",
+                "TST-RIG-0001.23-03",
+                "TST-RIG-0001.23-04",
+                "TST-RIG-0001.23-05"
+              ],
+              "grouped_cases_sha256": "116825e20fe5f92bdb280e89617dcd4f52cc4357ae34144b7f08b69da9f20d14",
+              "required_links": 5,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0001",
           "title": "Review code tool declarations (8 original manifests)",
@@ -3193,7 +3225,23 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "case_ids": [
+                "TST-RIG-0001.24-01",
+                "TST-RIG-0001.24-02",
+                "TST-RIG-0001.24-03",
+                "TST-RIG-0001.24-04",
+                "TST-RIG-0001.24-05"
+              ],
+              "grouped_cases_sha256": "84c8bb6038c6d1a5617bb61a0c66116943f454b1909be5ace813e2f88bf320f3",
+              "required_links": 5,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0001",
           "title": "Review core tool declarations (8 original manifests)",
@@ -3541,7 +3589,23 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "case_ids": [
+                "TST-RIG-0001.26-01",
+                "TST-RIG-0001.26-02",
+                "TST-RIG-0001.26-03",
+                "TST-RIG-0001.26-04",
+                "TST-RIG-0001.26-05"
+              ],
+              "grouped_cases_sha256": "2d94ab90a864976b679fb95544067cd95bcd8a29bd4e4229dd127cdb5682cae0",
+              "required_links": 5,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0001",
           "title": "Review documentation tool declarations (1 original manifests)",
@@ -3771,7 +3835,23 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "case_ids": [
+                "TST-RIG-0001.27-01",
+                "TST-RIG-0001.27-02",
+                "TST-RIG-0001.27-03",
+                "TST-RIG-0001.27-04",
+                "TST-RIG-0001.27-05"
+              ],
+              "grouped_cases_sha256": "0885ab3ca71e6aef820c6e852f65b3ad6f746002842392a749ac6a07c16045d1",
+              "required_links": 5,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0001",
           "title": "Review evidence tool declarations (4 original manifests)",
@@ -4088,7 +4168,23 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "case_ids": [
+                "TST-RIG-0001.28-01",
+                "TST-RIG-0001.28-02",
+                "TST-RIG-0001.28-03",
+                "TST-RIG-0001.28-04",
+                "TST-RIG-0001.28-05"
+              ],
+              "grouped_cases_sha256": "6882e2708f2e96bdddc8dc2b96b8731bd31e63265210af9e358c994eff17915e",
+              "required_links": 5,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0001",
           "title": "Review filesystem tool declarations (9 original manifests)",
@@ -4586,7 +4682,23 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "case_ids": [
+                "TST-RIG-0001.30-01",
+                "TST-RIG-0001.30-02",
+                "TST-RIG-0001.30-03",
+                "TST-RIG-0001.30-04",
+                "TST-RIG-0001.30-05"
+              ],
+              "grouped_cases_sha256": "f1162dca463f1650b245a42ccd06fa77292fa2e0fbf7da7de512c9cb28196827",
+              "required_links": 5,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0001",
           "title": "Review knowledge tool declarations (5 original manifests)",
@@ -4858,7 +4970,23 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "case_ids": [
+                "TST-RIG-0001.31-01",
+                "TST-RIG-0001.31-02",
+                "TST-RIG-0001.31-03",
+                "TST-RIG-0001.31-04",
+                "TST-RIG-0001.31-05"
+              ],
+              "grouped_cases_sha256": "4604268e2bd007355f6da7a5296b837997521fa7ac908ead1dff5268aeffe0b4",
+              "required_links": 5,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0001",
           "title": "Review metrics tool declarations (8 original manifests)",
@@ -5077,7 +5205,23 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "case_ids": [
+                "TST-RIG-0001.32-01",
+                "TST-RIG-0001.32-02",
+                "TST-RIG-0001.32-03",
+                "TST-RIG-0001.32-04",
+                "TST-RIG-0001.32-05"
+              ],
+              "grouped_cases_sha256": "bc199d8001b869c07cfc7794b52e58871b10b7c890aa57b731ff8cf186d9f15b",
+              "required_links": 5,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0001",
           "title": "Review process tool declarations (1 original manifests)",
@@ -5769,7 +5913,23 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "case_ids": [
+                "TST-RIG-0001.36-01",
+                "TST-RIG-0001.36-02",
+                "TST-RIG-0001.36-03",
+                "TST-RIG-0001.36-04",
+                "TST-RIG-0001.36-05"
+              ],
+              "grouped_cases_sha256": "7be3db86d48151f5a7e7023ed0b81a00d0127121dcb95bf0cdc1c3f9c1104703",
+              "required_links": 5,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0001",
           "title": "Review requirements tool declarations (6 original manifests)",
@@ -6370,7 +6530,23 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "case_ids": [
+                "TST-RIG-0001.39-01",
+                "TST-RIG-0001.39-02",
+                "TST-RIG-0001.39-03",
+                "TST-RIG-0001.39-04",
+                "TST-RIG-0001.39-05"
+              ],
+              "grouped_cases_sha256": "ef1f6eb9d11a1dd6ea3754033b1cf36784ba572ca16b0a79d5854b53dc2bc378",
+              "required_links": 5,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0001",
           "title": "Review vector tool declarations (10 original manifests)",
@@ -6967,7 +7143,23 @@
                 ],
                 "remaining": "Verify all five AC, especially append-only renewal and deny dominance, through real authorised lifecycle; close restoration CR-019 only with evidence."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "92a9e4a0dbbb67944dd75969c32ca0d3bfcfdfd050583beae97b96e18cf5d4d6",
+              "case_ids": [
+                "TST-RIG-0001.43-01",
+                "TST-RIG-0001.43-02",
+                "TST-RIG-0001.43-03",
+                "TST-RIG-0001.43-04",
+                "TST-RIG-0001.43-05"
+              ],
+              "grouped_cases_sha256": "0fa995df49676e4fa3b7a996784c4edca64bde92e8a4c49126de4a3ea79d8805",
+              "required_links": 2,
+              "supporting_only": 3,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0001",
           "title": "Govern runtime grant provisioning and lifecycle",
@@ -7178,7 +7370,22 @@
                 "tests": [],
                 "remaining": "No complete demonstration. Reconcile AC5 with the existing active tool. Preserve the installed status until an authorised decision."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "a79f85f6c06b3d18820c9e1e0b0532bc3d3bc296d8757b1b11af7d87e7907e10",
+              "case_ids": [
+                "TST-RIG-0001.44-01",
+                "TST-RIG-0001.44-02",
+                "TST-RIG-0001.44-03",
+                "TST-RIG-0001.44-04"
+              ],
+              "grouped_cases_sha256": "e20c43a97cd0bbdab0f45a6e0eeee9d3b579556535f5848fb8eeeb2bf8ae0a36",
+              "required_links": 1,
+              "supporting_only": 3,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0001",
           "title": "Resolve request.match_rules permission and resource mapping",
@@ -8758,7 +8965,17 @@
                 ],
                 "remaining": "Full actual expired native handoff through Solomon/Idris/Noah/David, repeated interruption/restart/concurrent claims and exact settled usage under fresh authority."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "f82d61edd869a8294b8e4a1fa322de30d140c999a1d629fc038c37f168670fc1",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0001",
           "title": "Durable zero-provider handover of reviewed engineering candidates",
@@ -8905,7 +9122,17 @@
                 ],
                 "remaining": "Live canonical ancestry, exact old claim disposition/transfer and immutable original usage; verify no unrelated source/evidence invalidation and pin controller between sessions."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "2ab75878399a2014e54dedcef3cf06d76fcee854646bffed7c5ea25016005b23",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0001",
           "title": "Reconcile trusted controller, canonical source and interrupted claim",
@@ -9988,7 +10215,22 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "d2b82e80a8042ab57ac10f3ac31bb9615b322d25f28fc9175dd301e020f2968f",
+              "case_ids": [
+                "TST-RIG-0002.6-01",
+                "TST-RIG-0002.6-02",
+                "TST-RIG-0002.6-03",
+                "TST-RIG-0002.6-04"
+              ],
+              "grouped_cases_sha256": "9ffab6a7c7ddefe6d9a5b8274b4aa675c848a319ed549bb42a1f90debbbef65b",
+              "required_links": 4,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Progressive retrieval by exact source, criterion and field. Reject stale, unsafe or oversize selections. tests/test_chat_context.py and docs/CHAT-CONTEXT.md. Live vector and learning checks pending. Native acceptance pending.",
           "patch26_candidate": "Owner request 2026-12-29. SD-073 and SD-074. Local MiniLM provisioning and isolated indexing. Test exact-first, stale, denied, semantic, offline and scoped retrieval. Candidate only. See docs/PATCH26.md and tests/test_adam_chat.py.",
@@ -10202,7 +10444,17 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "bcdb9058efa07a63fe3562b6074e912a61365f09c5488e738e4ed1ada13d174b",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0002",
           "title": "Reject false vector rebuild verification after lost writes",
@@ -10629,7 +10881,22 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "78c88fb69c2442af83b92cf04b0718492ac446f70f4d04f25da48e49462ac97e",
+              "case_ids": [
+                "TST-RIG-0003.3-01",
+                "TST-RIG-0003.3-02",
+                "TST-RIG-0003.3-03",
+                "TST-RIG-0003.3-04"
+              ],
+              "grouped_cases_sha256": "08a4e7d2fd962f4651003c6e47d41e504bf2e50c299e5780ff9a9d4887f9edd4",
+              "required_links": 4,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0003",
           "title": "Filesystem reconciliation and last-valid projection",
@@ -13807,7 +14074,22 @@
                 ],
                 "remaining": "Review updated case mappings and reciprocal records against the exact run. Missing and compound cases remain open. Arrange independent periodic checkpoints."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "f0b8eed5625abdfdc546f492684186cd21bd33dd05348f6ac37fcd77bab8363f",
+              "case_ids": [
+                "TST-RIG-0004.13-01",
+                "TST-RIG-0004.13-02",
+                "TST-RIG-0004.13-03",
+                "TST-RIG-0004.13-AUD-014"
+              ],
+              "grouped_cases_sha256": "bdda84386fcf9cdcd3cdceeaf33376e8c5535f998735702fa7b091e32b34b844",
+              "required_links": 3,
+              "supporting_only": 1,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0004",
           "title": "Grouped traceability metadata reconciliation",
@@ -15605,7 +15887,17 @@
                 ],
                 "remaining": "Implement or demonstrate combined acceptance/evidence/dependency cycle graph, decomposition and criterion classification; full continuously re-evaluable DoR across ten AC not established."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "e5d16b835cdf0bf06764a00182a0b6cd54449a6c92354763c6892df34c708999",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0004",
           "title": "Requirement quality validation",
@@ -16133,7 +16425,17 @@
                 ],
                 "remaining": "Demonstrate parent objective coverage and smallest independently testable story/gate split without cycles, preserving all dependencies and obligations."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "1610fc68436eb80951e522b72791ff54e3e8ff582889ee1240070dea2f167cbf",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0004",
           "title": "Requirement decomposition",
@@ -17028,7 +17330,17 @@
                 ],
                 "remaining": "Review proposed splits and lineage. Triage is advisory. Atomic canonical graph rewriting and autonomous Mary re-entry remain open."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "51202a85ed19adc8ac7bc64146a9cd0b51bcf207db934d6a1069f28f24b05837",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0004",
           "title": "Governed story refinement and dependency reconciliation",
@@ -17339,7 +17651,17 @@
                 ],
                 "remaining": "Track down original five and two mandatory integration tests, prove selector interoperability/new-file scope and retain exact independent evidence."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "b157fea27aab36a9b437b10475d4ce45613b110c60531bd9bd3373d0e7844e30",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0004",
           "title": "Correct context discovery canonical scope and selector interoperability",
@@ -17896,7 +18218,21 @@
                 ],
                 "remaining": "Check complete runtime-owned ledger authorisation and finite scope on actual registered role paths."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "a2e21737ad712b82a37f8c28fd2f78a6e87ca67d9d354adfeffc50d80d443b70",
+              "case_ids": [
+                "TST-RIG-0005.4-01",
+                "TST-RIG-0005.4-02",
+                "TST-RIG-0005.4-03"
+              ],
+              "grouped_cases_sha256": "6fe5a5540907865b6abc74e9aa4566b795790bde2176e1a39b5d5dc44a165c96",
+              "required_links": 1,
+              "supporting_only": 2,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0005",
           "title": "Agent and skill runtime registration",
@@ -18085,7 +18421,21 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "1e47d948242d146f175597e2d5ae713ae2c15e429e734262ee12ee72be7b830a",
+              "case_ids": [
+                "TST-RIG-0005.5-01",
+                "TST-RIG-0005.5-02",
+                "TST-RIG-0005.5-03"
+              ],
+              "grouped_cases_sha256": "e973b51f33f7868cf377232fad33d47d84c5613812cef5c493b264ac6778d7a3",
+              "required_links": 3,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0005",
           "title": "Controlled concurrent task dispatch",
@@ -18277,7 +18627,21 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "6b283e88e80eb83460add1c1dba3f6508ca28ef3e9b89bcfdf21b1b834e719e0",
+              "case_ids": [
+                "TST-RIG-0005.6-01",
+                "TST-RIG-0005.6-02",
+                "TST-RIG-0005.6-03"
+              ],
+              "grouped_cases_sha256": "e034f08905759f6f2a9cfa0787b4ef20d2d46cce7d33c2ad60f8cf7bbc68319f",
+              "required_links": 3,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0005",
           "title": "Deterministic architecture and development templates",
@@ -18444,7 +18808,21 @@
                 "tests": [],
                 "remaining": "No complete demonstration. Inventory remaining capability batches, resolve approved bindings and explicitly preserve unavailable ones; no blanket activation."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "1ddc4c077cbdf5d9d72bfe6b527d5ec1da40eb3becf1a1d6809e35e9167b9aff",
+              "case_ids": [
+                "TST-RIG-0005.7-01",
+                "TST-RIG-0005.7-02",
+                "TST-RIG-0005.7-03"
+              ],
+              "grouped_cases_sha256": "1e2b7bc5e220c63fefd385891dbe5e7bf630d2b56f2ab04fdb08468ab8e00e63",
+              "required_links": 1,
+              "supporting_only": 2,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0005",
           "title": "Remaining skill and tool capability batches",
@@ -19395,7 +19773,22 @@
                 ],
                 "remaining": "Native pause/cancel/resume and execution extension with independent approval, revalidated checkpoint, no direct dashboard state writes; canonical active story remains open."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "a11204816902f90b93cb316b17e1de0f61eff405c35c97bd2c287ae2ed408a2d",
+              "case_ids": [
+                "TST-RIG-0005.13-01",
+                "TST-RIG-0005.13-02",
+                "TST-RIG-0005.13-03",
+                "TST-RIG-0005.13-04"
+              ],
+              "grouped_cases_sha256": "c731588ab9652b8852a858416f39a41dfc7537e6170ce99eb3dc903f711ffb69",
+              "required_links": 2,
+              "supporting_only": 2,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Owner review after confirmed equipment integration. Recheck scoped authority and immutable receipts. Stop on changed, expired or ambiguous effects. tests/test_commissioning29.py. No extension of provider or execution budgets. Native acceptance pending.",
           "patch28_candidate": "Conversation intervention, bounded diagnostic consultation and resume controls. Verify denied, stale and interrupted requests.",
@@ -20657,7 +21050,23 @@
                 ],
                 "remaining": "Reconcile typed conditional operators and unchanged blocker/independent continuation against complete AC with actual test nodes."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "8e667dadfa76defd04b4621f5cfc690b9031434c88b352776e3a7fb6708c5f36",
+              "case_ids": [
+                "TST-RIG-0005.21-01",
+                "TST-RIG-0005.21-02",
+                "TST-RIG-0005.21-03",
+                "TST-RIG-0005.21-04",
+                "TST-RIG-0005.21-05"
+              ],
+              "grouped_cases_sha256": "0e3e0df137c9fb2c6f881bff48cf13eb5b0f9c11966eb3912443e0b603890efe",
+              "required_links": 4,
+              "supporting_only": 1,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0005",
           "title": "Add bounded conditional skill execution and recovery",
@@ -20883,7 +21292,22 @@
                 "tests": [],
                 "remaining": "No complete demonstration. Recheck activation history and authorisation separately from deterministic rule matching."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "aae9ea92ab69aea6a3255214ab61df573701e72d5ab38b7f5f22b80a56e119f4",
+              "case_ids": [
+                "TST-RIG-0005.22-01",
+                "TST-RIG-0005.22-02",
+                "TST-RIG-0005.22-03",
+                "TST-RIG-0005.22-04"
+              ],
+              "grouped_cases_sha256": "7b9d8acceeae7485d55f709090abe13f5a84f7771b13811d5c23e3e2d8dc20df",
+              "required_links": 1,
+              "supporting_only": 3,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0005",
           "title": "Implement bounded semantic request matching",
@@ -21287,7 +21711,25 @@
             "supplementary_test_nodes": [
               "tests/test_sol_conversation.py::test_all_ten_agents_share_one_reviewed_allowance_and_usage",
               "tests/test_commissioning_review.py::test_ten_agent_owner_revision_and_history"
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "6b1e550f8079e4523d8bf65ce9678eaf19c978db9b34e0fdeaaf5a8722629e78",
+              "case_ids": [
+                "TST-RIG-0005.24-01",
+                "TST-RIG-0005.24-02",
+                "TST-RIG-0005.24-03",
+                "TST-RIG-0005.24-04",
+                "TST-RIG-0005.24-05",
+                "TST-RIG-0005.24-06",
+                "TST-RIG-0005.24-07"
+              ],
+              "grouped_cases_sha256": "fb9e21992994a2eca945cdbe927cb4d04723955c1762f86a05b2985bcbc2b630",
+              "required_links": 7,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0005",
           "title": "Wave 1: shared deterministic foundation",
@@ -21743,7 +22185,24 @@
             "supplementary_test_nodes": [
               "tests/test_sol_conversation.py::test_all_ten_agents_share_one_reviewed_allowance_and_usage",
               "tests/test_commissioning_review.py::test_ten_agent_owner_revision_and_history"
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "af28ed000df3bcd142be2418ed589b1e67c2de4b8f3732cc4d9820af706c1fe6",
+              "case_ids": [
+                "TST-RIG-0005.25-01",
+                "TST-RIG-0005.25-02",
+                "TST-RIG-0005.25-03",
+                "TST-RIG-0005.25-04",
+                "TST-RIG-0005.25-05",
+                "TST-RIG-0005.25-06"
+              ],
+              "grouped_cases_sha256": "33559e92b893a14b56c89c0a3d4a57cb724d170e3bb7e01f87e2cc084301c139",
+              "required_links": 6,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0005",
           "title": "Wave 2: context discovery, compilation and knowledge retrieval",
@@ -21901,7 +22360,7 @@
             "Reuse the approved discovery kernel for Mary, including exact NFR links, bounded deterministic selectors, and gaps rather than inferred authority.",
             "Exact ID first, then structured and keyword retrieval from scoped authoritative sources; ambiguous/duplicate IDs fail; inaccessible sources excluded; no vector or AI calls for exact/keyword results.",
             "Semantic fallback only when explicitly enabled and vector.read authorised; reject stale, unknown or cross-scope hits; return authoritative source content and references only.",
-            "All ten registered roles may use the scoped common context and knowledge skills. Require exact permissions and allow no unauthorised reads. Deterministic retrieval needs no model. Advisory model access follows each role’s approved route, shares the session limit and records usage centrally. No implicit grant or provider fallback.",
+            "All ten registered roles may use the scoped common context and knowledge skills. Require exact permissions and allow no unauthorised reads. Deterministic retrieval needs no model. Advisory model access follows each role\u2019s approved route, shares the session limit and records usage centrally. No implicit grant or provider fallback.",
             "Extend existing preview/live compiler with exact mandatory test mappings, deterministic capsule digest and component bytes; fail closed on missing or duplicate links; preserve budget bounds."
           ],
           "acceptance_criteria_refs": [
@@ -22014,7 +22473,17 @@
                 ],
                 "remaining": "Reconcile each capability manifest/binding/grants/actual role, full cross-platform and independent E2E including real LLM/Chroma, restoration and exact postmerge acceptance. Umbrella gate remains open."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "f8f37e8a9de79780986cb31fd9f61554b6e1eaa903dc758e95a2b2a41eada0de",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Read-only trust preflight for 11 historical families. Test registration, permission mismatch, empty grants and inactive declarations in tests/test_commissioning_trust.py. Review all reported differences separately. No manifest activation or cross-platform inference. Native acceptance pending.",
           "patch28_candidate": "Reconcile the original 97 open P0/P1 items against current evidence. Keep unverified lifecycle states pending.",
@@ -22464,7 +22933,24 @@
                 ],
                 "remaining": "Prove all six Wave 3 conditions against real current registry and exact accounting; live provider operational qualification distinct."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "52c7793567feaa331dc781150004b71f17bb8a9c605b19b741d36c0f8f51f13b",
+              "case_ids": [
+                "TST-RIG-0005.27-01",
+                "TST-RIG-0005.27-02",
+                "TST-RIG-0005.27-03",
+                "TST-RIG-0005.27-04",
+                "TST-RIG-0005.27-05",
+                "TST-RIG-0005.27-06"
+              ],
+              "grouped_cases_sha256": "eb3e04397e359cb66560443f46cb27bd307ddf1a6724ffcfce27a02d5e92e571",
+              "required_links": 6,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0005",
           "title": "Wave 3: shared structured AI, model routing and token accounting",
@@ -22796,7 +23282,26 @@
                 ],
                 "remaining": "Native concurrent writer/lease crash, nested scope, finite conditions, revocation and separately reviewed renewal proof for all eight AC."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "53d8666526fc616ec29aa28904ebae3a48b620bdf7761a643fc15a799996420f",
+              "case_ids": [
+                "TST-RIG-0005.28-01",
+                "TST-RIG-0005.28-02",
+                "TST-RIG-0005.28-03",
+                "TST-RIG-0005.28-04",
+                "TST-RIG-0005.28-05",
+                "TST-RIG-0005.28-06",
+                "TST-RIG-0005.28-07",
+                "TST-RIG-0005.28-08"
+              ],
+              "grouped_cases_sha256": "d7b0f217a606f666f5f5e5d58ab3560567874b550454fbb6296b3c88865cf16c",
+              "required_links": 8,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0005",
           "title": "Wave 4: shared workflow coordination, permission lifecycle and recovery",
@@ -23076,7 +23581,24 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "d640e1137900a73cc52287b57ea4969136603f8a0d71bb75573916d612dc2e81",
+              "case_ids": [
+                "TST-RIG-0005.29-01",
+                "TST-RIG-0005.29-02",
+                "TST-RIG-0005.29-03",
+                "TST-RIG-0005.29-04",
+                "TST-RIG-0005.29-05",
+                "TST-RIG-0005.29-06"
+              ],
+              "grouped_cases_sha256": "20360e76fcb5003342b40cfdc20d0d8db1c481305736a1afcfe304b4bf2f53b4",
+              "required_links": 6,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0005",
           "title": "Wave 5: shared evidence visibility and central observability",
@@ -23342,7 +23864,24 @@
                 ],
                 "remaining": "Fresh source-matched macOS/Linux/Windows portable suite and explicit unsupported native denials; no Windows native inference."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "ed0a47de2f29e8b13e1078ccb8a38225c3ec093af32058731068b5c1828b75c2",
+              "case_ids": [
+                "TST-RIG-0005.30-01",
+                "TST-RIG-0005.30-02",
+                "TST-RIG-0005.30-03",
+                "TST-RIG-0005.30-04",
+                "TST-RIG-0005.30-05",
+                "TST-RIG-0005.30-06"
+              ],
+              "grouped_cases_sha256": "24d92117f1a369e5babbd4fb4e84fb39e7d90a1cf470792f5d55fa04831770c8",
+              "required_links": 6,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0005",
           "title": "Wave 6: Windows-compatible portable foundation and explicit platform boundaries",
@@ -23574,7 +24113,17 @@
                 "tests": [],
                 "remaining": "Implement and prove all Windows native security/effect/quality controls and full actual strict three-platform regressions; independently qualify."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "67e3e83e6ad776ce824cc9d1bf833ee0a73556b242a99f2ddfbbde76025117ae",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "separate",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0005",
           "title": "Complete and independently verify secure Windows native engineering and full regression parity",
@@ -23698,7 +24247,17 @@
                 "tests": [],
                 "remaining": "Provision actual representative Linux machine, scoped agent/provider/Chroma/permission journeys and operator signoff with source/evidence."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "83a2e566a098cb57f546c998119b2dc330a1e832a79623012c96964d80c41ba6",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "separate",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0005",
           "title": "Linux real-machine operational UAT",
@@ -23796,7 +24355,17 @@
                 "tests": [],
                 "remaining": "Real Windows install and scoped portable UAT, denial of unsupported native effects, native UAT only after RIG-0005.31."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "e8312a0ea6387bbb1b1c60c263e86e27ac8fc82a90b585ada2cb95d59fc4b8a9",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "separate",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0005",
           "title": "Windows real-machine operational UAT",
@@ -23925,7 +24494,17 @@
                 ],
                 "remaining": "Real authorised general intake and clarification, bounded semantic fallback, cross-platform denial/CI, independent E2E; unsupported routes remain explicit."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "ec09c42e9eb8d763aa69699220241ff0dac40ef25390fa37e0d29f648bdfe8a6",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch27_candidate": "Owner request 2026-12-29, SD-074. Private named threads, search, reload, restart and accessible composer. Verify owner and thread boundaries. Native acceptance pending.",
           "patch26_candidate": "Owner request 2026-12-29. SD-073 and SD-074. Owner-only Adam multi-turn contract and persistent workspace history. Exercise restart, cancellation, stale ticket and source validation. Candidate only. See docs/PATCH26.md and tests/test_adam_chat.py.",
@@ -24184,7 +24763,17 @@
                 ],
                 "remaining": "Full revision-bound requirements-change handover, exact independent approval, full fresh PR/nightly/portable suite and native acceptance."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "eefc7a5e889bb44fbbca1d3cf3e399888816ede60bdd82e697c828b0ab32b512",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch24_candidate": "Operator follow-up 2026-12-29, SD-074. Native acceptance pending. Run 52484924088. Ensure all fourteen unittest cases have distinct JUnit identities. Require native Seatbelt enforcement on macOS and explicit denial on other systems. Retain all strict CI gates. Verify shard collection against JUnit.",
           "parent_id": "RIG-0005",
@@ -24489,8 +25078,8 @@
               "tests/test_commissioning29.py",
               "scripts/verify-equipment.py"
             ],
-            "observed_progress": "Retained 28 A–F fixture cases, real isolated booking and print/conflict browser rehearsal.",
-            "remaining_work_or_evidence": "Mac actual A–F role/evidence/cost traces, operator UAT/negative/recovery and independent acceptance; real machines separately; arbitrary application delivery not established.",
+            "observed_progress": "Retained 28 A\u2013F fixture cases, real isolated booking and print/conflict browser rehearsal.",
+            "remaining_work_or_evidence": "Mac actual A\u2013F role/evidence/cost traces, operator UAT/negative/recovery and independent acceptance; real machines separately; arbitrary application delivery not established.",
             "criterion_review": {
               "criteria_sha256": "62ba6708b829fb8d495956e7e0681010ae331ea0731565178ec26289f651c2c7",
               "pending_ordinals": [
@@ -24509,13 +25098,13 @@
                   "tests/test_showcase.py",
                   "tests/test_commissioning29.py"
                 ],
-                "remaining": "Mac actual A–F role/evidence/cost traces, operator UAT/negative/recovery and independent acceptance; real machines separately; arbitrary application delivery not established."
+                "remaining": "Mac actual A\u2013F role/evidence/cost traces, operator UAT/negative/recovery and independent acceptance; real machines separately; arbitrary application delivery not established."
               },
               {
                 "ordinal": 2,
                 "coverage": "unproven",
                 "tests": [],
-                "remaining": "No complete demonstration. Mac actual A–F role/evidence/cost traces, operator UAT/negative/recovery and independent acceptance; real machines separately; arbitrary application delivery not established."
+                "remaining": "No complete demonstration. Mac actual A\u2013F role/evidence/cost traces, operator UAT/negative/recovery and independent acceptance; real machines separately; arbitrary application delivery not established."
               },
               {
                 "ordinal": 3,
@@ -24524,9 +25113,19 @@
                   "tests/test_showcase.py",
                   "tests/test_commissioning29.py"
                 ],
-                "remaining": "Mac actual A–F role/evidence/cost traces, operator UAT/negative/recovery and independent acceptance; real machines separately; arbitrary application delivery not established."
+                "remaining": "Mac actual A\u2013F role/evidence/cost traces, operator UAT/negative/recovery and independent acceptance; real machines separately; arbitrary application delivery not established."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "62ba6708b829fb8d495956e7e0681010ae331ea0731565178ec26289f651c2c7",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Equipment Desk second-app trial, real project Git and SQLite, private runtime and four parallel change groups. Verify all ten registered principals, disconnection, changed scope, replay rejection, amendment, failed migration and rollback. tests/test_commissioning29.py, tests/test_equipment_schedule.py and scripts/verify-equipment.py. Synthetic data only. Retain Mac trial receipts, compare to CSV and independently assess scenarios A-F. Native acceptance pending.",
           "patch27_candidate": "2026-12-29 owner request SD-074. One reviewed records-app creation with registered intake.provision, verified scaffold, local build, release and optional application fast-forward. Test absent project, occupied path, drift and replay. No remote effects. Native acceptance pending.",
@@ -24802,7 +25401,17 @@
                 "tests": [],
                 "remaining": "No complete demonstration. Validate approved requirement references and independently approved actual ADR -> David traceability; authorised live Sol plus native and portable regression."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "08a1c688a578174e759dc31a62b4ad51c8579dbd23e2bf0d14da1a8a40b694c1",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Explicit owner opt-in for advisory Sol via subscription CLI, denial on mismatch. Verify with tests/test_sol_conversation.py. Equipment interface validation is deterministic. Separate ADR approval and live route proof pending. Native acceptance pending.",
           "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Derive typed field, source and schema contracts from a local brief. Full architecture handoff remains open. See docs/PATCH25.md and tests/test_local_mac.py.",
@@ -25148,7 +25757,17 @@
                 ],
                 "remaining": "Exercise multi-item dependency deferral, concurrent prioritisation, calendar/capacity and real owner-reviewed append without automatic dispatch."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "dd62dbc4e014716c5d5c8512feaeb40234f888acab6a5230884cfd35b39f38d9",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch27_candidate": "Owner request 2026-12-29, SD-074. David coordinates a reviewed build from a saved brief. Test parallel generation and conflict refusal. Native acceptance pending.",
           "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Verify parallel threads, deterministic rebuilding of derived files and branch ancestry. Arbitrary conflicting semantics require review. See docs/PATCH25.md and tests/test_local_mac.py.",
@@ -25164,8 +25783,17 @@
             "orchestration_design": "David sequences Idris implementation, Noah testing, Solomon independent evaluation, Moshe integration, Noah post-integration regression, Solomon acceptance and Moshe release candidate verification.",
             "native_acceptance": "pending",
             "native_pilot_candidate": "engine.project_native: exact 48-hour owner goal, registered Git/coding/testing, two Solomon review receipts, Moshe merge and release gate, isolated integration; no automatic promotion or lifecycle mutation.",
-            "remaining_refs": ["RIG-0005.26", "RIG-0005.40", "RIG-0005.41"],
-            "evidence_required": ["Exact scaffold reconciliation and negative cases", "One 48-hour project authorisation", "Registered native project execution and independent pre/post integration evidence", "No routine approval prompts or production promotion"]
+            "remaining_refs": [
+              "RIG-0005.26",
+              "RIG-0005.40",
+              "RIG-0005.41"
+            ],
+            "evidence_required": [
+              "Exact scaffold reconciliation and negative cases",
+              "One 48-hour project authorisation",
+              "Registered native project execution and independent pre/post integration evidence",
+              "No routine approval prompts or production promotion"
+            ]
           },
           "description": "Owner-directed agent commissioning; see bounded acceptance criteria.",
           "owner": "David",
@@ -25438,7 +26066,17 @@
                 "tests": [],
                 "remaining": "No complete demonstration. Check the proposed visual brief and browser evidence with a separately approved platform reference. Multimodal access and independent acceptance remain separate."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "85759ca864810a425da8499ae5359639cf41858daf0d0eb8000f9bc8fe97852a",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Check supplied booking form palette via registered design skill. Retain rendered agenda and print evidence for independent visual and accessibility review. scripts/verify-equipment.py. Native acceptance pending.",
           "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Check form and print presentation, escaped sample values, field order and responsive layout. Independent visual review remains open. See docs/PATCH25.md and tests/test_local_mac.py.",
@@ -25988,7 +26626,17 @@
                 ],
                 "remaining": "General code/test generation, separate test-defect versus code-defect repair, independent browser evidence and isolated actual provider coding beyond booking profile."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "67a4a3cc68ec971acf13e3d66d16a365a2801bb3ab897d9f97b51ac795e589b9",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Verify generated booking sources against exact integrated blobs and test real overlap, race and amended bookings. tests/test_local_mac.py and tests/test_equipment_schedule.py. General implementation and test repair remain open. Native acceptance pending.",
           "patch25_candidate": "2026-12-29 owner request, SD-074. Local profile only, acceptance pending. Generate application-specific model, ASGI factory, HTML previews and contract tests. Check calculations, duplicate rejection, SQLite migration and drift. See docs/PATCH25.md and tests/test_local_mac.py.",
@@ -26162,7 +26810,17 @@
                 ],
                 "remaining": "Independent code/security/compliance/traceability judgments, durable protected production backup and actual authorised release verification/restore."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "cc0ba77bfb7aa6d3c6582a96d25f283ce55011f1ed8f43ec0af8853c0a5f2be1",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Separate exact post-assessment owner promotion. Test blocked replay and failed SQLite savepoint restoration. Require protected durable operational backup and host UAT. tests/test_commissioning29.py plus tests/test_equipment_schedule.py. Native acceptance pending.",
           "patch27_candidate": "Owner request 2026-12-29, SD-074. Record Noah checks and Solomon gate. Reject bad briefs and provide corrective feedback without authorising a retry. Native acceptance pending.",
@@ -26302,7 +26960,17 @@
                 ],
                 "remaining": "Cross-run de-duplication, approved shared publication, vector synchronisation provenance, effectiveness and weekly scoped review; no automatic policy mutation."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "4191562a2efa416fc087b7e37d23b911f7a32d7a5c4bf25e86fc87317308408d",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Scoped booking regression lesson proposal from checked integration. Verify one retained lesson receipt on resume with tests/test_commissioning29.py. Cross-run publication still requires governed review and deduplication. Native acceptance pending.",
           "title": "Khwarizmi knowledge and continuous improvement commissioning",
@@ -27403,7 +28071,21 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "ce287f8178a6a0651f075a5883b2e6577f3aa542a64e097b5e407391813df126",
+              "case_ids": [
+                "TST-RIG-0007.5-01",
+                "TST-RIG-0007.5-02",
+                "TST-RIG-0007.5-03"
+              ],
+              "grouped_cases_sha256": "27f5c155534d20b8947298925801c0ea9220876f842c277994f0da97f7e1fb5b",
+              "required_links": 3,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0007",
           "title": "Expanded static and security quality checks",
@@ -28309,7 +28991,20 @@
                 ],
                 "remaining": "Run exact bulk refresh against current mandatory records, preserve history and classify failed/blocked/stale; no administrative synthetic pass."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "93de899a8c68acd69ea3296718d7a1d5b7fd16ff86339df9954f63c30fa1fd62",
+              "case_ids": [
+                "TST-RIG-0007.7-01",
+                "TST-RIG-0007.7-02"
+              ],
+              "grouped_cases_sha256": "dc08ef0daa4e871a85f380f65d5b7782e95f0833f73f22451e13ed78d4579511",
+              "required_links": 2,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0007",
           "title": "Deterministic bulk evidence refresh",
@@ -28512,7 +29207,20 @@
                 ],
                 "remaining": "Prove exact changed-contract selection, actor/source/execution identity and current real test data in release checkpoint; independent review."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "8b2db7f63d8febe3d7a954282e451cfdd9382a41a2957192a1b2a20b50f74a6d",
+              "case_ids": [
+                "TST-RIG-0007.8-01",
+                "TST-RIG-0007.8-02"
+              ],
+              "grouped_cases_sha256": "912bf8c3104f4ec530a04da8f885a214e88527bce41b6821557c99bd01a0965a",
+              "required_links": 2,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0007",
           "title": "Contract-aware regression selection and evidence reuse",
@@ -30450,7 +31158,17 @@
                 ],
                 "remaining": "Run the strict unfiltered Mac suite with normal checkout modes and retain collection and JUnit evidence."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "fa5ef6232770b48798bb78f2b9f78038b2d38d077778f8edeb6b1cfefe3edcf9",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0007",
           "title": "Make development-loop regression fixtures independent of live lifecycle and implemented files",
@@ -30586,7 +31304,17 @@
                 ],
                 "remaining": "Actual commissioning Mac must prove positive TCP4 bind and all negative protocol/destination probes without skip; owner versioned approval and exact zero-provider continuation."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "75e5125de63dbe8594f03f12b6b3e806685459cbc55bedc05e89da6ed0eb0c69",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0007",
           "title": "Correct native test port-reservation authority on macOS",
@@ -30702,7 +31430,17 @@
                 ],
                 "remaining": "Reproduce dotted/path/parameter identity mismatch and exact quiescent zero-provider failure with released grants; owner CAS transfer and all normal gates."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "af1d674031e7143e3d0a5bc45c1fca80cdc2f377d45f4996ec7d27e80ff8279c",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0007",
           "title": "Canonical pytest identity and quiescent zero-provider recovery",
@@ -30824,7 +31562,17 @@
                 ],
                 "remaining": "Demonstrate real linked repo stage/commit/merge only on reviewed target; exact no-effect receipt and retired-session CAS with no candidate/provider replay."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "c0b49a95020a2d38b500311deffd506e5b4cdb0c42c404385d28c9ddf6a6a82a",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0007",
           "title": "Distinguish linked Git repository identity from protected checkout write target",
@@ -30943,7 +31691,17 @@
                 ],
                 "remaining": "Real denied merge, exact released grants/no-effect proof, same-owner finite renewal, new integration branch/postcheck and lifecycle reconciliation."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "3147fc1e15f46a7eb69747b2836ec2800cd7cd9fdb553dba23f60089c5904c79",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0007",
           "title": "Recover reviewed committed candidate after merge-gate denial",
@@ -31086,7 +31844,17 @@
                 ],
                 "remaining": "Full real Mac live-provider and retained zero-provider lifecycle, actual source-bound independent technical judgment, correction/overrun with exact claim lineage and DI approval without transcription."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "ab0abe50455b3465421e893e88c5063c91604a3f5d4c22dd56ff760ab5c4ed3f",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch28_candidate": "Evidence-based recovery routing without implicit approval, validate no blind replay.",
           "parent_id": "RIG-0007",
@@ -31199,7 +31967,17 @@
                 "tests": [],
                 "remaining": "No complete demonstration. Verify full native Solomon evidence prep and renewed exact quality/merge/postchecks; independently approve and test requested bounded 48-hour delegated review policy if applicable."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "153f01d2b14c413b8e2087c789372b211feed160827513a6e3c59a4c8fd672c7",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0007",
           "title": "Wire source-bound Solomon review preparation and independent decisions into native handoff",
@@ -31510,7 +32288,17 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "4d852bc75f84519de63e8325ecc798635eb28386bce27fe5eca5153e80219a7a",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0008",
           "title": "Improve provider-internal token caps where CLI supports them",
@@ -32696,7 +33484,21 @@
                 "tests": [],
                 "remaining": "Implement or verify registered authorised CLI adapter, denial of unavailable/invalid output and live scoped fixture; no substitute provider."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "0b91a1893c115a854f384cf078ffba40536d9ab6678a02a72d68225bbb94271f",
+              "case_ids": [
+                "TST-RIG-0008.4-01",
+                "TST-RIG-0008.4-02",
+                "TST-RIG-0008.4-03"
+              ],
+              "grouped_cases_sha256": "e1f9e2b9906833d337e0c99027f58d6dd8ce95421538d57aad7bd577b7d91df9",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "separate",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0008",
           "title": "Claude adapter capability and integration",
@@ -32852,7 +33654,21 @@
                 "tests": [],
                 "remaining": "Implement or verify registered authorised adapter, unavailable/invalid output denial and live scoped fixture; no substitute provider."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "0b91a1893c115a854f384cf078ffba40536d9ab6678a02a72d68225bbb94271f",
+              "case_ids": [
+                "TST-RIG-0008.5-01",
+                "TST-RIG-0008.5-02",
+                "TST-RIG-0008.5-03"
+              ],
+              "grouped_cases_sha256": "00354a5f073031963874e479e073a181201a2eca312c59ff37789f0a4fded799",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "separate",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0008",
           "title": "Copilot adapter capability and integration",
@@ -33035,7 +33851,23 @@
                 ],
                 "remaining": "Reconcile actual reported usage, routing and all required dimensions/unknown exposure; resolve the recorded blocker independently, not by marking null cost zero."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "45e8f704dee17378931a80c9822305dd75a9a31366c495b4e69e607e3ff6de99",
+              "case_ids": [
+                "TST-RIG-0008.6-01",
+                "TST-RIG-0008.6-02",
+                "TST-RIG-0008.6-03",
+                "TST-RIG-0008.6-04",
+                "TST-RIG-0008.6-05"
+              ],
+              "grouped_cases_sha256": "5d6c9396c13d210bc54a68958f22613cc3bdf920ce4c793603a7fe9b0085872f",
+              "required_links": 4,
+              "supporting_only": 1,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0008",
           "title": "Central token and cost aggregation",
@@ -33289,7 +34121,23 @@
                 ],
                 "remaining": "Full complexity/retry/owner override and machine inventory path, actual selected versus resolved identity, approved upgrades and finite recovery need proof."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "cbea0501081a14ad183667372b296777565318a5c8c91c6b2c0cf19a4360acaf",
+              "case_ids": [
+                "TST-RIG-0008.7-01",
+                "TST-RIG-0008.7-02",
+                "TST-RIG-0008.7-03",
+                "TST-RIG-0008.7-04",
+                "TST-RIG-0008.7-05"
+              ],
+              "grouped_cases_sha256": "05fb7672d7c1810e20fe8be926110eec933641f32628bb0f1895b1fffedd5149",
+              "required_links": 2,
+              "supporting_only": 3,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0008",
           "title": "Capability-based model routing and budgets",
@@ -33755,7 +34603,24 @@
                 ],
                 "remaining": "Retain exact current positive/negative tests and separately authorised live Mac interpretation; no inference to native workflow."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "480fe391a27a388b04320f9412b4d8aa040cd9ecf380ffa9e5d76e1f5d86de7d",
+              "case_ids": [
+                "TST-RIG-0008.8-01",
+                "TST-RIG-0008.8-02",
+                "TST-RIG-0008.8-03",
+                "TST-RIG-0008.8-04",
+                "TST-RIG-0008.8-05",
+                "TST-RIG-0008.8-06"
+              ],
+              "grouped_cases_sha256": "279c21c0b36e508f324fad5768127efd587c0462c9343122c3701e0d11f90373",
+              "required_links": 6,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch27_candidate": "Owner request 2026-12-29, SD-074. Registered advisory consultations through ai.interpret. Test nine specialists, scope, denial and no replay. Native acceptance pending.",
           "patch26_candidate": "Owner request 2026-12-29. SD-073 and SD-074. Reuse structured gateway for bounded Codex conversation. Test schema, grants, usage and no replay. Candidate only. See docs/PATCH26.md and tests/test_adam_chat.py.",
@@ -34814,7 +35679,17 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "00dd55ed312aee43ff1205fdd1385de97674ec99d5353bf0cdd613dd4e6d2349",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0008",
           "title": "Distinguish known token overrun from unknown provider accounting",
@@ -34988,7 +35863,17 @@
                 ],
                 "remaining": "Prove preview/live pure compiler parity with all mandatory test mappings and linked NFRs; measure comparable actual native coding tokens and output, review retrieval suite mapping without dropping tests."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "c9646b66ef44acdbc827af0fa72c42d313200a7f1d6bc8e2a6c1f60bb163d6cc",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0008",
           "title": "Compile minimum necessary task context deterministically",
@@ -35121,7 +36006,17 @@
                 ],
                 "remaining": "Reconcile exact versioned edit proposal/preimage operations, atomic recovery and syntax/unchanged bytes; actual equivalent output-saving benchmark."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "b238ef49e26402c4a063d555768b339bb4912c396d81a7327b641e3db900ff5e",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0008",
           "title": "Use versioned minimal edit proposals and deterministic application",
@@ -35246,7 +36141,17 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "3c052589eb1f48aa3fbaf3cbf94959520a343fa256b2dc5bc3a7d50d7645c56e",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0008",
           "title": "Retain validated proposals before application and resume without regeneration",
@@ -35461,7 +36366,23 @@
                 ],
                 "remaining": "Demonstrate all per-agent/task/machine/day measures, actual requested/resolved model, retry/complexity/billing, explicit authorised upgrade approvals with real evidence."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "0b643ca35e79f6c4401eabd6e7489e86dcdd75f704c9097764bec9bde1a6d8c0",
+              "case_ids": [
+                "TST-RIG-0009.1-01",
+                "TST-RIG-0009.1-02",
+                "TST-RIG-0009.1-03",
+                "TST-RIG-0009.1-04",
+                "TST-RIG-0009.1-05"
+              ],
+              "grouped_cases_sha256": "fc1f84b62b263c63218952b17f249bbc43dbb0cffdd3ad593438113ff4b88a20",
+              "required_links": 3,
+              "supporting_only": 2,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0009",
           "title": "Central overview, execution and usage views",
@@ -35771,7 +36692,21 @@
                 ],
                 "remaining": "Actual Chroma down/recovery, empty reports and unknown metrics in real DI, no false pass or workspace leakage."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "3868713922db8aecfd26c1c2b7bf57b147ca305629e9fb749c88ff75e84f374c",
+              "case_ids": [
+                "TST-RIG-0009.2-01",
+                "TST-RIG-0009.2-02",
+                "TST-RIG-0009.2-03"
+              ],
+              "grouped_cases_sha256": "daee1ff46532181f9b838b30c8277513fc476124e8663b3089470f90c12eaf27",
+              "required_links": 1,
+              "supporting_only": 2,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0009",
           "title": "Central knowledge, vector and system-health views",
@@ -35961,7 +36896,22 @@
                 ],
                 "remaining": "Demonstrate authorised Git-backed reprioritisation, precise revision/blockers, active unrelated work unaffected and SSE incremental update."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "3be6a1c00dafad77afca901e9bff1b884299ebc58a936a84cd294c15eb53ff40",
+              "case_ids": [
+                "TST-RIG-0009.3-01",
+                "TST-RIG-0009.3-02",
+                "TST-RIG-0009.3-03",
+                "TST-RIG-0009.3-04"
+              ],
+              "grouped_cases_sha256": "4b8839800edaf2d26bdccec42933f0b8dfa6b66c18a3acd4b2af9d6f714fec9d",
+              "required_links": 2,
+              "supporting_only": 2,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0009",
           "title": "Workspace requirements, backlog and roadmap views",
@@ -36142,7 +37092,21 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "e3f2afdb0315f807764309cfe95053bdb8e9cfb96759f01c34bf50c5d6227bcd",
+              "case_ids": [
+                "TST-RIG-0009.4-01",
+                "TST-RIG-0009.4-02",
+                "TST-RIG-0009.4-03"
+              ],
+              "grouped_cases_sha256": "11a4275284539df8ee69e610379557f742c606f7244360853b7d0206a6aa2e99",
+              "required_links": 1,
+              "supporting_only": 2,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0009",
           "title": "Workspace architecture, tests, quality and release views",
@@ -36370,7 +37334,23 @@
                 ],
                 "remaining": "Verify real usage joins, queue histories and actual escalation. The new read-only report distinguishes measured retries and escalation requests from a changed route running."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "8f1e350f19804b8f165febdf64b0ffc9a1505c86271602891df2aa5971c5ac59",
+              "case_ids": [
+                "TST-RIG-0009.5-01",
+                "TST-RIG-0009.5-02",
+                "TST-RIG-0009.5-03",
+                "TST-RIG-0009.5-AUD-012",
+                "TST-RIG-0009.5-05"
+              ],
+              "grouped_cases_sha256": "a023f4bf04e8d6de37922e596ad519fb7c614b9d1a352b1e85b34f37dcc451b7",
+              "required_links": 4,
+              "supporting_only": 1,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0009",
           "title": "Deterministic KPI definitions and aggregation",
@@ -36624,7 +37604,21 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "236d41b6569c4b8bc1f5cdf48d90de5e9a2a3231c934a959f0180494af2763bc",
+              "case_ids": [
+                "TST-RIG-0009.6-01",
+                "TST-RIG-0009.6-02",
+                "TST-RIG-0009.6-03"
+              ],
+              "grouped_cases_sha256": "c23cdb63b12d1fd507e59ba2c63b0035b6f2ace207a50b99276d21aaf8b19c67",
+              "required_links": 3,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch29_candidate": "2026-12-30 owner commissioning request, SD-074. Repair lost disabled-owner notice identified by Patch 28 GitHub Actions run 73 on Ubuntu and Windows. Retain existing classic smoke plus hidden credential input check in engine/dashboard_browser.py. Re-run browser matrix and all CI lanes. Native acceptance pending.",
           "patch28_candidate": "Replace DI composition using supplied Living Canvas modules and preserve controls. Browser and source adapter suite, screenshots and independent acceptance required.",
@@ -38382,6 +39376,338 @@
             "native_acceptance": "pending",
             "remaining": "Trusted measurements, canonical metric contracts and criterion-level acceptance still pending; no simulated or zero values."
           }
+        },
+        {
+          "status": "proposed",
+          "type": "implementation",
+          "dispatchable": true,
+          "expected_evidence": [
+            "Actual pytest results and execution actor",
+            "Current source/test/config fingerprint",
+            "Changed file inventory and git diff --check",
+            "Independent quality gate where applicable"
+          ],
+          "exclusions": [
+            "Unrelated changes",
+            "Unapproved tool activation",
+            "Stable promotion or remote push",
+            "Sandbox bypass"
+          ],
+          "stop_conditions": [
+            "Missing mandatory permission, approval or dependency",
+            "Source path or contract differs materially from task",
+            "Applicable acceptance or regression test demonstrates a task defect, or a task-required capability is unavailable; record confirmed unrelated environmental blocks without stopping implementation, and retain mandatory integration verification for its applicable gate",
+            "Existing user changes would be overwritten"
+          ],
+          "design_approval": "approved_intent",
+          "readiness": "requires_local_DOR_check",
+          "evidence_status": "not_run",
+          "required_permissions_review": "Determine applicable scoped grants from approved tool bindings before execution; these are not granted by backlog assignment.",
+          "definition_of_ready": {
+            "required": [
+              "approved requirement and architecture",
+              "satisfied task dependencies and current evidence for relevant prerequisites",
+              "bounded scope and concrete cases",
+              "input/output contract resolved",
+              "passing applicable baseline tests",
+              "Required permissions and approvals available; capabilities necessary for this task are available; unrelated infrastructure capabilities are not required",
+              "no unresolved conflicts with human edits"
+            ],
+            "status": "local_validation_required"
+          },
+          "definition_of_done": {
+            "required": [
+              "Task-specific acceptance tests and applicable regression tests passed with actual evidence",
+              "Mandatory integration tests passed before their applicable integration or release gate",
+              "fresh source fingerprint",
+              "independent validation where required",
+              "no unapproved activation or promotion"
+            ]
+          },
+          "priority_group": "release_backlog",
+          "id": "RIG-0009.25",
+          "title": "Slowest test trends by CI lane",
+          "parent_id": "RIG-0009",
+          "priority": "P2",
+          "classification": "feature",
+          "release": "0.4",
+          "milestone_ref": "MS-0.4",
+          "epic_ref": "EP-0009",
+          "owner": "Idris",
+          "dependencies": [],
+          "description": "Implement slowest_trends(rows, limit) in engine/ci_insights.py using engine.metrics.observations. Add both named tests in tests/test_ci_insights.py. Preserve existing behavior and use no network, files or model calls at report time.",
+          "source_reference": "Owner approved three follow-on reporting stories for the later bounded Solomon batch. No runtime grant or implementation evidence.",
+          "requirement_refs": [
+            "REQ-057",
+            "REQ-004"
+          ],
+          "non_functional_requirement_refs": [
+            "NFR-005",
+            "NFR-014"
+          ],
+          "architecture_refs": [
+            "SD-017",
+            "SD-045"
+          ],
+          "scope": [
+            "engine/ci_insights.py",
+            "tests/test_ci_insights.py"
+          ],
+          "files_to_modify": [
+            "engine/ci_insights.py",
+            "tests/test_ci_insights.py"
+          ],
+          "files_to_read": [
+            "AGENTS.md",
+            "governance/decisions/README.md",
+            "rig-build/requirements/functional.json",
+            "engine/metrics.py",
+            "engine/ci_insights.py",
+            "tests/test_ci_insights.py"
+          ],
+          "implementation_steps": [
+            "Normalize using observations(rows). Implement slowest_trends(rows, limit). Preserve tests, add both named checks and run the module."
+          ],
+          "input_contract": "Iterable of dictionaries with lane, test, revision, report_sha256, observed_at, outcome and optional seconds, validated by engine.metrics.observations.",
+          "output_contract": "Return a deterministic list of dictionaries as specified in the criteria. Raise ValueError for invalid input. Missing observations must never imply zero or success.",
+          "acceptance_criteria": [
+            "Two validated runs of one test take 3s and 5s => Return lane, test, latest seconds, delta +2s and both report digests. Rank by latest descending with stable lane and test ties. Apply limit. Add tests.test_ci_insights::test_slowest_delta.",
+            "Duplicate, absent previous duration or different lane => Deduplicate observations, keep missing delta as None and separate lanes. Reject nonpositive limits. Add tests.test_ci_insights::test_slowest_missing."
+          ],
+          "acceptance_criteria_refs": [
+            "AC-RIG-0009.25"
+          ],
+          "test_refs": [
+            "TST-RIG-0009.25"
+          ],
+          "required_tests": [
+            "TST-RIG-0009.25",
+            "Existing applicable regression suite"
+          ],
+          "preconditions": [
+            "The canonical criteria, source and approved two-file scope are current."
+          ]
+        },
+        {
+          "status": "proposed",
+          "type": "implementation",
+          "dispatchable": true,
+          "expected_evidence": [
+            "Actual pytest results and execution actor",
+            "Current source/test/config fingerprint",
+            "Changed file inventory and git diff --check",
+            "Independent quality gate where applicable"
+          ],
+          "exclusions": [
+            "Unrelated changes",
+            "Unapproved tool activation",
+            "Stable promotion or remote push",
+            "Sandbox bypass"
+          ],
+          "stop_conditions": [
+            "Missing mandatory permission, approval or dependency",
+            "Source path or contract differs materially from task",
+            "Applicable acceptance or regression test demonstrates a task defect, or a task-required capability is unavailable; record confirmed unrelated environmental blocks without stopping implementation, and retain mandatory integration verification for its applicable gate",
+            "Existing user changes would be overwritten"
+          ],
+          "design_approval": "approved_intent",
+          "readiness": "requires_local_DOR_check",
+          "evidence_status": "not_run",
+          "required_permissions_review": "Determine applicable scoped grants from approved tool bindings before execution; these are not granted by backlog assignment.",
+          "definition_of_ready": {
+            "required": [
+              "approved requirement and architecture",
+              "satisfied task dependencies and current evidence for relevant prerequisites",
+              "bounded scope and concrete cases",
+              "input/output contract resolved",
+              "passing applicable baseline tests",
+              "Required permissions and approvals available; capabilities necessary for this task are available; unrelated infrastructure capabilities are not required",
+              "no unresolved conflicts with human edits"
+            ],
+            "status": "local_validation_required"
+          },
+          "definition_of_done": {
+            "required": [
+              "Task-specific acceptance tests and applicable regression tests passed with actual evidence",
+              "Mandatory integration tests passed before their applicable integration or release gate",
+              "fresh source fingerprint",
+              "independent validation where required",
+              "no unapproved activation or promotion"
+            ]
+          },
+          "priority_group": "release_backlog",
+          "id": "RIG-0009.26",
+          "title": "Unstable test history by revision",
+          "parent_id": "RIG-0009",
+          "priority": "P2",
+          "classification": "feature",
+          "release": "0.4",
+          "milestone_ref": "MS-0.4",
+          "epic_ref": "EP-0009",
+          "owner": "Idris",
+          "dependencies": [],
+          "description": "Implement unstable_tests(rows) in engine/metrics.py using engine.metrics.observations. Add both named tests in tests/test_metrics.py. Preserve existing behavior and use no network, files or model calls at report time.",
+          "source_reference": "Owner approved three follow-on reporting stories for the later bounded Solomon batch. No runtime grant or implementation evidence.",
+          "requirement_refs": [
+            "REQ-057",
+            "REQ-004"
+          ],
+          "non_functional_requirement_refs": [
+            "NFR-005",
+            "NFR-014"
+          ],
+          "architecture_refs": [
+            "SD-017",
+            "SD-045"
+          ],
+          "scope": [
+            "engine/metrics.py",
+            "tests/test_metrics.py"
+          ],
+          "files_to_modify": [
+            "engine/metrics.py",
+            "tests/test_metrics.py"
+          ],
+          "files_to_read": [
+            "AGENTS.md",
+            "governance/decisions/README.md",
+            "rig-build/requirements/functional.json",
+            "engine/metrics.py",
+            "tests/test_metrics.py"
+          ],
+          "implementation_steps": [
+            "Normalize using observations(rows). Implement unstable_tests(rows). Preserve tests, add both named checks and run the module."
+          ],
+          "input_contract": "Iterable of dictionaries with lane, test, revision, report_sha256, observed_at, outcome and optional seconds, validated by engine.metrics.observations.",
+          "output_contract": "Return a deterministic list of dictionaries as specified in the criteria. Raise ValueError for invalid input. Missing observations must never imply zero or success.",
+          "acceptance_criteria": [
+            "Passed, failed, passed at the same revision, lane and test => Return that group, transition count 2 and chronological source report digests. Add tests.test_metrics::test_unstable_changes.",
+            "Unknown result, exact duplicate, different lane or revision => Never infer instability from these alone. Require both known outcomes and sort by lane, test and revision. Add tests.test_metrics::test_unstable_unknown."
+          ],
+          "acceptance_criteria_refs": [
+            "AC-RIG-0009.26"
+          ],
+          "test_refs": [
+            "TST-RIG-0009.26"
+          ],
+          "required_tests": [
+            "TST-RIG-0009.26",
+            "Existing applicable regression suite"
+          ],
+          "preconditions": [
+            "The canonical criteria, source and approved two-file scope are current."
+          ]
+        },
+        {
+          "status": "proposed",
+          "type": "implementation",
+          "dispatchable": true,
+          "expected_evidence": [
+            "Actual pytest results and execution actor",
+            "Current source/test/config fingerprint",
+            "Changed file inventory and git diff --check",
+            "Independent quality gate where applicable"
+          ],
+          "exclusions": [
+            "Unrelated changes",
+            "Unapproved tool activation",
+            "Stable promotion or remote push",
+            "Sandbox bypass"
+          ],
+          "stop_conditions": [
+            "Missing mandatory permission, approval or dependency",
+            "Source path or contract differs materially from task",
+            "Applicable acceptance or regression test demonstrates a task defect, or a task-required capability is unavailable; record confirmed unrelated environmental blocks without stopping implementation, and retain mandatory integration verification for its applicable gate",
+            "Existing user changes would be overwritten"
+          ],
+          "design_approval": "approved_intent",
+          "readiness": "requires_local_DOR_check",
+          "evidence_status": "not_run",
+          "required_permissions_review": "Determine applicable scoped grants from approved tool bindings before execution; these are not granted by backlog assignment.",
+          "definition_of_ready": {
+            "required": [
+              "approved requirement and architecture",
+              "satisfied task dependencies and current evidence for relevant prerequisites",
+              "bounded scope and concrete cases",
+              "input/output contract resolved",
+              "passing applicable baseline tests",
+              "Required permissions and approvals available; capabilities necessary for this task are available; unrelated infrastructure capabilities are not required",
+              "no unresolved conflicts with human edits"
+            ],
+            "status": "local_validation_required"
+          },
+          "definition_of_done": {
+            "required": [
+              "Task-specific acceptance tests and applicable regression tests passed with actual evidence",
+              "Mandatory integration tests passed before their applicable integration or release gate",
+              "fresh source fingerprint",
+              "independent validation where required",
+              "no unapproved activation or promotion"
+            ]
+          },
+          "priority_group": "release_backlog",
+          "id": "RIG-0009.27",
+          "title": "Weekly regression summary",
+          "parent_id": "RIG-0009",
+          "priority": "P2",
+          "classification": "feature",
+          "release": "0.4",
+          "milestone_ref": "MS-0.4",
+          "epic_ref": "EP-0009",
+          "owner": "Idris",
+          "dependencies": [],
+          "description": "Implement weekly_summary(rows, monday) in engine/reporting.py using engine.metrics.observations. Add both named tests in tests/test_regression_summary.py. Preserve existing behavior and use no network, files or model calls at report time.",
+          "source_reference": "Owner approved three follow-on reporting stories for the later bounded Solomon batch. No runtime grant or implementation evidence.",
+          "requirement_refs": [
+            "REQ-057",
+            "REQ-004"
+          ],
+          "non_functional_requirement_refs": [
+            "NFR-005",
+            "NFR-014"
+          ],
+          "architecture_refs": [
+            "SD-017",
+            "SD-045"
+          ],
+          "scope": [
+            "engine/reporting.py",
+            "tests/test_regression_summary.py"
+          ],
+          "files_to_modify": [
+            "engine/reporting.py",
+            "tests/test_regression_summary.py"
+          ],
+          "files_to_read": [
+            "AGENTS.md",
+            "governance/decisions/README.md",
+            "rig-build/requirements/functional.json",
+            "engine/metrics.py",
+            "engine/reporting.py",
+            "tests/test_regression_summary.py"
+          ],
+          "implementation_steps": [
+            "Normalize using observations(rows). Implement weekly_summary(rows, monday). Preserve tests, add both named checks and run the module."
+          ],
+          "input_contract": "Iterable of dictionaries with lane, test, revision, report_sha256, observed_at, outcome and optional seconds, validated by engine.metrics.observations.",
+          "output_contract": "Return a deterministic list of dictionaries as specified in the criteria. Raise ValueError for invalid input. Missing observations must never imply zero or success.",
+          "acceptance_criteria": [
+            "UTC Monday ISO date and observations on both Monday boundaries => Include only [start,next Monday) by lane. Count passed, failed and unknown with unique sorted report digests. Add tests.test_regression_summary::test_weekly_counts.",
+            "Duplicated observation, no known outcomes or invalid start => Deduplicate and use None for pass fraction without known outcomes. Reject non-Monday starts. Add tests.test_regression_summary::test_weekly_unknown."
+          ],
+          "acceptance_criteria_refs": [
+            "AC-RIG-0009.27"
+          ],
+          "test_refs": [
+            "TST-RIG-0009.27"
+          ],
+          "required_tests": [
+            "TST-RIG-0009.27",
+            "Existing applicable regression suite"
+          ],
+          "preconditions": [
+            "The canonical criteria, source and approved two-file scope are current."
+          ]
         }
       ],
       "legacy_parent_dependencies": [
@@ -38454,7 +39780,21 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "74d4d312a2310617f210d8a2e2cd7f39b91e8b9d7c63442d9732239da14191fe",
+              "case_ids": [
+                "TST-RIG-0010.1-01",
+                "TST-RIG-0010.1-02",
+                "TST-RIG-0010.1-03"
+              ],
+              "grouped_cases_sha256": "e51ede0ff3a9129dd468ed1af2eb40623f656f0e8351a4fe043d0248c6efcb08",
+              "required_links": 3,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch26_candidate": "Owner request 2026-12-29. SD-073 and SD-074. Catch up overdue workspace knowledge review on access. Verify no provider call and source deduplication. Candidate only. See docs/PATCH26.md and tests/test_adam_chat.py.",
           "parent_id": "RIG-0010",
@@ -38622,7 +39962,21 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "3a7fac0f80303a4c16b67273533c3ea1d32f2504335c597036c2a822b5e348dd",
+              "case_ids": [
+                "TST-RIG-0010.2-01",
+                "TST-RIG-0010.2-02",
+                "TST-RIG-0010.2-03"
+              ],
+              "grouped_cases_sha256": "592450f1d26339e6de810b6d8109b0571cc3827a23b5347e7f78f8d47206bde4",
+              "required_links": 3,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0010",
           "title": "Knowledge review and deduplicated recommendations",
@@ -39018,7 +40372,22 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "9c857c728376b0d68a2d8934275746f1bf8fa965650e436caf2ab8208caae753",
+              "case_ids": [
+                "TST-RIG-0011.2-01",
+                "TST-RIG-0011.2-02",
+                "TST-RIG-0011.2-03",
+                "TST-RIG-0011.2-04"
+              ],
+              "grouped_cases_sha256": "c6e7641a3eb5eafabff142d793fe0946379e1b0c56b243bb9e65f073e1905cf1",
+              "required_links": 4,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch23_candidate": "Owner request, SD-074, PRN-065. Pending native acceptance. Moshe persists immutable digest-bound declarative release packages. Verify retrieval, compatibility and integrity.",
           "parent_id": "RIG-0011",
@@ -40827,7 +42196,19 @@
                 ],
                 "remaining": "Verify REL-0.1.1 closure first, then execute registered release assurance. The inventory is preflight evidence only."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "b033ca9e51e64f947d1ccf93a07a55130b8979169ea002514a54e1e6a2ef18b1",
+              "case_ids": [
+                "TST-RIG-0011.21-01"
+              ],
+              "grouped_cases_sha256": "3ec644bfc66b648097ca0213157cc1b9f86f2a4f4aad0e1633a431c2e2ccd7b5",
+              "required_links": 0,
+              "supporting_only": 1,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0011",
           "title": "Execute release-candidate assurance and manifest after engineering closure",
@@ -43620,7 +45001,56 @@
                 ],
                 "remaining": "Run three consecutive eligible real stories on the Mac, retaining per-story decisions, validation, recovery and integrated evidence."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "f45fb8021e76ba10d16f56370745327b51770dc86ca12315c76a638f8bb66b39",
+              "case_ids": [
+                "TST-RIG-0020.5-01",
+                "TST-RIG-0020.5-02",
+                "TST-RIG-0020.5-03",
+                "TST-RIG-0020.5-04",
+                "TST-RIG-0020.5-05",
+                "TST-RIG-0020.5-06",
+                "TST-RIG-0020.5-07",
+                "TST-RIG-0020.5-08",
+                "TST-RIG-0020.5-09",
+                "TST-RIG-0020.5-10",
+                "TST-RIG-0020.5-11",
+                "TST-RIG-0020.5-12",
+                "TST-RIG-0020.5-13",
+                "TST-RIG-0020.5-14",
+                "TST-RIG-0020.5-15",
+                "TST-RIG-0020.5-16",
+                "TST-RIG-0020.5-17",
+                "TST-RIG-0020.5-18",
+                "TST-RIG-0020.5-19",
+                "TST-RIG-0020.5-20",
+                "TST-RIG-0020.5-21",
+                "TST-RIG-0020.5-22",
+                "TST-RIG-0020.5-23",
+                "TST-RIG-0020.5-24",
+                "TST-RIG-0020.5-25",
+                "TST-RIG-0020.5-26",
+                "TST-RIG-0020.5-27",
+                "TST-RIG-0020.5-28",
+                "TST-RIG-0020.5-29",
+                "TST-RIG-0020.5-30",
+                "TST-RIG-0020.5-31",
+                "TST-RIG-0020.5-32",
+                "TST-RIG-0020.5-33",
+                "TST-RIG-0020.5-34",
+                "TST-RIG-0020.5-35",
+                "TST-RIG-0020.5-36",
+                "TST-RIG-0020.5-37",
+                "TST-RIG-0020.5-38"
+              ],
+              "grouped_cases_sha256": "6267508797f2b628eea7493ada6b97cb823368a6a85797a627f9c48001bf2bda",
+              "required_links": 36,
+              "supporting_only": 2,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0020",
           "title": "Governed continuous autonomous self-development",
@@ -44411,7 +45841,17 @@
                 ],
                 "remaining": "Actually adopt externally contributed feature and defect through exact claim, Noah/Solomon/David evidence, zero Rig model calls and no unrelated reapproval; controller activation only between sessions."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "de45cc1df996b485d4f16a259ebf0cec5dfaf6cc9fd8cc6a403d0b93d3ee3eed",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0020",
           "title": "Adopt externally implemented stories through the normal native lifecycle",
@@ -44541,7 +45981,17 @@
                 ],
                 "remaining": "Actual host test canonical home, symlink/ownership/overlap and no unauthorised inference; verify setup only grants no provider authority."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "58433a85fd97ba1d032302e798e085888167557797b5f7fe4ef4474dc1b1be05",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0020",
           "title": "Align dedicated authentication setup with native isolation",
@@ -44662,7 +46112,17 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "3eced4f6c9b194c3803c54d4893d2e28d8a6ffd0870ad06c567e3d92ad83ef48",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0020",
           "title": "Detect candidate isolation prerequisites in commissioning preflight",
@@ -44788,7 +46248,17 @@
                 ],
                 "remaining": "Prove exact ambiguous-provider vs prelaunch denial, owner-reviewed abandonment/quiescence and CAS claim lineage; no replay or forced release."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "fcf803d11a2d66813e8df644b34a3e67fd5cd0b7da8c0ede879cd36f5a27f704",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0020",
           "title": "Provide governed recovery of expired sessions with unknown provider accounting",
@@ -44914,7 +46384,17 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "8270e1724b04716d155b508a070350dfb64dd4da7b309f1d3519298a688d1639",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0020",
           "title": "Persist reviewed non-secret native machine configuration",
@@ -45321,7 +46801,22 @@
                 ],
                 "remaining": "Prove all deferred/conflict/orphan/stale claim details, actual branch/base/heartbeat and authorised recovery with no automatic stealing."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "38e27108f6a70737ed6a8a8264ea10070b09cf9f1f869da373aaa458be4f3a10",
+              "case_ids": [
+                "TST-RIG-0022.1-01",
+                "TST-RIG-0022.1-02",
+                "TST-RIG-0022.1-03",
+                "TST-RIG-0022.1-04"
+              ],
+              "grouped_cases_sha256": "c6cdfb2ad50848a56eabe7b180de45fe90918acdd3f6fd5069920d1444858800",
+              "required_links": 2,
+              "supporting_only": 2,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0022",
           "title": "Defect and Git dashboard views",
@@ -45510,7 +47005,21 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "1a6ff3128eb88074f511eef2f8d3c44a8673a563e1842404260d45cc6caa33a0",
+              "case_ids": [
+                "TST-RIG-0023.1-01",
+                "TST-RIG-0023.1-02",
+                "TST-RIG-0023.1-03"
+              ],
+              "grouped_cases_sha256": "610322eb6caf5e43809852757a6ad0c2d67fccc1600edaec6c1a64f8c1b37f98",
+              "required_links": 3,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0023",
           "title": "Improvement effectiveness and defect recurrence",
@@ -45756,7 +47265,22 @@
                 ],
                 "remaining": "Complete the standard dimension catalogue and independent validation of replay and source mappings."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "31cf64d47ab79aff3c73d33fa5ed4f033e2bf12225d10ab7235e2059c31c723d",
+              "case_ids": [
+                "TST-RIG-0024.1-01",
+                "TST-RIG-0024.1-02",
+                "TST-RIG-0024.1-03",
+                "TST-RIG-0024.1-04"
+              ],
+              "grouped_cases_sha256": "b28cd05cfb53ca66cd86b45b4e248bd731b07b193c02b3730382ebbeb67fd8ca",
+              "required_links": 0,
+              "supporting_only": 4,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0024",
           "title": "Define deterministic excellence classification and scorecard contract",
@@ -45898,7 +47422,21 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "8a6ec63bca51fd442aab67dda2338e4f9012b579343fe47d59ea87e2d7da056f",
+              "case_ids": [
+                "TST-RIG-0024.2-01",
+                "TST-RIG-0024.2-02",
+                "TST-RIG-0024.2-03"
+              ],
+              "grouped_cases_sha256": "554c45935a0c444acf1fe90f16f77765c1ed5792de120971c3f3ad8687ac0112",
+              "required_links": 0,
+              "supporting_only": 3,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0024",
           "title": "Add engineering excellence scorecard to delivery intelligence",
@@ -46056,7 +47594,22 @@
                 ],
                 "remaining": "Complete fingerprint-bound cross-run result reuse, explicit external effect replay distinction, static unreachable/incompatible analysis and deterministic resource scheduling."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "cd4713691133cf8490be4625d0f2a0c16ce3300fdf45c4beab54e56a97987e82",
+              "case_ids": [
+                "TST-RIG-0024.3-01",
+                "TST-RIG-0024.3-02",
+                "TST-RIG-0024.3-03",
+                "TST-RIG-0024.3-04"
+              ],
+              "grouped_cases_sha256": "881f746189b8e16b5502699b89f53016c9e4d0d567cf0909f6be9c90fcd8aecc",
+              "required_links": 3,
+              "supporting_only": 1,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0024",
           "title": "Add verified execution optimization and workflow analysis",
@@ -46258,7 +47811,23 @@
                 ],
                 "remaining": "Supply an independently reviewed threat model, complete dependency inventory, independently reproduced build and OS-level boundary evidence."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "6ced060c62e873aa01edd657e1b91f4e57c6119ee166a95593705170762c5d03",
+              "case_ids": [
+                "TST-RIG-0024.4-01",
+                "TST-RIG-0024.4-02",
+                "TST-RIG-0024.4-03",
+                "TST-RIG-0024.4-04",
+                "TST-RIG-0024.4-05"
+              ],
+              "grouped_cases_sha256": "15c3e69c7033239afd01aa71a8bdbd0b9ecf816a300fd3054b318dac6274d6ba",
+              "required_links": 0,
+              "supporting_only": 5,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0024",
           "title": "Harden enterprise execution identity, isolation and supply chain",
@@ -46628,7 +48197,23 @@
                 "tests": [],
                 "remaining": "No complete demonstration. Supply versioned production datasets and baseline, independent semantics review and remaining hardening controls."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "3ef2c721d5e8c143d688519c44eb5666945423f77149384564df60a8a2184c19",
+              "case_ids": [
+                "TST-RIG-0024.6-01",
+                "TST-RIG-0024.6-02",
+                "TST-RIG-0024.6-03",
+                "TST-RIG-0024.6-04",
+                "TST-RIG-0024.6-AUD-015"
+              ],
+              "grouped_cases_sha256": "1fefc1a318c6d2f3fe1f08ecd64c191162c1a5ed50077bbc3a9c6b618141f862",
+              "required_links": 3,
+              "supporting_only": 2,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "parent_id": "RIG-0024",
           "title": "Establish repeatable engineering benchmark and drift programme",
@@ -46920,7 +48505,28 @@
                 ],
                 "remaining": "Specify versioned command/event/query/result/exception correlation, legal state transitions and deterministic dispatch/authority; prove end-to-end on existing agents."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "7ade69bc3391b348743ea9aa9f5ff9194185f4a0b958fbed126e479945fae37d",
+              "case_ids": [
+                "TST-RIG-0024.7-01",
+                "TST-RIG-0024.7-02",
+                "TST-RIG-0024.7-03",
+                "TST-RIG-0024.7-04",
+                "TST-RIG-0024.7-05",
+                "TST-RIG-0024.7-06",
+                "TST-RIG-0024.7-07",
+                "TST-RIG-0024.7-08",
+                "TST-RIG-0024.7-09",
+                "TST-RIG-0024.7-10"
+              ],
+              "grouped_cases_sha256": "3d9b10432212c41f0bf686fca0f2db55d1d2551c9c4654276e2217b740178a0c",
+              "required_links": 5,
+              "supporting_only": 5,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "title": "Define deterministic coordination contracts and event handovers",
           "type": "planning",
@@ -47120,7 +48726,28 @@
                 ],
                 "remaining": "Prove capability/capacity freshness, scoped lease recovery, cross-scope overlap, deterministic fairness bounds and wait/reason telemetry."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "4750f0032894ce60a32ac00477fa93e0ead5355b51fad1b3c0569986abcc223d",
+              "case_ids": [
+                "TST-RIG-0024.8-01",
+                "TST-RIG-0024.8-02",
+                "TST-RIG-0024.8-03",
+                "TST-RIG-0024.8-04",
+                "TST-RIG-0024.8-05",
+                "TST-RIG-0024.8-06",
+                "TST-RIG-0024.8-07",
+                "TST-RIG-0024.8-08",
+                "TST-RIG-0024.8-09",
+                "TST-RIG-0024.8-10"
+              ],
+              "grouped_cases_sha256": "68454d8cfda97f1a8d6612c827e98f8d67d30d9d12539cf4e939c35c3f00c48d",
+              "required_links": 6,
+              "supporting_only": 4,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "title": "Add scoped ownership, capability discovery and deterministic fairness",
           "type": "implementation",
@@ -47375,7 +49002,28 @@
                 ],
                 "remaining": "General ordered replay/compensation/nonreplayable external effects and all correlated policy/evidence provenance; reconcile interrupted merge before any retry."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "8cb0ce97b11a5d9645f89b77cf3161867281a95cc85bbe32bbcde9a8542ad79e",
+              "case_ids": [
+                "TST-RIG-0024.9-01",
+                "TST-RIG-0024.9-02",
+                "TST-RIG-0024.9-03",
+                "TST-RIG-0024.9-04",
+                "TST-RIG-0024.9-05",
+                "TST-RIG-0024.9-06",
+                "TST-RIG-0024.9-07",
+                "TST-RIG-0024.9-08",
+                "TST-RIG-0024.9-09",
+                "TST-RIG-0024.9-10"
+              ],
+              "grouped_cases_sha256": "72d4e71da171c7cf802e23c75f30d959ddb8aeb5b659856af71c58a225d152d9",
+              "required_links": 3,
+              "supporting_only": 7,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "title": "Implement idempotent handovers, replay and side-effect reconciliation",
           "type": "implementation",
@@ -47589,7 +49237,26 @@
                 ],
                 "remaining": "Prove cross-project authority and stale-reference denial end to end. Current brief planning is project scoped."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "39928e294ff082ceef79486e6c60f8ebda54c4972127144ad4e2238ef0187aaa",
+              "case_ids": [
+                "TST-RIG-0024.10-01",
+                "TST-RIG-0024.10-02",
+                "TST-RIG-0024.10-03",
+                "TST-RIG-0024.10-04",
+                "TST-RIG-0024.10-05",
+                "TST-RIG-0024.10-06",
+                "TST-RIG-0024.10-07",
+                "TST-RIG-0024.10-08"
+              ],
+              "grouped_cases_sha256": "79cb02d9214bdb1589fdb7e446f99d488da2bcf0b87e0d3072b32604e94e40dd",
+              "required_links": 4,
+              "supporting_only": 4,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "title": "Coordinate cross-project work and reference-based context",
           "type": "architecture",
@@ -47815,7 +49482,29 @@
                 ],
                 "remaining": "Confirm the criterion independently on the reviewed source and applicable host."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "2642d7ff2e06bb56c508fa78adff628503d5fe44ae63bc6bd3361a3cca5bec7b",
+              "case_ids": [
+                "TST-RIG-0024.11-01",
+                "TST-RIG-0024.11-02",
+                "TST-RIG-0024.11-03",
+                "TST-RIG-0024.11-04",
+                "TST-RIG-0024.11-05",
+                "TST-RIG-0024.11-06",
+                "TST-RIG-0024.11-07",
+                "TST-RIG-0024.11-08",
+                "TST-RIG-0024.11-09",
+                "TST-RIG-0024.11-10",
+                "TST-RIG-0024.11-11"
+              ],
+              "grouped_cases_sha256": "5f158fa90bb80fa386fa4eb693478aeafeb106b9dbabf18b4a901519f64e92b2",
+              "required_links": 2,
+              "supporting_only": 9,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "title": "Add Coordination Intelligence and deterministic inefficiency analysis",
           "type": "implementation",
@@ -48944,7 +50633,17 @@
                 ],
                 "remaining": "Validate actual host precedence and all consumers. API Keychain integration and universal timeout policy remain open."
               }
-            ]
+            ],
+            "patch31": {
+              "criteria_sha256": "8635726a228f4ddf790a3a321e7fec9efffc4f25d8a62c00a2a63bdf008f53a1",
+              "case_ids": [],
+              "grouped_cases_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "required_links": 0,
+              "supporting_only": 0,
+              "qualification": "review_required",
+              "independent_review": "pending_solomon",
+              "release_authorised": false
+            }
           },
           "patch27_candidate": "Owner request 2026-12-29, SD-074. Opt-in persistent local DI controls on supervised restart, test private file and disabled mode. Native acceptance pending.",
           "patch26_candidate": "Owner request 2026-12-29. SD-073 and SD-074. Commission local dependencies independently of main Python. Verify health and repeat provisioning on Mac. Candidate only. See docs/PATCH26.md and tests/test_adam_chat.py.",

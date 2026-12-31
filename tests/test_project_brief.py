@@ -124,12 +124,11 @@ class TestBriefPortable(unittest.TestCase):
     def test_clarification_before_mutation(self):
         for field, value in (("description", "Implement as needed"), ("depends_on", ["unknown"]),
                              ("depends_on", ["report"]), ("title", "Classify release evidence")):
-            with self.subTest(field=field):
-                doc = example()
-                doc["outcomes"][0][field] = value
-                self.assertEqual(plan_brief(doc)["status"], "needs_clarification")
-                with self.assertRaisesRegex(ValueError, "clarification_required"):
-                    stage_request(doc, "provision")
+            doc = example()
+            doc["outcomes"][0][field] = value
+            self.assertEqual(plan_brief(doc)["status"], "needs_clarification")
+            with self.assertRaisesRegex(ValueError, "clarification_required"):
+                stage_request(doc, "provision")
         doc = example()
         case = doc["outcomes"][0]["checks"][0]
         case.update(mode="manual", test="Observe the local launch", level="milestone")
@@ -142,11 +141,10 @@ class TestBriefPortable(unittest.TestCase):
     def test_bad_scope_duplicate_and_invalid_approvals_block(self):
         for field, value in (("files", ["../escape"]), ("files", ["a", "A"]), ("files", [".git/config"]),
                              ("files", ["src/test.py"]), ("id", "REQ-002"), ("checks", [])):
-            with self.subTest(field=field):
-                doc = example()
-                doc["outcomes"][0][field] = value
-                with self.assertRaises(ValueError):
-                    stage_request(doc, "provision")
+            doc = example()
+            doc["outcomes"][0][field] = value
+            with self.assertRaises(ValueError):
+                stage_request(doc, "provision")
         with self.assertRaisesRegex(ValueError, "exact_revision_required"):
             stage_request(example(), "record", backlog="latest")
         with self.assertRaisesRegex(ValueError, "explicit_approval_reference_required"):
@@ -219,19 +217,18 @@ class TestBriefPortable(unittest.TestCase):
         fields = dict.fromkeys(("requirements", "inventory", "backlog", "package", "decision"), "f" * 64)
         fields.update(approval="review-only", requirement="REQ-001")
         for name in ("approve-requirement", "approve-decision", "record", "progress", "dependencies"):
-            with self.subTest(stage=name):
-                request = stage_request(doc, name, **fields)
-                preview = preview_adam_request(request, repo_root=ROOT)
-                self.assertEqual(preview["status"], "preview")
-                self.assertTrue(preview["downstream_grants_separate"])
-                value = approval_request(doc, request)
-                if name in ("progress", "dependencies"):
-                    self.assertIsNone(value)
-                    continue
-                choice = {k: v for k, v in value["resource"].items() if k != "resource"}
-                self.assertEqual(value["target_fingerprint"], architecture.digest(choice))
-                self.assertEqual(value["source_fingerprint"], fields["requirements"])
-                self.assertNotIn("approved_by", value)
+            request = stage_request(doc, name, **fields)
+            preview = preview_adam_request(request, repo_root=ROOT)
+            self.assertEqual(preview["status"], "preview")
+            self.assertTrue(preview["downstream_grants_separate"])
+            value = approval_request(doc, request)
+            if name in ("progress", "dependencies"):
+                self.assertIsNone(value)
+                continue
+            choice = {k: v for k, v in value["resource"].items() if k != "resource"}
+            self.assertEqual(value["target_fingerprint"], architecture.digest(choice))
+            self.assertEqual(value["source_fingerprint"], fields["requirements"])
+            self.assertNotIn("approved_by", value)
 
     def test_approved_mapping_must_match_the_canonical_requirement(self):
         doc = example()

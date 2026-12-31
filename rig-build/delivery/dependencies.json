@@ -1858,6 +1858,24 @@
       "title": "Expose actionable story admission blockers",
       "backlog_ref": "RIG-0020.11",
       "depends_on": []
+    },
+    {
+      "id": "DEP-RIG-0009.25",
+      "title": "Slowest test trends by CI lane",
+      "backlog_ref": "RIG-0009.25",
+      "depends_on": []
+    },
+    {
+      "id": "DEP-RIG-0009.26",
+      "title": "Unstable test history by revision",
+      "backlog_ref": "RIG-0009.26",
+      "depends_on": []
+    },
+    {
+      "id": "DEP-RIG-0009.27",
+      "title": "Weekly regression summary",
+      "backlog_ref": "RIG-0009.27",
+      "depends_on": []
     }
   ]
 }

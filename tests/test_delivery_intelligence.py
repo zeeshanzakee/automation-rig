@@ -202,3 +202,30 @@ class TestDeliveryIntelligencePortable:
                 for fg in ("text","textSecondary","accentText","successText","warningText","errorText","infoText"):
                     assert contrast(roles[fg],roles[surface])>=4.5,(theme,fg,surface)
                 assert contrast(roles["borderFunctional"],roles[surface])>=3,(theme,surface)
+
+
+def test_unresolved_conflicts_and_clean_merge_are_separate_from_verification(tmp_path):
+    import subprocess
+    from engine.delivery_intelligence import git_status
+
+    def git(*args, ok=True):
+        return subprocess.run(["git", "-c", "user.email=local@example.invalid", "-c", "user.name=test",
+                               "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
+                              cwd=tmp_path, check=ok, capture_output=True)
+    git("init", "-b", "main")
+    path = tmp_path / "tracked.txt"
+    for text in ("base", "other", "main"):
+        if text != "base":
+            git("checkout", "-b", "other") if text == "other" else git("checkout", "main")
+        path.write_text(text + "\n")
+        git("add", "tracked.txt")
+        git("commit", "-m", text)
+    assert git("merge", "other", ok=False).returncode
+    report = git_status(tmp_path, tmp_path)
+    assert report["conflicts"] == 1 and report["verification"] == "unresolved_conflict"
+    path.write_text("resolved\n")
+    git("add", "tracked.txt")
+    assert git_status(tmp_path, tmp_path)["verification"] == "working_tree_changed"
+    git("commit", "-m", "resolved")
+    report = git_status(tmp_path, tmp_path)
+    assert report["conflicts"] == 0 and report["verification"] == "independent_evidence_required"

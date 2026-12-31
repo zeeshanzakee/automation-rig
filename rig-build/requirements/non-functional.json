@@ -82,17 +82,26 @@
       "backlog_refs": [
         "RIG-0004.5",
         "RIG-0005.8",
-        "RIG-0009.5"
+        "RIG-0009.5",
+        "RIG-0009.25",
+        "RIG-0009.26",
+        "RIG-0009.27"
       ],
       "acceptance_criteria_refs": [
         "AC-RIG-0004.5",
         "AC-RIG-0005.8",
-        "AC-RIG-0009.5"
+        "AC-RIG-0009.5",
+        "AC-RIG-0009.25",
+        "AC-RIG-0009.26",
+        "AC-RIG-0009.27"
       ],
       "test_refs": [
         "TST-RIG-0004.5",
         "TST-RIG-0005.8",
-        "TST-RIG-0009.5"
+        "TST-RIG-0009.5",
+        "TST-RIG-0009.25",
+        "TST-RIG-0009.26",
+        "TST-RIG-0009.27"
       ]
     },
     {
@@ -270,15 +279,24 @@
       "verification": "Map to applicable leaf tests and independent gate; no blanket pass.",
       "backlog_refs": [
         "RIG-0008.6",
-        "RIG-0009.5"
+        "RIG-0009.5",
+        "RIG-0009.25",
+        "RIG-0009.26",
+        "RIG-0009.27"
       ],
       "acceptance_criteria_refs": [
         "AC-RIG-0008.6",
-        "AC-RIG-0009.5"
+        "AC-RIG-0009.5",
+        "AC-RIG-0009.25",
+        "AC-RIG-0009.26",
+        "AC-RIG-0009.27"
       ],
       "test_refs": [
         "TST-RIG-0008.6",
-        "TST-RIG-0009.5"
+        "TST-RIG-0009.5",
+        "TST-RIG-0009.25",
+        "TST-RIG-0009.26",
+        "TST-RIG-0009.27"
       ]
     }
   ]

@@ -45,7 +45,7 @@ def trial_worker():
     if "RIG_TRIAL_WORKER" not in os.environ:
         raise ValueError("trial_directory_required")
     import sqlite3
-    from engine import local_mac as m, project_native as native, web_controller as web
+    from engine import commission_desk as desk, local_mac as m, project_native as native, web_controller as web
     from engine.runtime_paths import runtime_grant_path, shared_state_root
     from engine.structured_host import private_json
 
@@ -132,15 +132,26 @@ def trial_worker():
         original = backup.execute("SELECT * FROM entries ORDER BY id").fetchall()
     change, updated = stage(BRIEF+" Include optional notes.", "build")
     assert call("status")["revision"] == rev
-    assert call("promote", **change)["release"]["generation"] == 2
+    assert desk.review(ROOT, wid, change["session"], lambda *_: False)["status"] == "activation_pending"
+    assert call("status")["generation"] == 1
+    active = desk.review(ROOT, wid, change["session"], lambda word, info:
+                         word == "ACTIVATE" and info["promotion"] == change["promotion"])
+    assert active["application"]["generation"] == 2 and active["protection"]["restored"]["records"] == 1
+    assert active["application"]["revision"] == call("status")["revision"]
     assert call("status")["source"] == updated["integration"]["commit"]
-    rollback = dict(operation="rollback", idea=None, branches=[], port=None)
-    rolled = call("apply", **rollback, ticket=call("preview", **rollback)["ticket"])
-    assert rolled["release"]["revision"] == rev and call("status")["generation"] == 3
+    rolled = desk.change(ROOT, wid, "rollback", None, lambda word, info:
+                         word == "ROLLBACK" and info["protection"]["restored"]["generation"] == 2)
+    assert rolled["application"]["revision"] == rev and call("status")["generation"] == 3
+    assert desk.availability(ROOT, wid, "kit-1", booking["day"], "08:00", "10:00", 60)["free"] == [
+        dict(start="08:00", end="09:00")]
     with m.records.database(db) as con:
         assert con.execute("SELECT * FROM entries ORDER BY id").fetchall() == original
         assert m.records.schedule.agenda(con, rev, booking["day"], 0)[0][0] == key
-    pending, _ = stage(BRIEF.replace("midnight", "forest")+" Include optional notes.", "build")
+    deferred = desk.change(ROOT, wid, "build", BRIEF.replace("midnight", "forest")+" Include optional notes.",
+                           lambda word, info: word == "BUILD")
+    assert deferred["status"] == "activation_pending"
+    sid = deferred["session"]
+    pending = dict(session=sid, promotion=call("review", session=sid)["promotion"])
     assert call("revoke", **pending)["status"] == "revoked"
     with pytest.raises(ValueError, match="checkpoint_revoked"):
         call("promote", **pending)

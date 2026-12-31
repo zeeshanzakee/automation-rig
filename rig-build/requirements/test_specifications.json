@@ -505,12 +505,14 @@
         {
           "id": "TST-RIG-0001.22-03",
           "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour"
+          "expected": "explicit effects/recovery consistent with intended behaviour",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.22-04",
           "input_or_setup": "Existing planned tool",
-          "expected": "remains planned"
+          "expected": "remains planned",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.22-05",
@@ -545,7 +547,8 @@
         {
           "id": "TST-RIG-0001.23-03",
           "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour"
+          "expected": "explicit effects/recovery consistent with intended behaviour",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.23-04",
@@ -586,12 +589,14 @@
         {
           "id": "TST-RIG-0001.24-03",
           "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour"
+          "expected": "explicit effects/recovery consistent with intended behaviour",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.24-04",
           "input_or_setup": "Existing planned tool",
-          "expected": "remains planned"
+          "expected": "remains planned",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.24-05",
@@ -663,7 +668,8 @@
         {
           "id": "TST-RIG-0001.26-03",
           "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour"
+          "expected": "explicit effects/recovery consistent with intended behaviour",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.26-04",
@@ -704,7 +710,8 @@
         {
           "id": "TST-RIG-0001.27-03",
           "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour"
+          "expected": "explicit effects/recovery consistent with intended behaviour",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.27-04",
@@ -745,7 +752,8 @@
         {
           "id": "TST-RIG-0001.28-03",
           "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour"
+          "expected": "explicit effects/recovery consistent with intended behaviour",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.28-04",
@@ -905,7 +913,8 @@
         {
           "id": "TST-RIG-0001.30-03",
           "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour"
+          "expected": "explicit effects/recovery consistent with intended behaviour",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.30-04",
@@ -946,7 +955,8 @@
         {
           "id": "TST-RIG-0001.31-03",
           "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour"
+          "expected": "explicit effects/recovery consistent with intended behaviour",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.31-04",
@@ -987,12 +997,14 @@
         {
           "id": "TST-RIG-0001.32-03",
           "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour"
+          "expected": "explicit effects/recovery consistent with intended behaviour",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.32-04",
           "input_or_setup": "Existing planned tool",
-          "expected": "remains planned"
+          "expected": "remains planned",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.32-05",
@@ -1138,12 +1150,14 @@
         {
           "id": "TST-RIG-0001.36-03",
           "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour"
+          "expected": "explicit effects/recovery consistent with intended behaviour",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.36-04",
           "input_or_setup": "Existing planned tool",
-          "expected": "remains planned"
+          "expected": "remains planned",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.36-05",
@@ -1252,7 +1266,8 @@
         {
           "id": "TST-RIG-0001.39-03",
           "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour"
+          "expected": "explicit effects/recovery consistent with intended behaviour",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.39-04",
@@ -1424,22 +1439,32 @@
         {
           "id": "TST-RIG-0001.43-02",
           "input_or_setup": "missing, invalid or self-issued approval",
-          "expected": "grant creation denied"
+          "expected": "grant creation denied",
+          "review_support": [
+            "tests.test_approvals::test_approval_store_rejects_missing_and_self_approver"
+          ]
         },
         {
           "id": "TST-RIG-0001.43-03",
           "input_or_setup": "expired, revoked or wildcard grant",
-          "expected": "runtime permission denied"
+          "expected": "runtime permission denied",
+          "review_support": [
+            "tests.test_permissions::test_expired_allow_grant_is_denied"
+          ]
         },
         {
           "id": "TST-RIG-0001.43-04",
           "input_or_setup": "renewal request",
-          "expected": "new bounded validity recorded with history"
+          "expected": "new bounded validity recorded with history",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_renewal_requires_fresh_exact_approval_without_scope_expansion"
         },
         {
           "id": "TST-RIG-0001.43-05",
           "input_or_setup": "revocation request",
-          "expected": "grant unusable and history retained"
+          "expected": "grant unusable and history retained",
+          "review_support": [
+            "tests.test_common_workflow.TestCommonWorkflow::test_permanent_revocation_prevents_cached_authority_resurrection"
+          ]
         }
       ],
       "execution_status": "not_run_current_source",
@@ -1456,22 +1481,32 @@
         {
           "id": "TST-RIG-0001.44-01",
           "input_or_setup": "pure input-only matcher",
-          "expected": "no permission only when no resource access is demonstrated"
+          "expected": "no permission only when no resource access is demonstrated",
+          "pytest_node_id": "tests.test_adam_commission.TestAdamPortable::test_exact_rules_all_intents_and_no_access"
         },
         {
           "id": "TST-RIG-0001.44-02",
           "input_or_setup": "file-backed matcher",
-          "expected": "existing filesystem.read with exact path required"
+          "expected": "existing filesystem.read with exact path required",
+          "review_support": [
+            "tests.test_adam_commission.TestAdamPortable::test_exact_rules_all_intents_and_no_access"
+          ]
         },
         {
           "id": "TST-RIG-0001.44-03",
           "input_or_setup": "unknown permission or wildcard scope",
-          "expected": "rejected; remains inactive"
+          "expected": "rejected; remains inactive",
+          "review_support": [
+            "tests.test_permissions::test_grant_scope_and_selectors_reject_wildcards"
+          ]
         },
         {
           "id": "TST-RIG-0001.44-04",
           "input_or_setup": "missing implementation semantics",
-          "expected": "mapping remains unresolved; no activation"
+          "expected": "mapping remains unresolved; no activation",
+          "review_support": [
+            "tests.test_commissioning_review::test_permission_uncertainty_blocks_every_family_without_authority"
+          ]
         }
       ],
       "execution_status": "not_run_current_source",
@@ -2237,22 +2272,28 @@
         {
           "id": "TST-RIG-0004.13-01",
           "input_or_setup": "exact existing case/test node/execution mapping",
-          "expected": "mapping accepted only when execution and source fingerprints validate"
+          "expected": "mapping accepted only when execution and source fingerprints validate",
+          "pytest_node_id": "tests.test_acceptance_run::test_private_recheck_detects_drift"
         },
         {
           "id": "TST-RIG-0004.13-02",
           "input_or_setup": "ambiguous or absent test mapping",
-          "expected": "left unresolved and reported separately from missing automated coverage"
+          "expected": "left unresolved and reported separately from missing automated coverage",
+          "pytest_node_id": "tests.test_commissioning_review::test_repaired_links_are_reciprocal_and_open_cases_remain_distinct"
         },
         {
           "id": "TST-RIG-0004.13-03",
           "input_or_setup": "manual or external criterion",
-          "expected": "separate verification gate remains mandatory"
+          "expected": "separate verification gate remains mandatory",
+          "pytest_node_id": "tests.test_regression::test_comprehensive_run_does_not_discharge_separate_checkpoint_gates[manual_host_acceptance-build]"
         },
         {
           "id": "TST-RIG-0004.13-AUD-014",
           "input_or_setup": "Reconcile missing/invalid test mappings, reciprocal links and acceptance references in grouped work; distinguish actual coverage deficiencies from administrative metadata, audit separately from routine regression.",
-          "expected": "Applicable approved scope verified with actual evidence; unresolved prerequisites remain explicit."
+          "expected": "Applicable approved scope verified with actual evidence; unresolved prerequisites remain explicit.",
+          "review_support": [
+            "tests.test_commissioning_review::test_trace_does_not_convert_unmapped_cases_to_pass"
+          ]
         }
       ],
       "execution_status": "not_run_current_source",
@@ -2826,7 +2867,8 @@
         {
           "id": "TST-RIG-0005.13-01",
           "input_or_setup": "unauthorised cancel",
-          "expected": "denied"
+          "expected": "denied",
+          "pytest_node_id": "tests.test_native_delivery::test_unauthorised_control_denied_at_runtime_without_ledger_change[cancel]"
         },
         {
           "id": "TST-RIG-0005.13-02",
@@ -2837,12 +2879,18 @@
         {
           "id": "TST-RIG-0005.13-03",
           "input_or_setup": "resume",
-          "expected": "revalidated"
+          "expected": "revalidated",
+          "review_support": [
+            "tests.test_approvals::test_matching_approval_and_revalidation_make_step_eligible_only"
+          ]
         },
         {
           "id": "TST-RIG-0005.13-04",
           "input_or_setup": "dashboard",
-          "expected": "no direct state write"
+          "expected": "no direct state write",
+          "review_support": [
+            "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_pause_cancel_use_native_permission_path"
+          ]
         }
       ],
       "execution_status": "not_run_current_source",
@@ -3198,7 +3246,10 @@
         {
           "id": "TST-RIG-0005.21-05",
           "input_or_setup": "resume with changed source",
-          "expected": "stale checkpoint not reused"
+          "expected": "stale checkpoint not reused",
+          "review_support": [
+            "tests.test_approvals::test_changed_source_requires_a_new_approval_checkpoint"
+          ]
         }
       ],
       "execution_status": "not_run_current_source",
@@ -3221,17 +3272,26 @@
         {
           "id": "TST-RIG-0005.22-02",
           "input_or_setup": "no or ambiguous rule match",
-          "expected": "clarification, no workflow dispatch"
+          "expected": "clarification, no workflow dispatch",
+          "review_support": [
+            "tests.test_adam_commission.TestAdamNative::test_unmatched_and_semantic_confirm_no_effect_and_usage_recorded"
+          ]
         },
         {
           "id": "TST-RIG-0005.22-03",
           "input_or_setup": "gateway unavailable or no budget",
-          "expected": "blocked, no fallback"
+          "expected": "blocked, no fallback",
+          "review_support": [
+            "tests.test_session_budgets::test_gateway_enforces_session_budget_before_external_provider"
+          ]
         },
         {
           "id": "TST-RIG-0005.22-04",
           "input_or_setup": "unmapped permission or unapproved binding",
-          "expected": "denied before model invocation"
+          "expected": "denied before model invocation",
+          "review_support": [
+            "tests.test_commissioning_trust::test_missing_grants_through_dispatch"
+          ]
         }
       ],
       "execution_status": "not_run_current_source",
@@ -3303,17 +3363,24 @@
         {
           "id": "TST-RIG-0005.4-01",
           "input_or_setup": "unknown step",
-          "expected": "invalid"
+          "expected": "invalid",
+          "review_support": [
+            "tests.test_workflow::test_registered_skill_rejects_unknown_tool_and_blocks_inactive_agent"
+          ]
         },
         {
           "id": "TST-RIG-0005.4-02",
           "input_or_setup": "planned",
-          "expected": "blocked"
+          "expected": "blocked",
+          "pytest_node_id": "tests.test_workflow::test_active_skill_with_planned_tool_is_blocked"
         },
         {
           "id": "TST-RIG-0005.4-03",
           "input_or_setup": "no applicable agent",
-          "expected": "skip"
+          "expected": "skip",
+          "review_support": [
+            "tests.test_common_workflow.TestCommonWorkflow::test_typed_predicates_and_transitive_skip"
+          ]
         }
       ],
       "execution_status": "not_run_current_source",
@@ -3390,17 +3457,24 @@
         {
           "id": "TST-RIG-0005.7-01",
           "input_or_setup": "unbound tool",
-          "expected": "remains planned"
+          "expected": "remains planned",
+          "pytest_node_id": "tests.test_workflow::test_active_skill_with_planned_tool_is_blocked"
         },
         {
           "id": "TST-RIG-0005.7-02",
           "input_or_setup": "validated binding",
-          "expected": "eligible for explicit activation"
+          "expected": "eligible for explicit activation",
+          "review_support": [
+            "tests.test_workflow::test_valid_active_deterministic_subset_resolves_without_ai_or_dispatch"
+          ]
         },
         {
           "id": "TST-RIG-0005.7-03",
           "input_or_setup": "unresolved capability",
-          "expected": "backlog item"
+          "expected": "backlog item",
+          "review_support": [
+            "tests.test_commissioning_review::test_permission_uncertainty_blocks_every_family_without_authority"
+          ]
         }
       ],
       "execution_status": "not_run_current_source",
@@ -3955,12 +4029,14 @@
         {
           "input_or_setup": "current passing test result and changed source fingerprints",
           "expected": "deterministic evidence refresh with preserved test record",
-          "id": "TST-RIG-0007.7-01"
+          "id": "TST-RIG-0007.7-01",
+          "pytest_node_id": "tests.test_acceptance_run::test_refresh_preserves_history_and_missing_results_stay_unverified"
         },
         {
           "input_or_setup": "missing or failed test result",
           "expected": "item remains unverified",
-          "id": "TST-RIG-0007.7-02"
+          "id": "TST-RIG-0007.7-02",
+          "pytest_node_id": "tests.test_acceptance_run::test_refresh_preserves_history_and_missing_results_stay_unverified"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -3977,12 +4053,14 @@
         {
           "input_or_setup": "contract changes with linked unit and integration tests",
           "expected": "both required classes selected",
-          "id": "TST-RIG-0007.8-01"
+          "id": "TST-RIG-0007.8-01",
+          "pytest_node_id": "tests.test_acceptance_run::test_changed_contract_requires_unit_and_integration"
         },
         {
           "input_or_setup": "stale evidence or omitted integration gate",
           "expected": "evidence reuse denied and gate not passed",
-          "id": "TST-RIG-0007.8-02"
+          "id": "TST-RIG-0007.8-02",
+          "pytest_node_id": "tests.test_acceptance_run::test_changed_contract_requires_unit_and_integration"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4319,7 +4397,10 @@
         {
           "id": "TST-RIG-0008.6-05",
           "input_or_setup": "subscription and metered attempts with cached/reasoning usage and duplicate events",
-          "expected": "central-only unique attempt analytics; no double counts or invented cost"
+          "expected": "central-only unique attempt analytics; no double counts or invented cost",
+          "review_support": [
+            "tests.test_common_observability.TestCommonObservability::test_actual_usage_grouped_without_double_count_or_currency_mix"
+          ]
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4336,7 +4417,10 @@
         {
           "id": "TST-RIG-0008.7-01",
           "input_or_setup": "cheap model unsuitable",
-          "expected": "next suitable"
+          "expected": "next suitable",
+          "review_support": [
+            "tests.test_model_routing::test_critical_minimum[security]"
+          ]
         },
         {
           "id": "TST-RIG-0008.7-02",
@@ -4353,12 +4437,18 @@
         {
           "id": "TST-RIG-0008.7-04",
           "input_or_setup": "same structured task, agent, inventory, policy and budget twice",
-          "expected": "identical decisions, zero LLM calls; unavailable or unauthorised model rejected"
+          "expected": "identical decisions, zero LLM calls; unavailable or unauthorised model rejected",
+          "review_support": [
+            "tests.test_model_routing::test_determinism_and_stable_sort"
+          ]
         },
         {
           "id": "TST-RIG-0008.7-05",
           "input_or_setup": "functional validation failure, provider unavailable, security failure, exhausted budget",
-          "expected": "upgrade/provider decision pending; non-model failure no escalation; exhausted retry budget requires explicit extension"
+          "expected": "upgrade/provider decision pending; non-model failure no escalation; exhausted retry budget requires explicit extension",
+          "review_support": [
+            "tests.test_model_routing::test_upgrade_is_recommendation_only"
+          ]
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4501,22 +4591,30 @@
         {
           "id": "TST-RIG-0009.1-02",
           "input_or_setup": "filter by agent",
-          "expected": "matches aggregate"
+          "expected": "matches aggregate",
+          "pytest_node_id": "tests.test_common_observability.TestCommonObservability::test_daily_export_deduplicates_unknowns_and_preserves_currency"
         },
         {
           "id": "TST-RIG-0009.1-03",
           "input_or_setup": "event update",
-          "expected": "no full reload"
+          "expected": "no full reload",
+          "pytest_node_id": "tests.test_monitor_replay::test_event_between_snapshot_and_stream_is_replayed_after_watermark"
         },
         {
           "id": "TST-RIG-0009.1-04",
           "input_or_setup": "real correlated usage and routing events plus empty ledger",
-          "expected": "central filters and drilldown reconcile with authoritative unique attempts; unavailable metrics shown as unknown"
+          "expected": "central filters and drilldown reconcile with authoritative unique attempts; unavailable metrics shown as unknown",
+          "review_support": [
+            "tests.test_common_observability.TestCommonObservability::test_actual_usage_grouped_without_double_count_or_currency_mix"
+          ]
         },
         {
           "id": "TST-RIG-0009.1-05",
           "input_or_setup": "pending model decision then explicit owner resolution",
-          "expected": "SSE updates queue and status; unauthorised mutation rejected; decision history retained; unaffected tasks continue"
+          "expected": "SSE updates queue and status; unauthorised mutation rejected; decision history retained; unaffected tasks continue",
+          "review_support": [
+            "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_pause_cancel_use_native_permission_path"
+          ]
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4539,12 +4637,18 @@
         {
           "id": "TST-RIG-0009.2-02",
           "input_or_setup": "no reports",
-          "expected": "empty"
+          "expected": "empty",
+          "review_support": [
+            "tests.test_operation_metrics::test_empty_metrics_do_not_create_state"
+          ]
         },
         {
           "id": "TST-RIG-0009.2-03",
           "input_or_setup": "missing metric",
-          "expected": "unknown"
+          "expected": "unknown",
+          "review_support": [
+            "tests.test_token_efficiency.EfficiencyTests::test_unknown_distinct"
+          ]
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4561,22 +4665,30 @@
         {
           "id": "TST-RIG-0009.3-01",
           "input_or_setup": "gap fixture",
-          "expected": "visible"
+          "expected": "visible",
+          "review_support": [
+            "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_milestone_unresolved_is_not_counted_as_verified"
+          ]
         },
         {
           "id": "TST-RIG-0009.3-02",
           "input_or_setup": "backlog edit",
-          "expected": "incremental update"
+          "expected": "incremental update",
+          "pytest_node_id": "tests.test_monitor_replay::test_reconciliation_valid_backlog_edit_emits_event"
         },
         {
           "id": "TST-RIG-0009.3-03",
           "input_or_setup": "central usage",
-          "expected": "absent"
+          "expected": "absent",
+          "pytest_node_id": "tests.test_monitor_replay::test_scoped_snapshot_and_replay_exclude_other_projects_and_central_usage"
         },
         {
           "id": "TST-RIG-0009.3-04",
           "input_or_setup": "owner commits priority change during live feature work",
-          "expected": "visible queue updates on next scheduling boundary; single authoritative backlog; read-only initial UI and no workspace AI costs"
+          "expected": "visible queue updates on next scheduling boundary; single authoritative backlog; read-only initial UI and no workspace AI costs",
+          "review_support": [
+            "tests.test_monitor_replay::test_reconciliation_valid_backlog_edit_emits_event"
+          ]
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4593,17 +4705,24 @@
         {
           "id": "TST-RIG-0009.4-01",
           "input_or_setup": "failed gate",
-          "expected": "failed"
+          "expected": "failed",
+          "review_support": [
+            "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_milestone_unresolved_is_not_counted_as_verified"
+          ]
         },
         {
           "id": "TST-RIG-0009.4-02",
           "input_or_setup": "stale evidence",
-          "expected": "stale"
+          "expected": "stale",
+          "review_support": [
+            "tests.test_monitor_replay::test_last_valid_live_dashboard_is_scoped_and_marked_stale"
+          ]
         },
         {
           "id": "TST-RIG-0009.4-03",
           "input_or_setup": "unrelated project",
-          "expected": "absent"
+          "expected": "absent",
+          "pytest_node_id": "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_scope_cannot_select_other_workspace_or_read_central"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4638,12 +4757,16 @@
         {
           "id": "TST-RIG-0009.5-AUD-012",
           "input_or_setup": "Reconcile minimum correlated versioned telemetry and central usage/report join before first real call, advanced dashboard and analytics remain in existing milestone; coordinate with RIG-0004.12.",
-          "expected": "Applicable approved scope verified with actual evidence; unresolved prerequisites remain explicit."
+          "expected": "Applicable approved scope verified with actual evidence; unresolved prerequisites remain explicit.",
+          "review_support": [
+            "tests.test_operation_metrics::test_registered_replay_counts_once_and_wait_uses_start"
+          ]
         },
         {
           "id": "TST-RIG-0009.5-05",
           "input_or_setup": "duplicate, failed, missing and mixed operation events",
-          "expected": "deduplicated explicit denominators; no false zero or generative/deterministic confusion"
+          "expected": "deduplicated explicit denominators; no false zero or generative/deterministic confusion",
+          "pytest_node_id": "tests.test_common_observability.TestCommonObservability::test_daily_export_deduplicates_unknowns_and_preserves_currency"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4660,7 +4783,8 @@
         {
           "id": "TST-RIG-0009.6-01",
           "input_or_setup": "unchanged base",
-          "expected": "upgrade"
+          "expected": "upgrade",
+          "pytest_node_id": "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_custom_home_preserved_and_upgrade_opt_in"
         },
         {
           "id": "TST-RIG-0009.6-02",
@@ -4671,7 +4795,8 @@
         {
           "id": "TST-RIG-0009.6-03",
           "input_or_setup": "reconnect",
-          "expected": "replay"
+          "expected": "replay",
+          "pytest_node_id": "tests.test_monitor_replay::test_last_event_id_replays_each_logical_event_once"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -5404,17 +5529,24 @@
         {
           "id": "TST-RIG-0022.1-02",
           "input_or_setup": "unresolved conflict",
-          "expected": "visible"
+          "expected": "visible",
+          "pytest_node_id": "tests.test_delivery_intelligence::test_unresolved_conflicts_and_clean_merge_are_separate_from_verification"
         },
         {
           "id": "TST-RIG-0022.1-03",
           "input_or_setup": "merged candidate",
-          "expected": "verification status"
+          "expected": "verification status",
+          "review_support": [
+            "tests.test_delivery_intelligence::test_unresolved_conflicts_and_clean_merge_are_separate_from_verification"
+          ]
         },
         {
           "id": "TST-RIG-0022.1-04",
           "input_or_setup": "simultaneous claim and remote outage or stale claim",
-          "expected": "only one owner; unknown/stale states explicit; release only after publication or explicit abandonment"
+          "expected": "only one owner; unknown/stale states explicit; release only after publication or explicit abandonment",
+          "review_support": [
+            "tests.test_operation_metrics::test_claim_snapshot_counts_competing_outcomes_and_excludes_outages"
+          ]
         }
       ],
       "execution_status": "not_run_current_source",
@@ -5461,22 +5593,34 @@
         {
           "id": "TST-RIG-0024.1-01",
           "input_or_setup": "Every standard dimension has a deterministic definition, bounded measure, evidence source and unknown state.",
-          "expected": "Every standard dimension has a deterministic definition, bounded measure, evidence source and unknown state."
+          "expected": "Every standard dimension has a deterministic definition, bounded measure, evidence source and unknown state.",
+          "review_support": [
+            "tests.test_benchmark_review::test_measures_are_defined_source_bound_and_replay_is_class_specific"
+          ]
         },
         {
           "id": "TST-RIG-0024.1-02",
           "input_or_setup": "Pure deterministic functions, stateful deterministic operations, external side effects, external observations and non-deterministic reasoning have distinct classifications and replay rules.",
-          "expected": "Pure deterministic functions, stateful deterministic operations, external side effects, external observations and non-deterministic reasoning have distinct classifications and replay rules."
+          "expected": "Pure deterministic functions, stateful deterministic operations, external side effects, external observations and non-deterministic reasoning have distinct classifications and replay rules.",
+          "review_support": [
+            "tests.test_benchmark_review::test_measures_are_defined_source_bound_and_replay_is_class_specific"
+          ]
         },
         {
           "id": "TST-RIG-0024.1-03",
           "input_or_setup": "Each dimension maps to existing approved principles/requirements; any new architecture or constitutional proposal is explicitly marked approval-required and does not change approved records.",
-          "expected": "Each dimension maps to existing approved principles/requirements; any new architecture or constitutional proposal is explicitly marked approval-required and does not change approved records."
+          "expected": "Each dimension maps to existing approved principles/requirements; any new architecture or constitutional proposal is explicitly marked approval-required and does not change approved records.",
+          "review_support": [
+            "tests.test_benchmark_review::test_measures_are_defined_source_bound_and_replay_is_class_specific"
+          ]
         },
         {
           "id": "TST-RIG-0024.1-04",
           "input_or_setup": "Scorecard reuses the existing visual design catalogue; no token values are exposed in workspace views.",
-          "expected": "Scorecard reuses the existing visual design catalogue; no token values are exposed in workspace views."
+          "expected": "Scorecard reuses the existing visual design catalogue; no token values are exposed in workspace views.",
+          "review_support": [
+            "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_same_shell_two_modes_and_themes"
+          ]
         }
       ],
       "execution_status": "not_run_proposed",
@@ -5493,42 +5637,58 @@
         {
           "id": "TST-RIG-0024.10-01",
           "input_or_setup": "Cross-project dependencies use explicit scoped references and cannot mutate another project backlog without that project authorised route.",
-          "expected": "Acceptance evidence demonstrates: Cross-project dependencies use explicit scoped references and cannot mutate another project backlog without that project authorised route."
+          "expected": "Acceptance evidence demonstrates: Cross-project dependencies use explicit scoped references and cannot mutate another project backlog without that project authorised route.",
+          "pytest_node_id": "tests.test_coordination::test_cross_project_dependency_checked_at_claim_and_start"
         },
         {
           "id": "TST-RIG-0024.10-02",
           "input_or_setup": "Context handovers use references, provenance and bounded excerpts; access is revalidated at read time and secret-bearing content is excluded.",
-          "expected": "Acceptance evidence demonstrates: Context handovers use references, provenance and bounded excerpts; access is revalidated at read time and secret-bearing content is excluded."
+          "expected": "Acceptance evidence demonstrates: Context handovers use references, provenance and bounded excerpts; access is revalidated at read time and secret-bearing content is excluded.",
+          "review_support": [
+            "tests.test_coordination::test_project_reference_requires_exact_recipient_digest_and_revocable_read"
+          ]
         },
         {
           "id": "TST-RIG-0024.10-03",
           "input_or_setup": "Default-deny tests reject guessed identifiers, revoked access, wrong project/recipient and overbroad requests.",
-          "expected": "Acceptance evidence demonstrates: Default-deny tests reject guessed identifiers, revoked access, wrong project/recipient and overbroad requests."
+          "expected": "Acceptance evidence demonstrates: Default-deny tests reject guessed identifiers, revoked access, wrong project/recipient and overbroad requests.",
+          "pytest_node_id": "tests.test_coordination::test_project_reference_requires_exact_recipient_digest_and_revocable_read"
         },
         {
           "id": "TST-RIG-0024.10-04",
           "input_or_setup": "David-authorised plan retains strategic priorities and dependency policy; runtime performs deterministic coordination only.",
-          "expected": "Acceptance evidence demonstrates: David-authorised plan retains strategic priorities and dependency policy; runtime performs deterministic coordination only."
+          "expected": "Acceptance evidence demonstrates: David-authorised plan retains strategic priorities and dependency policy; runtime performs deterministic coordination only.",
+          "review_support": [
+            "tests.test_coordination::test_contract_compatibility_david_scope_and_dependency_order"
+          ]
         },
         {
           "id": "TST-RIG-0024.10-05",
           "input_or_setup": "TST-RIG-0024.10",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "review_support": [
+            "tests.test_coordination::test_cross_project_dependency_checked_at_claim_and_start"
+          ]
         },
         {
           "id": "TST-RIG-0024.10-06",
           "input_or_setup": "Cross-project dependency integration tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "pytest_node_id": "tests.test_coordination::test_cross_project_dependency_checked_at_claim_and_start"
         },
         {
           "id": "TST-RIG-0024.10-07",
           "input_or_setup": "Reference access/revocation tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "pytest_node_id": "tests.test_coordination::test_project_reference_requires_exact_recipient_digest_and_revocable_read"
         },
         {
           "id": "TST-RIG-0024.10-08",
           "input_or_setup": "Context minimization and secret-exclusion tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "review_support": [
+            "tests.test_coordination::test_project_reference_requires_exact_recipient_digest_and_revocable_read"
+          ]
         }
       ],
       "status": "proposed"
@@ -5543,57 +5703,86 @@
         {
           "id": "TST-RIG-0024.11-01",
           "input_or_setup": "Events capture project/workflow/task/instance IDs; schedule choices/reasons; dependency/resource waits; handovers; ownership; retries/recovery; permission decisions; AI-assisted coordination; and human/David escalations.",
-          "expected": "Acceptance evidence demonstrates: Events capture project/workflow/task/instance IDs; schedule choices/reasons; dependency/resource waits; handovers; ownership; retries/recovery; permission decisions; AI-assisted coordination; and human/David escalations."
+          "expected": "Acceptance evidence demonstrates: Events capture project/workflow/task/instance IDs; schedule choices/reasons; dependency/resource waits; handovers; ownership; retries/recovery; permission decisions; AI-assisted coordination; and human/David escalations.",
+          "review_support": [
+            "tests.test_coordination::test_signals_use_outbox_project_freshness_and_deterministic_order"
+          ]
         },
         {
           "id": "TST-RIG-0024.11-02",
           "input_or_setup": "Events are durable/replayable via existing outbox/ledger and respect project scopes and retention.",
-          "expected": "Acceptance evidence demonstrates: Events are durable/replayable via existing outbox/ledger and respect project scopes and retention."
+          "expected": "Acceptance evidence demonstrates: Events are durable/replayable via existing outbox/ledger and respect project scopes and retention.",
+          "review_support": [
+            "tests.test_coordination::test_signals_use_outbox_project_freshness_and_deterministic_order"
+          ]
         },
         {
           "id": "TST-RIG-0024.11-03",
           "input_or_setup": "Coordination Intelligence is added to the existing visual catalogue with provenance, unknown/stale states and source-event drilldown.",
-          "expected": "Acceptance evidence demonstrates: Coordination Intelligence is added to the existing visual catalogue with provenance, unknown/stale states and source-event drilldown."
+          "expected": "Acceptance evidence demonstrates: Coordination Intelligence is added to the existing visual catalogue with provenance, unknown/stale states and source-event drilldown.",
+          "review_support": [
+            "tests.test_coordination::test_signals_use_outbox_project_freshness_and_deterministic_order"
+          ]
         },
         {
           "id": "TST-RIG-0024.11-04",
           "input_or_setup": "Khwarizmi performs deterministic aggregation and ranks inefficiency signals first; any AI is conditional, justified, central-gateway mediated and separately observable.",
-          "expected": "Acceptance evidence demonstrates: Khwarizmi performs deterministic aggregation and ranks inefficiency signals first; any AI is conditional, justified, central-gateway mediated and separately observable."
+          "expected": "Acceptance evidence demonstrates: Khwarizmi performs deterministic aggregation and ranks inefficiency signals first; any AI is conditional, justified, central-gateway mediated and separately observable.",
+          "review_support": [
+            "tests.test_coordination::test_signals_use_outbox_project_freshness_and_deterministic_order"
+          ]
         },
         {
           "id": "TST-RIG-0024.11-05",
           "input_or_setup": "Workspace dashboards show no token values; the view is read-only and cannot approve, dispatch or promote work.",
-          "expected": "Acceptance evidence demonstrates: Workspace dashboards show no token values; the view is read-only and cannot approve, dispatch or promote work."
+          "expected": "Acceptance evidence demonstrates: Workspace dashboards show no token values; the view is read-only and cannot approve, dispatch or promote work.",
+          "pytest_node_id": "tests.test_monitor_replay::test_scoped_snapshot_and_replay_exclude_other_projects_and_central_usage"
         },
         {
           "id": "TST-RIG-0024.11-06",
           "input_or_setup": "TST-RIG-0024.11",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "review_support": [
+            "tests.test_coordination::test_signals_use_outbox_project_freshness_and_deterministic_order"
+          ]
         },
         {
           "id": "TST-RIG-0024.11-07",
           "input_or_setup": "Event completeness/projection tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "review_support": [
+            "tests.test_coordination::test_signals_use_outbox_project_freshness_and_deterministic_order"
+          ]
         },
         {
           "id": "TST-RIG-0024.11-08",
           "input_or_setup": "Project scope and secret-redaction tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "review_support": [
+            "tests.test_monitor_replay::test_scoped_snapshot_and_replay_exclude_other_projects_and_central_usage"
+          ]
         },
         {
           "id": "TST-RIG-0024.11-09",
           "input_or_setup": "Deterministic aggregation golden tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "pytest_node_id": "tests.test_coordination::test_signals_use_outbox_project_freshness_and_deterministic_order"
         },
         {
           "id": "TST-RIG-0024.11-10",
           "input_or_setup": "Conditional AI invocation/skip tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "review_support": [
+            "tests.test_workflow::test_improve_rig_no_work_skips_ai_step"
+          ]
         },
         {
           "id": "TST-RIG-0024.11-11",
           "input_or_setup": "Dashboard accessibility and stale-state tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "review_support": [
+            "tests.test_monitor_replay::test_last_valid_live_dashboard_is_scoped_and_marked_stale"
+          ]
         }
       ],
       "status": "proposed"
@@ -5608,17 +5797,26 @@
         {
           "id": "TST-RIG-0024.2-01",
           "input_or_setup": "Every displayed measure links to source evidence and definition.",
-          "expected": "Every displayed measure links to source evidence and definition."
+          "expected": "Every displayed measure links to source evidence and definition.",
+          "review_support": [
+            "tests.test_benchmark_review::test_measures_are_defined_source_bound_and_replay_is_class_specific"
+          ]
         },
         {
           "id": "TST-RIG-0024.2-02",
           "input_or_setup": "Missing, stale or incomparable evidence displays unknown, never zero or a pass.",
-          "expected": "Missing, stale or incomparable evidence displays unknown, never zero or a pass."
+          "expected": "Missing, stale or incomparable evidence displays unknown, never zero or a pass.",
+          "review_support": [
+            "tests.test_benchmark_review::test_versioned_data_unknowns_drift_and_ranking"
+          ]
         },
         {
           "id": "TST-RIG-0024.2-03",
           "input_or_setup": "Workspace view is project-scoped and contains no token values.",
-          "expected": "Workspace view is project-scoped and contains no token values."
+          "expected": "Workspace view is project-scoped and contains no token values.",
+          "review_support": [
+            "tests.test_monitor_replay::test_scoped_snapshot_and_replay_exclude_other_projects_and_central_usage"
+          ]
         }
       ],
       "execution_status": "not_run_proposed",
@@ -5635,22 +5833,28 @@
         {
           "id": "TST-RIG-0024.3-01",
           "input_or_setup": "Equivalent deterministic input/state reuses results only when dependency fingerprints match.",
-          "expected": "Equivalent deterministic input/state reuses results only when dependency fingerprints match."
+          "expected": "Equivalent deterministic input/state reuses results only when dependency fingerprints match.",
+          "pytest_node_id": "tests.test_benchmark_review::test_measures_are_defined_source_bound_and_replay_is_class_specific"
         },
         {
           "id": "TST-RIG-0024.3-02",
           "input_or_setup": "Replay reproduces ordered state transitions and identifies external observations that cannot be replayed.",
-          "expected": "Replay reproduces ordered state transitions and identifies external observations that cannot be replayed."
+          "expected": "Replay reproduces ordered state transitions and identifies external observations that cannot be replayed.",
+          "review_support": [
+            "tests.test_coordination::test_crash_replay_expiry_unknown_and_no_retry_without_evidence"
+          ]
         },
         {
           "id": "TST-RIG-0024.3-03",
           "input_or_setup": "Static analysis rejects cycles and reports unreachable or incompatible steps without execution.",
-          "expected": "Static analysis rejects cycles and reports unreachable or incompatible steps without execution."
+          "expected": "Static analysis rejects cycles and reports unreachable or incompatible steps without execution.",
+          "pytest_node_id": "tests.test_benchmark_review::test_static_workflow_analysis_uses_dependency_closure_and_declared_capacity"
         },
         {
           "id": "TST-RIG-0024.3-04",
           "input_or_setup": "Scheduling respects declared resource limits and produces identical choices for identical inputs.",
-          "expected": "Scheduling respects declared resource limits and produces identical choices for identical inputs."
+          "expected": "Scheduling respects declared resource limits and produces identical choices for identical inputs.",
+          "pytest_node_id": "tests.test_benchmark_review::test_static_workflow_analysis_uses_dependency_closure_and_declared_capacity"
         }
       ],
       "execution_status": "not_run_proposed",
@@ -5667,27 +5871,42 @@
         {
           "id": "TST-RIG-0024.4-01",
           "input_or_setup": "Threat model records assets, trust boundaries, abuse cases, mitigations and residual risk.",
-          "expected": "Threat model records assets, trust boundaries, abuse cases, mitigations and residual risk."
+          "expected": "Threat model records assets, trust boundaries, abuse cases, mitigations and residual risk.",
+          "review_support": [
+            "tests.test_operating_review::test_staged_secret_blocks_advisory_separate_and_no_leak"
+          ]
         },
         {
           "id": "TST-RIG-0024.4-02",
           "input_or_setup": "Credentials are scoped, time-limited, redacted and cannot be exposed to workspace dashboards.",
-          "expected": "Credentials are scoped, time-limited, redacted and cannot be exposed to workspace dashboards."
+          "expected": "Credentials are scoped, time-limited, redacted and cannot be exposed to workspace dashboards.",
+          "review_support": [
+            "tests.test_console27::test_private_credential_rotation_expiry_and_controller"
+          ]
         },
         {
           "id": "TST-RIG-0024.4-03",
           "input_or_setup": "Sandbox and network denials are enforced at OS/runtime boundary and have negative integration tests.",
-          "expected": "Sandbox and network denials are enforced at OS/runtime boundary and have negative integration tests."
+          "expected": "Sandbox and network denials are enforced at OS/runtime boundary and have negative integration tests.",
+          "review_support": [
+            "tests.test_common_foundation.TestCommonFoundation::test_filesystem_denials_and_revocation"
+          ]
         },
         {
           "id": "TST-RIG-0024.4-04",
           "input_or_setup": "Build artifacts have reproducible provenance and machine-readable SBOM evidence.",
-          "expected": "Build artifacts have reproducible provenance and machine-readable SBOM evidence."
+          "expected": "Build artifacts have reproducible provenance and machine-readable SBOM evidence.",
+          "review_support": [
+            "tests.test_operating_review::test_real_records_backup_restore_and_tamper"
+          ]
         },
         {
           "id": "TST-RIG-0024.4-05",
           "input_or_setup": "No policy bypass or delegated provider action occurs without explicit scoped grant and auditable approval.",
-          "expected": "No policy bypass or delegated provider action occurs without explicit scoped grant and auditable approval."
+          "expected": "No policy bypass or delegated provider action occurs without explicit scoped grant and auditable approval.",
+          "review_support": [
+            "tests.test_ai_execute_coding_task::test_tool_denies_without_every_required_scoped_permission"
+          ]
         }
       ],
       "execution_status": "not_run_proposed",
@@ -5736,27 +5955,36 @@
         {
           "id": "TST-RIG-0024.6-01",
           "input_or_setup": "Benchmark datasets, environment, scoring and thresholds are versioned and repeatable.",
-          "expected": "Benchmark datasets, environment, scoring and thresholds are versioned and repeatable."
+          "expected": "Benchmark datasets, environment, scoring and thresholds are versioned and repeatable.",
+          "pytest_node_id": "tests.test_benchmark_review::test_versioned_data_unknowns_drift_and_ranking"
         },
         {
           "id": "TST-RIG-0024.6-02",
           "input_or_setup": "Provider comparisons separate deterministic measurements from semantic human-reviewed judgments.",
-          "expected": "Provider comparisons separate deterministic measurements from semantic human-reviewed judgments."
+          "expected": "Provider comparisons separate deterministic measurements from semantic human-reviewed judgments.",
+          "review_support": [
+            "tests.test_benchmark_review::test_versioned_data_unknowns_drift_and_ranking"
+          ]
         },
         {
           "id": "TST-RIG-0024.6-03",
           "input_or_setup": "Opportunity detection produces ranked proposals with evidence and cannot self-approve or self-promote changes.",
-          "expected": "Opportunity detection produces ranked proposals with evidence and cannot self-approve or self-promote changes."
+          "expected": "Opportunity detection produces ranked proposals with evidence and cannot self-approve or self-promote changes.",
+          "pytest_node_id": "tests.test_benchmark_review::test_versioned_data_unknowns_drift_and_ranking"
         },
         {
           "id": "TST-RIG-0024.6-04",
           "input_or_setup": "Regression guards cover latency, reliability, cost attribution, defect recurrence and knowledge reuse.",
-          "expected": "Regression guards cover latency, reliability, cost attribution, defect recurrence and knowledge reuse."
+          "expected": "Regression guards cover latency, reliability, cost attribution, defect recurrence and knowledge reuse.",
+          "pytest_node_id": "tests.test_benchmark_review::test_versioned_data_unknowns_drift_and_ranking"
         },
         {
           "id": "TST-RIG-0024.6-AUD-015",
           "input_or_setup": "Retain future hardening allocations and record enforcement traceability; restrict bootstrap paths to authorized human use until scoped registered implementation is available; do not accelerate broad future features.",
-          "expected": "Applicable approved scope verified with actual evidence; unresolved prerequisites remain explicit."
+          "expected": "Applicable approved scope verified with actual evidence; unresolved prerequisites remain explicit.",
+          "review_support": [
+            "tests.test_operating_review::test_engineering_measure_denominators_and_ranked_proposals"
+          ]
         }
       ],
       "execution_status": "not_run_proposed",
@@ -5773,52 +6001,72 @@
         {
           "id": "TST-RIG-0024.7-01",
           "input_or_setup": "Proposed versioned contracts define validation, compatibility, identity and stable correlation for commands, events, queries, results and exceptions.",
-          "expected": "Acceptance evidence demonstrates: Proposed versioned contracts define validation, compatibility, identity and stable correlation for commands, events, queries, results and exceptions."
+          "expected": "Acceptance evidence demonstrates: Proposed versioned contracts define validation, compatibility, identity and stable correlation for commands, events, queries, results and exceptions.",
+          "review_support": [
+            "tests.test_coordination::test_contract_compatibility_david_scope_and_dependency_order"
+          ]
         },
         {
           "id": "TST-RIG-0024.7-02",
           "input_or_setup": "State machines define legal transitions, terminal states, timeout/retry semantics, checkpoints and recovery; invalid transitions fail closed.",
-          "expected": "Acceptance evidence demonstrates: State machines define legal transitions, terminal states, timeout/retry semantics, checkpoints and recovery; invalid transitions fail closed."
+          "expected": "Acceptance evidence demonstrates: State machines define legal transitions, terminal states, timeout/retry semantics, checkpoints and recovery; invalid transitions fail closed.",
+          "review_support": [
+            "tests.test_coordination::test_crash_replay_expiry_unknown_and_no_retry_without_evidence"
+          ]
         },
         {
           "id": "TST-RIG-0024.7-03",
           "input_or_setup": "Dependency resolution, schedule choice, routing and transitions are deterministic with stable tie-breaking; policy versions, inputs, external observations and outcomes are recorded.",
-          "expected": "Acceptance evidence demonstrates: Dependency resolution, schedule choice, routing and transitions are deterministic with stable tie-breaking; policy versions, inputs, external observations and outcomes are recorded."
+          "expected": "Acceptance evidence demonstrates: Dependency resolution, schedule choice, routing and transitions are deterministic with stable tie-breaking; policy versions, inputs, external observations and outcomes are recorded.",
+          "pytest_node_id": "tests.test_coordination::test_durable_claim_overlap_capacity_and_fairness"
         },
         {
           "id": "TST-RIG-0024.7-04",
           "input_or_setup": "Events carry no authority; trusted runtime validates agent requests, blocks uncontrolled peer delegation, and preserves mandatory approval gates.",
-          "expected": "Acceptance evidence demonstrates: Events carry no authority; trusted runtime validates agent requests, blocks uncontrolled peer delegation, and preserves mandatory approval gates."
+          "expected": "Acceptance evidence demonstrates: Events carry no authority; trusted runtime validates agent requests, blocks uncontrolled peer delegation, and preserves mandatory approval gates.",
+          "pytest_node_id": "tests.test_coordination::test_unauthorised_event_and_revocation_before_dispatch"
         },
         {
           "id": "TST-RIG-0024.7-05",
           "input_or_setup": "No coordination-only logical agent is introduced; existing workflow, dispatcher, scheduler and runtime are extended.",
-          "expected": "Acceptance evidence demonstrates: No coordination-only logical agent is introduced; existing workflow, dispatcher, scheduler and runtime are extended."
+          "expected": "Acceptance evidence demonstrates: No coordination-only logical agent is introduced; existing workflow, dispatcher, scheduler and runtime are extended.",
+          "review_support": [
+            "tests.test_commissioning_review::test_ten_agent_owner_revision_and_history"
+          ]
         },
         {
           "id": "TST-RIG-0024.7-06",
           "input_or_setup": "TST-RIG-0024.7",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "review_support": [
+            "tests.test_coordination::test_contract_compatibility_david_scope_and_dependency_order"
+          ]
         },
         {
           "id": "TST-RIG-0024.7-07",
           "input_or_setup": "Schema compatibility tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "pytest_node_id": "tests.test_coordination::test_contract_compatibility_david_scope_and_dependency_order"
         },
         {
           "id": "TST-RIG-0024.7-08",
           "input_or_setup": "State transition positive/negative tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "review_support": [
+            "tests.test_coordination::test_unauthorised_event_and_revocation_before_dispatch"
+          ]
         },
         {
           "id": "TST-RIG-0024.7-09",
           "input_or_setup": "Dependency and scheduler golden tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "pytest_node_id": "tests.test_coordination::test_durable_claim_overlap_capacity_and_fairness"
         },
         {
           "id": "TST-RIG-0024.7-10",
           "input_or_setup": "Unauthorised event/delegation denial tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "pytest_node_id": "tests.test_coordination::test_unauthorised_event_and_revocation_before_dispatch"
         }
       ],
       "status": "proposed"
@@ -5833,52 +6081,70 @@
         {
           "id": "TST-RIG-0024.8-01",
           "input_or_setup": "Capability/resource discovery uses validated registered declarations and current observations; stale or unknown capacity is not allocatable.",
-          "expected": "Acceptance evidence demonstrates: Capability/resource discovery uses validated registered declarations and current observations; stale or unknown capacity is not allocatable."
+          "expected": "Acceptance evidence demonstrates: Capability/resource discovery uses validated registered declarations and current observations; stale or unknown capacity is not allocatable.",
+          "review_support": [
+            "tests.test_coordination::test_durable_claim_overlap_capacity_and_fairness"
+          ]
         },
         {
           "id": "TST-RIG-0024.8-02",
           "input_or_setup": "Ownership and leases are atomic, scoped, expiring and recoverable; expired, duplicate or out-of-scope claims fail closed.",
-          "expected": "Acceptance evidence demonstrates: Ownership and leases are atomic, scoped, expiring and recoverable; expired, duplicate or out-of-scope claims fail closed."
+          "expected": "Acceptance evidence demonstrates: Ownership and leases are atomic, scoped, expiring and recoverable; expired, duplicate or out-of-scope claims fail closed.",
+          "pytest_node_id": "tests.test_coordination::test_durable_claim_overlap_capacity_and_fairness"
         },
         {
           "id": "TST-RIG-0024.8-03",
           "input_or_setup": "Overlapping write scopes are detected before dispatch; disjoint scopes run only within approved concurrency limits.",
-          "expected": "Acceptance evidence demonstrates: Overlapping write scopes are detected before dispatch; disjoint scopes run only within approved concurrency limits."
+          "expected": "Acceptance evidence demonstrates: Overlapping write scopes are detected before dispatch; disjoint scopes run only within approved concurrency limits.",
+          "pytest_node_id": "tests.test_coordination::test_durable_claim_overlap_capacity_and_fairness"
         },
         {
           "id": "TST-RIG-0024.8-04",
           "input_or_setup": "Equivalent eligible work has stable deterministic tie-breaking and documented fairness bounds; waits and reasons persist.",
-          "expected": "Acceptance evidence demonstrates: Equivalent eligible work has stable deterministic tie-breaking and documented fairness bounds; waits and reasons persist."
+          "expected": "Acceptance evidence demonstrates: Equivalent eligible work has stable deterministic tie-breaking and documented fairness bounds; waits and reasons persist.",
+          "pytest_node_id": "tests.test_coordination::test_durable_claim_overlap_capacity_and_fairness"
         },
         {
           "id": "TST-RIG-0024.8-05",
           "input_or_setup": "Default-deny permissions are scoped to instance, workflow, project, task and resource; testing, quality and release duties remain independent.",
-          "expected": "Acceptance evidence demonstrates: Default-deny permissions are scoped to instance, workflow, project, task and resource; testing, quality and release duties remain independent."
+          "expected": "Acceptance evidence demonstrates: Default-deny permissions are scoped to instance, workflow, project, task and resource; testing, quality and release duties remain independent.",
+          "pytest_node_id": "tests.test_coordination::test_unauthorised_event_and_revocation_before_dispatch"
         },
         {
           "id": "TST-RIG-0024.8-06",
           "input_or_setup": "TST-RIG-0024.8",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "review_support": [
+            "tests.test_coordination::test_durable_claim_overlap_capacity_and_fairness"
+          ]
         },
         {
           "id": "TST-RIG-0024.8-07",
           "input_or_setup": "Lease contention/expiry/recovery integration tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "review_support": [
+            "tests.test_coordination::test_durable_claim_overlap_capacity_and_fairness"
+          ]
         },
         {
           "id": "TST-RIG-0024.8-08",
           "input_or_setup": "Overlapping and disjoint edit-scope tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "pytest_node_id": "tests.test_coordination::test_durable_claim_overlap_capacity_and_fairness"
         },
         {
           "id": "TST-RIG-0024.8-09",
           "input_or_setup": "Fairness and tie-break tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "pytest_node_id": "tests.test_coordination::test_durable_claim_overlap_capacity_and_fairness"
         },
         {
           "id": "TST-RIG-0024.8-10",
           "input_or_setup": "Cross-scope denial tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "review_support": [
+            "tests.test_coordination::test_unauthorised_event_and_revocation_before_dispatch"
+          ]
         }
       ],
       "status": "proposed"
@@ -5893,52 +6159,76 @@
         {
           "id": "TST-RIG-0024.9-01",
           "input_or_setup": "Duplicate or out-of-order events use stable idempotency keys and cannot repeat completed effects.",
-          "expected": "Acceptance evidence demonstrates: Duplicate or out-of-order events use stable idempotency keys and cannot repeat completed effects."
+          "expected": "Acceptance evidence demonstrates: Duplicate or out-of-order events use stable idempotency keys and cannot repeat completed effects.",
+          "review_support": [
+            "tests.test_coordination::test_crash_replay_expiry_unknown_and_no_retry_without_evidence"
+          ]
         },
         {
           "id": "TST-RIG-0024.9-02",
           "input_or_setup": "Handovers reference validated workflow/task/instance and bounded context references; events cannot create authority or widen scope.",
-          "expected": "Acceptance evidence demonstrates: Handovers reference validated workflow/task/instance and bounded context references; events cannot create authority or widen scope."
+          "expected": "Acceptance evidence demonstrates: Handovers reference validated workflow/task/instance and bounded context references; events cannot create authority or widen scope.",
+          "review_support": [
+            "tests.test_coordination::test_skill_dispatch_checks_principal_input_and_cannot_repeat"
+          ]
         },
         {
           "id": "TST-RIG-0024.9-03",
           "input_or_setup": "Replay reproduces ordered internal transitions and marks non-replayable external observations/effects.",
-          "expected": "Acceptance evidence demonstrates: Replay reproduces ordered internal transitions and marks non-replayable external observations/effects."
+          "expected": "Acceptance evidence demonstrates: Replay reproduces ordered internal transitions and marks non-replayable external observations/effects.",
+          "review_support": [
+            "tests.test_coordination::test_crash_replay_expiry_unknown_and_no_retry_without_evidence"
+          ]
         },
         {
           "id": "TST-RIG-0024.9-04",
           "input_or_setup": "Recovery resumes from durable checkpoints; compensations are declared, permission-checked and idempotent; uncertain effects are reconciled before retry.",
-          "expected": "Acceptance evidence demonstrates: Recovery resumes from durable checkpoints; compensations are declared, permission-checked and idempotent; uncertain effects are reconciled before retry."
+          "expected": "Acceptance evidence demonstrates: Recovery resumes from durable checkpoints; compensations are declared, permission-checked and idempotent; uncertain effects are reconciled before retry.",
+          "review_support": [
+            "tests.test_coordination::test_crash_replay_expiry_unknown_and_no_retry_without_evidence"
+          ]
         },
         {
           "id": "TST-RIG-0024.9-05",
           "input_or_setup": "Retries, recovery, handovers and compensation outcomes record policy version, input references and evidence.",
-          "expected": "Acceptance evidence demonstrates: Retries, recovery, handovers and compensation outcomes record policy version, input references and evidence."
+          "expected": "Acceptance evidence demonstrates: Retries, recovery, handovers and compensation outcomes record policy version, input references and evidence.",
+          "review_support": [
+            "tests.test_coordination::test_compensation_receipt_is_idempotent_and_terminal"
+          ]
         },
         {
           "id": "TST-RIG-0024.9-06",
           "input_or_setup": "TST-RIG-0024.9",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "review_support": [
+            "tests.test_coordination::test_crash_replay_expiry_unknown_and_no_retry_without_evidence"
+          ]
         },
         {
           "id": "TST-RIG-0024.9-07",
           "input_or_setup": "Duplicate/reordered event tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "review_support": [
+            "tests.test_coordination::test_crash_replay_expiry_unknown_and_no_retry_without_evidence"
+          ]
         },
         {
           "id": "TST-RIG-0024.9-08",
           "input_or_setup": "Crash-boundary replay tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "pytest_node_id": "tests.test_coordination::test_crash_replay_expiry_unknown_and_no_retry_without_evidence"
         },
         {
           "id": "TST-RIG-0024.9-09",
           "input_or_setup": "Compensation idempotency tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "pytest_node_id": "tests.test_coordination::test_compensation_receipt_is_idempotent_and_terminal"
         },
         {
           "id": "TST-RIG-0024.9-10",
           "input_or_setup": "Uncertain side-effect integration tests",
-          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence."
+          "expected": "Proposed test specification defines reproducible positive and negative cases with recorded evidence.",
+          "pytest_node_id": "tests.test_coordination::test_crash_replay_expiry_unknown_and_no_retry_without_evidence"
         }
       ],
       "status": "proposed"
@@ -6134,7 +6424,10 @@
         {
           "id": "TST-RIG-0011.21-01",
           "input_or_setup": "Canonical closure and current integrated regression plus independent release checks",
-          "expected": "Actual approved release assurance and immutable Moshe manifest; absent prerequisites block; no unapproved promotion."
+          "expected": "Actual approved release assurance and immutable Moshe manifest; absent prerequisites block; no unapproved promotion.",
+          "review_support": [
+            "tests.test_regression::test_production_checkpoint_enforces_coverage_and_pending_gates"
+          ]
         }
       ],
       "execution_status": "not_run_current_source",
@@ -6397,17 +6690,24 @@
         {
           "id": "TST-RIG-0020.5-36",
           "input_or_setup": "eligible canonical task and configured CLI inventory",
-          "expected": "plan preview generates valid local contracts and no grants; three real consecutive stories remain mandatory"
+          "expected": "plan preview generates valid local contracts and no grants; three real consecutive stories remain mandatory",
+          "pytest_node_id": "tests.test_solomon_batch::test_canonical_owner_preview_and_preflight"
         },
         {
           "id": "TST-RIG-0020.5-37",
           "input_or_setup": "two simultaneous machines and interrupted claim recovery",
-          "expected": "one winner, no stale takeover or silent standalone fallback; recover exact machine/session"
+          "expected": "one winner, no stale takeover or silent standalone fallback; recover exact machine/session",
+          "review_support": [
+            "tests.test_task_claims::test_concurrent_claims_have_one_winner"
+          ]
         },
         {
           "id": "TST-RIG-0020.5-38",
           "input_or_setup": "failed validation and human escalation",
-          "expected": "durable awaiting decision and separate applicable gateway authority; unaffected eligible tasks continue"
+          "expected": "durable awaiting decision and separate applicable gateway authority; unaffected eligible tasks continue",
+          "review_support": [
+            "tests.test_native_delivery::test_guide_requires_each_separate_decision_and_stops_on_repeat"
+          ]
         }
       ],
       "execution_status": "not_run_current_source",
@@ -6791,6 +7091,78 @@
       "execution_status": "not_run_current_source",
       "test_type": "unit_and_applicable_integration",
       "procedure": "Implement all three focused cases, execute existing applicable regression suite, preserve fail-closed readiness and evidence."
+    },
+    {
+      "id": "TST-RIG-0009.25",
+      "title": "Slowest test trends by CI lane",
+      "backlog_ref": "RIG-0009.25",
+      "requirement_ref": "REQ-057",
+      "acceptance_criteria_ref": "AC-RIG-0009.25",
+      "cases": [
+        {
+          "id": "TST-RIG-0009.25-01",
+          "input_or_setup": "Two validated runs of one test take 3s and 5s",
+          "expected": "Return lane, test, latest seconds, delta +2s and both report digests. Rank by latest descending with stable lane and test ties. Apply limit.",
+          "pytest_node_id": "tests.test_ci_insights::test_slowest_delta"
+        },
+        {
+          "id": "TST-RIG-0009.25-02",
+          "input_or_setup": "Duplicate, absent previous duration or different lane",
+          "expected": "Deduplicate observations, keep missing delta as None and separate lanes. Reject nonpositive limits.",
+          "pytest_node_id": "tests.test_ci_insights::test_slowest_missing"
+        }
+      ],
+      "execution_status": "not_run_current_source",
+      "test_type": "unit_and_applicable_integration",
+      "procedure": "Use explicit selected interpreter; implement cases as focused tests; execute applicable regression tests; preserve real infrastructure tests; record actual evidence."
+    },
+    {
+      "id": "TST-RIG-0009.26",
+      "title": "Unstable test history by revision",
+      "backlog_ref": "RIG-0009.26",
+      "requirement_ref": "REQ-057",
+      "acceptance_criteria_ref": "AC-RIG-0009.26",
+      "cases": [
+        {
+          "id": "TST-RIG-0009.26-01",
+          "input_or_setup": "Passed, failed, passed at the same revision, lane and test",
+          "expected": "Return that group, transition count 2 and chronological source report digests.",
+          "pytest_node_id": "tests.test_metrics::test_unstable_changes"
+        },
+        {
+          "id": "TST-RIG-0009.26-02",
+          "input_or_setup": "Unknown result, exact duplicate, different lane or revision",
+          "expected": "Never infer instability from these alone. Require both known outcomes and sort by lane, test and revision.",
+          "pytest_node_id": "tests.test_metrics::test_unstable_unknown"
+        }
+      ],
+      "execution_status": "not_run_current_source",
+      "test_type": "unit_and_applicable_integration",
+      "procedure": "Use explicit selected interpreter; implement cases as focused tests; execute applicable regression tests; preserve real infrastructure tests; record actual evidence."
+    },
+    {
+      "id": "TST-RIG-0009.27",
+      "title": "Weekly regression summary",
+      "backlog_ref": "RIG-0009.27",
+      "requirement_ref": "REQ-057",
+      "acceptance_criteria_ref": "AC-RIG-0009.27",
+      "cases": [
+        {
+          "id": "TST-RIG-0009.27-01",
+          "input_or_setup": "UTC Monday ISO date and observations on both Monday boundaries",
+          "expected": "Include only [start,next Monday) by lane. Count passed, failed and unknown with unique sorted report digests.",
+          "pytest_node_id": "tests.test_regression_summary::test_weekly_counts"
+        },
+        {
+          "id": "TST-RIG-0009.27-02",
+          "input_or_setup": "Duplicated observation, no known outcomes or invalid start",
+          "expected": "Deduplicate and use None for pass fraction without known outcomes. Reject non-Monday starts.",
+          "pytest_node_id": "tests.test_regression_summary::test_weekly_unknown"
+        }
+      ],
+      "execution_status": "not_run_current_source",
+      "test_type": "unit_and_applicable_integration",
+      "procedure": "Use explicit selected interpreter; implement cases as focused tests; execute applicable regression tests; preserve real infrastructure tests; record actual evidence."
     }
   ]
 }

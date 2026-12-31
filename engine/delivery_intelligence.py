@@ -60,8 +60,14 @@ def git_status(root, workspace):
         head = git("rev-parse","HEAD")
         branch = git("rev-parse","--abbrev-ref","HEAD")
         modified = len(git("-c","core.fsmonitor=false","status","--porcelain","--untracked-files=no","--ignore-submodules=all").splitlines())
-        return {"status":"observed_local","head":head,"branch":branch,"tracked_changes":modified}
-    except (OSError, subprocess.SubprocessError):
+        # Count unique unmerged paths in the index, even when one has multiple stages.
+        unmerged = git("-c","core.fsmonitor=false","ls-files","--unmerged","-z")
+        conflicts = len({row.split("\t",1)[-1] for row in unmerged.split("\0") if row})
+        verification = ("unresolved_conflict" if conflicts else "working_tree_changed" if modified
+                        else "independent_evidence_required")
+        return {"status":"observed_local","head":head,"branch":branch,"tracked_changes":modified,
+                "conflicts":conflicts,"verification":verification}
+    except (OSError, subprocess.SubprocessError, UnicodeError):
         return {"status":"unavailable"}
 
 def test_runs(path, root):
@@ -161,7 +167,14 @@ def workspace_projection(root, path, manifest):
     except (TypeError, ValueError, AttributeError, KeyError):
         warnings.append("Engineering measures unavailable.")
         measures = []
-    return {"measures":measures, "manifest":select(manifest,("id","name","type","port")),"warnings":warnings,
+    from engine.coordination import intelligence
+    for measure in measures:
+        measure.update(workspace=manifest["id"], source_revision=backlog_digest)
+    try:
+        coordination = intelligence(shared_state_database(root), manifest["id"])
+    except ValueError:
+        coordination = {"status":"unknown", "signals":[]}
+    return {"coordination":coordination,"measures":measures, "manifest":select(manifest,("id","name","type","port")),"warnings":warnings,
             "backlog_source":{"path":"backlog.json","canonical_json_sha256":backlog_digest,"freshness":"current read; acceptance evidence not revalidated"},
             "requirements_available":requirement_available and not requirement_failed,
             "kpi":{"available":available,"leaf_tasks":len(leaves) if available else None,"declared_verified":stats["verified"] if available else None,

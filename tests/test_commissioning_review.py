@@ -142,12 +142,12 @@ def test_repaired_links_are_reciprocal_and_open_cases_remain_distinct(tmp_path):
     for i in range(7, 12):
         assert not rows["RIG-0024."+str(i)]["issues"]
     assert rows["RIG-0001.22"]["cases"][0]["state"] == "collected_only"
-    assert rows["RIG-0001.22"]["cases"][2]["state"] == "no_node"
+    assert rows["RIG-0001.22"]["cases"][2]["state"] == "collected_only"
     assert "ambiguous_or_missing_specification" in rows["RIG-0008.10"]["issues"]
     assert "no_specification_reference" in rows["RIG-0005.36"]["issues"]
     for sid in ("RIG-0007.7","RIG-0007.8"):
         assert not rows[sid]["issues"]
-        assert all(c["id"] == f"TST-{sid}-{c['ordinal']:02}" and c["state"] == "no_node"
+        assert all(c["id"] == f"TST-{sid}-{c['ordinal']:02}" and c["state"] == "not_collected"
                    for c in rows[sid]["cases"])
         assert len(rows[sid]["cases"]) == 2
 
@@ -180,3 +180,14 @@ def test_ten_agent_owner_revision_and_history():
             rows=json.loads((ROOT/"rig-build/requirements"/(filename+".json")).read_bytes())["items"]
             value,=[v[field][n-1] for v in rows if v["backlog_ref"]==sid]
             assert task["acceptance_criteria"][n-1]==(value if field=="criteria" else value["expected"])
+
+
+def test_supporting_evidence_cannot_promote_a_case(tmp_path):
+    collection = tmp_path / "collection.json"
+    collection.write_text(json.dumps(["tests/test_adam_commission.py::TestAdamPortable::test_exact_rules_all_intents_and_no_access"]))
+    report = review.trace(ROOT, collection)
+    matcher = next(r for r in report["records"] if r["story"] == "RIG-0001.44")
+    assert matcher["cases"][0]["state"] == "collected_only"
+    related = matcher["cases"][1]
+    assert related["state"] == "no_node" and set(related["supporting"].values()) == {"collected_only"}
+    assert report["authority"] == "none"

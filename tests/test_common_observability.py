@@ -150,3 +150,35 @@ class TestCommonObservability(unittest.TestCase):
         self.assertEqual(central_observability(self.root,days=1),before)
         with self.assertRaisesRegex(ValueError,"days_invalid"):
             central_observability(self.root,days=0)
+
+    def test_daily_export_deduplicates_unknowns_and_preserves_currency(self):
+        import csv
+        import io
+        from engine.usage_report import daily_report, write_csv
+        stream = io.StringIO()
+        write_csv(daily_report(self.root), stream)
+        self.assertEqual(list(csv.DictReader(io.StringIO(stream.getvalue())))[0]["usage_status"], "unavailable")
+        self.event("a", "started")
+        for _ in range(2):
+            self.event("a", "succeeded", input_tokens=5, output_tokens=0, cost_amount="1.21", cost_currency="AUD")
+        self.event("b", "started", agent_id="noah")
+        self.event("c", "started")
+        self.event("c", "failed", cost_amount="0.29", cost_currency="USD")
+        all_rows = daily_report(self.root)["rows"]
+        overall, mary, noah = all_rows
+        self.assertEqual(overall["attempts"], 3)
+        self.assertEqual(mary["output_tokens_known"], 0)
+        self.assertEqual(mary["input_tokens_missing"], 1)
+        self.assertEqual(mary["cost_by_currency"]["AUD"]["known_amount"], "1.21")
+        self.assertEqual(set(mary["cost_by_currency"]), {"AUD", "USD"})
+        self.assertIsNone(noah["input_tokens_known"])
+        self.assertEqual(noah["incomplete"], 1)
+        filtered = daily_report(self.root, agent="mary")
+        self.assertEqual(filtered["rows"], [mary])
+        stream = io.StringIO()
+        write_csv(filtered, stream)
+        row, = csv.DictReader(io.StringIO(stream.getvalue()))
+        self.assertEqual(json.loads(row["cost_by_currency"]), mary["cost_by_currency"])
+        self.assertNotIn("private", stream.getvalue())
+        with self.assertRaises(ValueError):
+            daily_report(self.root, agent="*")

@@ -41,6 +41,7 @@ class _SocketFailure:
         (errno.EACCES, "blocked_environment", "socket_permission_denied"),
         (errno.EADDRINUSE, "occupied", "address_in_use"),
     ],
+    ids=["EPERM", "EACCES", "EADDRINUSE"],
 )
 @pytest.mark.unit
 def test_bind_errno_classification(tmp_path, monkeypatch, error_number, expected_status, expected_reason):

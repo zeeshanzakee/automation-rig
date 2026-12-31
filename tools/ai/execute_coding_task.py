@@ -262,6 +262,78 @@ def project_protected_roots(payload):
         p.resolve() for p in project.iterdir() if p.name != ".git") + siblings)
 
 
+def _macos():
+    import sys
+    return sys.platform == "darwin"
+
+
+def _keychain_credential():
+    """One fixed service/account, with no default backend selection or plaintext fallback."""
+    from keyring.backends.macOS import Keyring
+    return Keyring().get_password("Automation Rig OpenAI", "openai-api")
+
+
+class _KeychainCodingAdapter:
+    """Delay lookup until the gateway has approved and reserved the specific operation."""
+
+    def __init__(self, payload, scopes, checker, profile, session, config, approval, cancelled):
+        from copy import deepcopy
+        self.payload = deepcopy(dict(payload))
+        self.scopes = deepcopy(dict(scopes))
+        self.checker = checker
+        self.profile = profile
+        self.session = session
+        self.config = deepcopy(config)
+        self.approval = approval
+        self.cancelled = cancelled
+
+    def _check(self, model):
+        from engine.dispatch import _ai_coding_permission_scopes
+        from engine.machine_policy import check_coding_launch
+        request = self.payload
+        if (not _macos() or request.get("transport_mode") != "api_only" or request["provider"] != "openai"
+                or request["model"] != model or self.profile["inputs_changed"]
+                or self.profile["settings"].get("coding_api_credentials") != "macos_keychain"
+                or json.loads((ROOT / "config/providers.json").read_text()) != self.config):
+            raise ValueError("coding_policy_changed")
+        check_coding_launch(ROOT, self.profile, request, self.session)
+        # Recompute the exact worktree, endpoint, budget and approval scopes after any OS prompt.
+        actual = _ai_coding_permission_scopes(request)
+        if (not actual or self.scopes != actual or "process.execute" in actual
+                or actual["ai.invoke"]["transport"] != "api"
+                or actual["network.external"]["origin"] != "https://api.openai.com"
+                or not all(self.checker(name, scope).allowed is True for name, scope in actual.items())
+                or not self.approval(request["approval_id"], dict(request, transport="api"))
+                or (callable(self.cancelled) and self.cancelled(request["cancellation_token"]))):
+            raise ValueError("coding_authority_changed")
+
+    def _request(self, operation, payload, *, model, timeout_seconds, **options):
+        import time
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            self._check(model)
+            key = _keychain_credential()
+            if not (type(key) is str and 1 <= len(key) <= 4096 and key.isascii()
+                    and key.isprintable() and not any(c.isspace() for c in key)):
+                raise ValueError("missing_credential")
+            self._check(model)
+            adapter = OpenAIResponsesAdapter(api_key=key)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise TimeoutError
+            call = adapter.count_input_tokens if operation == "count" else adapter.invoke
+            return call(payload, model=model, timeout_seconds=remaining, **options)
+        except Exception:
+            # Backend messages can include account details. The gateway records a generic failure.
+            raise RuntimeError("keychain_coding_unavailable") from None
+
+    def count_input_tokens(self, payload, **options):
+        return self._request("count", payload, **options)
+
+    def invoke(self, payload, **options):
+        return self._request("invoke", payload, **options)
+
+
 def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
                    config_override: Mapping[str, Any] | None = None) -> AIGateway | GatewayResult | None:
     try:
@@ -294,9 +366,18 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
         network_scope_available = isinstance(scopes.get("network.external"), Mapping)
         cli_authorized = callable(checker) and process_scope_available and network_scope_available
         mode = payload.get("transport_mode", config.get("execution_mode", "cli_only"))
+        source = profile["settings"].get("coding_api_credentials") if profile else None
+        api_available = False
+        if mode == "api_only":
+            if source is None:
+                api_available = bool(os.environ.get("OPENAI_API_KEY"))
+            elif source == "macos_keychain":
+                api_available = (_macos() and not profile["inputs_changed"]
+                                 and payload.get("transport_mode") == "api_only"
+                                 and model_spec.get("billing_type", "metered") == "metered")
         selection = select_coding_transport(config, mode=mode,
             provider=provider_name, model=payload["model"],
-            api_credentials_available=(bool(os.environ.get("OPENAI_API_KEY")) if mode == "api_only" else False),
+            api_credentials_available=api_available,
             api_execution_authorized=api_authorized,
             cli_available=bool(resolved_executable),
             cli_authenticated=(context.get("_trusted_cli_authenticated") is True
@@ -410,10 +491,18 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
             )
             billing_type = "subscription"
         else:
-            adapter = OpenAIResponsesAdapter()
             billing_type = "metered"
         approval_path = shared_state_root(ROOT) / "state/approvals.db"
         approval_store = ApprovalStore(approval_path, read_only=True) if approval_path.is_file() else None
+        approval = _approval_check(approval_store, "development")
+        if selection.transport == "api":
+            if source == "macos_keychain":
+                adapter = _KeychainCodingAdapter(payload, trusted_scopes, trusted_check, profile, session,
+                                                  config, approval, context.get("_trusted_cancel_check"))
+            elif source is None:
+                adapter = OpenAIResponsesAdapter()
+            else:
+                return None
         usage_ledger = UsageLedger(shared_state_database(ROOT))
         budget_store = DurableBudgetStore(shared_state_database(ROOT), uuid.uuid4().hex)
         def permission_check(permission: str, _scope: Mapping[str, Any]) -> bool:
@@ -435,7 +524,7 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
             capabilities[provider_name]["models"][payload["model"]]["max_context_bytes"] = max_context_bytes
         gateway = AIGateway(capabilities=capabilities, adapters={provider_name: adapter},
                          permission_check=permission_check,
-                         approval_check=_approval_check(approval_store, "development"),
+                         approval_check=approval,
                          # This host builder has already bound the independent development
                          # approval principal. Do not take agent attribution from payload.
                          usage_recorder=lambda event: usage_ledger({**event, "agent_id": "idris"}),

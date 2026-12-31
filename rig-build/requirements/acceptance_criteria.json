@@ -2386,6 +2386,39 @@
         "No weakening of candidate isolation, provider grants, budget enforcement, claim ownership or independent gates. No historical receipt rewrite or unsupported inference of zero provider usage."
       ],
       "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0009.25",
+      "title": "Slowest test trends by CI lane",
+      "backlog_ref": "RIG-0009.25",
+      "requirement_ref": "REQ-057",
+      "criteria": [
+        "Two validated runs of one test take 3s and 5s => Return lane, test, latest seconds, delta +2s and both report digests. Rank by latest descending with stable lane and test ties. Apply limit. Add tests.test_ci_insights::test_slowest_delta.",
+        "Duplicate, absent previous duration or different lane => Deduplicate observations, keep missing delta as None and separate lanes. Reject nonpositive limits. Add tests.test_ci_insights::test_slowest_missing."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0009.26",
+      "title": "Unstable test history by revision",
+      "backlog_ref": "RIG-0009.26",
+      "requirement_ref": "REQ-057",
+      "criteria": [
+        "Passed, failed, passed at the same revision, lane and test => Return that group, transition count 2 and chronological source report digests. Add tests.test_metrics::test_unstable_changes.",
+        "Unknown result, exact duplicate, different lane or revision => Never infer instability from these alone. Require both known outcomes and sort by lane, test and revision. Add tests.test_metrics::test_unstable_unknown."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0009.27",
+      "title": "Weekly regression summary",
+      "backlog_ref": "RIG-0009.27",
+      "requirement_ref": "REQ-057",
+      "criteria": [
+        "UTC Monday ISO date and observations on both Monday boundaries => Include only [start,next Monday) by lane. Count passed, failed and unknown with unique sorted report digests. Add tests.test_regression_summary::test_weekly_counts.",
+        "Duplicated observation, no known outcomes or invalid start => Deduplicate and use None for pass fraction without known outcomes. Reject non-Monday starts. Add tests.test_regression_summary::test_weekly_unknown."
+      ],
+      "status": "unverified_current_source"
     }
   ]
 }

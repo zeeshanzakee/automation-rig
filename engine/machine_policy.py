@@ -58,7 +58,10 @@ def _location(root):
 
 def _validate(v, root):
     from engine.model_routing import AGENTS
-    _require(type(v) is dict and v.keys() == DEFAULT.keys())
+    # Keep existing records and their fingerprints byte-for-byte compatible.
+    _require(type(v) is dict and v.keys() - {"coding_api_credentials"} == DEFAULT.keys())
+    if "coding_api_credentials" in v:
+        _require(v["coding_api_credentials"] in ("disabled", "macos_keychain"))
     for key, maximum in (("version", 1), ("session_seconds", 172800),
                          ("reserve_seconds", 3600), ("default_seconds", 18000),
                          ("max_input_tokens", 30000), ("max_output_tokens", 12000)):
@@ -259,7 +262,7 @@ def change(root, action, updates=None, confirm=None):
         new["host"] = _migrate(root)
     else:
         for key, value in (updates or {}).items():
-            _require(key in DEFAULT and key not in {"host","version"})
+            _require((key in DEFAULT or key == "coding_api_credentials") and key not in {"host","version"})
             if key in {"agents","models","tasks"}:
                 _require(type(value) is dict)
                 new[key].update(value)
@@ -388,6 +391,7 @@ def main(argv=None):
     for key in ("inspect","validate","setup","set","migrate","rollback"):
         cmd=commands.add_parser(key)
         if key in {"setup","set"}:
+            cmd.add_argument("--coding-api-credentials", choices=("disabled", "macos_keychain"))
             for name in ("session_seconds","reserve_seconds","default_seconds","max_input_tokens","max_output_tokens"):
                 cmd.add_argument("--"+name.replace("_","-"),type=int)
             for name in ("agents","models","tasks"):
