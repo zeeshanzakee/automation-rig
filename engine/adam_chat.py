@@ -176,6 +176,11 @@ def advisory_route(task, who, policy, model):
 def ticket(root,wid,sid,expires,limit=LIMIT,sol=False):
     require(type(sol) is bool,"invalid_sol_choice")
     require(type(limit) is int and 1<=limit<=LIMIT,"invalid_chat_limit")
+    from engine.machine_policy import resolve
+    active=resolve(root)
+    if active:
+        require(host.datetime.fromisoformat(expires)<=n.now()+timedelta(seconds=active["settings"]["session_seconds"]),
+                "machine_duration_exceeded")
     commit=n.git_text(root,"rev-parse","HEAD")
     require(n.verify_checkout(root,commit),"clean_controller_required")
     routes={}
@@ -298,7 +303,9 @@ def memory(past):
     if not past:
         return []
     pinned=["Owner note: "+e["message"][:360] for e in past if e.get("remember")][-4:]
-    turns=[f'Owner: {e["message"][:400]}\n{e.get("speaker","Adam")}: {e["reply"][:400]}' for e in past[-4:]]
+    # Keep host pagination hints out of subsequent provider prompts.
+    turns=[f'Owner: {e["message"][:400]}\n{e.get("speaker","Adam")}: '
+           + e["reply"].split("\n\nSource coverage: ",1)[0][:400] for e in past[-4:]]
     return pinned+["Previous summary (unverified): "+past[-1]["summary"]]+turns
 
 
@@ -319,6 +326,11 @@ def make_plan(root,t,index,data):
               model=selected["model"],transport=selected["transport"],fallback_reason=None,workflow_id=FLOW,workspace_id=t["workspace"],
               task_id=task,reason=instruction,approval_id=task,cancellation_token=task+"-cancel",
               edit_scope=[],context_refs=[],input=data,budget=t["budget"])
+    from engine.machine_policy import resolve, check_budget
+    active=resolve(root)
+    if active:
+        remaining=(host.datetime.fromisoformat(t["expires_at"])-host.datetime.now(host.timezone.utc)).total_seconds()
+        check_budget(active,who.lower(),call["model"],task,call["budget"],session_remaining=remaining)
     fp=host._identity(call,*host._contracts(root,"intake"))
     rev=host.digest(t)
     identity=dict(approval_ref=task,principal=principal,action="ai.interpret",approval_kind="workflow_continuation",
@@ -395,6 +407,40 @@ def weekly(root,t,rows):
     return host.private_json(file)
 
 
+def _cursor(ticket, turn, who, record, start):
+    """An owner selector, never an approval or an instruction from a model."""
+    return host.digest(["criteria-page-v1", host.digest(ticket), turn, who, record.scope,
+                        record.source_id, record.source_ref, record.record_hash,
+                        record.document_hash, start])
+
+
+def _continue_criteria(root, ticket, turn, who, message, rows):
+    # Accept exactly one owner-entered command for the preceding successful turn.
+    # A later session, workspace, thread, speaker, or source revision cannot reuse it.
+    command = re.sub(r"^@[\w-]+[\s,:]*", "", message).strip()
+    if not command.casefold().startswith("/more"):
+        return message
+    code = re.fullmatch(r"/more ([a-f0-9]{64})", command)
+    require(code is not None and turn > 1, "invalid_criteria_cursor")
+    previous = turn_dir(root, ticket, turn-1)
+    result = host.private_json(previous/"result.json")
+    request = host.private_json(previous/"request.json")
+    require(result["speaker"] == who and result.get("criteria_pages", {}).get(code[1])
+            and request["projection"] == context.POLICY, "invalid_criteria_cursor")
+    current = {r.source_ref:r for r in rows if isinstance(r,context.Record)}
+    for meta in request["excerpts"]:
+        ref = meta["source_ref"]
+        item = current.get(ref)
+        if item is None or context.AC not in meta["ranges"]:
+            continue
+        start,end = meta["ranges"][context.AC]
+        if (meta["record_sha256"] == item.record_hash and meta["document_sha256"] == item.document_hash
+                and 0 <= start < end < len(context.fields_of(item).get(context.AC, []))
+                and secrets.compare_digest(_cursor(ticket, turn-1, who, item, end), code[1])):
+            return ("@"+who+" " if who!="Adam" else "") + ref + f" criteria from {end+1}"
+    raise ValueError("invalid_criteria_cursor")
+
+
 def send(root,t,body,*,correction=False):
     wid=t["workspace"]
     require(live(root,t),"expired_or_revoked")
@@ -435,6 +481,7 @@ def send(root,t,body,*,correction=False):
         return permitted(root,t,scope,ROLES[who][0])
     emit("Khwarizmi","Retrieving workspace knowledge")
     recheck()
+    message = _continue_criteria(root,t,i,who,message,rows)
     mode,selected=context.select(rows,message)
     if mode=="unresolved" and (t["documents"] or t["document_hashes"]):
         raise ValueError("source_unavailable_check_id_or_ref")
@@ -472,11 +519,12 @@ def send(root,t,body,*,correction=False):
                 and context.safe_values(answer,safe) and answer["reply"].strip(),"invalid_answer")
         allowed={s["ref"] for s in prompts}
         require(set(answer["citations"])<=allowed,"unknown_citation")
+        pages = {}
         if mode=="unresolved":
             answer["reply"]="No unambiguous authorised source matched. Check the exact ID or reference. No record was supplied.\n"+answer["reply"]
         elif any(m["partial"] for m in metadata):
             notices=[]
-            for item,source in zip(metadata,prompts):
+            for item,source,record in zip(metadata,prompts,selected,strict=True):
                 if not item["partial"]:
                     continue
                 ac=json.loads(source["text"])["omitted"].get("acceptance_criteria")
@@ -484,7 +532,12 @@ def send(root,t,body,*,correction=False):
                 if isinstance(ac,dict):
                     lo,hi,count=ac["start"],ac["end"],ac["total"]
                     detail+=(f", criteria {lo+1}–{hi} of {count}" if hi>lo else f", no criteria of {count} shown")
-                    if hi<count:
+                    if lo < hi < count:
+                        key = _cursor(t,i,who,record,hi)
+                        pages[key] = item["source_ref"]
+                        prefix = ("@"+who+" ") if who!="Adam" else ""
+                        detail+=f". For the next turn use {prefix}/more {key}"
+                    elif hi<count:
                         detail+=f". Ask for {item['source_ref']} criteria from {hi+1}"
                 notices.append(item["source_ref"]+" — "+detail)
             answer["reply"]+="\n\nSource coverage: "+"; ".join(notices)
@@ -503,6 +556,8 @@ def send(root,t,body,*,correction=False):
                    retrieval=data["retrieval"],execution_id=execution["execution_id"],
                    provider_execution_id=plan["payload"]["execution_id"],requested_model=plan["payload"]["model"],
                    projection=context.POLICY,sources=manifest(selected))
+        if pages:
+            entry["criteria_pages"] = pages
         recheck()
         n._save(folder/"result.json",entry)
         response=dict(status="answered",turn=i,entry=entry,provider_invocations=execution["trace"]["ai_invocations"])
@@ -556,7 +611,10 @@ def scoped_control(root,action,body):
         sid="adam-"+secrets.token_hex(10)
         hours=body.get("hours",48)
         require(type(hours) is int and 1<=hours<=48,"invalid_chat_hours")
-        t=ticket(root,wid,sid,(n.now()+timedelta(hours=hours)).isoformat(),body.get("calls",LIMIT),body.get("sol",False))
+        from engine.machine_policy import resolve
+        active=resolve(root)
+        duration=min(hours*3600,active["settings"]["session_seconds"]) if active else hours*3600
+        t=ticket(root,wid,sid,(n.now()+timedelta(seconds=duration)).isoformat(),body.get("calls",LIMIT),body.get("sol",False))
         return dict(status="review_required",routes=t["routes"],ticket=dict(session_id=sid,sol=t["sol"],calls=t["max_invocations"],expires_at=t["expires_at"],digest=host.digest(t)),
                     workspace=wid,owner=t["owner"],budget=t["budget"],scope=t["scope"],max_invocations=t["max_invocations"],
                     sources=len(t["documents"]),paths=list(DOCUMENTS),controller=t["commit"],provider_invocations=0)

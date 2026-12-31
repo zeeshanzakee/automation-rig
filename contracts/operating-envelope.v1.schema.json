@@ -4,6 +4,10 @@
   "type": "object",
   "additionalProperties": false,
   "properties": {
+    "machine_policy_fingerprint": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
     "session_id": {
       "type": "string",
       "pattern": "^[a-zA-Z0-9_-]{1,100}$"

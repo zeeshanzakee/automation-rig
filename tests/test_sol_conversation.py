@@ -263,3 +263,36 @@ def test_process_policy_rejects_wrong_model_or_worktree(inventory, tmp_path):
         with pytest.raises(ValueError, match="semantic_process_scope_changed"):
             host._process_policy(ROOT, worktree, worktree, "/usr/bin/false", host.SOL,
                                  "job", argv, target, (Path(argv[-2]),), lambda: True)
+
+
+def test_all_ten_agents_share_one_reviewed_allowance_and_usage(console):
+    from engine.session_usage import report
+    from engine.conversation import ROLES
+    expected = {"Adam", "Mary", "Aharon", "David", "Idris", "Noah", "Solomon", "Moshe", "Khwarizmi", "Sarratum"}
+    assert set(ROLES) == expected
+    preview = console.call("preview", sol=True, calls=10)
+    sid = console.call("open", ticket=preview["ticket"])["session_id"]
+    assert report(ROOT, sid)["status"] == "unavailable"
+    for i, name in enumerate(ROLES, 1):
+        result = console.call("send", session_id=sid, turn=i, message=f"@{name} compare options")
+        assert result["entry"]["speaker"] == name and result["provider_invocations"] == 1
+        before, after = console.events()[-2:]
+        assert before["status"] == "started" and after["status"] == "succeeded"
+        for event in (before, after):
+            assert event["task_id"] == f"{sid}-{i:02}" and event["agent_id"] == name.lower()
+            assert event["attempt_id"] == before["attempt_id"]
+        assert after["model"] == (host.SOL if name == "Aharon" else LUNA["model"])
+    with pytest.raises(ValueError,match="turn_budget_exhausted"):
+        console.call("send", session_id=sid, turn=11, message="@Mary extra turn")
+    assert len(console.launches)==10 and len(console.events())==20
+    summary = report(ROOT, sid)
+    assert summary["status"]=="paired" and summary["attempts"]==10
+    assert summary["overall"]["metrics"]["input_tokens"]["known_total"]==5120
+    assert {k for row in summary["daily"] for k in row["agents"]}=={k.lower() for k in expected}
+    assert "compare options" not in str(summary) and sid not in str(summary)
+    assert report(ROOT,"adam-"+"f"*20)["status"]=="unavailable"
+    with pytest.raises(ValueError,match="invalid_chat_session"):
+        report(ROOT,sid+"%")
+    with sqlite3.connect(host.shared_state_database(ROOT)) as db:
+        db.execute("DELETE FROM usage_event_keys WHERE rowid=(SELECT max(rowid) FROM usage_event_keys)")
+    assert report(ROOT,sid)["status"]=="incomplete"

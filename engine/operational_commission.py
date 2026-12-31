@@ -38,7 +38,8 @@ def native_check(root, *, inventory_path=None):
         blockers.append("native_subscription_cli_disabled")
     cli=shutil.which(transport.get("executable","codex"))
     if cli is None: blockers.append("configured_cli_unavailable")
-    if provider_auth_home_ready(os.environ.get("RIG_CODEX_AUTH_HOME")) is None:
+    from engine.machine_policy import AUTH, host_reference
+    if provider_auth_home_ready(host_reference(root,AUTH)) is None:
         blockers.append("dedicated_private_auth_home_required")
     models=()
     try:

@@ -19,7 +19,93 @@ from engine.retained_continuation import require
 IDEA = "Build an Equipment Desk app. Schedule equipment reservations. Use midnight. Print a Booking slip."
 
 
-def browser_trial(host, password):
+def visual_capture(page, browser, folder):
+    """Capture four functional elements in the fixed, empty, disposable booking agenda."""
+    import base64
+    import hashlib
+    import platform
+    import zlib
+    from engine.visual_brief import ROOT, contract, digest, evaluate
+
+    data = json.loads((ROOT / "docs/visual-brief-example.json").read_bytes())
+    c = contract(**data)
+    # This capture uses a supplied test package and the renderer bytes loaded by this process.
+    sources = {file: hashlib.sha256((ROOT / file).read_bytes()).hexdigest()
+               for file in ("engine/local_records.py", "engine/local_schedule.py", "engine/local_domain.py",
+                            "engine/local_blueprint.py", "scripts/verify-equipment.py")}
+    data["source_sha256"] = digest({"idea": IDEA, "files": sources})
+    page.set_viewport_size({"width": 1280, "height": 1800})
+    page.emulate_media(reduced_motion="reduce")
+    page.evaluate("document.fonts.ready")
+    selectors = {"view": ".day button", "equipment": ".reserve [name=equipment]",
+                 "borrower": ".reserve [name=borrower]", "reserve": ".reserve button"}
+    for item in data["visual"]["elements"]:
+        expect(page.get_by_role(item["role"], name=item["name"], exact=True)).to_be_visible()
+    shot = page.screenshot(animations="disabled")
+    # Use the same Chromium decoder. All screenshot pixels remain inside the test process.
+    encoded = page.evaluate("""
+    async png => {
+      const bytes=Uint8Array.from(atob(png), c=>c.charCodeAt(0));
+      const img=await createImageBitmap(new Blob([bytes],{type:'image/png'}));
+      const ctx=new OffscreenCanvas(img.width,img.height).getContext('2d');
+      ctx.drawImage(img,0,0);
+      const rgba=ctx.getImageData(0,0,img.width,img.height).data;
+      const rgb=new Uint8Array(img.width*img.height*3);
+      for(let i=0,j=0;i<rgba.length;i+=4){rgb[j++]=rgba[i];rgb[j++]=rgba[i+1];rgb[j++]=rgba[i+2]}
+      const pieces=[];
+      for(let i=0;i<rgb.length;i+=32768)pieces.push(String.fromCharCode(...rgb.subarray(i,i+32768)));
+      return btoa(pieces.join(''));
+    }""", base64.b64encode(shot).decode())
+    measured = {}
+    for _ in range(48):
+        page.keyboard.press("Tab")
+        row = page.evaluate("""
+        selectors=>{
+          const e=document.activeElement;
+          const id=Object.keys(selectors).find(k=>e.matches(selectors[k]));
+          if(!id)return null;
+          const b=e.getBoundingClientRect(),s=getComputedStyle(e);
+          const hex=c=>{
+            const channels=c.match(/[0-9.]+/g);
+            if(channels.length!==3)throw Error("Opaque solid colour required");
+            return '#'+channels.map(x=>Number(x).toString(16).padStart(2,'0')).join('');
+          };
+          return {id,rect:[b.left,b.top,b.width,b.height].map(Math.round),
+                  role:e.tagName==='INPUT'?'textbox':'button',
+                  name:(e.labels?.[0]?.textContent||e.innerText).trim(),
+                  visible:s.visibility==='visible'&&s.display!=='none'&&b.width>0&&b.height>0,
+                  focus_visible:e.matches(':focus-visible')&&s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>0,
+                  styles:{color:hex(s.color),background:hex(s.backgroundColor),
+                          font_family:s.fontFamily,font_size:s.fontSize,font_weight:s.fontWeight}};
+        }""", selectors)
+        if row and row["id"] not in measured:
+            measured[row["id"]] = dict(row, focus_order=len(measured)+1)
+        if len(measured) == len(selectors):
+            break
+    fonts = page.evaluate("""
+      () => {const ctx=document.createElement('canvas').getContext('2d');
+        return ['system-ui','sans-serif','serif','monospace'].map(font=>{
+            ctx.font='17px '+font;return [font,ctx.measureText('Reserve Desk 012345').width]})}
+    """)
+    env = dict(platform=platform.platform(), browser="chromium", version=browser.version,
+               locale=page.evaluate("navigator.language"), width=1280, height=1800,
+               fonts_sha256=digest(fonts), scale=page.evaluate("devicePixelRatio"), motion="reduced")
+    data["observed"] = dict(environment=env, source_sha256=data["source_sha256"],
+                            contract_sha256=digest(c), elements=list(measured.values()),
+                            page_width=page.evaluate("document.documentElement.scrollWidth"),
+                            rgb_zlib=base64.b64encode(zlib.compress(base64.b64decode(encoded))).decode())
+    report = evaluate(data)
+    folder.mkdir(mode=0o700)
+    for name, content in [("agenda.png", shot), ("observation.json", json.dumps(data).encode()),
+                          ("visual-report.json", json.dumps(report, indent=2).encode()),
+                          ("sources.json", json.dumps(sources, indent=2).encode())]:
+        with (folder/name).open("xb") as out:
+            out.write(content)
+    print(json.dumps({k: report[k] for k in ("status", "issues", "golden_status", "rgb_sha256")}))
+    page.reload()
+
+
+def browser_trial(host, password, visual=None):
     with sync_playwright() as browser_api:
         browser = browser_api.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
         try:
@@ -28,6 +114,8 @@ def browser_trial(host, password):
             agenda = host + "/?day=2026-12-30"
             page.goto(agenda)
             expect(page.locator("section")).to_contain_text("No reservations")
+            if visual is not None:
+                visual_capture(page, browser, visual)
             for width in (1440, 768, 390, 320):
                 page.set_viewport_size(dict(width=width, height=800))
                 require(page.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),
@@ -55,7 +143,7 @@ def browser_trial(host, password):
             browser.close()
 
 
-def check():
+def check(visual=None):
     package = dict(workspace="fixture-desk", **local_blueprint.compile_spec(local_domain.interpret(IDEA), {}, "fixture"))
     with tempfile.TemporaryDirectory() as tmp, socket.socket() as sock:
         db = Path(tmp).resolve() / "private" / "test.db"
@@ -74,7 +162,7 @@ def check():
                     break
                 time.sleep(.05)
             require(server.started, "fixture_start_failed")
-            browser_trial(f"http://127.0.0.1:{port}", password)
+            browser_trial(f"http://127.0.0.1:{port}", password, visual)
         finally:
             server.should_exit = True
             worker.join(timeout=5)
@@ -87,4 +175,7 @@ def check():
 
 
 if __name__ == "__main__":
-    check()
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--visual", type=Path, help="Create a new private directory for an unapproved visual capture")
+    check(parser.parse_args().visual)

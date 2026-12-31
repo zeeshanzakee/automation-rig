@@ -8,6 +8,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any, AsyncIterator
 
+from jsonschema import ValidationError
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse, StreamingResponse, FileResponse, JSONResponse
 
@@ -75,6 +76,52 @@ def _sse(event: str, data: object, event_id: int | None = None) -> str:
     return f"{prefix}event: {event}\ndata: {raw}\n\n"
 
 
+def _reconcile_files(root, scope, previous, valid=None):
+    """Per-connection invalidations. The durable event cursor stays authoritative.
+
+    Watch only declared data. Never import changed code or register a tool.
+    Recover missed writes on reconnect through the existing initial snapshot.
+    """
+    import hashlib
+    from engine.delivery_intelligence import safe_json
+    observed = {}
+    events = []
+    for path, manifest in discover(root):
+        project = manifest["id"]
+        if scope is not None and scope != project:
+            continue
+        for file in [path/"backlog.json", *sorted((path/"requirements").glob("*.json"))]:
+            key = (project, file.relative_to(path).as_posix())
+            name = "backlog" if key[1]=="backlog.json" else "requirements"
+            old = previous.get(key)
+            stat_key = None
+            try:
+                info = file.lstat()
+                stat_key = (info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+                if old and (old[0] == stat_key or (len(old) == 3 and old[2] == stat_key)):
+                    observed[key]=old
+                    continue
+                doc = check(name, safe_json(file,path))
+                checksum = hashlib.sha256(json.dumps(doc,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+                observed[key] = (stat_key,checksum)
+                if valid is not None:
+                    valid[key] = doc
+                if previous and (not old or old[0] is None or checksum!=old[1]):
+                    events.append((name+".updated",dict(project_id=project,source="filesystem")))
+            except (OSError,TypeError,ValueError,RecursionError,ValidationError) as error:
+                # Keep schema warnings without parsing the same rejected byte stream on
+                # each heartbeat. I/O errors are retried even when stat is unchanged.
+                failed = stat_key if isinstance(error, ValidationError) else None
+                observed[key] = (None, old[1] if old else None, failed)
+                if old and old[0] is not None:
+                    events.append(("resync",dict(project_id=project,reason="source_invalid")))
+    for key in previous.keys()-observed.keys():
+        events.append(("resync",dict(project_id=key[0],reason="source_removed")))
+    previous.clear()
+    previous.update(observed)
+    return events
+
+
 async def _event_stream(
     request: Request,
     root: Path,
@@ -90,6 +137,9 @@ async def _event_stream(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail="invalid Last-Event-ID") from exc
 
+    observed = {}
+    await asyncio.to_thread(_reconcile_files, root, scope, observed, valid)
+    checked = asyncio.get_running_loop().time()
     if cursor is None:
         cursor = await asyncio.to_thread(event_watermark, root)
         snapshot = await asyncio.to_thread(_snapshot, root, scope, valid, cursor)
@@ -124,10 +174,14 @@ async def _event_stream(
         elif asyncio.get_running_loop().time() - last_heartbeat >= heartbeat_seconds:
             yield ": heartbeat\n\n"
             last_heartbeat = asyncio.get_running_loop().time()
+        if asyncio.get_running_loop().time() - checked >= 3:
+            for kind, body in await asyncio.to_thread(_reconcile_files, root, scope, observed, valid):
+                yield _sse(kind, body)
+            checked = asyncio.get_running_loop().time()
         await asyncio.sleep(poll_interval)
 
 
-def create_app(root: str | Path = ROOT, scope: str | None = None, *, control_token: str | None = None, port: int = 9000, enforce_loopback: bool = False):
+def create_app(root: str | Path = ROOT, scope: str | None = None, *, control_token: str | None = None, port: int = 9000, enforce_loopback: bool = False, review_only: bool = False):
     root = Path(root).resolve()
     app = FastAPI(title="Automation Rig Monitoring")
     valid: dict[tuple[str, str], Any] = {}
@@ -142,13 +196,52 @@ def create_app(root: str | Path = ROOT, scope: str | None = None, *, control_tok
         raise ValueError("workspace_controls_not_supported")
     if scope is None:
         from engine.web_controller import install
-        install(app, root, control_token, port)
+        install(app, root, control_token, port, review_only=review_only)
+
+    # Keep only previously projected rows, scoped to this monitor and project.
+    # Never restore a live KPI, an approval or a handoff from stale evidence.
+    from collections import OrderedDict
+    from threading import Lock
+    last_backlog = OrderedDict()
+    cache_lock = Lock()
 
     @app.get("/api/intelligence")
     def intelligence(workspace: str | None = None):
         from engine.delivery_intelligence import project
         try:
-            return project(root, scope, workspace)
+            result = project(root, scope, workspace)
+            by_id = {}
+            for directory, manifest in discover(root):
+                if scope is None or scope == manifest["id"]:
+                    by_id.setdefault(manifest["id"], []).append(directory)
+            with cache_lock:
+                for item in result["projects"]:
+                    manifest = item["manifest"]
+                    paths = by_id.get(manifest["id"], [])
+                    if len(paths) != 1:
+                        continue
+                    path = paths[0]
+                    try:
+                        info = path.stat()
+                        if path.resolve(strict=True) != path:
+                            continue
+                        source = path / "backlog.json"
+                        key = (path, info.st_dev, info.st_ino, json.dumps(manifest,sort_keys=True))
+                        if source.is_symlink() or not source.is_file():
+                            last_backlog.pop(key, None)
+                            continue
+                    except OSError:
+                        continue
+                    if item["kpi"]["available"]:
+                        last_backlog[key] = (item["backlog"],item["backlog_source"]["canonical_json_sha256"])
+                        last_backlog.move_to_end(key)
+                        if len(last_backlog)>32:
+                            last_backlog.popitem(last=False)
+                    elif key in last_backlog:
+                        item["backlog"], prior = last_backlog[key]
+                        item["backlog_source"].update(freshness="stale",last_valid_sha256=prior)
+                        item["warnings"].append("Showing the last readable backlog for "+manifest["id"]+".")
+            return result
         except KeyError:
             raise HTTPException(404, "workspace_not_available") from None
 

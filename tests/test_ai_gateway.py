@@ -511,3 +511,19 @@ def test_cli_gateway_retains_only_known_failure_codes_and_blocks_replay():
         failed = [e for k, e in calls if k == 'usage' and e['status'] == 'failed']
         assert len(failed) == 1 and failed[0]['input_tokens'] is None and failed[0]['output_tokens'] is None
         assert 'private synthetic' not in json.dumps(result.as_dict()) + json.dumps(failed)
+
+
+def test_coding_cli_stdin_and_output_schema_share_one_cap(tmp_path):
+    """Schema bytes and prompt each fit, yet their sum must be denied before launch."""
+    import json
+    adapter=MockAdapter()
+    schema_bytes=len(json.dumps(OUTPUT_SCHEMA,separators=(",",":")).encode("utf-8"))
+    adapter.local_prompt_bytes=lambda _:2049-schema_bytes
+    gateway,adapter,_=make_gateway(adapter)
+    gateway._capabilities["mock"]["models"]["model-1"].update(billing_type="subscription",max_context_bytes=4096)
+    gateway._durable_budget_store=DurableBudgetStore(tmp_path/"cli.sqlite","fixture")
+    payload=request(transport="cli",budget={"max_invocations":1,"max_input_tokens":100,
+                    "max_output_tokens":20,"timeout_seconds":5,"max_retries":0,"max_local_context_bytes":2048})
+    result=gateway.invoke(payload)
+    assert result.reason_code=="cli_local_context_limit_exceeded"
+    assert adapter.calls==[] and adapter.count_calls==[]

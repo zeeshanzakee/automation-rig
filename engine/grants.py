@@ -248,6 +248,11 @@ def provision_operating_envelope(envelope, *, approval_ref, approval_store, repo
         schema = json.loads((root / 'contracts/operating-envelope.v1.schema.json').read_text())
         if not Draft202012Validator(schema, format_checker=FormatChecker()).is_valid(envelope):
             raise GrantStoreError('operating_envelope_invalid')
+        from engine.machine_policy import verify_binding
+        try:
+            verify_binding(root,envelope)
+        except (ValueError, OSError, RuntimeError, KeyError, TypeError):
+            raise GrantStoreError('machine_policy_changed') from None
         now = datetime.now(timezone.utc)
         expiry = datetime.fromisoformat(envelope['expires_at'].replace('Z', '+00:00'))
         if expiry <= now:

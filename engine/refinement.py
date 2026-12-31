@@ -305,6 +305,10 @@ def assess_task_readiness(repo_root, task_id, *, permission_check):
     routes=[]
     if not task.get('requirement_refs') or not task.get('acceptance_criteria_refs') or not task.get('test_refs'):
         routes.append({'owner':'Mary','reason':'canonical_requirement_acceptance_or_test_mapping_missing'})
+    if any(i.code in {"invalid_gate_graph", "missing_gate_producer", "acceptance_gate_cycle"} for i in readiness.issues):
+        routes.append({"owner": "Mary", "reason": "resolve_acceptance_prerequisites_preserve_gates"})
+    if "dependency_not_verified" in readiness.blockers:
+        routes.append({"owner": "David", "reason": "await_verified_prerequisites"})
     if not task.get('architecture_refs'):
         routes.append({'owner':'Aharon','reason':'canonical_architecture_mapping_missing'})
     return {'status':'ready' if readiness.dor_passed else 'blocked','task_id':task_id,

@@ -493,12 +493,14 @@
         {
           "id": "TST-RIG-0001.22-01",
           "input_or_setup": "All listed live tool IDs",
-          "expected": "match expected catalogue or record drift without overwriting"
+          "expected": "match expected catalogue or record drift without overwriting",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.22-02",
           "input_or_setup": "Each mapped permission",
-          "expected": "exact approved vocabulary member"
+          "expected": "exact approved vocabulary member",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.22-03",
@@ -513,7 +515,8 @@
         {
           "id": "TST-RIG-0001.22-05",
           "input_or_setup": "Unknown or ambiguous required permission",
-          "expected": "record unresolved mapping; do not invent grant"
+          "expected": "record unresolved mapping; do not invent grant",
+          "pytest_node_id": "tests.test_commissioning_review::test_permission_uncertainty_blocks_every_family_without_authority"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -530,12 +533,14 @@
         {
           "id": "TST-RIG-0001.23-01",
           "input_or_setup": "All listed live tool IDs",
-          "expected": "match expected catalogue or record drift without overwriting"
+          "expected": "match expected catalogue or record drift without overwriting",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.23-02",
           "input_or_setup": "Each mapped permission",
-          "expected": "exact approved vocabulary member"
+          "expected": "exact approved vocabulary member",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.23-03",
@@ -545,12 +550,14 @@
         {
           "id": "TST-RIG-0001.23-04",
           "input_or_setup": "Existing planned tool",
-          "expected": "remains planned"
+          "expected": "remains planned",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.23-05",
           "input_or_setup": "Unknown or ambiguous required permission",
-          "expected": "record unresolved mapping; do not invent grant"
+          "expected": "record unresolved mapping; do not invent grant",
+          "pytest_node_id": "tests.test_commissioning_review::test_permission_uncertainty_blocks_every_family_without_authority"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -567,12 +574,14 @@
         {
           "id": "TST-RIG-0001.24-01",
           "input_or_setup": "All listed live tool IDs",
-          "expected": "match expected catalogue or record drift without overwriting"
+          "expected": "match expected catalogue or record drift without overwriting",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.24-02",
           "input_or_setup": "Each mapped permission",
-          "expected": "exact approved vocabulary member"
+          "expected": "exact approved vocabulary member",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.24-03",
@@ -587,7 +596,8 @@
         {
           "id": "TST-RIG-0001.24-05",
           "input_or_setup": "Unknown or ambiguous required permission",
-          "expected": "record unresolved mapping; do not invent grant"
+          "expected": "record unresolved mapping; do not invent grant",
+          "pytest_node_id": "tests.test_commissioning_review::test_permission_uncertainty_blocks_every_family_without_authority"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -641,12 +651,14 @@
         {
           "id": "TST-RIG-0001.26-01",
           "input_or_setup": "All listed live tool IDs",
-          "expected": "match expected catalogue or record drift without overwriting"
+          "expected": "match expected catalogue or record drift without overwriting",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.26-02",
           "input_or_setup": "Each mapped permission",
-          "expected": "exact approved vocabulary member"
+          "expected": "exact approved vocabulary member",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.26-03",
@@ -656,12 +668,14 @@
         {
           "id": "TST-RIG-0001.26-04",
           "input_or_setup": "Existing planned tool",
-          "expected": "remains planned"
+          "expected": "remains planned",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.26-05",
           "input_or_setup": "Unknown or ambiguous required permission",
-          "expected": "record unresolved mapping; do not invent grant"
+          "expected": "record unresolved mapping; do not invent grant",
+          "pytest_node_id": "tests.test_commissioning_review::test_permission_uncertainty_blocks_every_family_without_authority"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -678,12 +692,14 @@
         {
           "id": "TST-RIG-0001.27-01",
           "input_or_setup": "All listed live tool IDs",
-          "expected": "match expected catalogue or record drift without overwriting"
+          "expected": "match expected catalogue or record drift without overwriting",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.27-02",
           "input_or_setup": "Each mapped permission",
-          "expected": "exact approved vocabulary member"
+          "expected": "exact approved vocabulary member",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.27-03",
@@ -693,12 +709,14 @@
         {
           "id": "TST-RIG-0001.27-04",
           "input_or_setup": "Existing planned tool",
-          "expected": "remains planned"
+          "expected": "remains planned",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.27-05",
           "input_or_setup": "Unknown or ambiguous required permission",
-          "expected": "record unresolved mapping; do not invent grant"
+          "expected": "record unresolved mapping; do not invent grant",
+          "pytest_node_id": "tests.test_commissioning_review::test_permission_uncertainty_blocks_every_family_without_authority"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -715,12 +733,14 @@
         {
           "id": "TST-RIG-0001.28-01",
           "input_or_setup": "All listed live tool IDs",
-          "expected": "match expected catalogue or record drift without overwriting"
+          "expected": "match expected catalogue or record drift without overwriting",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.28-02",
           "input_or_setup": "Each mapped permission",
-          "expected": "exact approved vocabulary member"
+          "expected": "exact approved vocabulary member",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.28-03",
@@ -730,12 +750,14 @@
         {
           "id": "TST-RIG-0001.28-04",
           "input_or_setup": "Existing planned tool",
-          "expected": "remains planned"
+          "expected": "remains planned",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.28-05",
           "input_or_setup": "Unknown or ambiguous required permission",
-          "expected": "record unresolved mapping; do not invent grant"
+          "expected": "record unresolved mapping; do not invent grant",
+          "pytest_node_id": "tests.test_commissioning_review::test_permission_uncertainty_blocks_every_family_without_authority"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -871,12 +893,14 @@
         {
           "id": "TST-RIG-0001.30-01",
           "input_or_setup": "All listed live tool IDs",
-          "expected": "match expected catalogue or record drift without overwriting"
+          "expected": "match expected catalogue or record drift without overwriting",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.30-02",
           "input_or_setup": "Each mapped permission",
-          "expected": "exact approved vocabulary member"
+          "expected": "exact approved vocabulary member",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.30-03",
@@ -886,12 +910,14 @@
         {
           "id": "TST-RIG-0001.30-04",
           "input_or_setup": "Existing planned tool",
-          "expected": "remains planned"
+          "expected": "remains planned",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.30-05",
           "input_or_setup": "Unknown or ambiguous required permission",
-          "expected": "record unresolved mapping; do not invent grant"
+          "expected": "record unresolved mapping; do not invent grant",
+          "pytest_node_id": "tests.test_commissioning_review::test_permission_uncertainty_blocks_every_family_without_authority"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -908,12 +934,14 @@
         {
           "id": "TST-RIG-0001.31-01",
           "input_or_setup": "All listed live tool IDs",
-          "expected": "match expected catalogue or record drift without overwriting"
+          "expected": "match expected catalogue or record drift without overwriting",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.31-02",
           "input_or_setup": "Each mapped permission",
-          "expected": "exact approved vocabulary member"
+          "expected": "exact approved vocabulary member",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.31-03",
@@ -923,12 +951,14 @@
         {
           "id": "TST-RIG-0001.31-04",
           "input_or_setup": "Existing planned tool",
-          "expected": "remains planned"
+          "expected": "remains planned",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.31-05",
           "input_or_setup": "Unknown or ambiguous required permission",
-          "expected": "record unresolved mapping; do not invent grant"
+          "expected": "record unresolved mapping; do not invent grant",
+          "pytest_node_id": "tests.test_commissioning_review::test_permission_uncertainty_blocks_every_family_without_authority"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -945,12 +975,14 @@
         {
           "id": "TST-RIG-0001.32-01",
           "input_or_setup": "All listed live tool IDs",
-          "expected": "match expected catalogue or record drift without overwriting"
+          "expected": "match expected catalogue or record drift without overwriting",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.32-02",
           "input_or_setup": "Each mapped permission",
-          "expected": "exact approved vocabulary member"
+          "expected": "exact approved vocabulary member",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.32-03",
@@ -965,7 +997,8 @@
         {
           "id": "TST-RIG-0001.32-05",
           "input_or_setup": "Unknown or ambiguous required permission",
-          "expected": "record unresolved mapping; do not invent grant"
+          "expected": "record unresolved mapping; do not invent grant",
+          "pytest_node_id": "tests.test_commissioning_review::test_permission_uncertainty_blocks_every_family_without_authority"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -1093,12 +1126,14 @@
         {
           "id": "TST-RIG-0001.36-01",
           "input_or_setup": "All listed live tool IDs",
-          "expected": "match expected catalogue or record drift without overwriting"
+          "expected": "match expected catalogue or record drift without overwriting",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.36-02",
           "input_or_setup": "Each mapped permission",
-          "expected": "exact approved vocabulary member"
+          "expected": "exact approved vocabulary member",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.36-03",
@@ -1113,7 +1148,8 @@
         {
           "id": "TST-RIG-0001.36-05",
           "input_or_setup": "Unknown or ambiguous required permission",
-          "expected": "record unresolved mapping; do not invent grant"
+          "expected": "record unresolved mapping; do not invent grant",
+          "pytest_node_id": "tests.test_commissioning_review::test_permission_uncertainty_blocks_every_family_without_authority"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -1204,12 +1240,14 @@
         {
           "id": "TST-RIG-0001.39-01",
           "input_or_setup": "All listed live tool IDs",
-          "expected": "match expected catalogue or record drift without overwriting"
+          "expected": "match expected catalogue or record drift without overwriting",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.39-02",
           "input_or_setup": "Each mapped permission",
-          "expected": "exact approved vocabulary member"
+          "expected": "exact approved vocabulary member",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.39-03",
@@ -1219,12 +1257,14 @@
         {
           "id": "TST-RIG-0001.39-04",
           "input_or_setup": "Existing planned tool",
-          "expected": "remains planned"
+          "expected": "remains planned",
+          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
         },
         {
           "id": "TST-RIG-0001.39-05",
           "input_or_setup": "Unknown or ambiguous required permission",
-          "expected": "record unresolved mapping; do not invent grant"
+          "expected": "record unresolved mapping; do not invent grant",
+          "pytest_node_id": "tests.test_commissioning_review::test_permission_uncertainty_blocks_every_family_without_authority"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -1378,7 +1418,8 @@
         {
           "id": "TST-RIG-0001.43-01",
           "input_or_setup": "approved exact-scope grant request",
-          "expected": "bounded grant created with audit provenance"
+          "expected": "bounded grant created with audit provenance",
+          "pytest_node_id": "tests.test_permissions_store::test_operator_envelope_provisions_exact_live_grants_and_revocation"
         },
         {
           "id": "TST-RIG-0001.43-02",
@@ -2790,7 +2831,8 @@
         {
           "id": "TST-RIG-0005.13-02",
           "input_or_setup": "pause",
-          "expected": "persisted"
+          "expected": "persisted",
+          "pytest_node_id": "tests.test_state::test_pause_is_durable_and_can_only_be_cleared_while_idle"
         },
         {
           "id": "TST-RIG-0005.13-03",
@@ -3132,22 +3174,26 @@
         {
           "id": "TST-RIG-0005.21-01",
           "input_or_setup": "condition matches validated output",
-          "expected": "bounded step executes once"
+          "expected": "bounded step executes once",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_typed_predicates_and_transitive_skip"
         },
         {
           "id": "TST-RIG-0005.21-02",
           "input_or_setup": "condition does not match",
-          "expected": "step skipped with deterministic trace"
+          "expected": "step skipped with deterministic trace",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_typed_predicates_and_transitive_skip"
         },
         {
           "id": "TST-RIG-0005.21-03",
           "input_or_setup": "unknown expression or field",
-          "expected": "workflow rejected before side effects"
+          "expected": "workflow rejected before side effects",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_typed_predicates_and_transitive_skip"
         },
         {
           "id": "TST-RIG-0005.21-04",
           "input_or_setup": "upstream failure",
-          "expected": "dependent step skipped and failure propagated"
+          "expected": "dependent step skipped and failure propagated",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_independent_pure_branch_does_not_accept_failed_work"
         },
         {
           "id": "TST-RIG-0005.21-05",
@@ -3169,7 +3215,8 @@
         {
           "id": "TST-RIG-0005.22-01",
           "input_or_setup": "one approved rule matches",
-          "expected": "structured route and provenance returned"
+          "expected": "structured route and provenance returned",
+          "pytest_node_id": "tests.test_adam_commission.TestAdamPortable::test_exact_rules_all_intents_and_no_access"
         },
         {
           "id": "TST-RIG-0005.22-02",
@@ -3283,17 +3330,20 @@
         {
           "id": "TST-RIG-0005.5-01",
           "input_or_setup": "same workspace write",
-          "expected": "serialized"
+          "expected": "serialized",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_disjoint_workspace_budget_and_default_exclusive"
         },
         {
           "id": "TST-RIG-0005.5-02",
           "input_or_setup": "independent tasks",
-          "expected": "permitted parallel"
+          "expected": "permitted parallel",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_disjoint_workspace_budget_and_default_exclusive"
         },
         {
           "id": "TST-RIG-0005.5-03",
           "input_or_setup": "budget exceeded",
-          "expected": "no dispatch"
+          "expected": "no dispatch",
+          "pytest_node_id": "tests.test_common_workflow.TestCommonWorkflow::test_disjoint_workspace_budget_and_default_exclusive"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -3310,17 +3360,20 @@
         {
           "id": "TST-RIG-0005.6-01",
           "input_or_setup": "known template",
-          "expected": "deterministic output"
+          "expected": "deterministic output",
+          "pytest_node_id": "tests.test_project_brief.TestBriefPortable::test_transformation_is_reversible_and_traceable"
         },
         {
           "id": "TST-RIG-0005.6-02",
           "input_or_setup": "ambiguous transform",
-          "expected": "no mutation"
+          "expected": "no mutation",
+          "pytest_node_id": "tests.test_project_brief.TestBriefPortable::test_clarification_before_mutation"
         },
         {
           "id": "TST-RIG-0005.6-03",
           "input_or_setup": "reversal",
-          "expected": "original"
+          "expected": "original",
+          "pytest_node_id": "tests.test_project_brief.TestBriefPortable::test_transformation_is_reversible_and_traceable"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -3825,17 +3878,20 @@
         {
           "id": "TST-RIG-0007.5-01",
           "input_or_setup": "critical secret",
-          "expected": "gate failed"
+          "expected": "gate failed",
+          "pytest_node_id": "tests.test_operating_review::test_staged_secret_blocks_advisory_separate_and_no_leak"
         },
         {
           "id": "TST-RIG-0007.5-02",
           "input_or_setup": "scanner absent",
-          "expected": "blocked"
+          "expected": "blocked",
+          "pytest_node_id": "tests.test_operating_review::test_staged_secret_blocks_advisory_separate_and_no_leak"
         },
         {
           "id": "TST-RIG-0007.5-03",
           "input_or_setup": "advisory lint",
-          "expected": "recorded not mandatory by default"
+          "expected": "recorded not mandatory by default",
+          "pytest_node_id": "tests.test_operating_review::test_staged_secret_blocks_advisory_separate_and_no_leak"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -3898,11 +3954,13 @@
       "cases": [
         {
           "input_or_setup": "current passing test result and changed source fingerprints",
-          "expected": "deterministic evidence refresh with preserved test record"
+          "expected": "deterministic evidence refresh with preserved test record",
+          "id": "TST-RIG-0007.7-01"
         },
         {
           "input_or_setup": "missing or failed test result",
-          "expected": "item remains unverified"
+          "expected": "item remains unverified",
+          "id": "TST-RIG-0007.7-02"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -3918,11 +3976,13 @@
       "cases": [
         {
           "input_or_setup": "contract changes with linked unit and integration tests",
-          "expected": "both required classes selected"
+          "expected": "both required classes selected",
+          "id": "TST-RIG-0007.8-01"
         },
         {
           "input_or_setup": "stale evidence or omitted integration gate",
-          "expected": "evidence reuse denied and gate not passed"
+          "expected": "evidence reuse denied and gate not passed",
+          "id": "TST-RIG-0007.8-02"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4235,22 +4295,26 @@
         {
           "id": "TST-RIG-0008.6-01",
           "input_or_setup": "duplicate invocation",
-          "expected": "counted once"
+          "expected": "counted once",
+          "pytest_node_id": "tests.test_common_observability.TestCommonObservability::test_actual_usage_grouped_without_double_count_or_currency_mix"
         },
         {
           "id": "TST-RIG-0008.6-02",
           "input_or_setup": "nested cache count",
-          "expected": "not doubled"
+          "expected": "not doubled",
+          "pytest_node_id": "tests.test_common_observability.TestCommonObservability::test_actual_usage_grouped_without_double_count_or_currency_mix"
         },
         {
           "id": "TST-RIG-0008.6-03",
           "input_or_setup": "unknown",
-          "expected": "unknown"
+          "expected": "unknown",
+          "pytest_node_id": "tests.test_common_observability.TestCommonObservability::test_incomplete_conflicting_and_unattributed_attempts"
         },
         {
           "id": "TST-RIG-0008.6-04",
           "input_or_setup": "scope query",
-          "expected": "central only"
+          "expected": "central only",
+          "pytest_node_id": "tests.test_common_observability.TestCommonObservability::test_central_endpoint_never_exposed_in_workspace"
         },
         {
           "id": "TST-RIG-0008.6-05",
@@ -4277,12 +4341,14 @@
         {
           "id": "TST-RIG-0008.7-02",
           "input_or_setup": "unknown capability",
-          "expected": "unavailable"
+          "expected": "unavailable",
+          "pytest_node_id": "tests.test_model_routing::test_ineligible_models[model3]"
         },
         {
           "id": "TST-RIG-0008.7-03",
           "input_or_setup": "exhausted budget",
-          "expected": "stop"
+          "expected": "stop",
+          "pytest_node_id": "tests.test_model_routing::test_zero_retries_and_budget_exhausted"
         },
         {
           "id": "TST-RIG-0008.7-04",
@@ -4429,7 +4495,8 @@
         {
           "id": "TST-RIG-0009.1-01",
           "input_or_setup": "empty ledger",
-          "expected": "unavailable/empty"
+          "expected": "unavailable/empty",
+          "pytest_node_id": "tests.test_common_observability.TestCommonObservability::test_central_endpoint_never_exposed_in_workspace"
         },
         {
           "id": "TST-RIG-0009.1-02",
@@ -4466,7 +4533,8 @@
         {
           "id": "TST-RIG-0009.2-01",
           "input_or_setup": "Chroma down",
-          "expected": "degraded"
+          "expected": "degraded",
+          "pytest_node_id": "tests.test_vector::test_refused_http_endpoint_reports_degraded"
         },
         {
           "id": "TST-RIG-0009.2-02",
@@ -4552,17 +4620,20 @@
         {
           "id": "TST-RIG-0009.5-01",
           "input_or_setup": "empty denominator",
-          "expected": "null"
+          "expected": "null",
+          "pytest_node_id": "tests.test_operating_review::test_engineering_measure_denominators_and_ranked_proposals"
         },
         {
           "id": "TST-RIG-0009.5-02",
           "input_or_setup": "mixed embedding",
-          "expected": "non-generative not deterministic"
+          "expected": "non-generative not deterministic",
+          "pytest_node_id": "tests.test_operation_metrics::test_mixed_embedding_is_non_generative_and_separate_from_deterministic"
         },
         {
           "id": "TST-RIG-0009.5-03",
           "input_or_setup": "same event",
-          "expected": "once"
+          "expected": "once",
+          "pytest_node_id": "tests.test_operation_metrics::test_registered_replay_counts_once_and_wait_uses_start"
         },
         {
           "id": "TST-RIG-0009.5-AUD-012",
@@ -4594,7 +4665,8 @@
         {
           "id": "TST-RIG-0009.6-02",
           "input_or_setup": "custom edit",
-          "expected": "preserve/conflict"
+          "expected": "preserve/conflict",
+          "pytest_node_id": "tests.test_delivery_intelligence.TestDeliveryIntelligencePortable::test_custom_home_preserved_and_upgrade_opt_in"
         },
         {
           "id": "TST-RIG-0009.6-03",
@@ -4616,17 +4688,20 @@
         {
           "id": "TST-RIG-0010.1-01",
           "input_or_setup": "missed week",
-          "expected": "one run"
+          "expected": "one run",
+          "pytest_node_id": "tests.test_operating_review::test_weekly_dst_exactly_once_and_catch_up"
         },
         {
           "id": "TST-RIG-0010.1-02",
           "input_or_setup": "restart same week",
-          "expected": "no duplicate"
+          "expected": "no duplicate",
+          "pytest_node_id": "tests.test_operating_review::test_weekly_dst_exactly_once_and_catch_up"
         },
         {
           "id": "TST-RIG-0010.1-03",
           "input_or_setup": "DST transition",
-          "expected": "correct period"
+          "expected": "correct period",
+          "pytest_node_id": "tests.test_operating_review::test_weekly_dst_exactly_once_and_catch_up"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4643,17 +4718,20 @@
         {
           "id": "TST-RIG-0010.2-01",
           "input_or_setup": "duplicate recommendation",
-          "expected": "existing ID"
+          "expected": "existing ID",
+          "pytest_node_id": "tests.test_operating_review::test_engineering_measure_denominators_and_ranked_proposals"
         },
         {
           "id": "TST-RIG-0010.2-02",
           "input_or_setup": "cross-project secret",
-          "expected": "excluded"
+          "expected": "excluded",
+          "pytest_node_id": "tests.test_operating_review::test_engineering_measure_denominators_and_ranked_proposals"
         },
         {
           "id": "TST-RIG-0010.2-03",
           "input_or_setup": "no evidence",
-          "expected": "no invented benefit"
+          "expected": "no invented benefit",
+          "pytest_node_id": "tests.test_operating_review::test_engineering_measure_denominators_and_ranked_proposals"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -4697,22 +4775,26 @@
         {
           "id": "TST-RIG-0011.2-01",
           "input_or_setup": "changed candidate",
-          "expected": "deny"
+          "expected": "deny",
+          "pytest_node_id": "tests.test_local_recovery::test_two_generations_restore_rollback_and_restart_preserve_operator_state"
         },
         {
           "id": "TST-RIG-0011.2-02",
           "input_or_setup": "migration failure",
-          "expected": "restore"
+          "expected": "restore",
+          "pytest_node_id": "tests.test_local_recovery::test_two_generations_restore_rollback_and_restart_preserve_operator_state"
         },
         {
           "id": "TST-RIG-0011.2-03",
           "input_or_setup": "failed health",
-          "expected": "not promoted"
+          "expected": "not promoted",
+          "pytest_node_id": "tests.test_local_recovery::test_two_generations_restore_rollback_and_restart_preserve_operator_state"
         },
         {
           "id": "TST-RIG-0011.2-04",
           "input_or_setup": "approval missing",
-          "expected": "unchanged"
+          "expected": "unchanged",
+          "pytest_node_id": "tests.test_release::test_missing_approval_leaves_stable_baseline_unchanged"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -5316,7 +5398,8 @@
         {
           "id": "TST-RIG-0022.1-01",
           "input_or_setup": "deferred",
-          "expected": "open"
+          "expected": "open",
+          "pytest_node_id": "tests.test_defects::test_s4_valid_approval_defers_but_keeps_defect_open"
         },
         {
           "id": "TST-RIG-0022.1-02",
@@ -5348,17 +5431,20 @@
         {
           "id": "TST-RIG-0023.1-01",
           "input_or_setup": "insufficient comparable sample",
-          "expected": "unknown"
+          "expected": "unknown",
+          "pytest_node_id": "tests.test_operating_review::test_benchmark_unknown_incomparable_or_regressed"
         },
         {
           "id": "TST-RIG-0023.1-02",
           "input_or_setup": "token reduction with regression",
-          "expected": "not success"
+          "expected": "not success",
+          "pytest_node_id": "tests.test_operating_review::test_benchmark_unknown_incomparable_or_regressed"
         },
         {
           "id": "TST-RIG-0023.1-03",
           "input_or_setup": "repeated signature",
-          "expected": "recurrence"
+          "expected": "recurrence",
+          "pytest_node_id": "tests.test_operating_review::test_engineering_measure_denominators_and_ranked_proposals"
         }
       ],
       "execution_status": "not_run_current_source",
@@ -6409,8 +6495,8 @@
         },
         {
           "id": "TST-RIG-0005.24-06",
-          "input_or_setup": "Isolated deterministic fixture; no actual provider or production state",
-          "expected": "All nine agents declare common skills; only Adam/David read/compare/validate subset enabled; no grant installation or planned agent activation; real deterministic workflow execution.",
+          "input_or_setup": "Retain the deterministic registered workflow test. In a separate authorised fixture exercise all ten advisory roles under one bounded ticket with a simulated provider.",
+          "expected": "All ten registered agents declare the common skills and may use the approved read, compare and validation subset. Shared persistence stays disabled. Deterministic checks require no model. Each agent can consult its authorised model under the same reviewed advisory session allowance, with central per-attempt and per-agent usage accounting. No grant installation or automatic role activation.",
           "pytest_node_id": "tests.test_common_foundation.TestCommonFoundation::test_shared_skills_registered_without_grant_expansion"
         },
         {
@@ -6457,8 +6543,8 @@
         },
         {
           "id": "TST-RIG-0005.25-05",
-          "input_or_setup": "Isolated deterministic fixture; real Git fixture and fake semantic backend only, no provider or production state",
-          "expected": "Register exact scoped tools and two declarative common skills; nine agents declare skills, only Adam/David active subset; no runtime grants, no AI and no unapproved read.",
+          "input_or_setup": "Retain the deterministic registered workflow test. In a separate authorised fixture exercise all ten advisory roles under one bounded ticket with a simulated provider.",
+          "expected": "All ten registered roles may use the scoped common context and knowledge skills. Require exact permissions and allow no unauthorised reads. Deterministic retrieval needs no model. Advisory model access follows each role’s approved route, shares the session limit and records usage centrally. No implicit grant or provider fallback.",
           "pytest_node_id": "tests.test_common_context.TestCommonContext::test_registered_knowledge_scope_and_skill_dispatch"
         },
         {

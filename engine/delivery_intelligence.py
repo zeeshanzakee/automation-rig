@@ -101,7 +101,7 @@ def catalogue(root):
     tools = []
     for p in sorted((root/"tools").glob("*/manifests/*.json")):
         d = safe_json(p,root)
-        if d: tools.append(select(d,("id","status","required_permissions")))
+        if d: tools.append({**select(d,("id","status")), "required_permissions":d.get("permissions",[])})
     return {"agents":agents,"skills":skills,"tools":tools}
 
 def workspace_projection(root, path, manifest):
@@ -155,7 +155,13 @@ def workspace_projection(root, path, manifest):
     def artefact(folder,name,fields):
         return [select(i,fields) for i in rows(safe_json(path/folder/(name+".json"),path))]
     common=("id","title","status","requirement_ref","backlog_ref","backlog_refs","acceptance_criteria_ref","acceptance_criteria_refs","test_ref","test_refs","milestone_ref","evidence_refs")
-    return {"manifest":select(manifest,("id","name","type","port")),"warnings":warnings,
+    from engine.engineering_review import scorecard
+    try:
+        measures = scorecard(all_items) if available else []
+    except (TypeError, ValueError, AttributeError, KeyError):
+        warnings.append("Engineering measures unavailable.")
+        measures = []
+    return {"measures":measures, "manifest":select(manifest,("id","name","type","port")),"warnings":warnings,
             "backlog_source":{"path":"backlog.json","canonical_json_sha256":backlog_digest,"freshness":"current read; acceptance evidence not revalidated"},
             "requirements_available":requirement_available and not requirement_failed,
             "kpi":{"available":available,"leaf_tasks":len(leaves) if available else None,"declared_verified":stats["verified"] if available else None,
@@ -187,7 +193,7 @@ def sessions(root):
             out.append({"session_id":key.removeprefix("continuation:"),"execution_id":eid,"status":status,"step":step,"updated_at":updated,
                         "active_task_id":active.get("task_id"),"phase":active.get("phase"),"reason_code":cp.get("reason_code"),
                         "priority_revision":cp.get("priority_revision"),"waiting_dependencies":cp.get("waiting_dependencies",{}),
-                        "claim":select(claim,("machine_id","session_id","feature_branch","task_id","commit","status")) if isinstance(claim,dict) else {}})
+                        "claim":select(claim,("machine_id","session_id","feature_branch","task_id","commit","base_commit","acquired_at","status")) if isinstance(claim,dict) else {}})
         return out
     except (sqlite3.Error,ValueError,TypeError,AttributeError): return []
 
@@ -226,6 +232,16 @@ def project(root,scope,workspace=None):
         rig=next((p for p in selected if p["manifest"]["id"]=="rig-build"),None)
         if rig and rig["kpi"]["available"]:
             result["priority_audit"]=audit(rig["backlog"])
+            from engine.commissioning_review import matrix
+            try:
+                doc=safe_json(root/"rig-build/backlog.json",root)
+                report=matrix(doc)
+                result["criterion_review"]={"counts":report["coverage"],"rows":[
+                    dict(id=r["story"]+" #"+str(r["ordinal"]),story=r["story"],status=r["coverage"],
+                         lifecycle=r["lifecycle"],dependencies=r["dependencies_pending"],
+                         test_references=len(r["tests"])) for r in report["records"]]}
+            except (ValueError,TypeError,KeyError,AttributeError,IndexError):
+                result["criterion_review"]={"status":"unavailable","rows":[]}
         from engine.events import read_recent_events
         from engine.project_package import history as package_history
         result["package_history"]=package_history(root,{p["manifest"]["id"] for p in selected})

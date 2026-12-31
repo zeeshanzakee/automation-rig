@@ -252,7 +252,8 @@ def _private_auth_home(value: Path) -> Path:
         raise ValueError("candidate_authentication_unavailable") from None
     if (resolved != value or not resolved.is_dir() or home_stat.st_uid != os.geteuid()
             or home_stat.st_mode & 0o077 or auth.is_symlink()
-            or not stat.S_ISREG(auth_stat.st_mode) or auth_stat.st_uid != os.geteuid()
+            or not stat.S_ISREG(auth_stat.st_mode) or auth_stat.st_nlink != 1
+            or auth_stat.st_uid != os.geteuid()
             or auth_stat.st_mode & 0o077):
         raise ValueError("candidate_authentication_scope_invalid")
     return resolved
@@ -319,7 +320,8 @@ def _provider_launcher(command: list[str], protected: set[Path], candidate: Path
     if shebang != b"#!/usr/bin/env node":
         return command
     # Explicit host configuration; never search candidate directories or PATH.
-    configured = os.environ.get("RIG_CODEX_NODE_EXECUTABLE")
+    from engine.machine_policy import NODE, ROOT, host_reference
+    configured = host_reference(ROOT,NODE)
     if not configured or not Path(configured).is_absolute():
         raise ValueError("candidate_node_executable_unavailable")
     try:

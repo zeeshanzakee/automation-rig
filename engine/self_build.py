@@ -267,6 +267,7 @@ def build_coding_context(task, trusted, scope, test_targets, repository, commit,
     from engine.git_source_identity import COMMIT, _git
     from engine.evidence import _excluded
     from engine.publish_preflight import suspicious_path, SECRET
+    from engine.context_discovery import _SECRET as content_secret
     from providers.codex_cli import CodexCLIAdapter
     from tools.ai.execute_coding_task import PROPOSAL_SCHEMA, proposal_prompt
 
@@ -318,6 +319,8 @@ def build_coding_context(task, trusted, scope, test_targets, repository, commit,
             if SECRET.search(raw) or b"\0" in raw:
                 raise CodingContextError("coding_context_sensitive_or_binary_source:" + name)
             text = raw.decode("utf-8")
+            if content_secret.search(text):
+                raise CodingContextError("coding_context_sensitive_or_binary_source:" + name)
             entry = {"path": name, "sha256": hashlib.sha256(raw).hexdigest(), "kind": "full", "content": text}
             if name in {"rig-build/requirements/functional.json", "rig-build/requirements/non-functional.json"} and name not in scope:
                 refs = set(task.get("requirement_refs" if name.endswith("/functional.json") else "non_functional_requirement_refs", []))
@@ -332,6 +335,10 @@ def build_coding_context(task, trusted, scope, test_targets, repository, commit,
                 import re
                 lines = [line for line in text.splitlines()
                          if set(re.findall(r"\bSD-\d{3}\b", line)) & refs]
+                requested = {ref for ref in task.get("architecture_refs", []) if re.fullmatch(r"SD-\d{3}", ref)}
+                resolved = [match[1] for line in lines if (match := re.match(r"^- (SD-\d{3}):", line))]
+                if any(resolved.count(ref) != 1 for ref in requested):
+                    raise CodingContextError("coding_context_decision_missing_or_ambiguous")
                 entry = {**entry, "kind": "linked_decisions", "content": "\n".join(lines)}
             if name in selections:
                 if not name.endswith('.py') or entry['kind']!='full':
@@ -413,6 +420,18 @@ def build_coding_context(task, trusted, scope, test_targets, repository, commit,
         from engine.quality_rework import prompt_feedback
         prompt_data["independent_rework"] = prompt_feedback(coding["rework"], task_id, scope)
     prompt = json.dumps(prompt_data, ensure_ascii=False, separators=(",", ":"))
+    # The canonical story, feedback, test records and provider reason are also
+    # input sources. A safe Git blob alone is insufficient.
+    def sensitive(value):
+        if isinstance(value,str):
+            return SECRET.search(value.encode("utf-8")) or content_secret.search(value)
+        if isinstance(value,Mapping):
+            return any(sensitive(k) or sensitive(v) for k,v in value.items())
+        if isinstance(value,list):
+            return any(sensitive(v) for v in value)
+        return False
+    if sensitive(prompt_data) or sensitive(coding["reason"]):
+        raise CodingContextError("coding_context_sensitive_metadata")
     hashes = {entry["path"]: entry["sha256"] for entry in entries}
     proposal = proposal_prompt(prompt, [{"path": name, "previous_sha256": hashes[name],
                     "exists": hashes[name] is not None} for name in sorted(scope)])
@@ -421,14 +440,17 @@ def build_coding_context(task, trusted, scope, test_targets, repository, commit,
         "reason": coding["reason"], "edit_scope": scope, "output_schema": PROPOSAL_SCHEMA}
     gateway_bytes = len(json.dumps(provider_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
     cli_bytes = len(CodexCLIAdapter._prompt(provider_payload).encode("utf-8"))
-    if max(gateway_bytes, cli_bytes) > limit:
+    schema_bytes = len(json.dumps(PROPOSAL_SCHEMA, separators=(",", ":")).encode("utf-8"))
+    if max(gateway_bytes, cli_bytes + schema_bytes) > limit:
         raise CodingContextError("coding_context_budget_exceeded")
     return prompt, {"commit": commit, "gateway_bytes": gateway_bytes, "cli_bytes": cli_bytes,
         "capsule_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
         "component_bytes": {key: len(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
                             for key, value in sorted(prompt_data.items())},
         "limit_bytes": limit,
+        "schema_bytes": schema_bytes, "cli_with_schema_bytes": cli_bytes + schema_bytes,
         "estimated_cli_input_tokens": (cli_bytes+3)//4,
+        "estimated_cli_with_schema_tokens": (cli_bytes+schema_bytes+3)//4,
         "estimate_method": "UTF-8 bytes / 4, local text only; not provider tokenization or overhead",
         "files": [{**{k: v for k, v in entry.items() if k != "content"},
                    "content_bytes":len(json.dumps(entry.get('content',''),ensure_ascii=False,separators=(',',':')).encode('utf-8'))}
@@ -1038,6 +1060,14 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
     try:
         schema=json.loads((root/'contracts/operating-envelope.v1.schema.json').read_text())
         if not Draft202012Validator(schema,format_checker=FormatChecker()).is_valid(envelope):return fail('operating_envelope_invalid')
+        from engine.machine_policy import verify_binding
+        def policy_current():
+            try:
+                verify_binding(root,envelope)
+                return True
+            except (ValueError,OSError,RuntimeError,KeyError,TypeError):
+                return False
+        if not policy_current():return fail('machine_policy_changed')
         registration=json.loads((root/'tools/process/manifests/execute.json').read_text())
         if registration['status']!='active':return fail('runtime_inactive')
         fingerprint=envelope_fingerprint(envelope)
@@ -1118,6 +1148,7 @@ def continue_backlog(envelope, source_root, *, state_store, repo_root=ROOT):
                 return fail(reason,execution_id=run.execution_id,checkpoint=public_checkpoint(),
                             **({'failure':failure} if isinstance(failure,dict) else {}))
             def live_admission():
+                if not policy_current():return 'machine_policy_changed'
                 latest=state_store.get_execution(run.execution_id)
                 if latest.task.get('cancel_requested'):return 'cancellation_requested'
                 if latest.task.get('pause_requested'):return 'pause_requested'
@@ -1512,7 +1543,8 @@ def execute_engineering_story(payload, *, state_store, idempotency_key, checkpoi
     import os
     from engine.candidate_isolation import provider_auth_home_ready
     from engine.external_change import is_external
-    args['cli_authenticated'] = not is_external(payload['coding'].get('deterministic_edit')) and provider_auth_home_ready(os.environ.get('RIG_CODEX_AUTH_HOME')) is not None
+    from engine.machine_policy import AUTH, host_reference
+    args['cli_authenticated'] = not is_external(payload['coding'].get('deterministic_edit')) and provider_auth_home_ready(host_reference(root,AUTH)) is not None
     if 'retained_origin' in payload:
         args['retained_origin']=payload['retained_origin']
         args['cli_authenticated']=False

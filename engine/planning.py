@@ -552,6 +552,15 @@ def evaluate_definition_of_ready(
 
     issues = validate_planning_baseline(baseline, repo_root, task_id)
     blockers: list[str] = []
+    if any("acceptance_graph_v1" in item for item in tasks.values()):
+        from engine.obligation_graph import gate_graph, structural_issue
+        try:
+            graph = gate_graph(tasks, baseline.milestones["items"], baseline.releases["items"])
+            issue = structural_issue(graph, task_id)
+            if issue:
+                issues.append(PlanningIssue(issue["code"], task_id, " -> ".join(issue["path"])))
+        except (KeyError, TypeError, ValueError, AttributeError):
+            issues.append(PlanningIssue("invalid_gate_graph", task_id, "Invalid acceptance prerequisite declaration"))
     dor = task.get("definition_of_ready")
     if task.get("design_approval") != "approved_intent":
         blockers.append("design_not_approved")

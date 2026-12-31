@@ -136,6 +136,9 @@ def decomposition(doc,decision,requirements):
     if origin:
         package.update(requirement_refs=sorted(refs),
                        planning_preimage={"item":deepcopy(origin),"sha256":a.digest(origin)})
+    if any("delivery_outcome_v1" in r for r in selected):
+        from engine.project_brief import bind_package
+        bind_package(package, decision, selected)
     apply_package(doc,package)
     return package
 

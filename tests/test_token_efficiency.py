@@ -181,3 +181,42 @@ class EfficiencyTests(unittest.TestCase):
             build_coding_context(task,fixture,scope,[target],ROOT,commit,{'budget':{'max_local_context_bytes':1024},'reason':'Fixture only'})
 
 if __name__=='__main__':unittest.main()
+
+
+def test_read_only_class_contract_omits_implementation_and_rejects_dynamic_members():
+    source = """@dataclass
+class Schedule(Base):
+    zone: str = 'UTC'
+    @classmethod
+    async def available(cls, *, day: str) -> bool:
+        'Check availability.'
+        return internal_calendar_probe(day)
+    class Item:
+        def detail(self):
+            return private_notes()
+"""
+    selection={"mode":"interfaces","symbols":["Schedule"]}
+    view=project_python(source,selection)
+    declaration=view["interfaces"][0]["class_definition"]
+    assert "@dataclass" in declaration and "zone: str" in declaration and "@classmethod" in declaration
+    assert "async def available(cls, *, day: str) -> bool:" in declaration
+    assert "Check availability." in declaration and "def detail(self)" in declaration
+    assert "internal_calendar_probe" not in declaration and "private_notes" not in declaration
+    assert project_python(source,selection)==view
+    import pytest
+    with pytest.raises(ValueError,match="dynamic_class_interface"):
+        project_python("class Schedule:\n    if flag: enabled = 1\n",selection)
+
+
+def test_unresolved_decisions_and_sensitive_metadata_block_coding_context():
+    import pytest
+    plan=load_planning_baseline(ROOT)
+    task=next(t for t in flatten_items(plan.backlog) if t["id"]=="RIG-0002.6")
+    trusted=replace(plan,backlog={"items":[task]})
+    commit=subprocess.check_output(["git","-C",str(ROOT),"rev-parse","HEAD"],text=True).strip()
+    common=(trusted,task["files_to_modify"],["tests/test_knowledge.py"],ROOT,commit)
+    coding={"budget":{"max_local_context_bytes":65536},"reason":"Fixture"}
+    with pytest.raises(CodingContextError,match="decision_missing_or_ambiguous"):
+        build_coding_context(dict(task,architecture_refs=["SD-999"]),*common,coding)
+    with pytest.raises(CodingContextError,match="sensitive_metadata"):
+        build_coding_context(dict(task,description="Bearer synthetic_credential_only"),*common,coding)

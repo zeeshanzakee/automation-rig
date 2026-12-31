@@ -391,3 +391,67 @@ def test_progressive_vector_batch_revocation(monkeypatch):
         return PermissionDecision(not writes,"allowed" if not writes else "explicit_deny")
     assert rag.lookup("alpha",rows,"vehicle",permitted,lambda:True)["degraded"]
     assert writes == [64]
+
+
+def test_explicit_revocable_turn_bound_cursor(fixture,monkeypatch):
+    criteria=[f"Requirement {i} " + "Λ"*390 for i in range(21)]
+    record={"id":"RIG-0024.24","acceptance_criteria":criteria}
+    rows=[chat.context.project(record,"alpha","backlog.json#20.24","a"*64,chat.safe)]
+    monkeypatch.setattr(chat,"documents",lambda root,wid:rows.copy())
+    monkeypatch.setattr(chat.rag,"lookup",lambda *a:pytest.fail("unexpected vector call"))
+    sid=open_chat(fixture)
+    ticket=chat.read_ticket(ROOT,"alpha",sid)
+    def ask(i,text,session=sid):
+        return fixture("send",session_id=session,turn=i,message=text)["entry"]
+    entry=ask(1,"@Mary RIG-0024.24 criteria")
+    first=next(iter(entry["criteria_pages"]))
+    for cmd in ("@Mary /more "+("0"*64),"@Mary /more ../other","@Noah /more "+first):
+        with pytest.raises(ValueError,match="invalid_criteria_cursor"):
+            ask(2,cmd)
+    original=rows[0]
+    from dataclasses import replace
+    rows[0]=replace(original,document_hash="b"*64)
+    with pytest.raises(ValueError,match="invalid_criteria_cursor|sources_changed|source_changed"):
+        ask(2,"@Mary /more "+first)
+    rows[0]=original
+    another=open_chat(fixture)
+    with pytest.raises(ValueError,match="invalid_criteria_cursor"):
+        ask(1,"@Mary /more "+first,another)
+    restored=[]
+    turn=1
+    while True:
+        req=chat.host.private_json(chat.turn_dir(ROOT,ticket,turn)/"request.json")
+        assert first not in str(req["input"])
+        restored.extend(json.loads(req["input"]["sources"][0]["text"])["included"]["acceptance_criteria"])
+        if "criteria_pages" not in entry:
+            break
+        turn+=1
+        cmd="@Mary /more "+next(iter(entry["criteria_pages"]))
+        entry=ask(turn,cmd)
+    assert restored==criteria and turn>2
+    with pytest.raises(ValueError,match="invalid_criteria_cursor"):
+        ask(turn+1,"@Mary /more "+first)
+    fixture("stop",session_id=sid)
+    with pytest.raises(ValueError,match="revoked"):
+        ask(turn+1,"@Mary /more "+first)
+
+
+def test_machine_policy_caps_conversation_and_revokes_stale_turn(fixture):
+    from engine import machine_policy
+    def apply(action,updates):
+        preview=machine_policy.change(ROOT,action,updates)
+        machine_policy.change(ROOT,action,updates,preview["digest"])
+    apply("setup",{"session_seconds":900,"reserve_seconds":60,"agents":{"mary":119}})
+    before=chat.n.now()
+    pre=fixture("preview")
+    duration=(chat.host.datetime.fromisoformat(pre["ticket"]["expires_at"])-before).total_seconds()
+    assert 900<=duration<910
+    sid=fixture("open",ticket=pre["ticket"])["session_id"]
+    with pytest.raises(ValueError,match="machine_invocation_timeout_exceeded"):
+        fixture("send",session_id=sid,turn=1,message="@Mary Hello")
+    assert fixture("history")["messages"]==[]
+    apply("set",{"agents":{"mary":140}})
+    with pytest.raises(ValueError,match="chat_source_changed"):
+        fixture("send",session_id=sid,turn=1,message="@Mary Hello")
+    sid=open_chat(fixture)
+    assert fixture("send",session_id=sid,turn=1,message="@Mary Hello")["provider_invocations"]==1

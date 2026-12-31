@@ -2293,7 +2293,7 @@
         "Load registered schemas only through trusted read permission; reject external/local URL selection.",
         "Permission-scoped read, metadata, bounded discovery and JSON artefact atomic persistence with exact preimage, stable hash and no overwrite on stale revision.",
         "Deny traversal, absolute child paths, symlinks, sensitive or protected targets, absent or revoked grants before effect.",
-        "All nine agents declare common skills; only Adam/David read/compare/validate subset enabled; no grant installation or planned agent activation; real deterministic workflow execution.",
+        "All ten registered agents declare the common skills and may use the approved read, compare and validation subset. Shared persistence stays disabled. Deterministic checks require no model. Each agent can consult its authorised model under the same reviewed advisory session allowance, with central per-attempt and per-agent usage accounting. No grant installation or automatic role activation.",
         "Validate the same structured data before atomic persistence; invalid data cannot cause write; independent fixture authorisation."
       ],
       "status": "unverified_current_source"
@@ -2308,7 +2308,7 @@
         "Reuse the approved discovery kernel for Mary, including exact NFR links, bounded deterministic selectors, and gaps rather than inferred authority.",
         "Exact ID first, then structured and keyword retrieval from scoped authoritative sources; ambiguous/duplicate IDs fail; inaccessible sources excluded; no vector or AI calls for exact/keyword results.",
         "Semantic fallback only when explicitly enabled and vector.read authorised; reject stale, unknown or cross-scope hits; return authoritative source content and references only.",
-        "Register exact scoped tools and two declarative common skills; nine agents declare skills, only Adam/David active subset; no runtime grants, no AI and no unapproved read.",
+        "All ten registered roles may use the scoped common context and knowledge skills. Require exact permissions and allow no unauthorised reads. Deterministic retrieval needs no model. Advisory model access follows each role’s approved route, shares the session limit and records usage centrally. No implicit grant or provider fallback.",
         "Extend existing preview/live compiler with exact mandatory test mappings, deterministic capsule digest and component bytes; fail closed on missing or duplicate links; preserve budget bounds."
       ],
       "status": "unverified_current_source"

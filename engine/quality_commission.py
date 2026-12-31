@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import sys
 
@@ -35,7 +36,6 @@ def owner_required(owner):
 @contextmanager
 def locked(root, sid):
     from engine.platform_support import posix_locks
-    import re
     require(re.fullmatch(r'[A-Za-z0-9_-]{1,60}',sid),'session_id_invalid')
     db=shared_state_database(root);fcntl=posix_locks();fds=[]
     try:
@@ -91,6 +91,7 @@ def checkpoint(root,sid):
             and datetime.fromisoformat(env['expires_at'].replace('Z','+00:00'))>datetime.now(timezone.utc),
             'current_controller_and_unexpired_session_required')
     cp=run.steps[0]['checkpoint'];active=cp['active'];tid=active['task_id'];payload=active['resolved_input']
+    decision_namespace(env,sid,tid)  # Reject missing, duplicate or changed session scope before review.
     effect=key+':story:'+tid;native=store.get_execution_by_key(effect)
     require(native is not None and native.status=='interrupted' and native.current_step is None
             and native.task['input']==payload,'paused_native_story_required')
@@ -136,10 +137,22 @@ def approval_record(env,ref,owner,principal,fp,resource,identity,rationale):
             'target_fingerprint':fp,'fingerprint':identity,'rationale':rationale,'expires_at':env['expires_at']}
 
 
+def decision_namespace(env, sid, tid):
+    """Keep historical single-story identities, isolate immutable decisions in batches."""
+    tasks=env['task_allowlist']
+    require(sid==env['session_id'] and len(tasks)==len(set(tasks)) and tid in tasks
+            and re.fullmatch(r'[A-Za-z0-9_-]{1,60}',sid)
+            and re.fullmatch(r'[a-zA-Z0-9_-]+(?:[.][a-zA-Z0-9_-]+)*',tid),
+            'decision_scope_mismatch')
+    return sid if len(tasks)==1 else sid+'.'+tid
+
+
 def prepare_quality(root,sid,owner,judgments):
     owner_required(owner)
     view=quality_report(root,sid);report=view['report'];tid=view['task_id'];fp=report['source_fingerprint']
-    store,env,cp,_,payload,key,ncp,candidate=checkpoint(root,sid)
+    store,env,cp,current,payload,key,ncp,candidate=checkpoint(root,sid)
+    require(current==tid and report.get('task_id',tid)==tid,'quality_review_story_changed')
+    prefix=decision_namespace(env,sid,tid) if len(env.get('task_allowlist',()))>1 else sid
     require(not report['findings'],'unresolved_preparation_findings')
     manual=(REQUIRED_CATEGORIES-{'tests'})|{'coverage'}
     require(isinstance(judgments,dict) and set(judgments)==manual,'all_independent_category_judgments_required')
@@ -150,7 +163,7 @@ def prepare_quality(root,sid,owner,judgments):
                 and item['status']=='passed' and isinstance(item['reviewed_evidence'],str)
                 and len(item['reviewed_evidence'].strip())>=10 and isinstance(item['rationale'],str)
                 and len(item['rationale'].strip())>=20,'independent_category_review_incomplete:'+cat)
-    ref=f'rig-build/builds/{tid.split(".")[0]}/evidence/{sid}-quality-review.json'
+    ref=f'rig-build/builds/{tid.split(".")[0]}/evidence/{prefix}-quality-review.json'
     audit={'task_id':tid,'verification_status':'passed','source_fingerprint':{'digest':fp},
            'actor':owner,'review_kind':'human_independent_category_assessment',
            'preparation_execution_id':view['preparation_execution_id'],'preparation':report,'judgments':judgments}
@@ -161,9 +174,9 @@ def prepare_quality(root,sid,owner,judgments):
                        'evidence_ref':ref,'summary':judgments[cat]['rationale']})
     request={'task_id':tid,'implementer':'development','evaluator':'quality','source_root':str(candidate),
              'source_fingerprint':fp,'current_source_fingerprint':fp,'coverage_applicable':True,
-             'checks':checks,'exceptions':[],'assessment_approval_ref':sid+'-quality'}
+             'checks':checks,'exceptions':[],'assessment_approval_ref':prefix+'-quality'}
     artifacts={report['test_evidence_ref']:(candidate/report['test_evidence_ref']).read_bytes(),ref:encode(audit)}
-    record=approval_record(env,sid+'-quality',owner,'quality',fp,{'resource':'quality_assessment','task_id':tid},
+    record=approval_record(env,prefix+'-quality',owner,'quality',fp,{'resource':'quality_assessment','task_id':tid},
                            assessment_fingerprint(request,artifacts),'Independent human reviewed exact candidate facts and category judgments.')
     return {'stage':'quality','session_id':sid,'request':request,'artifact_ref':ref,'artifact':audit,'approval':record}
 
@@ -176,9 +189,12 @@ def decisions(candidate,payload):
 def prepare_merge(root,sid,owner):
     owner_required(owner)
     store,env,cp,tid,payload,key,ncp,candidate=checkpoint(root,sid)
+    prefix=decision_namespace(env,sid,tid)
     require(cp['reason_code']=='exact_merge_approval_required:'+tid,'exact_merge_checkpoint_required')
     last=ncp['last_native_result'];doc=decisions(candidate,payload);q=doc['quality_request']
     ref=q['assessment_approval_ref'];approval=ApprovalStore(shared_state_database(root).parent/'approvals.db').lookup(ref)
+    if len(env['task_allowlist'])>1:
+        require(ref==prefix+'-quality' and q['task_id']==tid,'quality_story_binding_changed')
     artifacts={c['evidence_ref']:safe_file(candidate,c['evidence_ref']).read_bytes() for c in q['checks']}
     require(approval is not None and approval['fingerprint']==assessment_fingerprint(q,artifacts)
             and source_fingerprint(candidate)['digest']==q['source_fingerprint'],'quality_endorsement_changed')
@@ -192,12 +208,12 @@ def prepare_merge(root,sid,owner):
             and target['baseline_sha']==last['target_sha']==git(integrated,'rev-parse','HEAD')
             and verify_checkout(integrated,target['baseline_sha']),'exact_merge_identity_changed')
     identity={'task_id':tid,'source_sha':commit['commit_sha'],'target_sha':target['baseline_sha']}
-    fp=q['source_fingerprint'];q={**q,'assessment_approval_ref':sid+'-merge','checks':[*q['checks'],
+    fp=q['source_fingerprint'];q={**q,'assessment_approval_ref':prefix+'-merge','checks':[*q['checks'],
          {'check_id':'merge_identity','category':'other','mandatory':True,'status':'passed','source_fingerprint':fp,
           'evidence_ref':q['checks'][0]['evidence_ref'],'summary':json.dumps(identity,sort_keys=True)}]}
     gate={**identity,'status':'passed','agent_id':'quality','skill_id':'quality.evaluate_gate','quality_request':q}
-    ref=f'rig-build/builds/{tid.split(".")[0]}/evidence/{sid}-merge-gate.json'
-    record=approval_record(env,sid+'-merge',owner,'quality',fp,{'resource':'quality_assessment','task_id':tid},
+    ref=f'rig-build/builds/{tid.split(".")[0]}/evidence/{prefix}-merge-gate.json'
+    record=approval_record(env,prefix+'-merge',owner,'quality',fp,{'resource':'quality_assessment','task_id':tid},
                           assessment_fingerprint(q,artifacts),'Independent human approved the exact source and target commits.')
     return {'stage':'merge','session_id':sid,'artifact_ref':ref,'artifact':gate,'approval':record}
 
@@ -206,6 +222,7 @@ def prepare_acceptance(root,sid,owner,rationale):
     owner_required(owner)
     require(isinstance(rationale,str) and len(rationale.strip())>=20,'independent_acceptance_rationale_required')
     store,env,cp,tid,payload,key,ncp,candidate=checkpoint(root,sid)
+    prefix=decision_namespace(env,sid,tid)
     require(cp['reason_code']=='independent_whole_task_acceptance_required:'+tid,'whole_task_acceptance_checkpoint_required')
     result=ncp['engineering_result'];integrated=Path(result['integration_path'])
     src=source_fingerprint(integrated);fp=src['digest']
@@ -218,8 +235,8 @@ def prepare_acceptance(root,sid,owner,rationale):
     require(task['status']=='active','integrated_active_story_required')
     artifact={'reviewer':'quality','implementer':'development','source_fingerprint':fp,
               'tasks':[{'task_id':tid,'verdict':'accepted','scope_digest':reviewed_scope_digest(integrated,src,task)}]}
-    ref=f'rig-build/builds/{tid.split(".")[0]}/evidence/{sid}-independent-review.json'
-    approval=approval_record(env,sid+'-acceptance',owner,'quality',fp,{'resource':'independent_assessment','evidence_ref':ref},
+    ref=f'rig-build/builds/{tid.split(".")[0]}/evidence/{prefix}-independent-review.json'
+    approval=approval_record(env,prefix+'-acceptance',owner,'quality',fp,{'resource':'independent_assessment','evidence_ref':ref},
                              hashlib.sha256(encode(artifact)).hexdigest(),rationale)
     return {'stage':'acceptance','session_id':sid,'artifact_ref':ref,'artifact':artifact,'approval':approval,
             'postcheck_evidence_ref':post['record_ref'],'test_result':record['result'],'integrated':str(integrated)}

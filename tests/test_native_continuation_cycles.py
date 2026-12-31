@@ -374,6 +374,20 @@ def test_three_native_coordinator_cycles_and_durable_completed_recovery(native_s
     assert not any(g['scope'].get('session_id','').startswith('task-') for g in inventory['grants'])
     budget=DurableBudgetStore(store.database,'continuation-runtime').session_snapshot('continuation:'+envelope['session_id'])
     assert budget['stories']==3 and budget['invocations']==0,budget
+    # Read an isolated snapshot of the real fixture ledger through the owner CLI.
+    from engine import native_delivery
+    import sqlite3
+    from contextlib import closing
+    snapshot=native_delivery.shared_state_database(root)
+    assert not snapshot.exists()
+    with closing(sqlite3.connect(store.database)) as src, closing(sqlite3.connect(snapshot)) as dst:
+        src.backup(dst)
+    snapshot.chmod(0o600)
+    view=native_delivery.status(root,envelope['session_id'],detailed=True)
+    review=native_delivery.sequence_review(view)
+    assert review['status']=='review_required',review
+    assert not review['independent_acceptance'] and not review['release_approved']
+    assert len(review['stories'])==3
     retain_trace(native_session,'three-cycles',result)
     assert store.get_execution_by_key('continuation:'+envelope['session_id']).status=='completed'
     import sqlite3

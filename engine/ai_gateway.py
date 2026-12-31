@@ -446,11 +446,10 @@ class AIGateway:
                 try:
                     metrics["local_prompt_bytes"] = adapter.local_prompt_bytes(provider_payload)
                     context_bytes = max(context_bytes, metrics["local_prompt_bytes"])
-                    if structured:
-                        # Codex receives its schema through a separate private
-                        # file, in addition to the exact serialized stdin.
-                        schema_file_bytes = len(json.dumps(output_schema, separators=(",", ":")).encode("utf-8"))
-                        context_bytes = max(context_bytes, metrics["local_prompt_bytes"] + schema_file_bytes)
+                    # Codex receives a private schema file in addition to
+                    # serialized stdin on both coding and structured calls.
+                    schema_file_bytes = len(json.dumps(output_schema, separators=(",", ":")).encode("utf-8"))
+                    context_bytes = max(context_bytes, metrics["local_prompt_bytes"] + schema_file_bytes)
                 except Exception:
                     return GatewayResult("rejected", reason_code="cli_prompt_invalid",
                                          execution_id=execution_id, invocation_count=current_count)

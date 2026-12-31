@@ -17,11 +17,12 @@ def goal_candidates(backlog, requested, readiness, milestone):
     """
     by_id = {item['id']: item for item in flatten_items(backlog)}
     pending = pending_dependencies(backlog, requested)
+    milestones = tuple(milestone) if isinstance(milestone, (list, tuple)) else (milestone,)
     admissible = {}
     for tid in requested:
         task = by_id.get(tid, {})
         result = readiness[tid]
-        if (task.get('milestone_ref') == milestone and task.get('type') == 'implementation'
+        if (task.get('milestone_ref') in milestones and task.get('type') == 'implementation'
                 and task.get('dispatchable') is True and not task.get('subtasks')
                 and result.status in {'proposed', 'ready'}
                 and (result.dor_passed or set(result.blockers) == {'dependency_not_verified'})):

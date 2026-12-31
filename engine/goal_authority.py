@@ -61,6 +61,13 @@ def approval_records(path, owner, root):
              set(tasks)==set(parent['execution_plans'])==set(bundle['plans'])
              and set(bundle['provider_approval_previews'])<=set(tasks),
              'goal_plan_set_mismatch')
+    if len(parent['milestone_allowlist'])>1:
+        from engine.backlog import flatten_items
+        from engine.planning import load_planning_baseline
+        canonical={t['id']:t.get('milestone_ref') for t in flatten_items(load_planning_baseline(source).backlog)}
+        _require(all(canonical.get(tid)==bundle['plans'][tid]['input']['milestone_id'] for tid in tasks)
+                 and {canonical[tid] for tid in tasks}==set(parent['milestone_allowlist']),
+                 'goal_milestone_scope_mismatch')
     limits=parent['limits']
     _require(limits['max_stories']==len(tasks) and limits['max_provider_invocations']==len(bundle['provider_approval_previews'])
              and not limits['paid_api_fallback'] and limits['max_cost_microusd']==0

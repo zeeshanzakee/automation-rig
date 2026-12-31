@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "workspace_id": "release-readiness",
+  "title": "Release readiness report",
+  "rationale": "Validate a local change inventory and report missing evidence before a release review.",
+  "alternatives": ["Keep an operator-managed spreadsheet and reconcile changes manually."],
+  "tradeoffs": ["A local CLI works offline but requires an up-to-date export."],
+  "risks": ["Unknown deployment status must remain visible."],
+  "capacity": 2,
+  "outcomes": [
+    {
+      "id": "REQ-001",
+      "title": "Validate change inventory",
+      "description": "Read JSON change records and reject ambiguous identifiers.",
+      "component": "inventory",
+      "kind": "library",
+      "depends_on": [],
+      "files": ["src/inventory.py", "tests/test_inventory.py"],
+      "checks": [
+        {"criterion": "Preserve every unique change ID from a valid input.", "test": "tests/test_inventory.py::test_unique", "polarity": "positive"},
+        {"criterion": "Reject duplicate IDs before generating any report.", "test": "tests/test_inventory.py::test_duplicate", "polarity": "negative"}
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "title": "Classify release evidence",
+      "description": "Evaluate each change against the evidence attached by the release lead.",
+      "component": "evidence",
+      "kind": "library",
+      "depends_on": [],
+      "files": ["src/evidence.py", "tests/test_evidence.py"],
+      "checks": [
+        {"criterion": "A signed test receipt is listed as supplied.", "test": "tests/test_evidence.py::test_supplied", "polarity": "positive"},
+        {"criterion": "Flag missing receipts as unknown and never infer a pass.", "test": "tests/test_evidence.py::test_missing", "polarity": "negative"}
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "title": "Produce release review report",
+      "description": "Print the inventory, outstanding evidence and a release recommendation.",
+      "component": "report",
+      "kind": "cli",
+      "depends_on": ["inventory", "evidence"],
+      "files": ["src/report.py", "tests/test_report.py"],
+      "checks": [
+        {"criterion": "One report row appears per change ID in sorted order.", "test": "tests/test_report.py::test_order", "polarity": "positive", "level": "integration"},
+        {"criterion": "Exit with status 2 when any receipt is missing.", "test": "tests/test_report.py::test_unknown", "polarity": "negative", "level": "integration"}
+      ]
+    }
+  ],
+  "interfaces": [
+    {"id":"read-changes","consumer":"report","provider":"inventory","protocol":"python-function","description":"Read an inventory export.","contract":{"type":"object","properties":{"changes":{"type":"array"}},"required":["changes"],"additionalProperties":false}},
+    {"id":"check-receipt","consumer":"report","provider":"evidence","protocol":"python-function","description":"Inspect the evidence supplied for one change.","contract":{"type":"object","properties":{"id":{"type":"string"},"receipt":{"type":["string","null"]}},"required":["id","receipt"],"additionalProperties":false}}
+  ]
+}

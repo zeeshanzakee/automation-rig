@@ -9,6 +9,25 @@ import ast
 from collections.abc import Mapping
 
 
+def _class_interface(node: ast.ClassDef) -> str:
+    """Keep class API and declarative fields. Do not send method implementations."""
+    for member in node.body:
+        if isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            docs = member.body[:1] if ast.get_docstring(member, clean=False) is not None else []
+            member.body = docs + [ast.Expr(value=ast.Constant(value=...))]
+        elif isinstance(member, ast.ClassDef):
+            _class_interface(member)
+        elif isinstance(member, (ast.Assign, ast.AnnAssign, ast.Pass, ast.Import, ast.ImportFrom)):
+            # Dataclass fields, class attributes and aliases are contracts.
+            # Refuse executable function bodies masquerading as fields.
+            if any(isinstance(item,ast.Lambda) for item in ast.walk(member)):
+                raise ValueError("coding_context_dynamic_class_interface")
+        elif not (isinstance(member,ast.Expr) and isinstance(member.value,ast.Constant)
+                  and isinstance(member.value.value,str)):
+            raise ValueError("coding_context_dynamic_class_interface")
+    return ast.unparse(node)
+
+
 def project_python(source: str, selection: Mapping) -> dict:
     if (not isinstance(selection, Mapping) or set(selection) != {'mode','symbols'}
             or selection['mode'] not in {'symbols','append_only','interfaces'}
@@ -28,14 +47,13 @@ def project_python(source: str, selection: Mapping) -> dict:
     if selection['mode'] in {'symbols','interfaces'} and not chosen:
         raise ValueError('coding_context_symbols_required')
     if selection['mode']=='interfaces':
-        # Read-only public contracts: signatures/docs (not implementation
-        # bodies) plus explicitly selected class definitions and imports.
+        # Read-only contracts include constructors and method signatures.
+        # The parsed module is per-call and is never imported or executed.
         interfaces=[]
         for name in sorted(chosen):
             node=definitions[name][0]
             if isinstance(node,ast.ClassDef):
-                start=min([node.lineno,*[d.lineno for d in node.decorator_list]])
-                interfaces.append({'symbol':name,'class_definition':''.join(lines[start-1:node.end_lineno])})
+                interfaces.append({'symbol':name,'class_definition':_class_interface(node)})
             else:
                 prefix='async def ' if isinstance(node,ast.AsyncFunctionDef) else 'def '
                 signature=prefix+name+'('+ast.unparse(node.args)+')'

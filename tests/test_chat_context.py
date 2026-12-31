@@ -159,3 +159,18 @@ def test_screen_raw_strings_before_json_escaping(text):
     assert "exclusions" not in ctx.fields_of(row)
     assert json.loads(row.projection)["withheld"] == ["exclusions"]
     assert "synthetic" not in row.text
+
+
+def test_current_rig_machine_policy_recovers_all_eight_criteria():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    document = json.loads((root / "rig-build/backlog.json").read_bytes())
+    expected, = [s["acceptance_criteria"] for e in document["items"] for s in e.get("subtasks", [])
+                 if s["id"] == "RIG-0024.24"]
+    text = "@Mary RIG-0024.24 criteria"
+    mode, hits = ctx.select(chat.documents(root,"rig-build"), text)
+    data, refs = ctx.compile_input("rig-build", text, chat.address(text), [], mode, hits, chat.safe)
+    assert mode == "exact" and len(refs) == len(hits) == 1
+    assert len(expected) == 8 and refs[0]["source_id"] == "RIG-0024.24"
+    assert json.loads(data["sources"][0]["text"])["included"]["acceptance_criteria"] == expected
+    assert len(json.dumps(data,ensure_ascii=False,separators=(",",":")).encode()) <= 10500

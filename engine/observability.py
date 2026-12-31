@@ -213,3 +213,41 @@ def central_observability(root: str | Path, *, days: int = 31) -> dict[str, Any]
     if not _SCHEMA.is_valid(result):
         raise ValueError("observability_contract_invalid")
     return result
+
+
+def story_usage(root: Path, story: str) -> dict:
+    """Owner-only drilldown. No models, payloads, arbitrary identifiers or ledger paths."""
+    from engine.delivery_intelligence import safe_json
+    from engine.backlog import flatten_items
+    import re
+    root = root.resolve(strict=True)
+    source = safe_json(root / "rig-build/backlog.json", root)
+    if (not isinstance(story, str) or not re.fullmatch(r"RIG-\d{4}\.\d{1,5}", story)
+            or not source or sum(i["id"] == story for i in flatten_items(source)) != 1):
+        raise ValueError("unknown_story")
+    database = shared_state_database(root)
+    absent = dict(story=story, status="unavailable")
+    if not database.is_file() or database.resolve() != database:
+        return absent
+    try:
+        with closing(sqlite3.connect(database.as_uri() + "?mode=ro", uri=True, timeout=3)) as db:
+            db.row_factory = sqlite3.Row
+            db.execute("PRAGMA trusted_schema=OFF")
+            db.execute("BEGIN")
+            tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            if "usage_event_keys" not in tables:
+                return absent
+            attempts = _attempts(_usage_rows(db, tables))
+    except (sqlite3.Error, ValueError, TypeError, KeyError):
+        return absent
+    today = datetime.now(timezone.utc).date()
+    first = today - timedelta(days=30)
+    selected = {k: v for k, v in attempts.items() if all(
+        p.get("workspace_id") == "rig-build" and p.get("task_id") == story for _, p in v.values())}
+    other_identity = sum(k not in selected and any(
+        first <= t.date() <= today and p.get("workspace_id") == "rig-build" and p.get("task_id") == story
+        for t, p in v.values()) for k, v in attempts.items())
+    overall, daily, conflicts = _aggregate(selected, first, today)
+    return dict(story=story, status="observed" if daily else "no_matching_attempts",
+                from_utc=first.isoformat(), through_utc=today.isoformat(), overall=overall, daily=daily,
+                conflicting_attempts=conflicts + other_identity)

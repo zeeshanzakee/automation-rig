@@ -113,6 +113,14 @@ class TestCommonWorkflow(unittest.TestCase):
             done.set()
             worker.join(30)
         self.assertEqual(error, [])
+        self.assertFalse(worker.is_alive())
+        # The overlapping request that was denied during the first writer
+        # can now dispatch once. A replay must use the stored result.
+        with patch.object(runner, "dispatch_tool", return_value=OK) as dispatch:
+            for _ in range(2):
+                retry = self.run_flow("overlap", flow(step("first")), admission=WorkflowAdmission(str(a), 2))
+                self.assertEqual(retry["status"], "success")
+            dispatch.assert_called_once()
 
     def test_crash_reservation_and_non_idempotent_reconciliation(self):
         p = self.root / "scope"

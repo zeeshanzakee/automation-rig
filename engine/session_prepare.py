@@ -52,6 +52,21 @@ def _private_write(path, data):
     with os.fdopen(fd,'wb') as f:f.write(data);f.flush();os.fsync(f.fileno())
 
 
+def check_test_mappings(baseline, task):
+    tid=task['id']
+    # The retained-test gate requires exact passing pytest node identities.
+    # Decline a plan before spending its provider budget if they are missing.
+    spec_ids=set(task.get('test_refs',[]))
+    specs=[s for s in baseline.test_specifications['items'] if s['id'] in spec_ids]
+    if (not spec_ids or len(specs)!=len(spec_ids) or any(
+        s.get('backlog_ref')!=tid or not s.get('cases') or any(
+            c.get('verification_mode','automated')!='automated'
+            or c.get('execution_kind') not in (None,"full_regression")
+            or not isinstance(c.get('pytest_node_id'),str)
+            or '::' not in c['pytest_node_id'] for c in s['cases']) for s in specs)):
+        raise ValueError('mandatory_test_mapping_missing:'+tid)
+
+
 def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids, routing, duration=3600,
             priority_ref=None, remote=None, standalone=False, canonical_ref='refs/heads/main', session_id=None, author_name, author_email, max_context_bytes, external_commit=None, rework=None, rework_recovery=None):
     """Build an exact finite preview. Routing decisions are not provider approvals.
@@ -81,6 +96,7 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
     blocked={tid:asdict(result) for tid,result in readiness.items() if tid not in eligible_ids}
     ranked=order_candidates(eligible,load_priority_groups(source),_release_sequence(baseline))
     if not ranked:raise ValueError('no_eligible_tasks_for_preview')
+    milestones=list(dict.fromkeys(task['milestone_ref'] for task in ranked))
     if external_commit is not None and (len(task_ids)!=1 or len(ranked)!=1 or deferred):
         raise ValueError('external_change_requires_one_currently_eligible_story')
     manifests={m['id']:m for p in root.glob('tools/*/manifests/*.json') for m in [json.loads(p.read_text())]}
@@ -109,9 +125,13 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
     plans_dir=shared_state_root(root)/'plans'/sid
     common={'workspace_id':'rig-build','source_fingerprint':source_fingerprint(root)['digest'],'target_fingerprint':source_fingerprint(source)['digest'],
       'controller_commit':controller,'initial_baseline_sha':baseline_sha,'expires_at':(datetime.now(timezone.utc)+timedelta(seconds=duration)).isoformat(),
-      'workspace_root':str(workspace),'worktree_root':str(trees),'milestone_allowlist':[milestone],
+      'workspace_root':str(workspace),'worktree_root':str(trees),'milestone_allowlist':milestones,
       'operation_authority':POLICY,'approved_executables':list(dict.fromkeys(executables)),
       'stop_conditions':['expiry','revocation','invalid_evidence'],'approval_mode':'envelope'}
+    from engine.machine_policy import resolve, check_budget
+    local_policy=resolve(root)
+    if local_policy:
+        common['machine_policy_fingerprint']=local_policy['fingerprint']
     parent={**common,'session_id':sid,'authority_role':'session','task_allowlist':[t['id'] for t in ranked],
             'execution_plans':{},'capabilities':[],'continue_independent_when_blocked':True}
     if priority_ref:parent['live_priority_ref']=priority_ref
@@ -148,21 +168,15 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
                            'timeout_seconds':min(requested['timeout_seconds'],m['max_seconds'],limits.get('max_timeout_seconds',600),duration),
                            'max_retries':0,'max_local_context_bytes':min(max_context_bytes,limits.get('max_context_bytes',max_context_bytes),config['budget_policy']['max_cli_context_bytes'])}
             if any(v<1 for k,v in coding_budget.items() if k!='max_retries') or any(coding_budget[k]!=v for k,v in requested.items()):raise ValueError('invalid_provider_budget')
+            check_budget(local_policy,'idris',model,tid,coding_budget,session_remaining=duration)
+            if local_policy:
+                from engine.machine_policy import verify_coding_route
+                verify_coding_route(root,task,r)
             total_in+=coding_budget['max_input_tokens'];total_out+=coding_budget['max_output_tokens']
         edit_scope=[c['path'] for c in external['changes']] if external else task.get('files_to_modify',[])
         if not edit_scope or any(not isinstance(p,str) or PurePosixPath(p).is_absolute() or '..' in PurePosixPath(p).parts for p in edit_scope):raise ValueError('invalid_canonical_edit_scope')
         if not any(p.startswith('tests/') and p.endswith('.py') for p in task.get('files_to_read',[])+edit_scope):raise ValueError('canonical_test_scope_required')
-        # The retained-test gate requires exact passing pytest node identities.
-        # Decline a plan before spending its provider budget if they are missing.
-        spec_ids=set(task.get('test_refs',[]))
-        specs=[s for s in baseline.test_specifications['items'] if s['id'] in spec_ids]
-        if (not spec_ids or len(specs)!=len(spec_ids) or any(
-            s.get('backlog_ref')!=tid or not s.get('cases') or any(
-                c.get('verification_mode','automated')!='automated'
-                or c.get('execution_kind') not in (None,"full_regression")
-                or not isinstance(c.get('pytest_node_id'),str)
-                or '::' not in c['pytest_node_id'] for c in s['cases']) for s in specs)):
-            raise ValueError('mandatory_test_mapping_missing:'+tid)
+        check_test_mappings(baseline,task)
         child={**common,'session_id':suffix,'authority_role':'task','task_allowlist':[tid],'capabilities':[]}
         for role,wf,tools in CATALOG:
             for tool in tools:
@@ -204,7 +218,7 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
                 source,baseline_sha,coding)
         payload={'request':{'request_id':suffix,'intent':'rig_build','workspace_id':'rig-build'},'worktree':wt,
                  'integration':{**wt,'workspace_type':'integration-'+sid if rework is not None or rework_recovery is not None else 'integration','target_path':str(integration)},'coding':coding,'source_root':'$session.source_root',
-                 'milestone_id':milestone,'author_name':author_name,'author_email':author_email,
+                 'milestone_id':task['milestone_ref'],'author_name':author_name,'author_email':author_email,
                  'interpreter_provision':{'approved_interpreter':str(interpreter),'expected_config_sha256':hashlib.sha256(cfg.read_bytes()).hexdigest()},
                  'max_ai_invocations':0 if external else 1,'decisions_ref':f'rig-build/builds/{tid.split(".")[0]}/evidence/{suffix}-decisions.json','approval_wait_seconds':0}
         if not validate_pending_input(payload,root,source,baseline_sha):raise ValueError('native_input_contract_invalid:'+tid)
@@ -223,8 +237,11 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
     for src in [str(source)]+[p['next_source_root'] for p in plans.values()]:
         for perm in manifests['delivery.select_next']['permissions']:
             scope={'resource':'backlog' if perm=='backlog.read' else 'delivery','workspace_id':'rig-build','source_root':src}
-            if perm=='delivery.plan':scope['milestone_id']=milestone
-            cap('delivery','david.plan_next',perm,scope)
+            if perm=='delivery.plan':
+                for selected in milestones:
+                    cap('delivery','david.plan_next',perm,{**scope,'milestone_id':selected})
+            else:
+                cap('delivery','david.plan_next',perm,scope)
     validate_envelope(parent,root)
     return {'status':'preview','parent':parent,'plans':plans,'provider_approval_previews':provider_previews,'coding_context_previews':context_previews,'readiness_blockers':blocked,'deferred_dependencies':deferred,'parent_approval':approval_preview(parent,root),
             'child_approvals':{tid:approval_preview(p['task_envelope'],root) for tid,p in plans.items()},'approvals_issued':False}
@@ -232,6 +249,7 @@ def preview(root, source, workspace, trees, interpreter, *, milestone, task_ids,
 
 def write_preview(bundle,root):
     root=Path(root).resolve();state=shared_state_root(root);parent=bundle['parent'];base=state/'plans';folder=base/parent['session_id']
+    validate_envelope(parent,root)
     for p in (state,base):
         if p.is_symlink():raise ValueError('protected_plan_directory_required')
         p.mkdir(mode=0o700,parents=True,exist_ok=True)

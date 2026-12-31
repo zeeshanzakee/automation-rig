@@ -32,6 +32,25 @@ def plan(root, sid):
     return path,value
 
 def run_action(root, action, body):
+    if action=="brief-plan" and set(body)=={"brief_text"}:
+        from engine.project_brief import _no_duplicate_pairs
+        body={"brief":json.loads(body["brief_text"],object_pairs_hook=_no_duplicate_pairs)}
+    if action=="brief-plan" and set(body)=={"brief"}:
+        from engine.project_brief import plan_brief
+        return plan_brief(body["brief"])
+    if action=="native-progress" and set(body)=={"session_id"}:
+        from engine.native_delivery import status
+        return status(root,body["session_id"])
+    if action=="story-usage" and set(body)=={"story"}:
+        from engine.observability import story_usage
+        return story_usage(root,body["story"])
+    if action=="vector-health" and not body:
+        from engine import vector
+        config=vector._read_config()
+        if config.get("mode")!="http" or config.get("host") not in {"localhost","127.0.0.1","::1"}:
+            return {"status":"not_checked","reason":"requires_local_http"}
+        state=vector.health().get("status")
+        return {"status":state if state in {"reachable","degraded"} else "unavailable"}
     if action.startswith("chat-"):
         from engine.adam_chat import control
         return control(root,action[5:],body)
@@ -135,15 +154,22 @@ def run_action(root, action, body):
         return select(result,("status","reason_code","execution_id","checkpoint","failure","operator_warning"))
     raise ValueError("unknown_operation")
 
-def install(app,root,token,port):
+REVIEW_ACTIONS = ("brief-plan","native-progress","story-usage","vector-health")
+
+
+def install(app,root,token,port,*,review_only=False):
     @app.get("/api/control/config")
     def config():
         secret=token() if callable(token) else token
-        return {**({"controller":token.controller} if callable(token) else {}),"enabled":bool(secret),"operations":["chat-stream","local-stream","local-journal","local-diagnose","native-diagnose","chat-list","chat-preview","chat-open","chat-send","chat-stop","chat-history","local-preview","local-apply","local-status","local-review","local-promote","local-revoke","preview-request","submit-request","status","pause","cancel","review-goal","approve-goal","run-goal","package-status","package-resume","package-revoke","batch-status","batch-resume","batch-revoke","package-lesson"] if secret else []}
+        if review_only:
+            return {"enabled":bool(secret),"review_only":True,"operations":list(REVIEW_ACTIONS) if secret else []}
+        return {**({"controller":token.controller} if callable(token) else {}),"enabled":bool(secret),"operations":["brief-plan","native-progress","story-usage","vector-health","chat-stream","local-stream","local-journal","local-diagnose","native-diagnose","chat-list","chat-preview","chat-open","chat-send","chat-stop","chat-history","local-preview","local-apply","local-status","local-review","local-promote","local-revoke","preview-request","submit-request","status","pause","cancel","review-goal","approve-goal","run-goal","package-status","package-resume","package-revoke","batch-status","batch-resume","batch-revoke","package-lesson"] if secret else []}
 
     @app.post("/api/control/{action}")
     async def control(action: str, request: Request):
         secret=token() if callable(token) else token
+        if review_only and action not in REVIEW_ACTIONS:
+            raise HTTPException(403,"review_only")
         if not secret: raise HTTPException(403,"owner_controls_disabled")
         host=request.headers.get("host","")
         if (request.client is None or request.client.host not in {"127.0.0.1","::1"}
@@ -158,17 +184,26 @@ def install(app,root,token,port):
             data.extend(chunk)
             if len(data)>64*1024: raise HTTPException(413,"request_too_large")
         try:
-            body=json.loads(data)
+            from engine.project_brief import _no_duplicate_pairs
+            body=json.loads(data,object_pairs_hook=_no_duplicate_pairs) if action=="brief-plan" else json.loads(data)
             if not isinstance(body,dict): raise ValueError()
             if action in ("chat-stream","local-stream"):
                 from engine.conversation_stream import stream
                 return stream(root,"chat-send" if action=="chat-stream" else "local-apply",body,run_action)
             result=await run_in_threadpool(run_action,root,action,body)
-            if action.startswith(("chat-","local-")):
+            if action in {"brief-plan","native-progress","story-usage","vector-health"} or action.startswith(("chat-","local-")):
                 from fastapi.responses import JSONResponse
                 return JSONResponse(result,headers={"Cache-Control":"no-store"})
             return result
         except (ValueError,TypeError,KeyError,AttributeError,OSError,RuntimeError) as exc:
+            if action=="brief-plan":
+                code=str(exc) if type(exc) is ValueError else ""
+                if code not in {"invalid_brief_size_or_sensitive_input","duplicate_keys","duplicate_identity",
+                        "invalid_project_brief","unexpected_or_missing_fields","invalid_outcome","invalid_dependency",
+                        "invalid_design_text","invalid_design_or_constraints","invalid_acceptance_case","duplicate_criterion",
+                        "acceptance_criteria_required","test_outside_declared_scope","duplicate_dependency"}:
+                    code="invalid_brief_or_graph"
+                raise HTTPException(409,code) from None
             if action.startswith("chat-"):
                 code=str(exc)
                 if code in {"conversation_busy","linked_workspace","source_limit_or_duplicate","invalid_workspace","workspace_mismatch",

@@ -217,3 +217,57 @@ def test_committed_remediation_context_preserves_original_contract(checkouts):
     record['disposition']='closed'
     prompt,_=build_coding_context(task,updated,scope,['tests/test_knowledge.py'],source,sha,coding)
     assert finding['id'] not in {f['id'] for f in json.loads(prompt).get('independent_defect_findings',[])}
+
+
+def test_machine_policy_bound_to_reviewed_plan_and_approval(checkouts):
+    from engine.machine_policy import change, resolve, inspect
+    from engine.operator_session import validate_envelope
+    from tools.ai.execute_coding_task import PROPOSAL_SCHEMA
+    root,source,workspace,trees,interpreter,state=checkouts
+    tid='RIG-0002.5'
+    selected=route(tid)
+    def prepare():
+        return preview(root,source,workspace,trees,interpreter,milestone='MS-0.1',task_ids=[tid],
+                       routing={tid:selected},session_id='fixture',author_name='Fixture',
+                       author_email='test@invalid',max_context_bytes=65536)
+    def update(action,data):
+        review=change(root,action,data)
+        change(root,action,data,review['digest'])
+    old=prepare()
+    from engine.operational_commission import route_stories
+    from engine.model_routing import Model
+    from dataclasses import asdict
+    model=Model('luna','openai','subscription-default','cli','subscription',('coding',),1000,200,60,True,True)
+    state.mkdir(mode=0o700)
+    inventory=state/'model-inventory.json'
+    inventory.write_text(json.dumps([asdict(model)]))
+    inventory.chmod(0o600)
+    update('setup',{'agents':{'idris':120}})
+    with pytest.raises(ValueError,match='machine_coding_route_changed'):
+        prepare()  # Incomplete route with otherwise valid model and budget.
+    task=next(t for t in flatten_items(json.loads((root/'rig-build/backlog.json').read_text())) if t['id']==tid)
+    selected=route_stories([task],json.loads((root/'config/model-routing.json').read_text()),
+                           (model,),input_tokens=1000,output_tokens=200,seconds=60)[tid]
+    selected['complexity_tier']='C3'
+    with pytest.raises(ValueError,match='machine_coding_route_changed'):
+        prepare()
+    selected['complexity_tier']='C0'
+    with pytest.raises(ValueError,match='machine_policy_changed'):
+        validate_envelope(old['parent'],root)
+    bundle=prepare()
+    profile=resolve(root)
+    for envelope in [bundle['parent'],bundle['plans'][tid]['task_envelope']]:
+        assert envelope['machine_policy_fingerprint']==profile['fingerprint']
+        assert validate_envelope(envelope,root)==envelope
+    report=bundle['coding_context_previews'][tid]
+    schema_bytes=len(json.dumps(PROPOSAL_SCHEMA,separators=(',',':')).encode('utf-8'))
+    assert report['cli_with_schema_bytes']==report['cli_bytes']+schema_bytes<=report['limit_bytes']
+    write_preview(bundle,root)
+    assert inspect(root)['sessions'][0]['state']=='requires_authority_check'
+    update('set',{'tasks':{tid:59}})
+    with pytest.raises(ValueError,match='machine_policy_changed'):
+        validate_envelope(bundle['parent'],root)
+    assert inspect(root)['sessions'][0]['state']=='invalid_or_changed'
+    with pytest.raises(ValueError,match='machine_invocation_timeout_exceeded'):
+        prepare()
+    assert not (state/'state/approvals.db').exists()

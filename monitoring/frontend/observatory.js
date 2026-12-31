@@ -246,6 +246,11 @@ function render(){
    gridtable("Outstanding commissioning obligations","Existing authoritative tasks; no competing register.",c?.obligations||[],[["id","Task"],["title","Title"],["status","Status"],["remaining","Remaining"]]);
   }
   metrics([["Linked requirements",missingRequirements?"Unavailable":req.filter(r=>r.linked_tasks?.length).length,"Declared traceability"],["Missing task links",missingRequirements?"Unavailable":req.filter(r=>!r.linked_tasks?.length).length,"Requirements without a leaf reference"],["Dependency blockers",missing?"Unavailable":all.filter(r=>r.unverified_dependencies.length).length,"Undelivered predecessors"]]);
+  gridtable("Engineering measures","Per workspace. Ratios describe declared backlog data. Empty denominators stay unknown.",list("measures"),[["workspace","Project"],["definition","Measure"],["numerator","Count"],["denominator","Base"],["ratio","Ratio"],["status","Basis"],["source","Source"],["principle","Principle"]]);
+  if(data.criterion_review){
+   const review=data.criterion_review;
+   gridtable("Commissioning by criterion",review.status==="unavailable"?"Review unavailable. Check backlog and criterion drift.":"Engineering coverage only. Use the story and ordinal in the coverage report for exact wording and test references.",filtered(review.rows),[["id","Story / criterion"],["status","Coverage"],["lifecycle","Story status"],["dependencies","Unverified dependencies"],["test_references","Test refs"]]);
+  }
   gridtable("Risk-based verification & standards","Declared test coverage and blocked dependencies, not certified compliance.",all,[...common,["required_tests","Required tests"],["unverified_dependencies","Dependency blockers"]]);
   const gaps=[["Critical path & float","Duration and schedule baseline required"],["Schedule variance","Approved time baseline required"],["Historical forecasts","Comparable completion history required"],["Resource capacity","Time-based allocation required"],["Probabilistic forecasts","Sufficient calibrated history required"],["What-if simulator","Approved schedule and capacity inputs required"],["Five DORA metrics","Deployment, incident and recovery records required"],["SLO & error budgets","Service telemetry and SLO targets required"],["Runtime topology","Observed runtime dependencies required"],["Product quality","Product quality measurements required"],["Risk verification","Risk-to-test evidence required"],["Requirements readiness","Available in requirements view; criterion-level readiness pending"],["Bidirectional traceability","Available in requirements view; criterion-level evidence pending"],["Requirements volatility","Historical baselines required"],["Progressive release","Promotion and rollout telemetry required"],["Standards assurance","Independent compliance evidence required"],["Benefits realisation","Approved baselines and measured outcomes required"],["Engineering maturity","Approved model and assessment evidence required"],["Knowledge & vector health","Independent live health verification required"]];
   gridtable("Analytics measurement readiness","Unavailable metrics are not zero, simulated or inferred.",gaps.map(([title,reason],i)=>({id:"SDLC-"+(i+1),title,status:"not measured / partial",reason})),[["id","View"],["title","Metric"],["status","Status"],["reason","Missing source"]]);
@@ -675,11 +680,35 @@ function controller(){
  if((!living||view==="conversation")&&config.operations?.includes("chat-preview"))adamConversation(container);
  if(config.operations?.includes("local-preview"))localDelivery(container);
  if(view==="conversation")return;
+ if(config.review_only)container.append(make("p","Planning session. This token cannot change a project, approve work, or invoke a model."));
  const label=make("label","Adam request · structured JSON");label.htmlFor="adam-request";const area=make("textarea");area.id="adam-request";area.placeholder='{"request_id":"demo-01","workspace_id":"demo","intent":"new_project"}';append(container,label,area);
  const digest=field("Reviewed request digest","request-digest");digest.value=requestDigest;const session=field("Session or batch ID","session-id"),goal=field("Exact reviewed native envelope digest","goal-digest"),out=make("pre","No control operation submitted.");
+ if(config.review_only){
+  for(const e of [label,area,digest,goal,container.querySelector('label[for="request-digest"]'),container.querySelector('label[for="goal-digest"]')])e?.remove();
+ }
  const actions=make("div",undefined,"actions");out.setAttribute("role","status");out.setAttribute("aria-live","polite");container.append(actions,out);
- async function call(action,body){if(!token){out.textContent="Owner token required.";return}if(!["preview-request","status","package-status","package-lesson","batch-status","review-goal"].includes(action)&&!confirm("Authorise "+action+" through Rig's existing controls?"))return;out.textContent="Running "+action+"…";try{const r=await fetch("/api/control/"+action,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(body)});const d=await r.json();out.textContent=JSON.stringify(d,null,2);if(action==="preview-request"&&d.digest){requestDigest=d.digest;digest.value=d.digest}if(action==="review-goal"&&d.digest)out.textContent+="\nReview the exact private file on disk before manually entering its digest.";if(!r.ok)return;queue()}catch(e){out.textContent="Controller unavailable: "+e.message}}
+ async function call(action,body){if(!token){out.textContent="Owner token required.";return}if(!["brief-plan","story-usage","native-progress","preview-request","status","package-status","package-lesson","batch-status","review-goal"].includes(action)&&!confirm("Authorise "+action+" through Rig's existing controls?"))return;out.textContent="Running "+action+"…";try{const r=await fetch("/api/control/"+action,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify(body)});const d=await r.json();out.textContent=JSON.stringify(d,null,2);if(action==="preview-request"&&d.digest){requestDigest=d.digest;digest.value=d.digest}if(action==="review-goal"&&d.digest)out.textContent+="\nReview the exact private file on disk before manually entering its digest.";if(!r.ok)return;if(action==="brief-plan"){
+  const summary=[d.workspace_id+" · "+d.status,d.stories.length+" stories  /  "+d.waves.length+" waves"];
+  d.waves.forEach((ids,n)=>summary.push("Wave "+(n+1)+"  "+ids.join(" + ")));
+  for(const row of d.stories){
+   summary.push("",row.id+"  "+row.title,"Depends on  "+(row.dependencies.join(", ")||"none"));
+   for(const ac of row.acceptance_trace)summary.push("  "+ac.id+"  "+ac.criterion+"  ["+ac.mode+" · pending]");
+  }
+  out.textContent=summary.join("\n")+"\n\n"+JSON.stringify(d,null,2);
+ }queue()}catch(e){out.textContent="Controller unavailable: "+e.message}}
  function button(label,action,body){const b=make("button",label);b.onclick=async()=>{b.disabled=true;try{await call(action,body())}catch(e){out.textContent="Invalid input: "+e.message}finally{b.disabled=false}};actions.append(b)}
+ if(config.operations?.includes("brief-plan")){
+  const story=field("Rig story for 31-day usage","usage-story");story.placeholder="RIG-0020.5";
+  const brief=make("textarea");brief.id="delivery-brief";brief.placeholder="Paste a project brief JSON document";
+  const explain=make("label","Project plan preview · see docs/project-brief-example.json");explain.htmlFor=brief.id;
+  append(container,explain,brief);
+  button("Plan project brief","brief-plan",()=>({brief_text:brief.value}));
+  button("Show story usage","story-usage",()=>({story:story.value.trim()}));
+  button("Check local Chroma","vector-health",()=>({}));
+  button("Native progress","native-progress",()=>({session_id:session.value.trim()}));
+  container.append(actions,out);
+ }
+ if(config.review_only)return;
  button("Preview Adam request","preview-request",()=>({request:JSON.parse(area.value)}));button("Submit reviewed request","submit-request",()=>({request:JSON.parse(area.value),digest:digest.value}));for(const [action,label] of [["status","Session status"],["package-status","Package status"],["package-lesson","Verified lesson"],["batch-status","Batch status"],["batch-resume","Resume approved batch"],["batch-revoke","Revoke batch"],["package-resume","Resume approved package"],["package-revoke","Revoke package"],["pause","Pause"],["cancel","Cancel"],["review-goal","Review native goal"]])button(label,action,()=>({session_id:session.value}));button("Approve reviewed goal","approve-goal",()=>({session_id:session.value,digest:goal.value}));button("Run / resume approved goal","run-goal",()=>({session_id:session.value,digest:goal.value}));
 }
 async function load(){

@@ -262,3 +262,19 @@ def test_native_cli_failure_codes_are_sanitised_and_artifacts_cleaned(tmp_path, 
     assert safe_cli_failure_code(exc.value) == expected
     assert 'private' not in str(exc.value)
     assert not _artifact_directory(tmp_path.resolve(), 'fixture').exists()
+
+
+def test_adapter_blocks_combined_schema_and_prompt_before_writing_artifacts(tmp_path):
+    from providers.codex_cli import CLIUnavailable
+    executable=tmp_path/"codex"
+    executable.write_text("#!/bin/sh\nexit 99\n")
+    executable.chmod(0o700)
+    payload={"input":{"prompt":"scheduling"},"edit_scope":["new.py"],"context_refs":[],"reason":"fixture",
+             "output_schema":{"type":"object","description":"Σ"*200}}
+    total=CodexCLIAdapter.local_prompt_bytes(payload)+len(json.dumps(payload["output_schema"],separators=(",",":")).encode())
+    adapter=CodexCLIAdapter(executable=str(executable),worktree=tmp_path,max_context_bytes=total-1,
+                            runner=lambda *_a,**_kw:pytest.fail("should never launch"))
+    with pytest.raises(CLIUnavailable,match="cli_local_context_limit_exceeded"):
+        adapter.invoke(payload,model="subscription-default",timeout_seconds=30,max_output_tokens=100,
+                       idempotency_key="bounded",cancellation_token="cancel")
+    assert not _artifact_directory(tmp_path,"bounded").exists()

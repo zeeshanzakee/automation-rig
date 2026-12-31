@@ -147,7 +147,8 @@ def main():
     require(native.verify_checkout(root,commit),"clean_controller_required")
     host._inventory(root)
     auth,_=host._environment(root)
-    node=os.environ["RIG_CODEX_NODE_EXECUTABLE"]
+    from engine.machine_policy import NODE, host_reference
+    node=host_reference(root,NODE) or ""
     codex=shutil.which("codex")
     require(Path(node).is_absolute() and os.access(node,os.X_OK) and codex and Path(codex).is_absolute(),
             "codex_or_node_missing")

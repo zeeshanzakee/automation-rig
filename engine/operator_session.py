@@ -26,6 +26,8 @@ def validate_envelope(value, root=ROOT):
     schema=json.loads((root/'contracts/operating-envelope.v1.schema.json').read_text())
     if not Draft202012Validator(schema,format_checker=FormatChecker()).is_valid(value):
         raise ValueError('operating_envelope_invalid')
+    from engine.machine_policy import verify_binding
+    verify_binding(root,value)
     return value
 
 

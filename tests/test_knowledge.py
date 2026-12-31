@@ -321,3 +321,41 @@ def test_model_mismatch_prevents_writes(rig):
     assert failure.value.reason_code == 'embedding_rejected'
     assert rig.calls == []
     assert rig.collections['project_alpha'].records['one']['document'] == 'original'
+
+
+def test_retriever_exact_hit_does_not_query_vectors(rig):
+    from engine.knowledge.retriever import retrieve
+    hit=retrieve("alpha",[source()],access_context=rig.access,source_id="one",query="unrelated",
+                 allow_semantic=True,semantic_backend=lambda *a,**kw:pytest.fail("vector used"))
+    assert hit["mode"]=="exact" and hit["matches"][0]["text"]=="original"
+
+
+def test_retriever_no_exact_hit_falls_back_to_vectors(rig):
+    from engine.knowledge.retriever import retrieve
+    from engine.permissions import PermissionDecision
+    calls=[]
+    def search(scope, query, *, access_context):
+        assert scope=="alpha" and access_context==rig.access
+        calls.append(query)
+        return {"ids":[["one"]],"metadatas":[[dict(scope=scope,source_id="one",source_ref="notes/one.md",
+                source_hash=hashlib.sha256(b"original").hexdigest())]]}
+    result=retrieve("alpha",[source()],access_context=rig.access,query="no-match",allow_semantic=True,
+                    semantic_permission_check=lambda p,s:PermissionDecision(p=="vector.read","allowed"),semantic_backend=search)
+    assert calls==["no-match"] and result["mode"]=="semantic" and result["matches"][0]["text"]=="original"
+    with pytest.raises(PermissionError):
+        retrieve("alpha",[source()],access_context=rig.access,query="no-match",allow_semantic=True,semantic_backend=search)
+    assert calls==["no-match"]
+
+
+def test_retriever_excludes_inaccessible_sources(rig):
+    from engine.knowledge.retriever import retrieve
+    denied=source(scope="beta")
+    assert retrieve("alpha",[denied],access_context=rig.access,source_id="one")["matches"]==[]
+    with pytest.raises(PermissionError):
+        retrieve("beta",[denied],access_context=rig.access,source_id="one")
+
+
+def test_retriever_empty_results_do_not_invent_sources(rig):
+    from engine.knowledge.retriever import retrieve
+    assert retrieve("alpha",[],query="empty",access_context=rig.access,allow_semantic=True)["matches"]==[]
+    assert retrieve("alpha",[source()],source_id="missing",access_context=rig.access)["mode"]=="none"

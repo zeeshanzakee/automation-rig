@@ -287,6 +287,10 @@ class CodexCLIAdapter:
             raise ValueError("cli_output_contract_unavailable")
         if not isinstance(model, str) or not model or any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-" for ch in model):
             raise ValueError("cli_model_invalid")
+        prompt = self._prompt(payload)
+        schema_text = json.dumps(output_schema, separators=(",", ":"))
+        if len(prompt.encode("utf-8")) + len(schema_text.encode("utf-8")) > self.max_context_bytes:
+            raise CLIUnavailable("cli_local_context_limit_exceeded")
         # Keep transient schema and provider output inside a private directory
         # in the disposable candidate. The process sandbox grants one exact
         # output path; no external temporary output path is added to the grant.
@@ -295,13 +299,10 @@ class CodexCLIAdapter:
             output_path = temp / "last-message.json"
             schema_fd = os.open(schema_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
             with os.fdopen(schema_fd, "w", encoding="utf-8") as schema_stream:
-                schema_stream.write(json.dumps(output_schema, separators=(",", ":")))
+                schema_stream.write(schema_text)
                 schema_stream.flush()
                 os.fsync(schema_stream.fileno())
             argv = build_exec_argv(self.executable, self.worktree, model, idempotency_key)
-            prompt = self._prompt(payload)
-            if len(prompt.encode("utf-8")) > self.max_context_bytes:
-                raise CLIUnavailable("cli_local_context_limit_exceeded")
             try:
                 if self._runner is not None:
                     # Injected runners are test-only; production always uses

@@ -140,3 +140,101 @@ def test_outbox_and_legacy_events_share_watermark_sequence(tmp_path):
     assert legacy["sequence"] == watermark == 2
     assert events[0]["visibility"] == "central"
     assert events[1]["visibility"] == "workspace"
+
+
+def test_reconciliation_valid_backlog_edit_emits_event(tmp_path):
+    from engine.monitor import _reconcile_files
+    _workspace(tmp_path)
+    seen={}
+    assert _reconcile_files(tmp_path,None,seen)==[]
+    (tmp_path/"rig-build/backlog.json").write_text('{"items":[{"id":"A","status":"active","title":"Ledger"}]}')
+    assert _reconcile_files(tmp_path,None,seen)==[("backlog.updated",{"project_id":"demo","source":"filesystem"})]
+    assert _reconcile_files(tmp_path,"other",{})==[]
+
+
+def test_reconciliation_invalid_json_retains_last_valid_projection(tmp_path):
+    from engine.monitor import _reconcile_files
+    _workspace(tmp_path)
+    path=tmp_path/"rig-build/backlog.json"
+    path.write_text('{"items":[{"id":"A","status":"active","title":"Ledger"}]}')
+    seen={}
+    _reconcile_files(tmp_path,"demo",seen)
+    client=TestClient(create_app(tmp_path,scope="demo"))
+    original=client.get("/api/snapshot").json()["projects"][0]["artefacts"]
+    assert original["backlog.json"]["items"][0]["title"]=="Ledger"
+    raw=path.read_text()
+    path.write_text("{")
+    assert _reconcile_files(tmp_path,"demo",seen)[0][0]=="resync"
+    stale=client.get("/api/snapshot").json()["projects"][0]
+    assert stale["artefacts"]==original and stale["warnings"]
+    path.write_text(raw)
+    assert _reconcile_files(tmp_path,"demo",seen)[0][0]=="backlog.updated"
+
+
+def test_reconciliation_duplicate_notification_emits_one_change(tmp_path):
+    from engine.monitor import _reconcile_files
+    _workspace(tmp_path)
+    seen={}
+    _reconcile_files(tmp_path,None,seen)
+    path=tmp_path/"rig-build/backlog.json"
+    path.write_text('{"items":[{"id":"A","status":"active","title":"Ledger"}]}')
+    assert len(_reconcile_files(tmp_path,None,seen))==1
+    path.write_text(path.read_text()+"  ")
+    assert _reconcile_files(tmp_path,None,seen)==[]
+
+
+def test_reconciliation_executable_change_does_not_activate(tmp_path):
+    from engine.monitor import _reconcile_files
+    _workspace(tmp_path)
+    seen={}
+    _reconcile_files(tmp_path,None,seen)
+    (tmp_path/"rig-build/changed.py").write_text("raise AssertionError('never activate')")
+    assert _reconcile_files(tmp_path,None,seen)==[]
+    assert all(k[1].endswith(".json") for k in seen)
+
+
+def test_last_valid_live_dashboard_is_scoped_and_marked_stale(tmp_path):
+    from engine.monitor import _reconcile_files, _snapshot
+    _workspace(tmp_path)
+    path=tmp_path/"rig-build/backlog.json"
+    seen, cache={},{}
+    client=TestClient(create_app(tmp_path,scope="demo"))
+    url="/api/intelligence"
+    assert client.get(url).json()["projects"][0]["backlog"]==[]
+    _reconcile_files(tmp_path,"demo",seen,cache)
+    path.write_text('{"items":[{"id":"P","status":"active","title":"Latest"}]}')
+    assert client.get(url).json()["projects"][0]["backlog"][0]["title"]=="Latest"
+    _reconcile_files(tmp_path,"demo",seen,cache)
+    path.write_text("{")
+    _reconcile_files(tmp_path,"demo",seen,cache)
+    stale=client.get(url).json()["projects"][0]
+    assert stale["backlog_source"]["freshness"]=="stale" and stale["backlog"][0]["title"]=="Latest"
+    assert stale["kpi"]["available"] is False and stale["kpi"]["leaf_tasks"] is None
+    assert _snapshot(tmp_path,"demo",cache,0)["projects"][0]["artefacts"]["backlog.json"]["items"][0]["title"]=="Latest"
+    assert client.get(url+"?workspace=other").status_code==404
+    assert TestClient(create_app(tmp_path,scope="demo")).get(url).json()["projects"][0]["backlog"]==[]
+    path.write_text('{"items":[]}')
+    recovered=client.get(url).json()["projects"][0]
+    assert recovered["backlog"]==[] and recovered["kpi"]["available"]
+
+
+def test_unchanged_rejected_schema_is_cached_until_repaired(tmp_path, monkeypatch):
+    from engine import monitor
+    _workspace(tmp_path)
+    seen = {}
+    path = tmp_path / "rig-build/backlog.json"
+    good = path.read_bytes()
+    monitor._reconcile_files(tmp_path, "demo", seen)
+    original = monitor.check
+    checked = []
+    def track(*args):
+        checked.append(args[0])
+        return original(*args)
+    monkeypatch.setattr(monitor, "check", track)
+    path.write_text('{"items":null}')
+    assert monitor._reconcile_files(tmp_path,"demo",seen)[0][0] == "resync"
+    assert not monitor._reconcile_files(tmp_path,"demo",seen)
+    assert checked == ["backlog"]
+    path.write_bytes(good)
+    assert monitor._reconcile_files(tmp_path,"demo",seen)[0][0] == "backlog.updated"
+    assert checked == ["backlog","backlog"]

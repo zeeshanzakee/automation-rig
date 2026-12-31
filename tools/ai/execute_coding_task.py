@@ -284,7 +284,12 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
         cli_config = provider.get("transports", {}).get("cli", {})
         executable = cli_config.get("executable", "codex") if isinstance(cli_config, Mapping) else "codex"
         resolved_executable = shutil.which(executable) if isinstance(executable, str) else None
-        provider_auth_home = provider_auth_home_ready(os.environ.get("RIG_CODEX_AUTH_HOME"))
+        from engine.machine_policy import AUTH, check_coding_launch, host_reference, resolve
+        from engine.budgets import session_budget_context
+        session = session_budget_context.get()
+        profile = resolve(ROOT)
+        check_coding_launch(ROOT,profile,payload,session)
+        provider_auth_home = provider_auth_home_ready(host_reference(ROOT,AUTH))
         process_scope_available = isinstance(scopes.get("process.execute"), Mapping)
         network_scope_available = isinstance(scopes.get("network.external"), Mapping)
         cli_authorized = callable(checker) and process_scope_available and network_scope_available
@@ -334,6 +339,7 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
                                        writable_outputs: tuple[Path, ...]) -> ProcessPolicy:
                 def process_permission(operation: Mapping[str, Any]) -> PermissionDecision:
                     try:
+                        check_coding_launch(ROOT,profile,payload,session)
                         exact_process_scope = {
                             "resource": "process", "workspace_id": payload["workspace_id"],
                             "executable": operation["executable"],
@@ -384,8 +390,6 @@ def _build_gateway(payload: Mapping[str, Any], context: Mapping[str, Any], *,
                     candidate_isolation=isolation,
                 )
 
-            from engine.budgets import session_budget_context
-            session=session_budget_context.get()
             if session is not None:
                 from engine.proposal_retention import private_state_database
                 if not private_state_database(shared_state_database(ROOT)):

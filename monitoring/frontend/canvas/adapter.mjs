@@ -77,6 +77,7 @@ export function snapshot(data,usage,revision,limited=false,stale=false){
    membership.push({from,to,kind:'membership',evidenceRef:to+'/parent_id'});
  }
  chart('analytics','G','Recorded membership · up to 30 nodes',[...tree.values()],{edges:membership});
+ table('analytics','engineering','Engineering measures · declared data',list('measures'),['workspace','definition','numerator','denominator','ratio','status','source']);
  table('analytics','epics','Epic evidence',list('epics'),['workspace','id','title','linked_leaves','verified_leaves']);
  chart('agents','H','Agent-enabled skills · authority separate',agents.slice(0,18).map(a=>({id:a.id,label:a.name,value:a.registered,unit:'skills'})));
  table('agents','roles','Registered agents',agents,['name','role','registered','authority']);
@@ -97,12 +98,18 @@ export function snapshot(data,usage,revision,limited=false,stale=false){
  table('execution','git','Local worktrees',projects.map(p=>({id:p.manifest.id,...p.git})),['id','branch','head','status','tracked_changes']);
  if(central){
     const audit=data.priority_audit;
+    const review=data.criterion_review;
+    if(review?.counts){
+      for(const key of ['direct','partial','unproven','external'])metric('analytics','coverage-'+key,'Engineering coverage · '+key,review.counts[key]??0,'criteria');
+      table('analytics','criteria','Commissioning evidence by criterion · independent acceptance pending',review.rows,
+        ['id','status','lifecycle','dependencies','test_references']);
+    }
     metric('analytics','open','Open Rig P0 and P1',audit?.open??null,'tasks');
     table('analytics','priorities','Open Rig priorities · guidance only',audit?.items||[],
       ['id','priority','owner','title','status','dependencies','test_refs','referenced','action']);
     table('execution','sessions','Sessions',data.sessions||[],['session_id','active_task_id','phase','status','reason_code']);
     table('execution','claims','Recorded claims · remote freshness unknown',(data.sessions||[]).filter(r=>r.claim?.task_id).map(r=>r.claim),
-      ['task_id','session_id','machine_id','feature_branch','status','commit']);
+      ['task_id','session_id','machine_id','feature_branch','status','commit','base_commit','acquired_at']);
     table('execution','events','Recent events',data.events||[],['sequence','timestamp','project_id','event_type']);
     table('agents','commission','Commissioning evidence',data.commissioning?.roles||[],['id','name','task','status','external_publication','native_acceptance']);
     const days=usage?.usage_status==='available'?usage.daily:[];
@@ -115,5 +122,5 @@ export function snapshot(data,usage,revision,limited=false,stale=false){
        ['day','agent','attempts','input','output','unknown_input','unknown_output','reported_costs','unknown_costs'],economy);
  }
  return validateSnapshot({schema:'sarratum.dashboard/v2',scope,revision,source:evidence,
-    freshness:stale?'stale':valid?'current':'unavailable',views:pages,agents,allocation,releases,exceptions});
+    freshness:stale||projects.some(p=>p.backlog_source?.freshness==='stale')?'stale':valid?'current':'unavailable',views:pages,agents,allocation,releases,exceptions});
 }

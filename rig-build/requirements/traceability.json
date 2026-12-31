@@ -2902,6 +2902,93 @@
         "SD-072",
         "SD-074"
       ]
+    },
+    {
+      "id": "TR-RIG-0024.7",
+      "title": "Define deterministic coordination contracts and event handovers",
+      "requirement_ref": "REQ-026",
+      "backlog_ref": "RIG-0024.7",
+      "acceptance_criteria_ref": "AC-RIG-0024.7",
+      "test_ref": "TST-RIG-0024.7",
+      "epic_ref": "EP-0024",
+      "milestone_ref": "MS-0.6",
+      "release_ref": "REL-0.6",
+      "architecture_refs": [
+        "SD-004",
+        "SD-005",
+        "SD-037",
+        "SD-038"
+      ]
+    },
+    {
+      "id": "TR-RIG-0024.8",
+      "title": "Add scoped ownership, capability discovery and deterministic fairness",
+      "requirement_ref": "REQ-026",
+      "backlog_ref": "RIG-0024.8",
+      "acceptance_criteria_ref": "AC-RIG-0024.8",
+      "test_ref": "TST-RIG-0024.8",
+      "epic_ref": "EP-0024",
+      "milestone_ref": "MS-0.6",
+      "release_ref": "REL-0.6",
+      "architecture_refs": [
+        "SD-029",
+        "SD-034",
+        "SD-055",
+        "SD-063",
+        "SD-064"
+      ]
+    },
+    {
+      "id": "TR-RIG-0024.9",
+      "title": "Implement idempotent handovers, replay and side-effect reconciliation",
+      "requirement_ref": "REQ-026",
+      "backlog_ref": "RIG-0024.9",
+      "acceptance_criteria_ref": "AC-RIG-0024.9",
+      "test_ref": "TST-RIG-0024.9",
+      "epic_ref": "EP-0024",
+      "milestone_ref": "MS-0.6",
+      "release_ref": "REL-0.6",
+      "architecture_refs": [
+        "SD-034",
+        "SD-038",
+        "SD-039",
+        "SD-050"
+      ]
+    },
+    {
+      "id": "TR-RIG-0024.10",
+      "title": "Coordinate cross-project work and reference-based context",
+      "requirement_ref": "REQ-026",
+      "backlog_ref": "RIG-0024.10",
+      "acceptance_criteria_ref": "AC-RIG-0024.10",
+      "test_ref": "TST-RIG-0024.10",
+      "epic_ref": "EP-0024",
+      "milestone_ref": "MS-0.7",
+      "release_ref": "REL-0.7",
+      "architecture_refs": [
+        "SD-007",
+        "SD-020",
+        "SD-042",
+        "SD-043"
+      ]
+    },
+    {
+      "id": "TR-RIG-0024.11",
+      "title": "Add Coordination Intelligence and deterministic inefficiency analysis",
+      "requirement_ref": "REQ-054",
+      "backlog_ref": "RIG-0024.11",
+      "acceptance_criteria_ref": "AC-RIG-0024.11",
+      "test_ref": "TST-RIG-0024.11",
+      "epic_ref": "EP-0024",
+      "milestone_ref": "MS-0.7",
+      "release_ref": "REL-0.7",
+      "architecture_refs": [
+        "SD-009",
+        "SD-037",
+        "SD-038",
+        "SD-043",
+        "SD-045"
+      ]
     }
   ]
 }

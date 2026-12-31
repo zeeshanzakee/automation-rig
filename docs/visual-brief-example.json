@@ -1,0 +1,40 @@
+{
+  "document": {
+    "version": 1,
+    "workspace_id": "fixture-desk",
+    "title": "Equipment Desk",
+    "rationale": "Show availability and let staff reserve one piece of equipment for a local time interval.",
+    "alternatives": ["Staff maintain a paper register."],
+    "tradeoffs": ["Local scheduling keeps the register offline but requires access to this machine."],
+    "risks": ["Overlapping reservations must be rejected."],
+    "interfaces": [],
+    "outcomes": [{
+      "id": "REQ-BOOKING",
+      "title": "Reserve equipment from the day agenda",
+      "description": "Record a borrower, equipment identifier, date and local start and end times.",
+      "component": "agenda",
+      "kind": "web",
+      "depends_on": [],
+      "files": ["src/agenda.py", "tests/test_agenda.py"],
+      "checks": [
+        {"criterion": "A booking opens a printable slip.", "test": "tests/test_agenda.py::test_slip", "polarity": "positive"},
+        {"criterion": "An overlapping booking is rejected.", "test": "tests/test_agenda.py::test_overlap", "polarity": "negative"}
+      ]
+    }]
+  },
+  "visual": {
+    "version": "project-visual-v1",
+    "audience": "Equipment coordinators",
+    "goal": "Choose a day and reserve a kit using the keyboard.",
+    "screen": "day-agenda",
+    "state": "empty",
+    "theme": "existing",
+    "requirement_id": "REQ-BOOKING",
+    "elements": [
+      {"id": "view", "name": "View day", "role": "button", "focus_order": 1},
+      {"id": "equipment", "name": "Equipment ID", "role": "textbox", "focus_order": 2},
+      {"id": "borrower", "name": "Borrower", "role": "textbox", "focus_order": 3},
+      {"id": "reserve", "name": "Reserve", "role": "button", "focus_order": 4}
+    ]
+  }
+}
