@@ -1,8 +1,13 @@
 import json
+import os
+from pathlib import Path
+import stat
+
+import pytest
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from engine.state import ExecutionStateStore
+from engine.state import CoordinationError, ExecutionStateStore
 from engine.cli import build_execution_status, main, pause_build_execution
 from engine.permissions import PermissionDecision
 
@@ -156,3 +161,81 @@ def test_cli_control_commands_remain_denied_without_registered_runtime(capsys):
     status = json.loads(capsys.readouterr().out)
     assert status["status"] == "denied"
     assert status["error"]["required_permission"] == "monitoring.read"
+
+
+def _detached(metadata):
+    # Model lstat racing an unlink, independent of the host filesystem's timing.
+    fields = list(metadata)
+    fields[stat.ST_NLINK] = 0
+    return os.stat_result(fields)
+
+
+def test_ledger_rechecks_disappearing_sidecar(tmp_path, monkeypatch):
+    store = ExecutionStateStore(tmp_path / "ledger.sqlite")
+    saved = store.begin_execution("resume", {"task": "resume"}, {})
+    db = store.database
+    original = Path.lstat
+    for suffix in ("-journal", "-wal", "-shm"):
+        sidecar = Path(str(db) + suffix)
+        seen = []
+
+        def observe(path):
+            seen.append(path)
+            if path == sidecar and seen.count(path) == 1:
+                return _detached(original(db))
+            return original(path)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, "lstat", observe)
+            if os.name == "posix":
+                assert store.get_execution_by_key("resume") == saved
+                assert seen.count(db) == seen.count(sidecar) == 2
+                assert Path(str(db) + "-wal") in seen[seen.index(sidecar) + 1:]
+            else:
+                with pytest.raises(CoordinationError, match="runtime_ledger_denied"):
+                    store.preflight_ledger("checkpoint")
+                assert seen.count(sidecar) == 1
+
+
+def test_ledger_rejects_unstable_or_unsafe_paths(tmp_path, monkeypatch):
+    store = ExecutionStateStore(tmp_path / "ledger.sqlite")
+    db = store.database
+    journal = Path(str(db) + "-journal")
+    original = Path.lstat
+    info = original(db)
+    for fault in ("detached_database", "persistent", "missing_database", "linked", "symlink",
+                  "unsafe_mode", "foreign_owner", "io_error", "later_wal"):
+        seen = []
+
+        def observe(path):
+            seen.append(path)
+            if path == db:
+                if fault == "detached_database":
+                    return _detached(info)
+                if fault == "missing_database" and seen.count(db) == 2:
+                    raise FileNotFoundError
+            if fault == "later_wal" and path == Path(str(db) + "-wal"):
+                raise PermissionError
+            if path != journal or (fault == "later_wal" and seen.count(journal) == 2):
+                return original(path)
+            if seen.count(path) == 1 or fault == "persistent":
+                return _detached(info)
+            fields = list(info)
+            if fault == "linked":
+                fields[stat.ST_NLINK] = 2
+            elif fault == "symlink":
+                fields[stat.ST_MODE] = stat.S_IFLNK | 0o600
+            elif fault == "unsafe_mode":
+                fields[stat.ST_MODE] |= 0o022
+            elif fault == "foreign_owner":
+                fields[stat.ST_UID] += 1
+            elif fault == "io_error":
+                raise PermissionError
+            return os.stat_result(fields)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, "lstat", observe)
+            with pytest.raises(CoordinationError, match="^runtime_ledger_denied$"):
+                store.preflight_ledger("execution_writer")
+        assert seen.count(db) == (1 if fault == "detached_database" or os.name != "posix" else 2), fault
+        assert seen.count(journal) <= 2

@@ -75,7 +75,7 @@ def evaluate(root, base, execution):
     return check, records, rows
 
 
-def capture(root, base):
+def capture(root, base, *, retain_stories=False):
     from datetime import datetime, timezone
     require(not any(base.iterdir()), "evidence_directory_not_empty")
     require(not any(os.environ.get(k) for k in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS", "PYTHONOPTIMIZE",
@@ -101,6 +101,13 @@ raise SystemExit(pytest.main(["-q", "--junitxml="+sys.argv[2]], plugins=[Collect
     save(base / "engineering.json", records)
     save(base / "observations.json", rows)
     save(base / "run.json", summary)
+    if retain_stories:
+        from engine.existing_evidence import retain
+        nodes = read(base / "nodes.json")
+        require(sha(base / "nodes.json") == summary["nodes_sha256"], "changed_collection")
+        key = retain(root, summary, nodes)
+        save(base / "story-run.json", {"run": key})
+        print("Private story run", key)
     return summary
 
 
@@ -116,11 +123,15 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("action", choices=("run", "inspect"))
     p.add_argument("folder", type=Path)
+    p.add_argument("--retain-stories", action="store_true", help="keep 13 scoped packets in private operator state")
     args = p.parse_args()
+    if args.action != "run" and args.retain_stories:
+        p.error("retention requires a directly executed regression")
     base = args.folder.resolve(strict=True)
     require(not args.folder.is_symlink() and base.is_dir() and ROOT not in (base, *base.parents)
             and base.stat().st_uid == os.getuid() and not base.stat().st_mode & 0o077, "private_directory_required")
-    print(json.dumps((capture if args.action == "run" else inspect)(ROOT, base), indent=2))
+    result = capture(ROOT, base, retain_stories=args.retain_stories) if args.action == "run" else inspect(ROOT, base)
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

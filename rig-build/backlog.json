@@ -2745,7 +2745,7 @@
             "observed_progress": "Code family preflight: 13 current declarations, 6 active, 13 review flags.",
             "remaining_work_or_evidence": "Resolve historical mapping or planned/active differences; exercise intended code effects and denial/recovery before closure.",
             "criterion_review": {
-              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "criteria_sha256": "a6b30787d0035a0d38ee336b7e5a3457e626f6d76f43a1f29d1751f016eb101b",
               "pending_ordinals": [
                 1,
                 2,
@@ -2770,44 +2770,44 @@
               },
               "code.analyse_dependencies": {
                 "status": "planned",
-                "sha256": "4711002bc69fb541d3eb748eccd0f8a8b8813ff6f40bca00791eff96201c96d3",
+                "sha256": "4d390f472261eb6d215ac372d34d271823eaefd1fe4fa547216054528c230030",
                 "permissions": [
                   "filesystem.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "code.inventory": {
                 "status": "planned",
-                "sha256": "b21e530b56ee2123c4de8d11220a1071c637f9e746f459bb305930f6a2909a06",
+                "sha256": "378d939705eaa27ff98838ea97e4cf7e45b47e26297ba3825d67d854da6a4d3a",
                 "permissions": [
                   "filesystem.discover",
                   "filesystem.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "code.match_fix": {
                 "status": "planned",
-                "sha256": "9a1ae213ce1b4b8e6175ae9fb465b1d4c48adb6413ea5d177c9253cf72186a31",
+                "sha256": "569573b3de89910a8d6058d18dddbe8f59e9b6c5050635625da9d27d44d7fef2",
                 "permissions": [
                   "knowledge.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "code.match_transformation": {
                 "status": "planned",
-                "sha256": "38d177726e5f332aefa5106f61a937540693c73f8cb543c31c1b7acd514f09f1",
+                "sha256": "629dc44c2511067476c1ed1501461be9d96ec937f6e3f6a6710dce0ad8aa0e1e",
                 "permissions": [
                   "knowledge.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "code.preview_dependencies": {
                 "status": "active",
@@ -2861,7 +2861,7 @@
               },
               "code.transform": {
                 "status": "planned",
-                "sha256": "94fba77a0a0a4eff529ed897f43f0624c1b77b5833dd4755aecd28e45832d5fd",
+                "sha256": "e310ce4ff2d5f15c992ebd8e0dd9efce77485bd4ab308b5e4afbbbbdab2dffb2",
                 "permissions": [
                   "filesystem.read",
                   "filesystem.write"
@@ -2873,11 +2873,11 @@
                   }
                 ],
                 "recovery": "manual_reconciliation",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "code.update_dependency": {
                 "status": "planned",
-                "sha256": "b7a54320b3eb658f2f07000c5343056848bb923a3d82b1332c02e2d5ebb4e119",
+                "sha256": "c2d5b49ffbee7e078c5ef591ef4825cc24e36bbfe670eceb25d5313057819259",
                 "permissions": [
                   "filesystem.read",
                   "filesystem.write"
@@ -2889,17 +2889,17 @@
                   }
                 ],
                 "recovery": "manual_reconciliation",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "code.validate_dependencies": {
                 "status": "planned",
-                "sha256": "d6a9608661783e1f20290f7dcb98dac5a349f32882c266cd67db8533ef778171",
+                "sha256": "0ecee23058fd67ac9023cf2bd6c5146b28c282dc8754a41f2a2e28dedb9b450c",
                 "permissions": [
                   "filesystem.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               }
             },
             "patch30": [
@@ -2923,8 +2923,7 @@
                 "ordinal": 3,
                 "coverage": "partial",
                 "tests": [
-                  "tests/test_commissioning_trust.py",
-                  "tests/test_commissioning_review.py"
+                  "tests/test_patch33.py::test_family_design_contracts"
                 ],
                 "remaining": "Independently check real resource boundaries, side effects and recovery. Planned mappings are proposals only."
               },
@@ -2946,7 +2945,7 @@
               }
             ],
             "patch31": {
-              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "criteria_sha256": "a6b30787d0035a0d38ee336b7e5a3457e626f6d76f43a1f29d1751f016eb101b",
               "case_ids": [
                 "TST-RIG-0001.23-01",
                 "TST-RIG-0001.23-02",
@@ -2954,7 +2953,7 @@
                 "TST-RIG-0001.23-04",
                 "TST-RIG-0001.23-05"
               ],
-              "grouped_cases_sha256": "116825e20fe5f92bdb280e89617dcd4f52cc4357ae34144b7f08b69da9f20d14",
+              "grouped_cases_sha256": "919a59d9fd3d637fc0309cfb81c90b7de4de5802210e1e58663db79b74fb891c",
               "required_links": 5,
               "supporting_only": 0,
               "qualification": "review_required",
@@ -3023,11 +3022,11 @@
             "Compare live code manifests against the listed original tool IDs. Inspect relevant skill mappings; apply candidate declaration only when actual semantics are clear. Record unresolved effects explicitly as review-required. Do not grant permissions or activate tools. Update only this namespace; use schema validation and regression checks."
           ],
           "input_contract": "Existing manifest JSON and approved vocabulary; candidate mappings are non-authoritative review inputs.",
-          "output_contract": "Each reviewed manifest retains stable ID, classification and status; explicit declaration fields validate against approved schema.",
+          "output_contract": "Record the reviewed mapping for every tool, validate active declarations and preserve inactive status. Physical planned declarations are tracked under RIG-0001.50.",
           "acceptance_criteria": [
             "All listed live tool IDs => match expected catalogue or record drift without overwriting",
             "Each mapped permission => exact approved vocabulary member",
-            "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+            "Active tools and planned designs => review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
             "Existing planned tool => remains planned",
             "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
           ],
@@ -3087,7 +3086,25 @@
               "no unapproved activation or promotion"
             ]
           },
-          "priority_group": "release_backlog"
+          "priority_group": "release_backlog",
+          "criterion_history": [
+            {
+              "ordinal": 3,
+              "previous": "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+              "decision": "OWNER-20270101-PATCH33",
+              "moved_to": "RIG-0001.50",
+              "scope": "Physical declaration fields on planned manifests only",
+              "tools": [
+                "code.analyse_dependencies",
+                "code.inventory",
+                "code.match_fix",
+                "code.match_transformation",
+                "code.transform",
+                "code.update_dependency",
+                "code.validate_dependencies"
+              ]
+            }
+          ]
         },
         {
           "id": "RIG-0001.24",
@@ -3524,7 +3541,7 @@
             "observed_progress": "Documentation family: 1 planned, 1 review flag.",
             "remaining_work_or_evidence": "Review declaration and any unresolved mapping; leave inactive unless separately approved.",
             "criterion_review": {
-              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "criteria_sha256": "a6b30787d0035a0d38ee336b7e5a3457e626f6d76f43a1f29d1751f016eb101b",
               "pending_ordinals": [
                 1,
                 2,
@@ -3538,13 +3555,13 @@
             "catalogue_review": {
               "documentation.render": {
                 "status": "planned",
-                "sha256": "63811ef2dd1db1a5ca3f9eff89279d483e5fb7f5cbd4db6cb0356bc5c34c1f9f",
+                "sha256": "f31421286225d71736d8baea5ff53b6b34da182126009a403c37d9c5c089a7b5",
                 "permissions": [
                   "filesystem.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               }
             },
             "patch30": [
@@ -3568,8 +3585,7 @@
                 "ordinal": 3,
                 "coverage": "partial",
                 "tests": [
-                  "tests/test_commissioning_trust.py",
-                  "tests/test_commissioning_review.py"
+                  "tests/test_patch33.py::test_family_design_contracts"
                 ],
                 "remaining": "Independently check real resource boundaries, side effects and recovery. Planned mappings are proposals only."
               },
@@ -3591,7 +3607,7 @@
               }
             ],
             "patch31": {
-              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "criteria_sha256": "a6b30787d0035a0d38ee336b7e5a3457e626f6d76f43a1f29d1751f016eb101b",
               "case_ids": [
                 "TST-RIG-0001.26-01",
                 "TST-RIG-0001.26-02",
@@ -3599,7 +3615,7 @@
                 "TST-RIG-0001.26-04",
                 "TST-RIG-0001.26-05"
               ],
-              "grouped_cases_sha256": "2d94ab90a864976b679fb95544067cd95bcd8a29bd4e4229dd127cdb5682cae0",
+              "grouped_cases_sha256": "e3b48e4ed367d5938251fd8d029ed616cc394453ef378909a46753d194678fe1",
               "required_links": 5,
               "supporting_only": 0,
               "qualification": "review_required",
@@ -3647,11 +3663,11 @@
             "Compare live documentation manifests against the listed original tool IDs. Inspect relevant skill mappings; apply candidate declaration only when actual semantics are clear. Record unresolved effects explicitly as review-required. Do not grant permissions or activate tools. Update only this namespace; use schema validation and regression checks."
           ],
           "input_contract": "Existing manifest JSON and approved vocabulary; candidate mappings are non-authoritative review inputs.",
-          "output_contract": "Each reviewed manifest retains stable ID, classification and status; explicit declaration fields validate against approved schema.",
+          "output_contract": "Record the reviewed mapping for every tool, validate active declarations and preserve inactive status. Physical planned declarations are tracked under RIG-0001.50.",
           "acceptance_criteria": [
             "All listed live tool IDs => match expected catalogue or record drift without overwriting",
             "Each mapped permission => exact approved vocabulary member",
-            "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+            "Active tools and planned designs => review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
             "Existing planned tool => remains planned",
             "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
           ],
@@ -3711,7 +3727,19 @@
               "no unapproved activation or promotion"
             ]
           },
-          "priority_group": "release_backlog"
+          "priority_group": "release_backlog",
+          "criterion_history": [
+            {
+              "ordinal": 3,
+              "previous": "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+              "decision": "OWNER-20270101-PATCH33",
+              "moved_to": "RIG-0001.50",
+              "scope": "Physical declaration fields on planned manifests only",
+              "tools": [
+                "documentation.render"
+              ]
+            }
+          ]
         },
         {
           "id": "RIG-0001.27",
@@ -3730,7 +3758,7 @@
             "observed_progress": "Evidence family: 4 planned, 4 review flags.",
             "remaining_work_or_evidence": "Resolve mappings and required effects/recovery, keeping planned generic tools inactive.",
             "criterion_review": {
-              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "criteria_sha256": "a6b30787d0035a0d38ee336b7e5a3457e626f6d76f43a1f29d1751f016eb101b",
               "pending_ordinals": [
                 1,
                 2,
@@ -3744,17 +3772,17 @@
             "catalogue_review": {
               "evidence.find": {
                 "status": "planned",
-                "sha256": "b33ad34585b0d63d72a3e9c724896e1fa93516f72aba6541256c87f97fa2fe74",
+                "sha256": "9ed9394cccff1608d3e44abb3a5766a5f70c74041d8cd91dd14089f2030b6779",
                 "permissions": [
                   "evidence.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "evidence.link": {
                 "status": "planned",
-                "sha256": "f79ee2749cf963ca14f447059b4e0cf1fec3f81b76aa934a0669462723e0e47a",
+                "sha256": "938089715a9b9f63f42e3e3eff816e80d39bf6b141d0ec92b8218e1b24f0338e",
                 "permissions": [
                   "evidence.write"
                 ],
@@ -3765,11 +3793,11 @@
                   }
                 ],
                 "recovery": "manual_reconciliation",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "evidence.register": {
                 "status": "planned",
-                "sha256": "1bc956340ccce176731cb824221c8dfda6224463b8dfb454d99b246f190bf526",
+                "sha256": "d17a78750cb727a11054bf836b1ca87e74240be749051b178f73e9829b81c422",
                 "permissions": [
                   "evidence.write"
                 ],
@@ -3780,17 +3808,17 @@
                   }
                 ],
                 "recovery": "manual_reconciliation",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "evidence.verify": {
                 "status": "planned",
-                "sha256": "8bfc33a3e4168b537a77eccaaa390f7f3930ecd3f66195f0b78bda6886f0f073",
+                "sha256": "76577898ea956858c28d1e20f880e569c42aa4d0ed88f72f724cad789851852b",
                 "permissions": [
                   "evidence.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               }
             },
             "patch30": [
@@ -3814,8 +3842,7 @@
                 "ordinal": 3,
                 "coverage": "partial",
                 "tests": [
-                  "tests/test_commissioning_trust.py",
-                  "tests/test_commissioning_review.py"
+                  "tests/test_patch33.py::test_family_design_contracts"
                 ],
                 "remaining": "Independently check real resource boundaries, side effects and recovery. Planned mappings are proposals only."
               },
@@ -3837,7 +3864,7 @@
               }
             ],
             "patch31": {
-              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "criteria_sha256": "a6b30787d0035a0d38ee336b7e5a3457e626f6d76f43a1f29d1751f016eb101b",
               "case_ids": [
                 "TST-RIG-0001.27-01",
                 "TST-RIG-0001.27-02",
@@ -3845,7 +3872,7 @@
                 "TST-RIG-0001.27-04",
                 "TST-RIG-0001.27-05"
               ],
-              "grouped_cases_sha256": "0885ab3ca71e6aef820c6e852f65b3ad6f746002842392a749ac6a07c16045d1",
+              "grouped_cases_sha256": "57804b2be1f6433d4e5fb0c7fd99da499554d6160ac7e616e1b9d7402144f56c",
               "required_links": 5,
               "supporting_only": 0,
               "qualification": "review_required",
@@ -3902,11 +3929,11 @@
             "Compare live evidence manifests against the listed original tool IDs. Inspect relevant skill mappings; apply candidate declaration only when actual semantics are clear. Record unresolved effects explicitly as review-required. Do not grant permissions or activate tools. Update only this namespace; use schema validation and regression checks."
           ],
           "input_contract": "Existing manifest JSON and approved vocabulary; candidate mappings are non-authoritative review inputs.",
-          "output_contract": "Each reviewed manifest retains stable ID, classification and status; explicit declaration fields validate against approved schema.",
+          "output_contract": "Record the reviewed mapping for every tool, validate active declarations and preserve inactive status. Physical planned declarations are tracked under RIG-0001.50.",
           "acceptance_criteria": [
             "All listed live tool IDs => match expected catalogue or record drift without overwriting",
             "Each mapped permission => exact approved vocabulary member",
-            "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+            "Active tools and planned designs => review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
             "Existing planned tool => remains planned",
             "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
           ],
@@ -3966,7 +3993,22 @@
               "no unapproved activation or promotion"
             ]
           },
-          "priority_group": "release_backlog"
+          "priority_group": "release_backlog",
+          "criterion_history": [
+            {
+              "ordinal": 3,
+              "previous": "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+              "decision": "OWNER-20270101-PATCH33",
+              "moved_to": "RIG-0001.50",
+              "scope": "Physical declaration fields on planned manifests only",
+              "tools": [
+                "evidence.find",
+                "evidence.link",
+                "evidence.register",
+                "evidence.verify"
+              ]
+            }
+          ]
         },
         {
           "id": "RIG-0001.28",
@@ -3985,7 +4027,7 @@
             "observed_progress": "Filesystem family: 9 current, 4 active, 8 review flags.",
             "remaining_work_or_evidence": "Review exact resource and write protection, including negative real-host controls; no generic broadened grants.",
             "criterion_review": {
-              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "criteria_sha256": "a6b30787d0035a0d38ee336b7e5a3457e626f6d76f43a1f29d1751f016eb101b",
               "pending_ordinals": [
                 1,
                 2,
@@ -3999,7 +4041,7 @@
             "catalogue_review": {
               "filesystem.apply_patch": {
                 "status": "planned",
-                "sha256": "0d1aa86a4ae3efb47670fefbb338c2a4a2075a0a7999f7113e5aa0f966f5f2ea",
+                "sha256": "6955cd759109cd3c7a502b405351f9ef825572572e7c9a8dc7c23b7f80e3364c",
                 "permissions": [
                   "filesystem.read",
                   "filesystem.write"
@@ -4011,7 +4053,7 @@
                   }
                 ],
                 "recovery": "manual_reconciliation",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "filesystem.atomic_write": {
                 "status": "active",
@@ -4032,7 +4074,7 @@
               },
               "filesystem.copy": {
                 "status": "planned",
-                "sha256": "d0da4411e75ce3d9f36bc0b4e781ea413e8ec5857e561e59065ce0ee17a4cbb8",
+                "sha256": "bad9a04aa3fa25d73c23bb2101c548f15271b8f355309aedd920ded952878f59",
                 "permissions": [
                   "filesystem.read",
                   "filesystem.create",
@@ -4045,11 +4087,11 @@
                   }
                 ],
                 "recovery": "manual_reconciliation",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "filesystem.delete": {
                 "status": "planned",
-                "sha256": "8754595bf0d9a16c9354bf7b2296cd09a5d86b08485a3881c5f9660437f9c872",
+                "sha256": "b0d4d0aa4f7403eedc97eba86b8169b3ec4ae6de038091e37f0a675d624e9d40",
                 "permissions": [
                   "filesystem.delete"
                 ],
@@ -4060,7 +4102,7 @@
                   }
                 ],
                 "recovery": "manual_reconciliation",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "filesystem.discover": {
                 "status": "active",
@@ -4084,7 +4126,7 @@
               },
               "filesystem.mkdir": {
                 "status": "planned",
-                "sha256": "555eda70bf6f92d78296055ad6d0e44bd85202fc3a5a3fc0ad45704a6b4f4cdf",
+                "sha256": "873fb7001d45eaf955cb0b990c3b7c1da9d0f1df69368e252473aed8f2fe8968",
                 "permissions": [
                   "filesystem.create"
                 ],
@@ -4095,11 +4137,11 @@
                   }
                 ],
                 "recovery": "manual_reconciliation",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "filesystem.move": {
                 "status": "planned",
-                "sha256": "015f1710cb45a9ec51a77ba8148ce1df7fef7d03a82d96a8e3d463d112aeeb94",
+                "sha256": "fbc582300c9f506bbb30f80fd6b97302f51f54b6bc13c47e40422b496d05ef03",
                 "permissions": [
                   "filesystem.read",
                   "filesystem.create",
@@ -4113,7 +4155,7 @@
                   }
                 ],
                 "recovery": "manual_reconciliation",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "filesystem.read": {
                 "status": "active",
@@ -4147,8 +4189,7 @@
                 "ordinal": 3,
                 "coverage": "partial",
                 "tests": [
-                  "tests/test_commissioning_trust.py",
-                  "tests/test_commissioning_review.py"
+                  "tests/test_patch33.py::test_family_design_contracts"
                 ],
                 "remaining": "Independently check real resource boundaries, side effects and recovery. Planned mappings are proposals only."
               },
@@ -4170,7 +4211,7 @@
               }
             ],
             "patch31": {
-              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "criteria_sha256": "a6b30787d0035a0d38ee336b7e5a3457e626f6d76f43a1f29d1751f016eb101b",
               "case_ids": [
                 "TST-RIG-0001.28-01",
                 "TST-RIG-0001.28-02",
@@ -4178,7 +4219,7 @@
                 "TST-RIG-0001.28-04",
                 "TST-RIG-0001.28-05"
               ],
-              "grouped_cases_sha256": "6882e2708f2e96bdddc8dc2b96b8731bd31e63265210af9e358c994eff17915e",
+              "grouped_cases_sha256": "7832c1547e8cdd3cf099b91b61a93baf40d4d5270456cb9fba935181b2fc61cc",
               "required_links": 5,
               "supporting_only": 0,
               "qualification": "review_required",
@@ -4250,11 +4291,11 @@
             "Compare live filesystem manifests against the listed original tool IDs. Inspect relevant skill mappings; apply candidate declaration only when actual semantics are clear. Record unresolved effects explicitly as review-required. Do not grant permissions or activate tools. Update only this namespace; use schema validation and regression checks."
           ],
           "input_contract": "Existing manifest JSON and approved vocabulary; candidate mappings are non-authoritative review inputs.",
-          "output_contract": "Each reviewed manifest retains stable ID, classification and status; explicit declaration fields validate against approved schema.",
+          "output_contract": "Record the reviewed mapping for every tool, validate active declarations and preserve inactive status. Physical planned declarations are tracked under RIG-0001.50.",
           "acceptance_criteria": [
             "All listed live tool IDs => match expected catalogue or record drift without overwriting",
             "Each mapped permission => exact approved vocabulary member",
-            "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+            "Active tools and planned designs => review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
             "Existing planned tool => remains planned",
             "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
           ],
@@ -4314,7 +4355,23 @@
               "no unapproved activation or promotion"
             ]
           },
-          "priority_group": "release_backlog"
+          "priority_group": "release_backlog",
+          "criterion_history": [
+            {
+              "ordinal": 3,
+              "previous": "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+              "decision": "OWNER-20270101-PATCH33",
+              "moved_to": "RIG-0001.50",
+              "scope": "Physical declaration fields on planned manifests only",
+              "tools": [
+                "filesystem.apply_patch",
+                "filesystem.copy",
+                "filesystem.delete",
+                "filesystem.mkdir",
+                "filesystem.move"
+              ]
+            }
+          ]
         },
         {
           "id": "RIG-0001.29",
@@ -4500,7 +4557,7 @@
             "observed_progress": "Knowledge family: 12 current, 9 active, 12 flagged.",
             "remaining_work_or_evidence": "Reconcile later additions and historical declarations; validate scopes, recovery and actual retrieval effects.",
             "criterion_review": {
-              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "criteria_sha256": "a6b30787d0035a0d38ee336b7e5a3457e626f6d76f43a1f29d1751f016eb101b",
               "pending_ordinals": [
                 1,
                 2,
@@ -4544,13 +4601,13 @@
               },
               "knowledge.extract": {
                 "status": "planned",
-                "sha256": "eb2e285fc38a8748918fb136233ee7705233284ed00a2eb8c8109471ee8eab1d",
+                "sha256": "946cbc8b0ac9e4b31da3c8dfde657825a7cac2c9e8aa7ed9a3f523ad3dff17b8",
                 "permissions": [
                   "knowledge.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "knowledge.get": {
                 "status": "active",
@@ -4565,13 +4622,13 @@
               },
               "knowledge.match_capabilities": {
                 "status": "planned",
-                "sha256": "0c2faff5ccfec291ad72ed0f06c1777b28951203ffb6c3d4cd96f3ba91450d69",
+                "sha256": "0cfd8205555f91aea47d1b181b5a664750b763414c6847c1accb290ef24870c6",
                 "permissions": [
                   "knowledge.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "knowledge.preview_lessons": {
                 "status": "active",
@@ -4626,7 +4683,7 @@
               },
               "knowledge.store": {
                 "status": "planned",
-                "sha256": "9e80a8009daf0d603acef0ab58eeb71b263f25f2dd9c70876e12ae88b1874000",
+                "sha256": "1078559ae71214c2c034a993d0275955e185f193b679d30e177eda15154c8a96",
                 "permissions": [
                   "knowledge.write"
                 ],
@@ -4637,7 +4694,7 @@
                   }
                 ],
                 "recovery": "manual_reconciliation",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               }
             },
             "patch30": [
@@ -4661,8 +4718,7 @@
                 "ordinal": 3,
                 "coverage": "partial",
                 "tests": [
-                  "tests/test_commissioning_trust.py",
-                  "tests/test_commissioning_review.py"
+                  "tests/test_patch33.py::test_family_design_contracts"
                 ],
                 "remaining": "Independently check real resource boundaries, side effects and recovery. Planned mappings are proposals only."
               },
@@ -4684,7 +4740,7 @@
               }
             ],
             "patch31": {
-              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "criteria_sha256": "a6b30787d0035a0d38ee336b7e5a3457e626f6d76f43a1f29d1751f016eb101b",
               "case_ids": [
                 "TST-RIG-0001.30-01",
                 "TST-RIG-0001.30-02",
@@ -4692,7 +4748,7 @@
                 "TST-RIG-0001.30-04",
                 "TST-RIG-0001.30-05"
               ],
-              "grouped_cases_sha256": "f1162dca463f1650b245a42ccd06fa77292fa2e0fbf7da7de512c9cb28196827",
+              "grouped_cases_sha256": "6e98bbde53edca883a89cdda20518119ecffc7028b6364223d9adc69221ec4ca",
               "required_links": 5,
               "supporting_only": 0,
               "qualification": "review_required",
@@ -4752,11 +4808,11 @@
             "Compare live knowledge manifests against the listed original tool IDs. Inspect relevant skill mappings; apply candidate declaration only when actual semantics are clear. Record unresolved effects explicitly as review-required. Do not grant permissions or activate tools. Update only this namespace; use schema validation and regression checks."
           ],
           "input_contract": "Existing manifest JSON and approved vocabulary; candidate mappings are non-authoritative review inputs.",
-          "output_contract": "Each reviewed manifest retains stable ID, classification and status; explicit declaration fields validate against approved schema.",
+          "output_contract": "Record the reviewed mapping for every tool, validate active declarations and preserve inactive status. Physical planned declarations are tracked under RIG-0001.50.",
           "acceptance_criteria": [
             "All listed live tool IDs => match expected catalogue or record drift without overwriting",
             "Each mapped permission => exact approved vocabulary member",
-            "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+            "Active tools and planned designs => review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
             "Existing planned tool => remains planned",
             "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
           ],
@@ -4816,7 +4872,21 @@
               "no unapproved activation or promotion"
             ]
           },
-          "priority_group": "release_backlog"
+          "priority_group": "release_backlog",
+          "criterion_history": [
+            {
+              "ordinal": 3,
+              "previous": "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+              "decision": "OWNER-20270101-PATCH33",
+              "moved_to": "RIG-0001.50",
+              "scope": "Physical declaration fields on planned manifests only",
+              "tools": [
+                "knowledge.extract",
+                "knowledge.match_capabilities",
+                "knowledge.store"
+              ]
+            }
+          ]
         },
         {
           "id": "RIG-0001.31",
@@ -4835,7 +4905,7 @@
             "observed_progress": "Metrics family: 8 planned, 8 flagged.",
             "remaining_work_or_evidence": "Document unresolved permission/effect mappings and intended implementation; no inferred activation.",
             "criterion_review": {
-              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "criteria_sha256": "a6b30787d0035a0d38ee336b7e5a3457e626f6d76f43a1f29d1751f016eb101b",
               "pending_ordinals": [
                 1,
                 2,
@@ -4849,83 +4919,83 @@
             "catalogue_review": {
               "metrics.aggregate": {
                 "status": "planned",
-                "sha256": "bb82ee55e75f58996d06ebe15ba335b8b49e8a4fef188cfbda54c22b84941938",
+                "sha256": "8e25785b1fc606107f26cb0c8ef8e0dd2187810793e15a2e615f120d40010934",
                 "permissions": [
                   "telemetry.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "metrics.calculate_efficiency": {
                 "status": "planned",
-                "sha256": "f0d2699198c50775c47a8e19e847c60f338311a24c99d0c887c2afbb1d8545c1",
+                "sha256": "1dd4c1501121c10115fb603b86b072e8c6ca9ef13ad75373e7ab685f307401b1",
                 "permissions": [
                   "telemetry.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "metrics.compare_baselines": {
                 "status": "planned",
-                "sha256": "0e86ad0d8fd19ae1e1e3c3d063c5a5658b9aaf07ec3e653213d80acc8bb5c370",
+                "sha256": "aec4d9edcc6175cb36f9753136267c1fac029e090588b4f55565a966dccd9208",
                 "permissions": [
                   "telemetry.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "metrics.detect_anomalies": {
                 "status": "planned",
-                "sha256": "56edff51b74fa958b938a4bc7c8dc519da933306abbb35d4dbf74b8c795b3823",
+                "sha256": "1e3282062f01094ddc253a333286d6adba8b28bdcd57f94fdaef3347a35d5975",
                 "permissions": [
                   "telemetry.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "metrics.detect_repetition": {
                 "status": "planned",
-                "sha256": "4a558cf8f9e7042d37b7520b8dafa2edbd8352d701cfa0718be928d630358d4e",
+                "sha256": "ccc0ea17ca39130840cf06b1cf463441eef4a50db801730ed7f444508b222936",
                 "permissions": [
                   "telemetry.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "metrics.estimate_benefit": {
                 "status": "planned",
-                "sha256": "d19b3a1e04bfd3fce330e6f165b9ff358ae2319eff6db20fdb30692e3222b226",
+                "sha256": "d667c3ec98a08b93716cb4827529e200aec5dc0f0736ace3b46f0f654f58f76c",
                 "permissions": [
                   "telemetry.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "metrics.evaluate_target": {
                 "status": "planned",
-                "sha256": "f629242a73d54c2d1622ae4c7051c7ad68b1062bee0b4cfa7e55de396bba155f",
+                "sha256": "cdbdb8f42bec4244a94bd2e67d6ce89d15d776795eac30415a77353cec4d8f44",
                 "permissions": [
                   "telemetry.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "metrics.read_events": {
                 "status": "planned",
-                "sha256": "ceb5e305dd2173feff36cabf53c39c7d3825125c0858b4caba05ba59aa26d888",
+                "sha256": "3ee47cb2d1ebe0eed63f77673f7a084af472fc8c8ceef9bdf7bb4a032f8ec517",
                 "permissions": [
                   "telemetry.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               }
             },
             "patch30": [
@@ -4949,8 +5019,7 @@
                 "ordinal": 3,
                 "coverage": "partial",
                 "tests": [
-                  "tests/test_commissioning_trust.py",
-                  "tests/test_commissioning_review.py"
+                  "tests/test_patch33.py::test_family_design_contracts"
                 ],
                 "remaining": "Independently check real resource boundaries, side effects and recovery. Planned mappings are proposals only."
               },
@@ -4972,7 +5041,7 @@
               }
             ],
             "patch31": {
-              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "criteria_sha256": "a6b30787d0035a0d38ee336b7e5a3457e626f6d76f43a1f29d1751f016eb101b",
               "case_ids": [
                 "TST-RIG-0001.31-01",
                 "TST-RIG-0001.31-02",
@@ -4980,7 +5049,7 @@
                 "TST-RIG-0001.31-04",
                 "TST-RIG-0001.31-05"
               ],
-              "grouped_cases_sha256": "4604268e2bd007355f6da7a5296b837997521fa7ac908ead1dff5268aeffe0b4",
+              "grouped_cases_sha256": "49e014a7c3a44ce513af6fd58159f9c2900293939adf8aa5985175f93252333d",
               "required_links": 5,
               "supporting_only": 0,
               "qualification": "review_required",
@@ -5049,11 +5118,11 @@
             "Compare live metrics manifests against the listed original tool IDs. Inspect relevant skill mappings; apply candidate declaration only when actual semantics are clear. Record unresolved effects explicitly as review-required. Do not grant permissions or activate tools. Update only this namespace; use schema validation and regression checks."
           ],
           "input_contract": "Existing manifest JSON and approved vocabulary; candidate mappings are non-authoritative review inputs.",
-          "output_contract": "Each reviewed manifest retains stable ID, classification and status; explicit declaration fields validate against approved schema.",
+          "output_contract": "Record the reviewed mapping for every tool, validate active declarations and preserve inactive status. Physical planned declarations are tracked under RIG-0001.50.",
           "acceptance_criteria": [
             "All listed live tool IDs => match expected catalogue or record drift without overwriting",
             "Each mapped permission => exact approved vocabulary member",
-            "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+            "Active tools and planned designs => review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
             "Existing planned tool => remains planned",
             "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
           ],
@@ -5113,7 +5182,26 @@
               "no unapproved activation or promotion"
             ]
           },
-          "priority_group": "release_backlog"
+          "priority_group": "release_backlog",
+          "criterion_history": [
+            {
+              "ordinal": 3,
+              "previous": "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+              "decision": "OWNER-20270101-PATCH33",
+              "moved_to": "RIG-0001.50",
+              "scope": "Physical declaration fields on planned manifests only",
+              "tools": [
+                "metrics.aggregate",
+                "metrics.calculate_efficiency",
+                "metrics.compare_baselines",
+                "metrics.detect_anomalies",
+                "metrics.detect_repetition",
+                "metrics.estimate_benefit",
+                "metrics.evaluate_target",
+                "metrics.read_events"
+              ]
+            }
+          ]
         },
         {
           "id": "RIG-0001.32",
@@ -6350,7 +6438,7 @@
             "observed_progress": "Vector family: 10 planned, 10 flagged; separate existing host vector implementation.",
             "remaining_work_or_evidence": "Reconcile declarations and scoped real Chroma effects. Never activate planned declarations just because host code exists.",
             "criterion_review": {
-              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "criteria_sha256": "a6b30787d0035a0d38ee336b7e5a3457e626f6d76f43a1f29d1751f016eb101b",
               "pending_ordinals": [
                 1,
                 2,
@@ -6364,15 +6452,15 @@
             "catalogue_review": {
               "vector.chunk": {
                 "status": "planned",
-                "sha256": "4f380c17b864f2b191f71c6af7cce34108830dde689f78549b222125471ef8e1",
+                "sha256": "c3ef21a0573a39d0de61008f54b962953a0833d6e6a3af5bc08e89d0fceb7ac3",
                 "permissions": [],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "vector.create_collection": {
                 "status": "planned",
-                "sha256": "c3aba182b16da1142c431b74134e9ce6de0615f9ceb7aea2369a0f99840a089a",
+                "sha256": "e3ccae4b3a9208b76e961dac3fed69ba86206f78aa241d8f493f759165592b70",
                 "permissions": [
                   "vector.write"
                 ],
@@ -6383,11 +6471,11 @@
                   }
                 ],
                 "recovery": "manual_reconciliation",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "vector.delete": {
                 "status": "planned",
-                "sha256": "604c15c1235aa6b9246d1836f5e7b974ed83dd65060f2b4ac5643da52169060f",
+                "sha256": "5d3a0bcca0c8148e3da29bdb9289d7a9e92561ce3bfe7d267695bf307a92eb85",
                 "permissions": [
                   "vector.delete"
                 ],
@@ -6398,41 +6486,41 @@
                   }
                 ],
                 "recovery": "manual_reconciliation",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "vector.embed": {
                 "status": "planned",
-                "sha256": "8abe4bca4b001bcb9c67fa24d66deb33dab51699114895599f6eb10bf010819f",
+                "sha256": "de1bea696d34dec51b27e813add8caa59c75a595ddc8a96c3b6829bfefdc61fa",
                 "permissions": [
                   "vector.index"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "vector.find_similar": {
                 "status": "planned",
-                "sha256": "809fd072c0617055bacb89daaebda24d9550d5790990130c54e29ea61a3ca3af",
+                "sha256": "3bfd8f9bf3f431a6979a680356e9711f4bf97fbffbf21ee5fa2d07225fd73140",
                 "permissions": [
                   "vector.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "vector.health": {
                 "status": "planned",
-                "sha256": "a7db81e3ba262b72156fce850e3c972da3e03c168bcc2ebb188f648d0a70fbb9",
+                "sha256": "23e0036b36d26880fc1c07d2ba5938f0de82b143a516be1875995fa5de43d971",
                 "permissions": [
                   "vector.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "vector.initialise": {
                 "status": "planned",
-                "sha256": "81a71472b91edd07e5105d3f6e563221e2753be6f0100db3311fe305058dd515",
+                "sha256": "cc496d95b1b68959b0fcb0d27616ff5d06411a05a289ba3247cc56f1b20f612d",
                 "permissions": [
                   "vector.write"
                 ],
@@ -6443,11 +6531,11 @@
                   }
                 ],
                 "recovery": "manual_reconciliation",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "vector.rebuild": {
                 "status": "planned",
-                "sha256": "2a0f76d1809ad3e625b28ca34dc0105b56f5715c9216a15ccb411c44451c2b2f",
+                "sha256": "789cf21957260601f96956a052df5437c1103a745830c42ed2518287ea910c30",
                 "permissions": [
                   "vector.index",
                   "vector.delete"
@@ -6459,21 +6547,21 @@
                   }
                 ],
                 "recovery": "manual_reconciliation",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "vector.search": {
                 "status": "planned",
-                "sha256": "7a781afe822dcbcc967794e00119b79ad762f635167909a901d3e8670996c266",
+                "sha256": "635e0413c72b318428662dd270eba9c7eb1e78ddda9d71c0e0932f2c759db275",
                 "permissions": [
                   "vector.read"
                 ],
                 "effects": [],
                 "recovery": "none",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               },
               "vector.upsert": {
                 "status": "planned",
-                "sha256": "242997a7785ca603bf02f16af20a03432f6bb0202c9cd5fccecaadfcf92188e4",
+                "sha256": "4486f911a22632b2a4cd017cb8ecd78ea75e98c0471ffe06306ed5f3a9ce8777",
                 "permissions": [
                   "vector.write",
                   "vector.index"
@@ -6485,7 +6573,7 @@
                   }
                 ],
                 "recovery": "manual_reconciliation",
-                "disposition": "Design proposal only. No runtime binding, grant or activation"
+                "disposition": "Explicit planned declaration per RIG-0001.50. Inactive with no runtime authority."
               }
             },
             "patch30": [
@@ -6509,8 +6597,7 @@
                 "ordinal": 3,
                 "coverage": "partial",
                 "tests": [
-                  "tests/test_commissioning_trust.py",
-                  "tests/test_commissioning_review.py"
+                  "tests/test_patch33.py::test_family_design_contracts"
                 ],
                 "remaining": "Independently check real resource boundaries, side effects and recovery. Planned mappings are proposals only."
               },
@@ -6532,7 +6619,7 @@
               }
             ],
             "patch31": {
-              "criteria_sha256": "7be8bc5fdaf1b00b988b40f7b3fdae452d3f00082f9e389049313bd07330af12",
+              "criteria_sha256": "a6b30787d0035a0d38ee336b7e5a3457e626f6d76f43a1f29d1751f016eb101b",
               "case_ids": [
                 "TST-RIG-0001.39-01",
                 "TST-RIG-0001.39-02",
@@ -6540,7 +6627,7 @@
                 "TST-RIG-0001.39-04",
                 "TST-RIG-0001.39-05"
               ],
-              "grouped_cases_sha256": "ef1f6eb9d11a1dd6ea3754033b1cf36784ba572ca16b0a79d5854b53dc2bc378",
+              "grouped_cases_sha256": "7339a80f3e01ae2098ce4e5844abb049df59a3a6e60526ca325fdce67e210c55",
               "required_links": 5,
               "supporting_only": 0,
               "qualification": "review_required",
@@ -6615,11 +6702,11 @@
             "Compare live vector manifests against the listed original tool IDs. Inspect relevant skill mappings; apply candidate declaration only when actual semantics are clear. Record unresolved effects explicitly as review-required. Do not grant permissions or activate tools. Update only this namespace; use schema validation and regression checks."
           ],
           "input_contract": "Existing manifest JSON and approved vocabulary; candidate mappings are non-authoritative review inputs.",
-          "output_contract": "Each reviewed manifest retains stable ID, classification and status; explicit declaration fields validate against approved schema.",
+          "output_contract": "Record the reviewed mapping for every tool, validate active declarations and preserve inactive status. Physical planned declarations are tracked under RIG-0001.50.",
           "acceptance_criteria": [
             "All listed live tool IDs => match expected catalogue or record drift without overwriting",
             "Each mapped permission => exact approved vocabulary member",
-            "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+            "Active tools and planned designs => review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
             "Existing planned tool => remains planned",
             "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
           ],
@@ -6679,7 +6766,28 @@
               "no unapproved activation or promotion"
             ]
           },
-          "priority_group": "release_backlog"
+          "priority_group": "release_backlog",
+          "criterion_history": [
+            {
+              "ordinal": 3,
+              "previous": "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+              "decision": "OWNER-20270101-PATCH33",
+              "moved_to": "RIG-0001.50",
+              "scope": "Physical declaration fields on planned manifests only",
+              "tools": [
+                "vector.chunk",
+                "vector.create_collection",
+                "vector.delete",
+                "vector.embed",
+                "vector.find_similar",
+                "vector.health",
+                "vector.initialise",
+                "vector.rebuild",
+                "vector.search",
+                "vector.upsert"
+              ]
+            }
+          ]
         },
         {
           "id": "RIG-0001.40",
@@ -9258,6 +9366,307 @@
             "status": "pending",
             "remaining": "Exact controller/source and stale claims reconciliation; no fabricated grants"
           }
+        },
+        {
+          "status": "proposed",
+          "type": "implementation",
+          "dispatchable": true,
+          "expected_evidence": [
+            "Exact declaration comparison",
+            "Passing positive and negative cases",
+            "Independent Solomon decision on each criterion"
+          ],
+          "exclusions": [
+            "Activation",
+            "Permission grants",
+            "Runtime implementation",
+            "Release"
+          ],
+          "stop_conditions": [
+            "Mapping uncertainty",
+            "Authority drift",
+            "Failed mandatory checks"
+          ],
+          "design_approval": "approved_intent",
+          "readiness": "requires_local_DOR_check",
+          "evidence_status": "not_run",
+          "required_permissions_review": "Determine applicable scoped grants from approved tool bindings before execution; these are not granted by backlog assignment.",
+          "definition_of_ready": {
+            "required": [
+              "Reviewed planned tool list and recorded design"
+            ],
+            "status": "local_validation_required"
+          },
+          "definition_of_done": {
+            "required": [
+              "Physical declarations and tests pass",
+              "Independent Solomon acceptance of own criteria"
+            ]
+          },
+          "priority_group": "release_backlog",
+          "id": "RIG-0001.50",
+          "title": "Declare permissions, effects and recovery on 38 inactive tools",
+          "parent_id": "RIG-0001",
+          "priority": "P1",
+          "classification": "feature",
+          "release": "0.1",
+          "milestone_ref": "MS-0.1",
+          "epic_ref": "EP-0001",
+          "owner": "Idris",
+          "dependencies": [],
+          "description": "Complete the physical declaration obligation split from seven family reviews without activation or new authority.",
+          "source_reference": "Owner approval of Patch 33 split, 2027-01-01",
+          "requirement_refs": [
+            "REQ-012",
+            "REQ-002"
+          ],
+          "non_functional_requirement_refs": [],
+          "architecture_refs": [
+            "SD-022",
+            "SD-029",
+            "SD-034"
+          ],
+          "scope": [
+            "tools/code/manifests/analyse_dependencies.json",
+            "tools/code/manifests/inventory.json",
+            "tools/code/manifests/match_fix.json",
+            "tools/code/manifests/match_transformation.json",
+            "tools/code/manifests/transform.json",
+            "tools/code/manifests/update_dependency.json",
+            "tools/code/manifests/validate_dependencies.json",
+            "tools/documentation/manifests/render.json",
+            "tools/evidence/manifests/find.json",
+            "tools/evidence/manifests/link.json",
+            "tools/evidence/manifests/register.json",
+            "tools/evidence/manifests/verify.json",
+            "tools/filesystem/manifests/apply_patch.json",
+            "tools/filesystem/manifests/copy.json",
+            "tools/filesystem/manifests/delete.json",
+            "tools/filesystem/manifests/mkdir.json",
+            "tools/filesystem/manifests/move.json",
+            "tools/knowledge/manifests/extract.json",
+            "tools/knowledge/manifests/match_capabilities.json",
+            "tools/knowledge/manifests/store.json",
+            "tools/metrics/manifests/aggregate.json",
+            "tools/metrics/manifests/calculate_efficiency.json",
+            "tools/metrics/manifests/compare_baselines.json",
+            "tools/metrics/manifests/detect_anomalies.json",
+            "tools/metrics/manifests/detect_repetition.json",
+            "tools/metrics/manifests/estimate_benefit.json",
+            "tools/metrics/manifests/evaluate_target.json",
+            "tools/metrics/manifests/read_events.json",
+            "tools/vector/manifests/chunk.json",
+            "tools/vector/manifests/create_collection.json",
+            "tools/vector/manifests/delete.json",
+            "tools/vector/manifests/embed.json",
+            "tools/vector/manifests/find_similar.json",
+            "tools/vector/manifests/health.json",
+            "tools/vector/manifests/initialise.json",
+            "tools/vector/manifests/rebuild.json",
+            "tools/vector/manifests/search.json",
+            "tools/vector/manifests/upsert.json"
+          ],
+          "files_to_modify": [
+            "tools/code/manifests/analyse_dependencies.json",
+            "tools/code/manifests/inventory.json",
+            "tools/code/manifests/match_fix.json",
+            "tools/code/manifests/match_transformation.json",
+            "tools/code/manifests/transform.json",
+            "tools/code/manifests/update_dependency.json",
+            "tools/code/manifests/validate_dependencies.json",
+            "tools/documentation/manifests/render.json",
+            "tools/evidence/manifests/find.json",
+            "tools/evidence/manifests/link.json",
+            "tools/evidence/manifests/register.json",
+            "tools/evidence/manifests/verify.json",
+            "tools/filesystem/manifests/apply_patch.json",
+            "tools/filesystem/manifests/copy.json",
+            "tools/filesystem/manifests/delete.json",
+            "tools/filesystem/manifests/mkdir.json",
+            "tools/filesystem/manifests/move.json",
+            "tools/knowledge/manifests/extract.json",
+            "tools/knowledge/manifests/match_capabilities.json",
+            "tools/knowledge/manifests/store.json",
+            "tools/metrics/manifests/aggregate.json",
+            "tools/metrics/manifests/calculate_efficiency.json",
+            "tools/metrics/manifests/compare_baselines.json",
+            "tools/metrics/manifests/detect_anomalies.json",
+            "tools/metrics/manifests/detect_repetition.json",
+            "tools/metrics/manifests/estimate_benefit.json",
+            "tools/metrics/manifests/evaluate_target.json",
+            "tools/metrics/manifests/read_events.json",
+            "tools/vector/manifests/chunk.json",
+            "tools/vector/manifests/create_collection.json",
+            "tools/vector/manifests/delete.json",
+            "tools/vector/manifests/embed.json",
+            "tools/vector/manifests/find_similar.json",
+            "tools/vector/manifests/health.json",
+            "tools/vector/manifests/initialise.json",
+            "tools/vector/manifests/rebuild.json",
+            "tools/vector/manifests/search.json",
+            "tools/vector/manifests/upsert.json",
+            "engine/commissioning_review.py",
+            "tests/test_patch33.py",
+            "tests/test_commissioning_trust.py"
+          ],
+          "files_to_read": [
+            "tools/code/manifests/analyse_dependencies.json",
+            "tools/code/manifests/inventory.json",
+            "tools/code/manifests/match_fix.json",
+            "tools/code/manifests/match_transformation.json",
+            "tools/code/manifests/transform.json",
+            "tools/code/manifests/update_dependency.json",
+            "tools/code/manifests/validate_dependencies.json",
+            "tools/documentation/manifests/render.json",
+            "tools/evidence/manifests/find.json",
+            "tools/evidence/manifests/link.json",
+            "tools/evidence/manifests/register.json",
+            "tools/evidence/manifests/verify.json",
+            "tools/filesystem/manifests/apply_patch.json",
+            "tools/filesystem/manifests/copy.json",
+            "tools/filesystem/manifests/delete.json",
+            "tools/filesystem/manifests/mkdir.json",
+            "tools/filesystem/manifests/move.json",
+            "tools/knowledge/manifests/extract.json",
+            "tools/knowledge/manifests/match_capabilities.json",
+            "tools/knowledge/manifests/store.json",
+            "tools/metrics/manifests/aggregate.json",
+            "tools/metrics/manifests/calculate_efficiency.json",
+            "tools/metrics/manifests/compare_baselines.json",
+            "tools/metrics/manifests/detect_anomalies.json",
+            "tools/metrics/manifests/detect_repetition.json",
+            "tools/metrics/manifests/estimate_benefit.json",
+            "tools/metrics/manifests/evaluate_target.json",
+            "tools/metrics/manifests/read_events.json",
+            "tools/vector/manifests/chunk.json",
+            "tools/vector/manifests/create_collection.json",
+            "tools/vector/manifests/delete.json",
+            "tools/vector/manifests/embed.json",
+            "tools/vector/manifests/find_similar.json",
+            "tools/vector/manifests/health.json",
+            "tools/vector/manifests/initialise.json",
+            "tools/vector/manifests/rebuild.json",
+            "tools/vector/manifests/search.json",
+            "tools/vector/manifests/upsert.json",
+            "contracts/tool-manifest.v1.schema.json",
+            "rig-build/architecture/permission-vocabulary.json",
+            "engine/commissioning_trust.py"
+          ],
+          "implementation_steps": [
+            "Copy reviewed intentions into inactive manifests. Enforce exact vocabulary, effects, recovery and denial controls."
+          ],
+          "input_contract": "Seven reviewed families and their 38 named planned tools",
+          "output_contract": "Schema-valid, explicit, inactive declarations with trace to the source reviews",
+          "acceptance_criteria": [
+            "38 planned tools in seven families => persist explicit permissions, side_effects and recovery for every named tool, matching the documented review",
+            "Missing, ambiguous, duplicate or unknown permissions => block the catalogue check without creating grants",
+            "Missing or inconsistent effects or recovery => block the catalogue check including undeclared writes and unsafe recovery",
+            "Planned tools => stay planned with null entrypoint, no active binding or authority and a denied dispatch check",
+            "Original review scope => preserve all seven original AC3 texts and trace each moved declaration in both directions"
+          ],
+          "acceptance_criteria_refs": [
+            "AC-RIG-0001.50"
+          ],
+          "test_refs": [
+            "TST-RIG-0001.50"
+          ],
+          "required_tests": [
+            "TST-RIG-0001.50",
+            "Registry and commissioning regressions"
+          ],
+          "preconditions": [
+            "Approved vocabulary and reviewed mapping available"
+          ],
+          "criterion_sources": [
+            {
+              "story": "RIG-0001.23",
+              "ordinal": 3,
+              "original": "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+              "planned_tools": [
+                "code.analyse_dependencies",
+                "code.inventory",
+                "code.match_fix",
+                "code.match_transformation",
+                "code.transform",
+                "code.update_dependency",
+                "code.validate_dependencies"
+              ]
+            },
+            {
+              "story": "RIG-0001.26",
+              "ordinal": 3,
+              "original": "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+              "planned_tools": [
+                "documentation.render"
+              ]
+            },
+            {
+              "story": "RIG-0001.27",
+              "ordinal": 3,
+              "original": "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+              "planned_tools": [
+                "evidence.find",
+                "evidence.link",
+                "evidence.register",
+                "evidence.verify"
+              ]
+            },
+            {
+              "story": "RIG-0001.28",
+              "ordinal": 3,
+              "original": "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+              "planned_tools": [
+                "filesystem.apply_patch",
+                "filesystem.copy",
+                "filesystem.delete",
+                "filesystem.mkdir",
+                "filesystem.move"
+              ]
+            },
+            {
+              "story": "RIG-0001.30",
+              "ordinal": 3,
+              "original": "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+              "planned_tools": [
+                "knowledge.extract",
+                "knowledge.match_capabilities",
+                "knowledge.store"
+              ]
+            },
+            {
+              "story": "RIG-0001.31",
+              "ordinal": 3,
+              "original": "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+              "planned_tools": [
+                "metrics.aggregate",
+                "metrics.calculate_efficiency",
+                "metrics.compare_baselines",
+                "metrics.detect_anomalies",
+                "metrics.detect_repetition",
+                "metrics.estimate_benefit",
+                "metrics.evaluate_target",
+                "metrics.read_events"
+              ]
+            },
+            {
+              "story": "RIG-0001.39",
+              "ordinal": 3,
+              "original": "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+              "planned_tools": [
+                "vector.chunk",
+                "vector.create_collection",
+                "vector.delete",
+                "vector.embed",
+                "vector.find_similar",
+                "vector.health",
+                "vector.initialise",
+                "vector.rebuild",
+                "vector.search",
+                "vector.upsert"
+              ]
+            }
+          ],
+          "decision_ref": "OWNER-20270101-PATCH33"
         }
       ],
       "legacy_parent_dependencies": [],
@@ -9267,7 +9676,8 @@
       ],
       "backlog_refs": [
         "RIG-0001.43",
-        "RIG-0001.44"
+        "RIG-0001.44",
+        "RIG-0001.50"
       ]
     },
     {
@@ -14273,6 +14683,24 @@
                 ]
               }
             ]
+          },
+          "patch33_extension": {
+            "decision": "OWNER-20270101-PATCH33",
+            "scope": "Apply only owner-confirmed positive decisions per story, retaining criterion citations and the private receipt reference. No release or promotion.",
+            "classification": "approved implementation",
+            "tests": [
+              "tests/test_existing_work.py"
+            ],
+            "implementation": [
+              "engine/existing_work.py",
+              "engine/structured_host.py",
+              "engine/autonomous_goal.py"
+            ],
+            "required_evidence": [
+              "Positive and negative decision, identity, scope and persistence checks",
+              "Live approval required for actual recording"
+            ],
+            "authority": "No grant, acceptance or release by inclusion"
           }
         },
         {
@@ -18419,6 +18847,18 @@
             "review": "pending_independent_acceptance",
             "decision": "Assess only this story\u2019s applicable criteria. Execution dependencies are separate. No expiry of accepted evidence by source drift.",
             "test_plan": "docs/PATCH32.md#rig-0005-4"
+          },
+          "patch33_regression_repair": {
+            "classification": "runtime_defect",
+            "source": "Patch 33 Mac regression on tree 4fc54ea88903c773da74721e84b9425b8e114f46",
+            "observed": "Pause and resume hit runtime_ledger_denied. A separate concurrent SQLite test reproduced a zero-link journal during cleanup.",
+            "correction": "Under AC4, recheck the full ledger once for a detached, owner-controlled POSIX sidecar. Unsafe files and repeated zero links still block. No SQL or effects replayed.",
+            "tests": [
+              "tests/test_state.py::test_ledger_rechecks_disappearing_sidecar",
+              "tests/test_state.py::test_ledger_rejects_unstable_or_unsafe_paths",
+              "tests/test_native_continuation_cycles.py::test_native_inflight_controls_preserve_completed_effects[pause]"
+            ],
+            "disposition": "Candidate correction pending Mac regression. Existing story decisions and authority unchanged."
           }
         },
         {
@@ -32132,6 +32572,24 @@
               "Expired external-Git candidate transfers through exact retained proof, zero provider authority and direct CAS without repeating implementation or Noah candidate tests.",
               "Exact merge source/target and integrated postcheck whole-task decisions are individually reviewed; existing release gates remain separate."
             ]
+          },
+          "patch33_extension": {
+            "decision": "OWNER-20270101-PATCH33",
+            "scope": "Independent Solomon decisions for existing implementations through the quality review route, without a coding job or predecessor gate.",
+            "classification": "approved implementation",
+            "tests": [
+              "tests/test_existing_work.py"
+            ],
+            "implementation": [
+              "engine/existing_work.py",
+              "engine/structured_host.py",
+              "engine/autonomous_goal.py"
+            ],
+            "required_evidence": [
+              "Positive and negative decision, identity, scope and persistence checks",
+              "Live approval required for actual recording"
+            ],
+            "authority": "No grant, acceptance or release by inclusion"
           }
         }
       ],
@@ -40401,7 +40859,18 @@
               "dependencies": [],
               "applicable_practices": []
             }
-          ]
+          ],
+          "patch33_regression_repair": {
+            "classification": "test_defect",
+            "source": "Patch 33 Mac regression on tree 4fc54ea88903c773da74721e84b9425b8e114f46",
+            "observed": "The fixed release approval in the missing-regression test expired on 2027-01-01 and masked its intended assertion.",
+            "correction": "Use a fixed instant inside the test approval and check expiry at its boundary. Keep the production clock and release policy unchanged.",
+            "tests": [
+              "tests/test_release.py::test_release_checkpoint_blocks_without_authenticated_full_run",
+              "tests/test_release.py::test_release_checkpoint_honours_approval_expiry"
+            ],
+            "disposition": "Candidate correction pending Mac regression. Existing story decisions and authority unchanged."
+          }
         },
         {
           "id": "RIG-0011.2",

@@ -136,8 +136,36 @@ def test_candidate_manifest_is_stable_and_rejects_invalid_fingerprints():
 
 
 def test_release_checkpoint_blocks_without_authenticated_full_run(monkeypatch):
-    monkeypatch.setattr("engine.regression.assess_release_checkpoint", lambda *args, **kwargs: {"status": "blocked"})
+    from unittest.mock import Mock
+
+    checkpoint = Mock(return_value={"status": "blocked"})
+    monkeypatch.setattr("engine.regression.assess_release_checkpoint", checkpoint)
     candidate = _candidate()
-    result = evaluate_candidate_promotion_readiness(candidate, _gate(candidate), approval_store=_ApprovalStore(_approval(candidate)), principal="moshe", approval_ref="approval-release-1", stable_state={})
+    result = evaluate_candidate_promotion_readiness(
+        candidate, _gate(candidate), approval_store=_ApprovalStore(_approval(candidate)),
+        principal="moshe", approval_ref="approval-release-1", stable_state={},
+        now=datetime(2026, 12, 9, tzinfo=timezone.utc),
+    )
+    checkpoint.assert_called_once()
+    assert checkpoint.call_args.kwargs == {"checkpoint": "release", "release_id": candidate["release_id"]}
     assert result["status"] == "not_ready"
     assert result["reason_code"] == "integrated_regression_required"
+    assert result["stable_unchanged"] is True
+
+
+def test_release_checkpoint_honours_approval_expiry(monkeypatch):
+    from unittest.mock import Mock
+
+    checkpoint = Mock(side_effect=AssertionError("expired approval reached the release checkpoint"))
+    monkeypatch.setattr("engine.regression.assess_release_checkpoint", checkpoint)
+    candidate = _candidate()
+    approval = _approval(candidate)
+    result = evaluate_candidate_promotion_readiness(
+        candidate, _gate(candidate), approval_store=_ApprovalStore(approval),
+        principal="moshe", approval_ref="approval-release-1", stable_state={},
+        now=datetime.fromisoformat(approval["expires_at"].replace("Z", "+00:00")),
+    )
+    checkpoint.assert_not_called()
+    assert result["status"] == "not_ready"
+    assert result["reason_code"] == "approval_expired"
+    assert result["stable_unchanged"] is True

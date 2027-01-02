@@ -447,7 +447,7 @@ def test_native_inflight_controls_preserve_completed_effects(native_session,monk
             monkeypatch.setattr(permissions,'datetime',AdvancedClock)
     with IndependentFixtureAssessor(native_session,change) as actor:
         result=continue_backlog(envelope,repo,state_store=store,repo_root=root)
-    assert not actor.errors,actor.errors
+    assert not actor.errors, "\n".join(actor.errors)
     assert actor.controlled
     assert result['status']=='blocked',result
     parent=store.get_execution_by_key('continuation:'+envelope['session_id'])
@@ -464,7 +464,7 @@ def test_native_inflight_controls_preserve_completed_effects(native_session,monk
         assert paused_status['execution']['session']['reason_code']=='pause_requested'
         with IndependentFixtureAssessor(native_session) as actor:
             resumed=session_control(native_session,'resume')
-        assert not actor.errors,actor.errors
+        assert not actor.errors, "\n".join(actor.errors)
         assert resumed['status']=='completed',resumed
         tested_after=store.get_execution_by_key(first_key)
         assert tested_after.execution_id==evidence_id and tested_after.steps==retained_test_steps

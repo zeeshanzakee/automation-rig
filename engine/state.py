@@ -141,24 +141,38 @@ class ExecutionStateStore:
 
     def preflight_ledger(self, operation: str) -> None:
         """The host owns one store. No agent permission or request can redirect it."""
-        if operation not in ("open", "checkpoint", "execution_writer") or self.database != self._ledger_target:
-            raise CoordinationError("runtime_ledger_denied")
         try:
-            if self.database.parent.resolve(strict=True) != self.database.parent:
-                raise CoordinationError("runtime_ledger_denied")
-            for suffix in ("", "-journal", "-shm", "-wal"):
-                path = Path(str(self.database)+suffix)
-                try:
-                    meta = path.lstat()
-                except FileNotFoundError:
-                    if not suffix and operation != "open":
-                        raise CoordinationError("runtime_ledger_denied")
-                    continue
-                if (not stat.S_ISREG(meta.st_mode) or meta.st_nlink != 1
-                        or (os.name == "posix" and (meta.st_uid != os.getuid() or meta.st_mode & 0o022))):
-                    raise CoordinationError("runtime_ledger_denied")
+            # A reader may stat a SQLite sidecar while a writer unlinks it.
+            # Repeat the entire check once, before connecting or issuing any SQL.
+            for _ in range(2):
+                if self._ledger_paths_valid(operation):
+                    return
+            raise CoordinationError("runtime_ledger_denied")
         except (OSError, RuntimeError):
             raise CoordinationError("runtime_ledger_denied") from None
+
+    def _ledger_paths_valid(self, operation: str) -> bool:
+        """Return False only for a disappearing POSIX sidecar. Unsafe paths raise."""
+        if operation not in ("open", "checkpoint", "execution_writer") or self.database != self._ledger_target:
+            raise CoordinationError("runtime_ledger_denied")
+        if self.database.parent.resolve(strict=True) != self.database.parent:
+            raise CoordinationError("runtime_ledger_denied")
+        for suffix in ("", "-journal", "-shm", "-wal"):
+            path = Path(str(self.database) + suffix)
+            try:
+                meta = path.lstat()
+            except FileNotFoundError:
+                if not suffix and operation != "open":
+                    raise CoordinationError("runtime_ledger_denied")
+                continue
+            if (not stat.S_ISREG(meta.st_mode)
+                    or (os.name == "posix" and (meta.st_uid != os.getuid() or meta.st_mode & 0o022))):
+                raise CoordinationError("runtime_ledger_denied")
+            if os.name == "posix" and suffix and meta.st_nlink == 0:
+                return False
+            if meta.st_nlink != 1:
+                raise CoordinationError("runtime_ledger_denied")
+        return True
 
     def _connect(self) -> sqlite3.Connection:
         self.preflight_ledger("checkpoint")

@@ -24,7 +24,7 @@ def test_linked_historical_scope_and_no_effects(monkeypatch):
     assert [row["id"] for row in tools if row["route"] == "host"] == ["process.execute"]
     assert all(len(row["sha256"]) == 64 and row["path"].startswith("tools/") for row in tools)
     assert any("added_since_original_review" in row["review"] for row in tools)
-    assert any("declaration_review_required" in row["review"] for row in tools)
+    assert all("declaration_review_required" not in row["review"] for row in tools)
 
 
 def test_missing_grants_through_dispatch(monkeypatch):

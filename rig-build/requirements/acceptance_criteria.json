@@ -202,7 +202,7 @@
       "criteria": [
         "All listed live tool IDs => match expected catalogue or record drift without overwriting",
         "Each mapped permission => exact approved vocabulary member",
-        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Active tools and planned designs => review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
         "Existing planned tool => remains planned",
         "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
       ],
@@ -244,7 +244,7 @@
       "criteria": [
         "All listed live tool IDs => match expected catalogue or record drift without overwriting",
         "Each mapped permission => exact approved vocabulary member",
-        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Active tools and planned designs => review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
         "Existing planned tool => remains planned",
         "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
       ],
@@ -258,7 +258,7 @@
       "criteria": [
         "All listed live tool IDs => match expected catalogue or record drift without overwriting",
         "Each mapped permission => exact approved vocabulary member",
-        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Active tools and planned designs => review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
         "Existing planned tool => remains planned",
         "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
       ],
@@ -272,7 +272,7 @@
       "criteria": [
         "All listed live tool IDs => match expected catalogue or record drift without overwriting",
         "Each mapped permission => exact approved vocabulary member",
-        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Active tools and planned designs => review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
         "Existing planned tool => remains planned",
         "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
       ],
@@ -323,7 +323,7 @@
       "criteria": [
         "All listed live tool IDs => match expected catalogue or record drift without overwriting",
         "Each mapped permission => exact approved vocabulary member",
-        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Active tools and planned designs => review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
         "Existing planned tool => remains planned",
         "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
       ],
@@ -337,7 +337,7 @@
       "criteria": [
         "All listed live tool IDs => match expected catalogue or record drift without overwriting",
         "Each mapped permission => exact approved vocabulary member",
-        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Active tools and planned designs => review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
         "Existing planned tool => remains planned",
         "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
       ],
@@ -449,7 +449,7 @@
       "criteria": [
         "All listed live tool IDs => match expected catalogue or record drift without overwriting",
         "Each mapped permission => exact approved vocabulary member",
-        "Every reviewed tool => explicit effects/recovery consistent with intended behaviour",
+        "Active tools and planned designs => review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
         "Existing planned tool => remains planned",
         "Unknown or ambiguous required permission => record unresolved mapping; do not invent grant"
       ],
@@ -2418,6 +2418,20 @@
       "criteria": [
         "UTC Monday ISO date and observations on both Monday boundaries => Include only [start,next Monday) by lane. Count passed, failed and unknown with unique sorted report digests. Add tests.test_regression_summary::test_weekly_counts.",
         "Duplicated observation, no known outcomes or invalid start => Deduplicate and use None for pass fraction without known outcomes. Reject non-Monday starts. Add tests.test_regression_summary::test_weekly_unknown."
+      ],
+      "status": "unverified_current_source"
+    },
+    {
+      "id": "AC-RIG-0001.50",
+      "title": "Declare permissions, effects and recovery on 38 inactive tools",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.50",
+      "criteria": [
+        "38 planned tools in seven families => persist explicit permissions, side_effects and recovery for every named tool, matching the documented review",
+        "Missing, ambiguous, duplicate or unknown permissions => block the catalogue check without creating grants",
+        "Missing or inconsistent effects or recovery => block the catalogue check including undeclared writes and unsafe recovery",
+        "Planned tools => stay planned with null entrypoint, no active binding or authority and a denied dispatch check",
+        "Original review scope => preserve all seven original AC3 texts and trace each moved declaration in both directions"
       ],
       "status": "unverified_current_source"
     }

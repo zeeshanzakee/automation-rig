@@ -95,7 +95,8 @@
         "RIG-0004.8",
         "RIG-0001.41",
         "RIG-0005.21",
-        "RIG-0024.5"
+        "RIG-0024.5",
+        "RIG-0001.50"
       ],
       "design_status": "approved",
       "implementation_status": "planned_or_partial",
@@ -489,7 +490,8 @@
         "AC-RIG-0001.4",
         "AC-RIG-0001.40",
         "AC-RIG-0001.5",
-        "AC-RIG-0001.44"
+        "AC-RIG-0001.44",
+        "AC-RIG-0001.50"
       ],
       "backlog_refs": [
         "RIG-0001.4",
@@ -517,7 +519,8 @@
         "RIG-0001.39",
         "RIG-0001.40",
         "RIG-0001.42",
-        "RIG-0001.44"
+        "RIG-0001.44",
+        "RIG-0001.50"
       ]
     },
     {

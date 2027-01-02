@@ -39,6 +39,26 @@ def probe(manifest, action):
                 and test("grant_missing", layers={**grants, layer: []}) for layer in GRANT_LAYERS))
 
 
+def declaration_checks(row, manifest, pin, vocabulary):
+    """Require the actual declaration, including an intentional empty permission list."""
+    intended = row["permissions"]
+    active = row["status"] == "active"
+    known = (isinstance(intended, list) and intended == pin.get("permissions") == manifest.get("permissions")
+             and all(isinstance(action, str) and action in vocabulary for action in intended)
+             and len(set(intended)) == len(intended)
+             and (active or intended == row["historical_permissions"]))
+    effects, recovery = pin.get("effects"), pin.get("recovery")
+    consistent = (isinstance(effects, list) and recovery in ("none", "idempotent", "reversible", "manual_reconciliation")
+                  and effects == row["side_effects"] == manifest.get("side_effects")
+                  and recovery == row["recovery"] == manifest.get("recovery"))
+    if not active:
+        writes = known and any(p.endswith((".create", ".write", ".delete")) for p in intended)
+        required = ([dict(resource_kind=row["id"].split(".")[0], reversibility="manual_reconciliation")]
+                    if writes else [])
+        consistent = consistent and effects == required and recovery == ("manual_reconciliation" if writes else "none")
+    return known, consistent
+
+
 def catalogue_review(root=ROOT):
     root = root.resolve(strict=True)
     snapshot = trust._audit(root)
@@ -71,18 +91,17 @@ def catalogue_review(root=ROOT):
             pin = pins.get(name, {})
             manifest = json.loads((root / row["path"]).read_bytes())
             active = row["status"] == "active"
-            intended = row["permissions"] if active else row["historical_permissions"]
-            known = (isinstance(intended, list) and intended == pin.get("permissions")
-                     and all(isinstance(action, str) for action in intended)
-                     and len(set(intended)) == len(intended) and not (set(intended) - vocabulary))
+            intended = row["permissions"]
+            known, consistent = declaration_checks(row, manifest, pin, vocabulary)
             checks = {
                 "manifest_matches": row["sha256"] == pin.get("sha256") == hashlib.sha256(
                     (root / row["path"]).read_bytes()).hexdigest(),
                 "status_preserved": row["status"] == pin.get("status"),
                 "mapping_known": known,
-                "effects_recorded": isinstance(pin.get("effects"), list)
-                    and pin.get("recovery") in {"none", "idempotent", "reversible", "manual_reconciliation"}
-                    and (not active or (pin["effects"] == row["side_effects"] and pin["recovery"] == row["recovery"])),
+                "effects_recorded": consistent,
+                "inactive_preserved": active or (row["status"] == manifest["status"] == "planned"
+                    and "entrypoint" in manifest and manifest["entrypoint"] is None and not skills[name]
+                    and row["route"] == "inactive" and row["active_skill_bindings"] == 0),
                 "policy_probes": known and all(probe(manifest, action) for action in intended)
             }
             row.update(checks=checks, skills=skills[name],

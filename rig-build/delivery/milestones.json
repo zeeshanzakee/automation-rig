@@ -63,7 +63,8 @@
         "RIG-0007.1",
         "RIG-0007.2",
         "RIG-0007.3",
-        "RIG-0001.10"
+        "RIG-0001.10",
+        "RIG-0001.50"
       ],
       "exit_criteria": [
         "AC-RIG-0001.1",
@@ -123,7 +124,8 @@
         "AC-RIG-0007.1",
         "AC-RIG-0007.2",
         "AC-RIG-0007.3",
-        "AC-RIG-0001.10"
+        "AC-RIG-0001.10",
+        "AC-RIG-0001.50"
       ],
       "additional_exit_gate": "Every mandatory task has fresh independent evidence; stable promotion requires separate approval.",
       "dependency_closure_refs": [
@@ -163,6 +165,7 @@
         "RIG-0001.4",
         "RIG-0001.40",
         "RIG-0001.5",
+        "RIG-0001.50",
         "RIG-0001.6",
         "RIG-0001.7",
         "RIG-0001.8",

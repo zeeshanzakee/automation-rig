@@ -391,7 +391,12 @@ def _review_receipt(db, p, execution_id):
                 and digest(inp["report"]["acceptance_criteria"]) == p["criteria_digest"],
                 "solomon_review_binding_changed")
         criterion_evidence(out["output"], inp["report"])
-    # Confirm the actual independent provider attempt in both durable ledgers.
+    settled_review(db, p, payload, out)
+    return payload, assessment
+
+
+def settled_review(db, p, payload, out):
+    """Confirm the actual independent provider attempt in both durable ledgers."""
     with closing(sqlite3.connect(Path(db).resolve().as_uri()+"?mode=ro",uri=True)) as conn:
         conn.row_factory = sqlite3.Row
         budget = conn.execute("SELECT * FROM ai_budget_executions WHERE execution_id=?",
@@ -409,7 +414,6 @@ def _review_receipt(db, p, execution_id):
                 and settled["billing_type"] == "subscription" and settled["transport"] == "cli"
                 and all(settled[k] == out["usage"][k] for k in ("input_tokens","output_tokens")),
                 "solomon_usage_receipt_changed")
-    return payload, assessment
 
 
 def validate_delegated_record(store, value, db):

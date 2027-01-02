@@ -3,5 +3,16 @@
   "version": "1.0.0",
   "status": "planned",
   "execution_type": "embedding",
-  "entrypoint": null
+  "entrypoint": null,
+  "permissions": [
+    "vector.write",
+    "vector.index"
+  ],
+  "side_effects": [
+    {
+      "resource_kind": "vector",
+      "reversibility": "manual_reconciliation"
+    }
+  ],
+  "recovery": "manual_reconciliation"
 }

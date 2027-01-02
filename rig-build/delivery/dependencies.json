@@ -1875,6 +1875,12 @@
       "title": "Weekly regression summary",
       "backlog_ref": "RIG-0009.27",
       "depends_on": []
+    },
+    {
+      "id": "DEP-RIG-0001.50",
+      "title": "Declare permissions, effects and recovery on 38 inactive tools",
+      "backlog_ref": "RIG-0001.50",
+      "depends_on": []
     }
   ]
 }

@@ -546,9 +546,9 @@
         },
         {
           "id": "TST-RIG-0001.23-03",
-          "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour",
-          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
+          "input_or_setup": "Active tools and planned designs",
+          "expected": "review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
+          "pytest_node_id": "tests.test_patch33::test_family_design_contracts"
         },
         {
           "id": "TST-RIG-0001.23-04",
@@ -667,9 +667,9 @@
         },
         {
           "id": "TST-RIG-0001.26-03",
-          "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour",
-          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
+          "input_or_setup": "Active tools and planned designs",
+          "expected": "review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
+          "pytest_node_id": "tests.test_patch33::test_family_design_contracts"
         },
         {
           "id": "TST-RIG-0001.26-04",
@@ -709,9 +709,9 @@
         },
         {
           "id": "TST-RIG-0001.27-03",
-          "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour",
-          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
+          "input_or_setup": "Active tools and planned designs",
+          "expected": "review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
+          "pytest_node_id": "tests.test_patch33::test_family_design_contracts"
         },
         {
           "id": "TST-RIG-0001.27-04",
@@ -751,9 +751,9 @@
         },
         {
           "id": "TST-RIG-0001.28-03",
-          "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour",
-          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
+          "input_or_setup": "Active tools and planned designs",
+          "expected": "review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
+          "pytest_node_id": "tests.test_patch33::test_family_design_contracts"
         },
         {
           "id": "TST-RIG-0001.28-04",
@@ -912,9 +912,9 @@
         },
         {
           "id": "TST-RIG-0001.30-03",
-          "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour",
-          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
+          "input_or_setup": "Active tools and planned designs",
+          "expected": "review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
+          "pytest_node_id": "tests.test_patch33::test_family_design_contracts"
         },
         {
           "id": "TST-RIG-0001.30-04",
@@ -954,9 +954,9 @@
         },
         {
           "id": "TST-RIG-0001.31-03",
-          "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour",
-          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
+          "input_or_setup": "Active tools and planned designs",
+          "expected": "review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
+          "pytest_node_id": "tests.test_patch33::test_family_design_contracts"
         },
         {
           "id": "TST-RIG-0001.31-04",
@@ -1265,9 +1265,9 @@
         },
         {
           "id": "TST-RIG-0001.39-03",
-          "input_or_setup": "Every reviewed tool",
-          "expected": "explicit effects/recovery consistent with intended behaviour",
-          "pytest_node_id": "tests.test_commissioning_review::test_live_catalogue_and_exact_vocabulary"
+          "input_or_setup": "Active tools and planned designs",
+          "expected": "review explicit active effects and recovery against runtime bindings and document intended effects and recovery for each planned tool",
+          "pytest_node_id": "tests.test_patch33::test_family_design_contracts"
         },
         {
           "id": "TST-RIG-0001.39-04",
@@ -7213,6 +7213,48 @@
       "execution_status": "not_run_current_source",
       "test_type": "unit_and_applicable_integration",
       "procedure": "Use explicit selected interpreter; implement cases as focused tests; execute applicable regression tests; preserve real infrastructure tests; record actual evidence."
+    },
+    {
+      "id": "TST-RIG-0001.50",
+      "title": "Declare permissions, effects and recovery on 38 inactive tools",
+      "backlog_ref": "RIG-0001.50",
+      "requirement_ref": "REQ-012",
+      "acceptance_criteria_ref": "AC-RIG-0001.50",
+      "cases": [
+        {
+          "id": "TST-RIG-0001.50-01",
+          "input_or_setup": "38 planned tools in seven families",
+          "expected": "persist explicit permissions, side_effects and recovery for every named tool, matching the documented review",
+          "pytest_node_id": "tests.test_patch33::test_planned_fields"
+        },
+        {
+          "id": "TST-RIG-0001.50-02",
+          "input_or_setup": "Missing, ambiguous, duplicate or unknown permissions",
+          "expected": "block the catalogue check without creating grants",
+          "pytest_node_id": "tests.test_patch33::test_permission_drift"
+        },
+        {
+          "id": "TST-RIG-0001.50-03",
+          "input_or_setup": "Missing or inconsistent effects or recovery",
+          "expected": "block the catalogue check including undeclared writes and unsafe recovery",
+          "pytest_node_id": "tests.test_patch33::test_effects_drift"
+        },
+        {
+          "id": "TST-RIG-0001.50-04",
+          "input_or_setup": "Planned tools",
+          "expected": "stay planned with null entrypoint, no active binding or authority and a denied dispatch check",
+          "pytest_node_id": "tests.test_patch33::test_inactive_tools"
+        },
+        {
+          "id": "TST-RIG-0001.50-05",
+          "input_or_setup": "Original review scope",
+          "expected": "preserve all seven original AC3 texts and trace each moved declaration in both directions",
+          "pytest_node_id": "tests.test_patch33::test_split_trace"
+        }
+      ],
+      "execution_status": "not_run_current_source",
+      "test_type": "unit",
+      "procedure": "Run the catalogue check, explicit declaration comparisons and negative probes."
     }
   ]
 }

@@ -3034,6 +3034,22 @@
         "SD-017",
         "SD-045"
       ]
+    },
+    {
+      "id": "TR-RIG-0001.50",
+      "title": "Declare permissions, effects and recovery on 38 inactive tools",
+      "requirement_ref": "REQ-012",
+      "backlog_ref": "RIG-0001.50",
+      "acceptance_criteria_ref": "AC-RIG-0001.50",
+      "test_ref": "TST-RIG-0001.50",
+      "epic_ref": "EP-0001",
+      "milestone_ref": "MS-0.1",
+      "release_ref": "REL-0.1",
+      "architecture_refs": [
+        "SD-022",
+        "SD-029",
+        "SD-034"
+      ]
     }
   ]
 }
